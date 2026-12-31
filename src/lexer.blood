@@ -91,9 +91,18 @@ priv fn op_len(s: str, i: u64) -> u64 {
     let n = s.len()
     for op in ["===", "!==", "**=", "//=", ">>=", "<<=", "...", "?.", "=>", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "->", "**", "//", "&&", "||", "??", "<<", ">>", ":="] {
         let k = op.len()
-        if i + k <= n && s[i..i + k] == op { return k }
+        if i + k <= n {
+            let same = true
+            for j in 0..k {
+                if s.byte(i + j) != op.byte(j) { same = false; break }
+            }
+            if same { return k }
+        }
     }
-    1
+    // A non-ASCII character becomes one token covering all of its bytes.
+    let c = s.byte(i)
+    let w: u64 = if c >= 0xF0 { 4 } else if c >= 0xE0 { 3 } else if c >= 0xC0 { 2 } else { 1 }
+    std.num.min(w, n - i)
 }
 
 /// Tokenizes `src`. Never fails: unknown bytes become one-byte `Op` tokens.
@@ -243,4 +252,9 @@ test "javascript blocks split into statements" {
     let nl: u64 = 0
     for t in toks { if t.kind is .Newline { nl += 1 } }
     assert nl >= 3
+}
+
+test "non-ASCII text outside strings does not break the lexer" {
+    let toks = tokenize("x = 5 × 2 # ok\ny = \"é\"\n", .Python)
+    assert toks.len() > 4
 }

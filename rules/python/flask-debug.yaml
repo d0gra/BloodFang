@@ -3,7 +3,7 @@ title: Flask runs with the debugger on
 severity: high
 confidence: high
 languages: [python]
-cwe: [489, 94]
+cwe: [489]
 match:
   pattern: $APP.run(..., debug=True, ...)
 message: $SINK turns on the Werkzeug debugger, which lets anyone who reaches it run code.
