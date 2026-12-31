@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloodFang features: taint analysis, secret scanning, SARIF</title>
+<meta name="description" content="Every BloodFang feature and its status: pattern matching, taint analysis, secret scanning, exploit-aware ranking, SARIF, a red TUI and an MCP server.">
+<meta name="keywords" content="BloodFang, SAST, static analysis, application security, Features">
+<meta name="author" content="BloodFang contributors">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://d0gra.github.io/BloodFang/features/">
+<meta name="theme-color" content="#0a0607">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BloodFang">
+<meta property="og:title" content="BloodFang features: taint analysis, secret scanning, SARIF">
+<meta property="og:description" content="Every BloodFang feature and its status: pattern matching, taint analysis, secret scanning, exploit-aware ranking, SARIF, a red TUI and an MCP server.">
+<meta property="og:url" content="https://d0gra.github.io/BloodFang/features/">
+<meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BloodFang features: taint analysis, secret scanning, SARIF">
+<meta name="twitter:description" content="Every BloodFang feature and its status: pattern matching, taint analysis, secret scanning, exploit-aware ranking, SARIF, a red TUI and an MCP server.">
+<meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://d0gra.github.io/BloodFang/features/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang features: taint analysis, secret scanning, SARIF", "description": "Every BloodFang feature and its status: pattern matching, taint analysis, secret scanning, exploit-aware ranking, SARIF, a red TUI and an MCP server.", "url": "https://d0gra.github.io/BloodFang/features/", "inLanguage": "en", "dateModified": "2026-12-31", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="../roadmap/">See the roadmap</a></div>
+<header class="site-header"><div class="wrap nav">
+<a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/" aria-current="page">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
+<a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>
+</div></header>
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">BloodFang</a></li><li aria-current="page">Features</li></ol></nav>
+<span class="kicker">Features</span>
+<h1>Features</h1>
+<p class="lead">What BloodFang does, how each part works, and where each part stands today.</p>
+</div></div>
+<section><div class="wrap"><div class="note"><b>Honest status:</b> BloodFang is in early development. The plan, the rule format, the first rules with tests and the evaluation runner are published. The Blood engine is being written now, so there is no release to download yet. Anything marked Planned is a goal, not a feature you can use today.</div></div></section>
+<section><div class="wrap prose">
+<h2 id="engine">The scanning engine <span class="badge b-wip">In progress</span></h2>
+<p>BloodFang's engine is written in <a href="https://github.com/anomalyco/blood">Blood</a> and works in six stages: parse,
+normalize, match, trace taint, enrich and report. Rules mostly work across languages because every language's syntax tree
+is mapped onto one shared set of nodes, while the original node and exact source position are kept for accurate
+reporting.</p>
+<ul>
+<li><b>Structural pattern matching:</b> write patterns as code. <code>$X</code> binds any expression, <code>...</code> skips
+any sequence, and <code>not</code>, <code>inside</code> and regex filters narrow the match.</li>
+<li><b>Compiled once, run in parallel:</b> patterns compile into match plans indexed by node kind, and files are scanned in
+parallel tasks using Blood's structured concurrency.</li>
+<li><b>Sandboxed parsing:</b> parsers run inside the WebAssembly build, with time and memory limits per file, because a
+scanner reads code it should not trust.</li>
+</ul>
+
+<h2 id="taint">Taint analysis <span class="badge b-plan">Planned</span></h2>
+<p>Taint analysis answers the question a pattern alone cannot: can attacker-controlled data actually reach this dangerous
+call? BloodFang lowers each function to a control-flow graph and follows values from <b>sources</b> (request parameters,
+headers, files) to <b>sinks</b> (shell calls, SQL queries, deserializers), and drops the path when the value passes a
+<b>sanitizer</b>.</p>
+<ul>
+<li>Phase 1: taint inside a single function.</li>
+<li>Phase 2: function summaries for taint across functions and files.</li>
+<li>Framework knowledge (Flask, Django, Express) lives in model files, so adding a framework improves every rule at once.</li>
+</ul>
+
+<h2 id="rules">Own rule language <span class="badge b-ok">Available</span></h2>
+<p>Rules are YAML files with an ID, title, severity, confidence, CWE and OWASP tags, a pattern or taint spec, a message,
+a fix and paths to test files. The format and the first rules are in the repository now. <a href="../rules/">Read the rule
+format</a>.</p>
+
+<h2 id="secrets">Secret scanning <span class="badge b-plan">Planned</span></h2>
+<p>Secret rules pair a fast keyword check with a regex, and allow lists for known example values and file paths, so a
+leaked cloud key is caught without flagging every README. Matched values are masked in the interface. <a href="../secret-scanning/">More on secret scanning</a>.</p>
+
+<h2 id="exploit">Exploit-aware ranking <span class="badge b-plan">Planned</span></h2>
+<p>Findings are designed to be ranked using CVE, known-exploited and public-exploit data from cvefeed, so you fix the kinds
+of bugs attackers actually use first. <a href="../exploit-aware/">How it works</a>.</p>
+
+<h2 id="deps">Dependency checks with reachability <span class="badge b-plan">Planned</span></h2>
+<p>Read lockfiles, check package versions against CVE data, then use BloodFang's own call graph to tell whether the
+vulnerable function is actually called. "Vulnerable, reachable and exploited in the wild" goes to the top of the list.</p>
+
+<h2 id="tui">Red terminal interface <span class="badge b-plan">Planned</span></h2>
+<p>Run <code>bloodfang scan</code> in a terminal and get a full-screen interface: tabs for code, secrets, dependencies and
+scanner comparison, severity bars, a findings list, the taint path for the selected finding, and single-key actions.
+<a href="../terminal/">See the design</a>.</p>
+
+<h2 id="output">SARIF, JSON and CI <span class="badge b-plan">Planned</span></h2>
+<p>SARIF 2.1.0 for code-scanning dashboards, JSON for your own tooling, readable text for logs, and CI annotations. Stable
+finding fingerprints make baselines and suppressions survive refactors. <a href="../sarif-ci/">Output and CI</a>.</p>
+
+<h2 id="agents">MCP server for AI coding agents <span class="badge b-plan">Planned</span></h2>
+<p>An MCP server mode exposes the same engine to coding agents, so code an AI writes can be scanned before a human ever
+reviews it.</p>
+
+<h2 id="wasm">Native binary and WebAssembly <span class="badge b-plan">Planned</span></h2>
+<p>Blood builds a native binary and a WebAssembly module from one codebase. That makes a single small download for Linux
+and macOS possible, plus an in-browser playground and a sandboxed mode.</p>
+
+<h2 id="eval">Evaluation runner <span class="badge b-ok">Available</span></h2>
+<p>A standard-library Python script that scans any git repository with every installed scanner and reports precision,
+recall, F1, overlap and timing. <a href="../benchmarks/">Use it today</a>.</p>
+</div></section>
+
+<div class="cta"><div class="wrap">
+<h2>Follow BloodFang from the first commit</h2>
+<p>Star the repository to follow the engine as it is built, try the evaluation runner on your own code, and send rule ideas
+and test cases.</p>
+<div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
+<a class="btn btn-ghost" href="../roadmap/">Read the roadmap</a></div>
+</div></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="foot-grid">
+<div><a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
+and TypeScript first.</p></div>
+<div><h2>Product</h2><ul>
+<li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>
+<li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../terminal/">Terminal UI</a></li>
+<li><a href="../sarif-ci/">SARIF and CI</a></li></ul></div>
+<div><h2>Scan</h2><ul>
+<li><a href="../python/">Python</a></li><li><a href="../javascript-typescript/">JavaScript and TypeScript</a></li>
+<li><a href="../secret-scanning/">Secret scanning</a></li><li><a href="../rules/">Rule language</a></li>
+<li><a href="../benchmarks/">Benchmarks</a></li></ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="../roadmap/">Roadmap</a></li>
+<li><a href="../blood/">Why Blood</a></li><li><a href="../faq/">FAQ</a></li>
+<li><a href="https://github.com/d0gra/BloodFang/blob/main/LICENSE">License (GPL-3.0)</a></li></ul></div>
+</div>
+<div class="fine"><span>© 2026 BloodFang contributors. Released under GPL-3.0.</span>
+<span>Third-party names are trademarks of their owners.</span></div>
+</div></footer>
+</body>
+</html>

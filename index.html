@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloodFang: open-source, exploit-aware SAST scanner written in Blood</title>
+<meta name="description" content="Open-source SAST scanner for Python, JavaScript and TypeScript, written in Blood: taint analysis, secret scanning, YAML rules, SARIF and a red terminal UI. In development.">
+<meta name="keywords" content="SAST scanner, static application security testing, open source SAST, taint analysis, secret scanning, Python security scanner, JavaScript security scanner, TypeScript, SARIF, Blood language">
+<meta name="author" content="BloodFang contributors">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://d0gra.github.io/BloodFang/">
+<meta name="theme-color" content="#0a0607">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BloodFang">
+<meta property="og:title" content="BloodFang: open-source, exploit-aware SAST scanner written in Blood">
+<meta property="og:description" content="Open-source SAST scanner for Python, JavaScript and TypeScript, written in Blood: taint analysis, secret scanning, YAML rules, SARIF and a red terminal UI. In development.">
+<meta property="og:url" content="https://d0gra.github.io/BloodFang/">
+<meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BloodFang: open-source, exploit-aware SAST scanner written in Blood">
+<meta name="twitter:description" content="Open-source SAST scanner for Python, JavaScript and TypeScript, written in Blood: taint analysis, secret scanning, YAML rules, SARIF and a red terminal UI. In development.">
+<meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/", "description": "Open-source SAST scanner for Python, JavaScript and TypeScript, written in Blood: taint analysis, secret scanning, YAML rules, SARIF and a red terminal UI. In development.", "inLanguage": "en"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "BloodFang", "description": "Open-source static application security testing (SAST) scanner written in the Blood programming language, with taint analysis, secret scanning, its own rule language and a red terminal interface. In early development.", "url": "https://d0gra.github.io/BloodFang/", "codeRepository": "https://github.com/d0gra/BloodFang", "programmingLanguage": "Blood", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "keywords": "SAST, static analysis, application security, taint analysis, secret scanning, SARIF, Python, JavaScript, TypeScript, CWE, CVE", "image": "https://d0gra.github.io/BloodFang/assets/img/og.png", "author": {"@type": "Person", "name": "d0gra", "url": "https://github.com/d0gra"}, "dateModified": "2026-12-31"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is BloodFang?", "acceptedAnswer": {"@type": "Answer", "text": "BloodFang is an open-source static application security testing (SAST) scanner written in the Blood programming language. It reads source code without running it and reports security bugs such as command injection, SQL injection, unsafe deserialization and hard-coded secrets. It has its own rule language, a taint engine and a red terminal interface, and it is designed to rank findings by how often attackers exploit that kind of bug."}}, {"@type": "Question", "name": "Can I download and run BloodFang today?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. BloodFang is in early development and the Blood engine is being written now. What you can use today is the rule format, the first rules with their test files, and the evaluation runner, a Python script that compares SAST scanners on any git repository. Watch the GitHub repository to hear when the first build lands."}}, {"@type": "Question", "name": "Which languages will BloodFang scan?", "acceptedAnswer": {"@type": "Answer", "text": "The first version targets Python, JavaScript and TypeScript, plus secret scanning in any text file. Java and Go are planned next, with more languages and an infrastructure-as-code pack after that."}}, {"@type": "Question", "name": "What does exploit-aware mean?", "acceptedAnswer": {"@type": "Answer", "text": "Every finding carries a CWE, the standard ID for a kind of weakness. BloodFang is designed to link that CWE to real CVE data, including whether bugs of that kind are on the known-exploited list and whether public exploit code exists, and to sort findings so the ones attackers actually use come first. This enrichment is planned, using CVE data from cvefeed."}}, {"@type": "Question", "name": "Is BloodFang free and open source?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The code is released under the GNU General Public License v3.0 (GPL-3.0). You can read, run, change and share it under the terms of that license."}}, {"@type": "Question", "name": "Does BloodFang output SARIF?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, that is the plan. SARIF 2.1.0 is the planned main machine-readable output, so findings can be uploaded to code-scanning dashboards. JSON and plain text output are planned too, and the evaluation runner already reads SARIF from any scanner."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="roadmap/">See the roadmap</a></div>
+<header class="site-header"><div class="wrap nav">
+<a class="brand" href="./" aria-label="BloodFang home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="features/">Features</a></li><li><a href="how-it-works/">How it works</a></li><li><a href="rules/">Rules</a></li><li><a href="exploit-aware/">Exploit-aware</a></li><li><a href="roadmap/">Roadmap</a></li><li><a href="faq/">FAQ</a></li></ul></nav>
+<a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>
+</div></header>
+<main id="main">
+<div class="hero"><div class="wrap hero-grid">
+<div>
+<span class="eyebrow">Open-source SAST · written in Blood</span>
+<h1><span class="grad">BloodFang</span>, the exploit-aware SAST scanner</h1>
+<p class="lead">Static application security testing for Python, JavaScript and TypeScript, with its own rule language,
+a taint engine, built-in secret scanning and a red terminal interface. One small binary, designed to tell you which
+findings attackers actually exploit.</p>
+<div class="actions">
+<a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
+<a class="btn btn-ghost" href="how-it-works/">See how it works</a>
+</div>
+<ul class="meta-row"><li>GPL-3.0</li><li>Python · JS · TS first</li><li>SARIF output planned</li><li>Engine in progress</li></ul>
+</div>
+<div><div class="term" role="img" aria-label="Design preview of the BloodFang terminal interface: a red title bar, tabs for code, secrets, deps and compare, severity bars, a findings list with an OS command injection selected, its taint path from request input to a shell call, and a key bar.">
+<div class="term-bar"><i></i><i></i><i></i><span>bloodfang scan ./flask-demo</span></div>
+<div class="scan"></div>
+<pre aria-hidden="true"><span class="t-inv"> ☠ bloodfang 0.1                              flask-demo · 83e8837 </span>
+ <span class="t-inv"> 1 code 7 </span> <span class="t-d">2 secrets 2   3 deps 12   4 compare</span>
+ <span class="t-d">crit</span> <span class="t-r">███████</span><span class="t-d">░░░░░░░░░</span> 2
+ <span class="t-d">high</span> <span class="t-r">███████████</span><span class="t-d">░░░░░</span> 3
+ <span class="t-d">med </span> <span class="t-r">███████</span><span class="t-d">░░░░░░░░░</span> 2
+ <span class="t-d">12 files · 64 rules · 0.8s ·</span> <span class="t-r">●</span> <span class="t-d">2 with known-exploited CWEs</span>
+<span class="t-d">─────────────────────────────────────────────────────────────</span>
+<span class="t-sel">▸ <b>CRIT</b> os-command-injection                     views.py:13 </span>
+  <span class="t-r">CRIT</span> pickle-from-request                      views.py:28
+  <span class="t-r">HIGH</span> sql-string-format                        views.py:21
+<span class="t-d">─────────────────────────────────────────────────────────────</span>
+ <span class="t-b">os-command-injection</span>                     <span class="t-d">CWE-78 · conf high</span>
+ <span class="t-d">taint path</span>
+ <span class="t-r">◉</span> source <span class="t-d">views.py:12</span>  host = request.args.get("host")
+ <span class="t-r">│</span>
+ <span class="t-inv">▶ sink   views.py:13  check_output("ping " + host, shell=True)</span>
+ <span class="t-d">fix</span>      pass args as a list, drop shell=True
+ <span class="t-d">intel</span>    CWE-78 has known-exploited CVEs
+<span class="t-d">─────────────────────────────────────────────────────────────</span>
+ <span class="t-inv"> j k </span> move <span class="t-inv"> ⏎ </span> code <span class="t-inv"> / </span> filter <span class="t-inv"> i </span> ignore <span class="t-inv"> e </span> export <span class="t-inv"> q </span> quit</pre>
+</div>
+<p class="caption">Design preview of the terminal interface, from <a href="terminal/">the TUI design</a>. Not a screenshot of a released build.</p></div>
+</div></div>
+<section>
+<div class="wrap">
+<div class="sec-head"><span class="kicker">Why BloodFang</span>
+<h2>Fewer findings to read. More of them that matter.</h2>
+<p>Most static analysis tools hand you a long list sorted by a severity label someone picked years ago. BloodFang is
+built around a different question: which of these bugs do attackers actually go after?</p></div>
+<div class="grid g3">
+<a class="card" href="exploit-aware/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><h3>Ranked by real-world risk</h3><p>Each finding carries a CWE. BloodFang is designed to link it to CVE, known-exploited and public-exploit data, and put the bugs attackers use at the top.</p><span class="more">Learn more →</span></a>
+<a class="card" href="how-it-works/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h6a4 4 0 0 1 4 4v6"/></svg></div><h3>Taint you can follow</h3><p>Findings show the path from where untrusted input enters to the dangerous call, step by step, so you can see why it fired and where to fix it.</p><span class="more">Learn more →</span></a>
+<a class="card" href="rules/"><span class="badge b-ok">Available</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div><h3>Rules you can read</h3><p>Rules are short YAML files in BloodFang's own format, with a vulnerable and a safe test file beside every rule. The format and the first rules are published.</p><span class="more">Learn more →</span></a>
+</div>
+</div>
+</section>
+
+<section class="tight">
+<div class="wrap">
+<div class="stats" role="list">
+<div role="listitem"><b>6</b><span>engine stages, parse to report</span></div>
+<div role="listitem"><b>3</b><span>languages in the first version</span></div>
+<div role="listitem"><b>2.1.0</b><span>SARIF version planned for output</span></div>
+<div role="listitem"><b>GPL-3.0</b><span>open-source license</span></div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<div class="sec-head"><span class="kicker">Features</span>
+<h2>Everything a code scanner needs, in one binary</h2>
+<p>BloodFang combines a structural pattern matcher, a taint engine, secret detection and exploit intelligence. Each card
+shows where that feature stands today.</p></div>
+<div class="grid g4">
+<a class="card" href="how-it-works/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h6a4 4 0 0 1 4 4v6"/></svg></div><h3>Taint analysis</h3><p>Follows untrusted input from sources to sinks, and respects sanitizers.</p><span class="more">Learn more →</span></a>
+<a class="card" href="rules/"><span class="badge b-ok">Available</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div><h3>Own rule language</h3><p>YAML rules with placeholders, filters and tests beside each rule.</p><span class="more">Learn more →</span></a>
+<a class="card" href="secret-scanning/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></div><h3>Secret scanning</h3><p>Keyword-prefiltered regex rules with allow lists for API keys and tokens.</p><span class="more">Learn more →</span></a>
+<a class="card" href="exploit-aware/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><h3>Exploit-aware ranking</h3><p>CWE to CVE, KEV and exploit data, so real risk sorts first.</p><span class="more">Learn more →</span></a>
+<a class="card" href="terminal/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></div><h3>Red terminal UI</h3><p>Tabs, severity bars, a findings list and the taint path, all in the terminal.</p><span class="more">Learn more →</span></a>
+<a class="card" href="sarif-ci/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div><h3>SARIF and CI</h3><p>SARIF 2.1.0, JSON and CI annotations for code-scanning dashboards.</p><span class="more">Learn more →</span></a>
+<a class="card" href="features/#agents"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01"/></svg></div><h3>MCP server for agents</h3><p>Let AI coding agents scan their own output before it lands.</p><span class="more">Learn more →</span></a>
+<a class="card" href="benchmarks/"><span class="badge b-ok">Available</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg></div><h3>Evaluation runner</h3><p>Compare SAST scanners on any git repo, with precision and recall.</p><span class="more">Learn more →</span></a>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<div class="sec-head"><span class="kicker">How it works</span>
+<h2>Six stages, in a straight line</h2>
+<p>Every rule reaches the engine in BloodFang's own format, and every finding leaves it with a fingerprint, a CWE and a
+reason.</p></div>
+<ol class="pipeline">
+<li><b>Parse</b><span>Tree-sitter grammars, run inside a WebAssembly sandbox so hostile input stays contained.</span></li>
+<li><b>Normalize</b><span>One shared node set for calls, assignments, literals and imports, with exact source positions.</span></li>
+<li><b>Match</b><span>Structural patterns with <code>$X</code> placeholders and <code>...</code>, compiled once and run in parallel.</span></li>
+<li><b>Trace taint</b><span>A control-flow IR that follows untrusted input from sources to sinks, past sanitizers.</span></li>
+<li><b>Enrich</b><span>Deduplicate, fingerprint, tag CWE and OWASP, and attach exploit intelligence.</span></li>
+<li><b>Report</b><span>Red TUI, SARIF 2.1.0, JSON, CI annotations and an MCP server for coding agents.</span></li>
+</ol>
+<p style="margin-top:24px"><a href="how-it-works/">Read the full architecture →</a></p>
+</div>
+</section>
+
+<section>
+<div class="wrap split">
+<div>
+<span class="kicker">Rule language</span>
+<h2>A rule is a page you can read in a minute</h2>
+<p class="lead">This is a real BloodFang rule from the repository. It says what is dangerous, where untrusted input comes
+from, what makes it safe, and how to fix it.</p>
+<ul class="checks">
+<li><b>Two kinds of rule:</b> single structural patterns, or taint rules with sources, sinks and sanitizers.</li>
+<li><b>Shared framework models:</b> add Flask or Express knowledge once and every rule benefits.</li>
+<li><b>Tests beside every rule:</b> a rule must flag its bad file and stay silent on its good file.</li>
+<li><b>Severity and confidence:</b> two separate ratings, so you can filter out noisy rules.</li>
+</ul>
+<p style="margin-top:22px"><a class="btn btn-ghost btn-sm" href="rules/">Explore the rule format</a></p>
+</div>
+<div><div class="code"><div class="code-head"><span>rules/python/injection/os-command.yaml</span><button class="copy" type="button" aria-label="Copy rules/python/injection/os-command.yaml">Copy</button></div><pre><code class=lang-yaml><span class="k">id</span>: <span class="s">py.injection.os-command</span>
+<span class="k">title</span>: <span class="s">User input reaches a shell command</span>
+<span class="k">severity</span>: <span class="n">critical</span>
+<span class="k">confidence</span>: <span class="n">high</span>
+<span class="k">languages</span>: [<span class="s">python</span>]
+<span class="k">cwe</span>: [<span class="n">78</span>]
+<span class="k">owasp</span>: [<span class="s">A03</span>]
+<span class="k">taint</span>:
+  <span class="k">sources</span>:
+    - <span class="k">model</span>: <span class="s">python.web.request-input</span>
+  <span class="k">sinks</span>:
+    - <span class="k">pattern</span>: <span class="s">subprocess.$FN(..., shell=True, ...)</span>
+    - <span class="k">pattern</span>: <span class="s">os.system($CMD)</span>
+    - <span class="k">pattern</span>: <span class="s">os.popen($CMD, ...)</span>
+  <span class="k">sanitizers</span>:
+    - <span class="k">pattern</span>: <span class="s">shlex.quote($X)</span>
+<span class="k">message</span>: <span class="s">Input from $SOURCE reaches a shell at $SINK.</span>
+<span class="k">fix</span>: <span class="s">Pass the command as a list of arguments and drop shell=True.</span>
+<span class="k">tests</span>:
+  <span class="k">bad</span>: <span class="s">tests/os-command/bad.py</span>
+  <span class="k">good</span>: <span class="s">tests/os-command/good.py</span></code></pre></div></div>
+</div>
+</section>
+
+<section>
+<div class="wrap split">
+<div><div class="code"><div class="code-head"><span>Planned: findings ranked by exploit data</span><button class="copy" type="button" aria-label="Copy Planned: findings ranked by exploit data">Copy</button></div><pre><code><span class="c"># planned output, not a released build</span>
+<span class="k">CRIT</span> os-command-injection   views.py:13  CWE-78
+     <span class="c">intel: CWE-78 has known-exploited CVEs</span>
+<span class="k">HIGH</span> sql-string-format      views.py:21  CWE-89
+     <span class="c">intel: public exploit code exists for CWE-89</span>
+<span class="k">MED </span> flask-debug-enabled    app.py:4     CWE-489</code></pre></div></div>
+<div>
+<span class="kicker">Exploit-aware</span>
+<h2>Sorted by what attackers actually do</h2>
+<p class="lead">A severity label tells you how bad a bug could be. Exploit data tells you how often bugs like it are being
+used. BloodFang is designed to use both.</p>
+<ul class="checks">
+<li><b>CWE to CVE:</b> each finding links to recent CVEs of the same weakness class.</li>
+<li><b>Known exploited:</b> classes with entries on the known-exploited list rise to the top.</li>
+<li><b>Reachable dependencies:</b> vulnerable packages your code actually calls come first.</li>
+<li><b>Rules from real fixes:</b> CVE fix commits become new rules and test cases.</li>
+</ul>
+<p style="margin-top:22px"><a class="btn btn-ghost btn-sm" href="exploit-aware/">How exploit-aware ranking works</a></p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<div class="sec-head"><span class="kicker">Languages</span>
+<h2>Starting where most web code lives</h2>
+<p>The first version focuses on two ecosystems, done properly, instead of twenty done thinly.</p></div>
+<div class="grid g3">
+<a class="card" href="python/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></div><h3>Python</h3><p>Flask and Django request input, shell calls, SQL strings, pickle, path traversal and more.</p><span class="more">Learn more →</span></a>
+<a class="card" href="javascript-typescript/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></div><h3>JavaScript and TypeScript</h3><p>Express and Node request input, child processes, eval, DOM XSS sinks and more.</p><span class="more">Learn more →</span></a>
+<a class="card" href="secret-scanning/"><span class="badge b-plan">Planned</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></div><h3>Secrets in any file</h3><p>Cloud keys, tokens and private keys, in source, config and scripts.</p><span class="more">Learn more →</span></a>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap split">
+<div>
+<span class="kicker">Measured, not claimed</span>
+<h2>Compare scanners on any git repository, today</h2>
+<p class="lead">BloodFang ships with an evaluation runner that scans a repository with every installed SAST scanner,
+matches their findings and prints precision, recall and overlap tables. It is how BloodFang's rules will be measured
+before they ship, and you can use it now.</p>
+<p><a class="btn btn-ghost btn-sm" href="benchmarks/">See the evaluation runner</a></p>
+</div>
+<div><div class="code"><div class="code-head"><span>terminal</span><button class="copy" type="button" aria-label="Copy terminal">Copy</button></div><pre><code><span class="c"># Python 3.9+, standard library only</span>
+python3 eval/bloodfang_eval.py https://github.com/OWASP/NodeGoat
+
+python3 eval/bloodfang_eval.py eval/examples/flask-demo \
+  --truth eval/examples/flask-demo/truth.csv</code></pre></div></div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<div class="sec-head"><span class="kicker">Questions</span><h2>Frequently asked questions</h2></div>
+<div class="faq">
+<details><summary>What is BloodFang?</summary><div class="a"><p>BloodFang is an open-source static application security testing (SAST) scanner written in the Blood programming language. It reads source code without running it and reports security bugs such as command injection, SQL injection, unsafe deserialization and hard-coded secrets. It has its own rule language, a taint engine and a red terminal interface, and it is designed to rank findings by how often attackers exploit that kind of bug.</p></div></details>
+<details><summary>Can I download and run BloodFang today?</summary><div class="a"><p>Not yet. BloodFang is in early development and the Blood engine is being written now. What you can use today is the rule format, the first rules with their test files, and the evaluation runner, a Python script that compares SAST scanners on any git repository. Watch the GitHub repository to hear when the first build lands.</p></div></details>
+<details><summary>Which languages will BloodFang scan?</summary><div class="a"><p>The first version targets Python, JavaScript and TypeScript, plus secret scanning in any text file. Java and Go are planned next, with more languages and an infrastructure-as-code pack after that.</p></div></details>
+<details><summary>What does exploit-aware mean?</summary><div class="a"><p>Every finding carries a CWE, the standard ID for a kind of weakness. BloodFang is designed to link that CWE to real CVE data, including whether bugs of that kind are on the known-exploited list and whether public exploit code exists, and to sort findings so the ones attackers actually use come first. This enrichment is planned, using CVE data from cvefeed.</p></div></details>
+<details><summary>Is BloodFang free and open source?</summary><div class="a"><p>Yes. The code is released under the GNU General Public License v3.0 (GPL-3.0). You can read, run, change and share it under the terms of that license.</p></div></details>
+<details><summary>Does BloodFang output SARIF?</summary><div class="a"><p>Yes, that is the plan. SARIF 2.1.0 is the planned main machine-readable output, so findings can be uploaded to code-scanning dashboards. JSON and plain text output are planned too, and the evaluation runner already reads SARIF from any scanner.</p></div></details>
+</div>
+<p><a href="faq/">All questions →</a></p>
+</div>
+</section>
+
+<div class="cta"><div class="wrap">
+<h2>Follow BloodFang from the first commit</h2>
+<p>Star the repository to follow the engine as it is built, try the evaluation runner on your own code, and send rule ideas
+and test cases.</p>
+<div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
+<a class="btn btn-ghost" href="roadmap/">Read the roadmap</a></div>
+</div></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="foot-grid">
+<div><a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
+and TypeScript first.</p></div>
+<div><h2>Product</h2><ul>
+<li><a href="features/">Features</a></li><li><a href="how-it-works/">How it works</a></li>
+<li><a href="exploit-aware/">Exploit-aware</a></li><li><a href="terminal/">Terminal UI</a></li>
+<li><a href="sarif-ci/">SARIF and CI</a></li></ul></div>
+<div><h2>Scan</h2><ul>
+<li><a href="python/">Python</a></li><li><a href="javascript-typescript/">JavaScript and TypeScript</a></li>
+<li><a href="secret-scanning/">Secret scanning</a></li><li><a href="rules/">Rule language</a></li>
+<li><a href="benchmarks/">Benchmarks</a></li></ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="roadmap/">Roadmap</a></li>
+<li><a href="blood/">Why Blood</a></li><li><a href="faq/">FAQ</a></li>
+<li><a href="https://github.com/d0gra/BloodFang/blob/main/LICENSE">License (GPL-3.0)</a></li></ul></div>
+</div>
+<div class="fine"><span>© 2026 BloodFang contributors. Released under GPL-3.0.</span>
+<span>Third-party names are trademarks of their owners.</span></div>
+</div></footer>
+</body>
+</html>

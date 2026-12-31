@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+<radialGradient id="glow" cx="78%" cy="30%" r="60%"><stop offset="0" stop-color="#e0102b" stop-opacity=".55"/><stop offset="1" stop-color="#0a0607" stop-opacity="0"/></radialGradient>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient>
+<linearGradient id="tx" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ff8090"/><stop offset="1" stop-color="#ff2d45"/></linearGradient>
+</defs>
+<rect width="1200" height="630" fill="#0a0607"/>
+<rect width="1200" height="630" fill="url(#glow)"/>
+<g transform="translate(80 86) scale(1.6)"><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></g>
+<text x="80" y="300" font-family="Inter" font-weight="800" font-size="112" letter-spacing="-4" fill="url(#tx)">BloodFang</text>
+<text x="84" y="372" font-family="Inter" font-weight="600" font-size="40" fill="#f4ecec">The exploit-aware SAST scanner, written in Blood</text>
+<text x="84" y="430" font-family="Inter" font-weight="400" font-size="28" fill="#bfaeb0">Taint analysis · secret scanning · own rule language · SARIF · red TUI</text>
+<rect x="84" y="492" width="476" height="52" rx="26" fill="none" stroke="#ff2d45" stroke-opacity=".6"/>
+<circle cx="112" cy="518" r="6" fill="#ff2d45"/>
+<text x="130" y="527" font-family="DejaVu Sans Mono" font-size="22" fill="#ff9aa6">OPEN SOURCE · IN DEVELOPMENT</text>
+<text x="1116" y="574" text-anchor="end" font-family="DejaVu Sans Mono" font-size="22" fill="#8f7a7d">d0gra.github.io/BloodFang</text>
+<g font-family="DejaVu Sans Mono" font-size="20" fill="#5c3a40" text-anchor="end">
+<text x="1116" y="120">CRIT os-command-injection  CWE-78</text>
+<text x="1116" y="152">HIGH sql-string-format      CWE-89</text>
+<text x="1116" y="184">CRIT pickle-from-request    CWE-502</text>
+</g>
+</svg>

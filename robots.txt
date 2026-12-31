@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /BloodFang/_src/
+
+Sitemap: https://d0gra.github.io/BloodFang/sitemap.xml

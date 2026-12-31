@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://d0gra.github.io/BloodFang/</loc><lastmod>2026-12-31</lastmod><priority>1.0</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/features/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/how-it-works/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/rules/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/exploit-aware/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/terminal/</loc><lastmod>2026-12-31</lastmod><priority>0.6</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/secret-scanning/</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/python/</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/javascript-typescript/</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/sarif-ci/</loc><lastmod>2026-12-31</lastmod><priority>0.6</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/benchmarks/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/blood/</loc><lastmod>2026-12-31</lastmod><priority>0.6</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/roadmap/</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://d0gra.github.io/BloodFang/faq/</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
+</urlset>

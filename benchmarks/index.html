@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare SAST scanners on any git repo: BloodFang evaluation runner</title>
+<meta name="description" content="BloodFang&#x27;s open evaluation runner scans a git repository with every installed SAST scanner and reports precision, recall, F1, overlap and timing. How BloodFang will be measured.">
+<meta name="keywords" content="BloodFang, SAST, static analysis, application security, Benchmarks">
+<meta name="author" content="BloodFang contributors">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://d0gra.github.io/BloodFang/benchmarks/">
+<meta name="theme-color" content="#0a0607">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BloodFang">
+<meta property="og:title" content="Compare SAST scanners on any git repo: BloodFang evaluation runner">
+<meta property="og:description" content="BloodFang&#x27;s open evaluation runner scans a git repository with every installed SAST scanner and reports precision, recall, F1, overlap and timing. How BloodFang will be measured.">
+<meta property="og:url" content="https://d0gra.github.io/BloodFang/benchmarks/">
+<meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Compare SAST scanners on any git repo: BloodFang evaluation runner">
+<meta name="twitter:description" content="BloodFang&#x27;s open evaluation runner scans a git repository with every installed SAST scanner and reports precision, recall, F1, overlap and timing. How BloodFang will be measured.">
+<meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Benchmarks", "item": "https://d0gra.github.io/BloodFang/benchmarks/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Compare SAST scanners on any git repo: BloodFang evaluation runner", "description": "BloodFang's open evaluation runner scans a git repository with every installed SAST scanner and reports precision, recall, F1, overlap and timing. How BloodFang will be measured.", "url": "https://d0gra.github.io/BloodFang/benchmarks/", "inLanguage": "en", "dateModified": "2026-12-31", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="../roadmap/">See the roadmap</a></div>
+<header class="site-header"><div class="wrap nav">
+<a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
+<a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>
+</div></header>
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">BloodFang</a></li><li aria-current="page">Benchmarks</li></ol></nav>
+<span class="kicker">Measured, not claimed</span>
+<h1>Benchmarks and evaluation</h1>
+<p class="lead">An open runner to compare static analysis tools on any repository, and the method BloodFang will be measured by.</p>
+</div></div>
+<section><div class="wrap split">
+<div class="prose">
+<h2>The evaluation runner <span class="badge b-ok">Available</span></h2>
+<p><code>bloodfang_eval.py</code> scans one git repository with every installed SAST scanner, BloodFang included once its
+engine exists, matches their findings and prints comparison tables in a red terminal view. It uses only the Python
+standard library (3.9+).</p>
+<ol>
+<li><b>Get the code:</b> a git URL (shallow clone, optional <code>--ref</code>) or a local path. The commit is recorded.</li>
+<li><b>Run what is installed:</b> each scanner runs only if present, and only on languages in the repo.</li>
+<li><b>Normalize:</b> every result becomes tool, rule, file, line, CWE list and vulnerability class.</li>
+<li><b>Match:</b> findings are the same bug when they share a file, sit within 3 lines (adjustable) and share a
+vulnerability class.</li>
+<li><b>Score and save:</b> Markdown tables, <code>summary.md</code>, <code>findings.csv</code>, <code>results.json</code>
+and each tool's raw output.</li>
+</ol>
+</div>
+<div><div class="code"><div class="code-head"><span>terminal</span><button class="copy" type="button" aria-label="Copy terminal">Copy</button></div><pre><code>git clone -b bloodfang-start https://github.com/d0gra/BloodFang
+cd BloodFang
+
+<span class="c"># compare installed scanners on any public repo</span>
+python3 eval/bloodfang_eval.py https://github.com/OWASP/NodeGoat
+
+<span class="c"># score against known bugs: precision, recall, F1</span>
+python3 eval/bloodfang_eval.py eval/examples/flask-demo \
+  --truth eval/examples/flask-demo/truth.csv
+
+<span class="c"># options</span>
+--tools a,b  --tolerance N  --any-class  --ref REF
+--timeout S  --out DIR      --plain</code></pre></div></div>
+</div></section>
+<section><div class="wrap prose">
+<h2>Metrics</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Needs a truth file</th></tr></thead>
+<tbody>
+<tr><td>Bugs found and missed</td><td>Known bugs a tool reported, and ones it did not</td><td>Yes</td></tr>
+<tr><td>Precision</td><td>Share of a tool's findings that are real bugs</td><td>Yes</td></tr>
+<tr><td>Recall</td><td>Share of known bugs the tool found</td><td>Yes</td></tr>
+<tr><td>F1</td><td>One number that balances precision and recall</td><td>Yes</td></tr>
+<tr><td>Distinct and only-this-tool bugs</td><td>Bugs after merging duplicates, and bugs no other tool reported</td><td>No</td></tr>
+<tr><td>Overlap</td><td>How many bugs each pair of tools both report</td><td>No</td></tr>
+<tr><td>Time</td><td>Wall-clock seconds per tool</td><td>No</td></tr>
+</tbody></table></div>
+<h2>Scanners the runner can drive</h2>
+<p>Adapters exist for BloodFang and for these third-party tools, each used only if you have installed it: Semgrep,
+Opengrep, CodeQL, Bandit, njsscan, gosec, Bearer and Trivy. Any scanner that writes SARIF 2.1.0 can be added in a few lines.
+Product names belong to their owners; listing them here means only that the runner can call them, not any affiliation or
+endorsement.</p>
+<h2>Published results</h2>
+<p>None yet. BloodFang's engine is still being written, so there are no BloodFang detection numbers, and this site makes no
+claims about precision, recall or speed. Results on the benchmark set will be published with the method and raw output
+once there is a build to measure.</p>
+<h2>Planned benchmark set</h2>
+<ul>
+<li><b>Python:</b> OWASP PyGoat and a small Flask app with planted bugs (already in the repository).</li>
+<li><b>JavaScript and TypeScript:</b> OWASP Juice Shop and OWASP NodeGoat.</li>
+<li><b>Java, later:</b> the OWASP Benchmark project.</li>
+<li><b>CVE replay:</b> code from just before real CVE fixes, with the fixed lines as ground truth.</li>
+<li><b>Noise check:</b> popular, well-maintained projects, where most findings are likely false positives.</li>
+</ul>
+</div></section>
+
+<div class="cta"><div class="wrap">
+<h2>Follow BloodFang from the first commit</h2>
+<p>Star the repository to follow the engine as it is built, try the evaluation runner on your own code, and send rule ideas
+and test cases.</p>
+<div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
+<a class="btn btn-ghost" href="../roadmap/">Read the roadmap</a></div>
+</div></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="foot-grid">
+<div><a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
+and TypeScript first.</p></div>
+<div><h2>Product</h2><ul>
+<li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>
+<li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../terminal/">Terminal UI</a></li>
+<li><a href="../sarif-ci/">SARIF and CI</a></li></ul></div>
+<div><h2>Scan</h2><ul>
+<li><a href="../python/">Python</a></li><li><a href="../javascript-typescript/">JavaScript and TypeScript</a></li>
+<li><a href="../secret-scanning/">Secret scanning</a></li><li><a href="../rules/">Rule language</a></li>
+<li><a href="../benchmarks/">Benchmarks</a></li></ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="../roadmap/">Roadmap</a></li>
+<li><a href="../blood/">Why Blood</a></li><li><a href="../faq/">FAQ</a></li>
+<li><a href="https://github.com/d0gra/BloodFang/blob/main/LICENSE">License (GPL-3.0)</a></li></ul></div>
+</div>
+<div class="fine"><span>© 2026 BloodFang contributors. Released under GPL-3.0.</span>
+<span>Third-party names are trademarks of their owners.</span></div>
+</div></footer>
+</body>
+</html>
