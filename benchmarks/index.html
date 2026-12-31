@@ -38,10 +38,10 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="../roadmap/">See the roadmap</a></div>
 <header class="site-header"><div class="wrap nav">
-<a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
 <nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
-<a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>
+<a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang" aria-label="BloodFang on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="lbl">GitHub</span></a>
 </div></header>
 <main id="main">
 <div class="page-hero"><div class="wrap">
@@ -82,16 +82,16 @@ python3 eval/bloodfang_eval.py eval/examples/flask-demo \
 </div></section>
 <section><div class="wrap prose">
 <h2>Metrics</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Needs a truth file</th></tr></thead>
 <tbody>
-<tr><td>Bugs found and missed</td><td>Known bugs a tool reported, and ones it did not</td><td>Yes</td></tr>
-<tr><td>Precision</td><td>Share of a tool's findings that are real bugs</td><td>Yes</td></tr>
-<tr><td>Recall</td><td>Share of known bugs the tool found</td><td>Yes</td></tr>
-<tr><td>F1</td><td>One number that balances precision and recall</td><td>Yes</td></tr>
-<tr><td>Distinct and only-this-tool bugs</td><td>Bugs after merging duplicates, and bugs no other tool reported</td><td>No</td></tr>
-<tr><td>Overlap</td><td>How many bugs each pair of tools both report</td><td>No</td></tr>
-<tr><td>Time</td><td>Wall-clock seconds per tool</td><td>No</td></tr>
+<tr><td data-l="Metric">Bugs found and missed</td><td data-l="Meaning">Known bugs a tool reported, and ones it did not</td><td data-l="Needs a truth file">Yes</td></tr>
+<tr><td data-l="Metric">Precision</td><td data-l="Meaning">Share of a tool's findings that are real bugs</td><td data-l="Needs a truth file">Yes</td></tr>
+<tr><td data-l="Metric">Recall</td><td data-l="Meaning">Share of known bugs the tool found</td><td data-l="Needs a truth file">Yes</td></tr>
+<tr><td data-l="Metric">F1</td><td data-l="Meaning">One number that balances precision and recall</td><td data-l="Needs a truth file">Yes</td></tr>
+<tr><td data-l="Metric">Distinct and only-this-tool bugs</td><td data-l="Meaning">Bugs after merging duplicates, and bugs no other tool reported</td><td data-l="Needs a truth file">No</td></tr>
+<tr><td data-l="Metric">Overlap</td><td data-l="Meaning">How many bugs each pair of tools both report</td><td data-l="Needs a truth file">No</td></tr>
+<tr><td data-l="Metric">Time</td><td data-l="Meaning">Wall-clock seconds per tool</td><td data-l="Needs a truth file">No</td></tr>
 </tbody></table></div>
 <h2>Scanners the runner can drive</h2>
 <p>Adapters exist for BloodFang and for these third-party tools, each used only if you have installed it: Semgrep,
@@ -122,7 +122,7 @@ and test cases.</p>
 </main>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
-<div><a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
 <p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
 and TypeScript first.</p></div>
 <div><h2>Product</h2><ul>

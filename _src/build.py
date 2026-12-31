@@ -35,7 +35,7 @@ GH_ICON = ('<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><pat
            '8 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.'
            '65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
 
-LOGO = ('<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">'
+LOGO = ('<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">'
         '<stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs>'
         '<rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 '
         '4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 '
@@ -85,29 +85,29 @@ def card(icon, title, text, href=None, status=None, more="Learn more"):
 
 # ---------------------------------------------------------------- shared pieces
 
-TUI = """<div class="term" role="img" aria-label="Design preview of the BloodFang terminal interface: a red title bar, tabs for code, secrets, deps and compare, severity bars, a findings list with an OS command injection selected, its taint path from request input to a shell call, and a key bar.">
+TUI = """<div class="term" role="img" aria-label="Design preview of the BloodFang terminal interface: a red title bar, tabs for code, secrets, deps and compare, severity bars, a findings list with an OS command injection selected, its taint path from request input through a string to a shell call, and a key bar.">
 <div class="term-bar"><i></i><i></i><i></i><span>bloodfang scan ./flask-demo</span></div>
 <div class="scan"></div>
-<pre aria-hidden="true"><span class="t-inv"> ☠ bloodfang 0.1                              flask-demo · 83e8837 </span>
- <span class="t-inv"> 1 code 7 </span> <span class="t-d">2 secrets 2   3 deps 12   4 compare</span>
- <span class="t-d">crit</span> <span class="t-r">███████</span><span class="t-d">░░░░░░░░░</span> 2
- <span class="t-d">high</span> <span class="t-r">███████████</span><span class="t-d">░░░░░</span> 3
- <span class="t-d">med </span> <span class="t-r">███████</span><span class="t-d">░░░░░░░░░</span> 2
- <span class="t-d">12 files · 64 rules · 0.8s ·</span> <span class="t-r">●</span> <span class="t-d">2 with known-exploited CWEs</span>
-<span class="t-d">─────────────────────────────────────────────────────────────</span>
-<span class="t-sel">▸ <b>CRIT</b> os-command-injection                     views.py:13 </span>
-  <span class="t-r">CRIT</span> pickle-from-request                      views.py:28
-  <span class="t-r">HIGH</span> sql-string-format                        views.py:21
-<span class="t-d">─────────────────────────────────────────────────────────────</span>
- <span class="t-b">os-command-injection</span>                     <span class="t-d">CWE-78 · conf high</span>
+<pre aria-hidden="true"><span class="t-inv"> ☠ bloodfang 0.1                 flask-demo · 83e8837 </span>
+ <span class="t-inv"> 1 code 7 </span><span class="t-d">  2 secrets 2  3 deps 12  4 compare</span>
+ <span class="t-d">crit </span><span class="t-r">███████</span><span class="t-d">░░░░░░░░░</span> 2
+ <span class="t-d">high </span><span class="t-r">███████████</span><span class="t-d">░░░░░</span> 3
+ <span class="t-d">med  </span><span class="t-r">███████</span><span class="t-d">░░░░░░░░░</span> 2
+ <span class="t-d">12 files · 64 rules · 0.8s · </span><span class="t-r">●</span><span class="t-d"> 2 known-exploited</span>
+<span class="t-d">──────────────────────────────────────────────────────</span>
+<span class="t-sel">▸ CRIT os-command-injection               views.py:13 </span>
+  <span class="t-r">CRIT</span> pickle-from-request                views.py:28 
+  <span class="t-r">HIGH</span> sql-string-format                  views.py:21 
+<span class="t-d">──────────────────────────────────────────────────────</span>
+ <span class="t-b">os-command-injection</span><span class="t-d">              CWE-78 · conf high </span>
  <span class="t-d">taint path</span>
- <span class="t-r">◉</span> source <span class="t-d">views.py:12</span>  host = request.args.get("host")
- <span class="t-r">│</span>
- <span class="t-inv">▶ sink   views.py:13  check_output("ping " + host, shell=True)</span>
- <span class="t-d">fix</span>      pass args as a list, drop shell=True
- <span class="t-d">intel</span>    CWE-78 has known-exploited CVEs
-<span class="t-d">─────────────────────────────────────────────────────────────</span>
- <span class="t-inv"> j k </span> move <span class="t-inv"> ⏎ </span> code <span class="t-inv"> / </span> filter <span class="t-inv"> i </span> ignore <span class="t-inv"> e </span> export <span class="t-inv"> q </span> quit</pre>
+ <span class="t-r">◉</span> source <span class="t-d">views.py:11</span>  host = request.args["host"]
+ <span class="t-r">│</span>        <span class="t-d">views.py:12</span>  cmd = "ping " + host
+ <span class="t-inv">▶ sink   views.py:13  check_output(cmd, shell=True)</span>
+ <span class="t-d">fix   </span>  pass args as a list, drop shell=True
+ <span class="t-d">intel </span>  CWE-78 has known-exploited CVEs
+<span class="t-d">──────────────────────────────────────────────────────</span>
+ <span class="t-inv"> j k </span> move <span class="t-inv"> ⏎ </span> code <span class="t-inv"> / </span> filter <span class="t-inv"> i </span> ignore <span class="t-inv"> q </span> quit</pre>
 </div>
 <p class="caption">Design preview of the terminal interface, from <a href="__P__terminal/">the TUI design</a>. Not a screenshot of a released build.</p>"""
 
@@ -553,7 +553,7 @@ almost always documentation.</p>
 </div></section>
 <section><div class="wrap prose">
 <h2>Fields</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Field</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>id</code></td><td>yes</td><td><code>&lt;language&gt;.&lt;category&gt;.&lt;name&gt;</code>, unique</td></tr>
@@ -663,7 +663,7 @@ machine output.</p>
 </div></section>
 <section><div class="wrap prose">
 <h2>Keys</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
 <tbody>
 <tr><td><kbd>j</kbd> / <kbd>k</kbd>, arrows</td><td>Move in the list</td></tr>
@@ -736,7 +736,7 @@ PY = f"""
 <h2>Python security scanning with taint analysis {badge("plan")}</h2>
 <p>Python is one of BloodFang's two first languages. Rules follow input from web frameworks such as Flask and Django into
 the places where Python code most often goes wrong.</p>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
 <tbody>
 <tr><td>OS command injection</td><td>78</td><td><code>subprocess</code> with <code>shell=True</code>, <code>os.system</code>, <code>os.popen</code></td></tr>
@@ -769,7 +769,7 @@ JS = f"""
 <section><div class="wrap prose">
 <h2>JavaScript and TypeScript security scanning {badge("plan")}</h2>
 <p>JavaScript and TypeScript are BloodFang's other first-version languages, covering Node.js servers and browser code.</p>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
 <tbody>
 <tr><td>OS command injection</td><td>78</td><td><code>child_process.exec</code> with request data</td></tr>
@@ -869,7 +869,7 @@ python3 eval/bloodfang_eval.py eval/examples/flask-demo \\
 </div></section>
 <section><div class="wrap prose">
 <h2>Metrics</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Needs a truth file</th></tr></thead>
 <tbody>
 <tr><td>Bugs found and missed</td><td>Known bugs a tool reported, and ones it did not</td><td>Yes</td></tr>
@@ -909,7 +909,7 @@ page("benchmarks/", "Compare SAST scanners on any git repo: BloodFang evaluation
 BLOOD = f"""
 <section><div class="wrap prose">
 <h2>What Blood brings to a scanner</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Scanner need</th><th scope="col">What Blood offers</th></tr></thead>
 <tbody>
 <tr><td>Parsing source code</td><td>A tree-sitter runtime package and a grammar package</td></tr>
@@ -1044,14 +1044,15 @@ def header(p, P):
 <a class="brand" href="{P or './'}" aria-label="BloodFang home">{LOGO}<span>Blood<b>Fang</b></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
 <nav aria-label="Main"><ul class="nav-links" id="nav-links">{''.join(items)}</ul></nav>
-<a class="btn btn-red btn-sm nav-cta" href="{REPO}">{GH_ICON} GitHub</a>
+<a class="btn btn-red btn-sm nav-cta" href="{REPO}" aria-label="BloodFang on GitHub">{GH_ICON}<span class="lbl">GitHub</span></a>
 </div></header>"""
 
 
 def footer(P):
+    logo = LOGO.replace('id="lg"', 'id="lg2"').replace("url(#lg)", "url(#lg2)")
     return f"""<footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
-<div><a class="brand" href="{P or './'}">{LOGO}<span>Blood<b>Fang</b></span></a>
+<div><a class="brand" href="{P or './'}">{logo}<span>Blood<b>Fang</b></span></a>
 <p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
 and TypeScript first.</p></div>
 <div><h2>Product</h2><ul>
@@ -1140,6 +1141,21 @@ and test cases.</p>
 """
 
 
+def label_cells(text):
+    """Give every table cell a data-l attribute with its column heading, for the stacked phone layout."""
+    import re
+
+    def one(m):
+        t = m.group(0)
+        heads = [re.sub("<[^>]+>", "", h) for h in re.findall(r"<th[^>]*>(.*?)</th>", t, re.S)]
+
+        def row(r):
+            i = iter(heads)
+            return re.sub(r"<td>", lambda _: f'<td data-l="{esc(next(i, ""))}">', r.group(0))
+        return re.sub(r"<tr>.*?</tr>", row, t, flags=re.S)
+    return re.sub(r"<table.*?</table>", one, text, flags=re.S)
+
+
 def write(rel, text):
     out = ROOT / rel
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -1148,7 +1164,7 @@ def write(rel, text):
 
 def main():
     for p in PAGES:
-        write(p["path"] + "index.html", render(p))
+        write(p["path"] + "index.html", label_cells(render(p)))
     # 404 uses absolute paths because it is served at any depth
     nf = dict(path="404/", title="Page not found | BloodFang", description="This page does not exist on the BloodFang site.",
               h1="Page not found", crumb="Not found", kicker="404",
