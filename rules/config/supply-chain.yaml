@@ -1,0 +1,92 @@
+# Package manager settings that slow down malicious releases: release-age gates and trust checks.
+rules:
+  - id: pkg.no-release-age-gate
+    title: New package versions are installed as soon as they are published
+    severity: low
+    confidence: low
+    cwe: [829, 1357]
+    paths:
+      include: ['(^|/)pnpm-workspace\.ya?ml$', '(^|/)\.npmrc$', '(^|/)\.yarnrc\.yml$', '(^|/)bunfig\.toml$', '(^|/)renovate\.json5?$', '(^|/)\.github/renovate\.json5?$', '(^|/)Gemfile$', '(^|/)\.github/dependabot\.ya?ml$', '(^|/)poetry\.toml$', '(^|/)uv\.toml$', '(?i)minimum-release-age[^/]*$', '(?i)missing-minimal-age[^/]*$', '(?i)missing-cooldown[^/]*$', '(?i)missing-dependency-cooldown[^/]*$', '(?i)solver-min-release-age[^/]*$']
+    regex:
+      regexes:
+        - '(?m)^(packages|catalog)\s*:'
+        - '(?m)^(nodeLinker|yarnPath|npmScopes|npmRegistryServer|enableGlobalCache)\s*:'
+        - '(?m)^\[install\]'
+        - '(?m)^\[solver\]'
+        - '(?m)^\[tool\.uv\]'
+        - '(?m)^source\s+["'']https?://'
+        - '(?m)^\s*-\s*package-ecosystem\s*:'
+        - '(?m)^\s*"(extends|packageRules)"\s*:'
+        - '(?m)^(registry|save-exact|engine-strict|auto-install-peers|strict-peer-dependencies|ignore-scripts)\s*='
+      unless_file:
+        - '\bminimumReleaseAge\b'
+        - '\bmin-release-age\b'
+        - '\bnpmMinimalAgeGate\b'
+        - '\bexclude-newer\b'
+        - '\bcooldown\b'
+    message: A hijacked package is usually caught within days; without an age gate it is installed the moment it appears.
+    fix: Set a minimum release age of a few days (minimumReleaseAge, min-release-age, npmMinimalAgeGate, exclude-newer or cooldown, depending on the tool).
+    tests:
+      bad: tests/bad/pnpm-workspace.yaml
+      good: tests/good/pnpm-workspace.yaml
+
+  - id: pkg.pnpm-no-trust-policy
+    title: pnpm does not check that new versions keep their publishing trust level
+    severity: low
+    confidence: low
+    cwe: [829]
+    paths:
+      include: ['(^|/)pnpm-workspace\.ya?ml$', '(?i)pnpm-trust-policy[^/]*$']
+    regex:
+      regexes:
+        - '(?m)^(packages|catalog)\s*:'
+      unless_file:
+        - '(?m)^trustPolicy\s*:'
+    message: Without a trust policy, a version published without the provenance its predecessors had is still installed.
+    fix: 'Add trustPolicy: no-downgrade to pnpm-workspace.yaml.'
+    tests:
+      bad: tests/bad/pnpm-workspace.yaml
+      good: tests/good/pnpm-workspace.yaml
+
+  - id: pkg.pnpm-exotic-subdeps
+    title: Dependencies of dependencies can come from git or tarball URLs
+    severity: low
+    confidence: low
+    cwe: [829]
+    paths:
+      include: ['(^|/)pnpm-workspace\.ya?ml$', '(?i)pnpm-block-exotic[^/]*$']
+    regex:
+      regexes:
+        - '(?m)^(packages|catalog)\s*:'
+      unless_file:
+        - '(?m)^blockExoticSubdeps\s*:\s*true'
+    message: A package deep in the tree can pull code from any URL, outside the registry's checks.
+    fix: 'Add blockExoticSubdeps: true to pnpm-workspace.yaml.'
+    tests:
+      bad: tests/bad/pnpm-workspace.yaml
+      good: tests/good/pnpm-workspace.yaml
+
+  - id: pkg.release-age-too-short
+    title: The release-age gate is shorter than a week
+    severity: low
+    confidence: low
+    cwe: [829, 1357]
+    paths:
+      include: ['(^|/)pnpm-workspace\.ya?ml$', '(^|/)\.npmrc$', '(^|/)\.yarnrc\.yml$', '(^|/)bunfig\.toml$', '(^|/)renovate\.json5?$', '(^|/)\.github/renovate\.json5?$', '(^|/)Gemfile$', '(^|/)\.github/dependabot\.ya?ml$', '(^|/)poetry\.toml$', '(^|/)uv\.toml$', '(?i)minimum-release-age[^/]*$', '(?i)missing-minimal-age[^/]*$', '(?i)missing-cooldown[^/]*$', '(?i)missing-dependency-cooldown[^/]*$', '(?i)solver-min-release-age[^/]*$']
+    regex:
+      regexes:
+        - '(?m)^minimumReleaseAge\s*:\s*([0-9]{1,4}|100[0-7][0-9])\s*$'
+        - '(?m)^minimumReleaseAge\s*=\s*([0-9]{1,5}|[1-5][0-9]{5}|60[0-3][0-9]{3}|604[0-7][0-9]{2})\s*$'
+        - '(?m)^min-release-age\s*=\s*[0-6]\s*$'
+        - '(?m)^npmMinimalAgeGate\s*:\s*"?([0-6]d|[0-9]{1,4}|100[0-7][0-9])"?\s*$'
+        - '"minimumReleaseAge"\s*:\s*"[0-6] days?"'
+        - '"minimumReleaseAge"\s*:\s*"[0-9]+ (hours?|minutes?)"'
+        - '"minimumReleaseAge"\s*:\s*"[^"0-9]'
+        - 'exclude-newer\s*=\s*"[0-6]\s*d'
+        - '\bcooldown:\s*[0-6]\b'
+        - '(?m)^\s*default-days\s*:\s*[0-6]\b'
+    message: Most hijacked releases are found and pulled within a few days, so a shorter gate gives little protection.
+    fix: Raise the gate to at least seven days (10080 minutes in pnpm, 604800 seconds in bun).
+    tests:
+      bad: tests/bad/.npmrc
+      good: tests/good/.npmrc

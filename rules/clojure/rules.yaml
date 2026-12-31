@@ -1,0 +1,73 @@
+# Clojure: shell commands, unsafe reads, XML parsing and weak hashes.
+rules:
+  - id: clojure.shell-command
+    title: A shell is started with a command that is not fixed
+    severity: high
+    confidence: medium
+    languages: [clojure]
+    cwe: [78]
+    regex:
+      regexes:
+        - '\((clojure\.java\.shell/)?sh\s+"(ba|z|da)?sh"\s+"-c"\s+[^"\s)]'
+        - '\((clojure\.java\.shell/)?sh\s+"(/usr)?(/bin/)?(ba|z|da)?sh"\s+"-c"\s+\(str\b'
+        - '\((clojure\.java\.shell/)?sh\s+"(/usr)?/bin/(ba|z|da)?sh"\s+"-c"\s+[^"\s)]'
+        - '\((clojure\.java\.shell/)?sh\s+[a-z][\w-]*\s+"-c"[^()\n]*\s[a-z][\w-]*[\s)]'
+    message: Running sh -c with a built string lets input add its own commands.
+    fix: Call sh with the program and each argument as separate strings, with no shell.
+    tests:
+      bad: tests/bad.clj
+      good: tests/good.clj
+
+  - id: clojure.read-string
+    title: read-string can run code from its input
+    severity: high
+    confidence: medium
+    languages: [clojure]
+    cwe: [502]
+    regex:
+      regexes:
+        - '\((clojure\.core/)?read-string\s'
+        - '\((clojure\.core/)?load-string\s'
+    message: With *read-eval* on, read-string evaluates #=() forms, so untrusted text can run code.
+    fix: Use clojure.edn/read-string for data.
+    tests:
+      bad: tests/bad.clj
+      good: tests/good.clj
+
+  - id: clojure.xml-external-entities
+    title: XML is parsed with external entities allowed
+    severity: high
+    confidence: medium
+    languages: [clojure]
+    cwe: [611]
+    regex:
+      regexes:
+        - '\((clojure\.xml|xml)/parse\s'
+        - '\(\.newDocumentBuilder\s'
+        - 'disallow-doctype-decl"\s+false'
+        - 'external-(general|parameter)-entities"\s+true'
+      unless_file:
+        - 'disallow-doctype-decl"\s+true'
+        - 'FEATURE_SECURE_PROCESSING'
+    message: The default parser loads external entities, so a crafted document can read local files.
+    fix: Turn on disallow-doctype-decl in the parser factory, or use a parser that does not resolve entities.
+    tests:
+      bad: tests/bad.clj
+      good: tests/good.clj
+
+  - id: clojure.weak-hash
+    title: MD5 or SHA-1 is used
+    severity: medium
+    confidence: medium
+    languages: [clojure]
+    cwe: [328]
+    regex:
+      regexes:
+        - '(?i)MessageDigest/getInstance\s+"(md5|md2|sha-?1)"'
+        - 'MessageDigestAlgorithms/(MD5|MD2|SHA_1|SHA-1)\b'
+        - '\b(digest/)?(md5|sha1)-hex\b'
+    message: MD5 and SHA-1 have known collisions.
+    fix: Use SHA-256 or better.
+    tests:
+      bad: tests/bad.clj
+      good: tests/good.clj

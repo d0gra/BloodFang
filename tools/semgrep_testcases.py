@@ -37,7 +37,7 @@ def rule_cwes():
         if "/tests" in dp:
             continue
         for f in fs:
-            if f.endswith(".yaml"):
+            if f.endswith((".yaml", ".yml")):
                 doc = yaml.safe_load(open(os.path.join(dp, f)))
                 if isinstance(doc, dict):
                     for r in doc.get("rules", [doc]):
@@ -71,9 +71,9 @@ def main():
     tmp = tempfile.mkdtemp(prefix="bf-sgtests-")
     cases = []  # (copied path, semgrep file, rule, kind, line, bloodfang rule)
     for folder in folders:
-        for ypath in glob.glob(os.path.join(sg, folder, "**", "*.yaml"), recursive=True):
+        for ypath in sorted(glob.glob(os.path.join(sg, folder, "**", "*.yaml"), recursive=True) + glob.glob(os.path.join(sg, folder, "**", "*.yml"), recursive=True)):
             rel = os.path.relpath(ypath, sg)
-            stem = ypath[: -len(".yaml")]
+            stem = ypath[: -len(".yaml")] if ypath.endswith(".yaml") else ypath[: -len(".yml")]
             tests = [t for t in glob.glob(stem + ".*") if not t.endswith((".yaml", ".yml"))]
             if not tests:
                 continue

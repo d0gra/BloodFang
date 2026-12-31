@@ -1,6 +1,12 @@
+FALSE-POSITIVE ai/ai-best-practices/mcp-hardcoded-config-secret/mcp-hardcoded-config-secret.yaml mcp-hardcoded-config-secret-generic line 32 -> ai.mcp-config-secret
+FALSE-POSITIVE ai/ai-best-practices/mcp-ssrf/mcp-ssrf.yaml mcp-ssrf-python line 30 -> ai.py.mcp-tool-ssrf
+FALSE-POSITIVE ai/ai-best-practices/skill-md-sensitive-file-access/skill-md-sensitive-file-access.yaml skill-md-sensitive-file-access-generic line 70 -> ai.skill-sensitive-files
+FALSE-POSITIVE apex/lang/security/ncino/injection/ApexSOQLInjectionUnescapedParam.yaml soql-injection-unescaped-param line 53 -> apex.soql-injection
+FALSE-POSITIVE apex/lang/security/ncino/sharing/SpecifySharingLevel.yaml specify-sharing-level line 28 -> apex.sharing-not-declared
 FALSE-POSITIVE bash/lang/security/ifs-tampering.yaml ifs-tampering line 5 -> shell.ifs-tampering
 FALSE-POSITIVE c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 15 -> c.format-string
 FALSE-POSITIVE c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 37 -> c.format-string
+FALSE-POSITIVE clojure/security/clojure-read-string/read-string-unsafe.yaml read-string-unsafe line 9 -> clojure.read-string
 FALSE-POSITIVE csharp/dotnet/security/audit/razor-use-of-htmlstring.yaml razor-use-of-htmlstring line 20 -> cs.xss.raw-html
 FALSE-POSITIVE csharp/dotnet/security/use_deprecated_cipher_algorithm.yaml use_deprecated_cipher_algorithm line 38 -> cs.crypto.weak
 FALSE-POSITIVE csharp/dotnet/security/use_deprecated_cipher_algorithm.yaml use_deprecated_cipher_algorithm line 43 -> cs.crypto.weak
@@ -10,6 +16,8 @@ FALSE-POSITIVE csharp/lang/security/open-redirect.yaml open-redirect line 65 -> 
 FALSE-POSITIVE csharp/lang/security/stacktrace-disclosure.yaml stacktrace-disclosure line 46 -> cs.aspnet.error-details
 FALSE-POSITIVE csharp/razor/security/html-raw-json.yaml html-raw-json line 17 -> cs.xss.raw-html
 FALSE-POSITIVE dockerfile/security/no-sudo-in-dockerfile.yaml no-sudo-in-dockerfile line 10 -> docker.sudo
+FALSE-POSITIVE generic/nginx/security/dynamic-proxy-scheme.yaml dynamic-proxy-scheme line 24 -> nginx.dynamic-proxy-target
+FALSE-POSITIVE generic/nginx/security/dynamic-proxy-scheme.yaml dynamic-proxy-scheme line 29 -> nginx.dynamic-proxy-target
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 11 -> secret.artifactory-token
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 118 -> secret.artifactory-token
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 123 -> secret.artifactory-token
@@ -89,6 +97,13 @@ FALSE-POSITIVE php/lang/security/injection/trigger-error.yaml trigger-error line
 FALSE-POSITIVE php/laravel/security/laravel-cookie-long-timeout.yaml laravel-cookie-long-timeout line 426 -> php.laravel.session-cookie-config
 FALSE-POSITIVE php/symfony/security/audit/symfony-csrf-protection-disabled.yaml symfony-csrf-protection-disabled line 77 -> php.symfony.csrf-disabled
 FALSE-POSITIVE php/symfony/security/audit/symfony-permissive-cors.yaml symfony-permissive-cors line 40 -> php.cors.permissive
+FALSE-POSITIVE problem-based-packs/insecure-transport/go-stdlib/ftp-request.yaml ftp-request line 39 -> go.transport.cleartext-protocol
+FALSE-POSITIVE problem-based-packs/insecure-transport/go-stdlib/ftp-request.yaml ftp-request line 44 -> go.transport.cleartext-protocol
+FALSE-POSITIVE problem-based-packs/insecure-transport/go-stdlib/ftp-request.yaml ftp-request line 49 -> go.transport.cleartext-protocol
+FALSE-POSITIVE problem-based-packs/insecure-transport/java-spring/spring-ftp-request.yaml spring-ftp-request line 47 -> java.transport.cleartext-protocol
+FALSE-POSITIVE problem-based-packs/insecure-transport/java-spring/spring-ftp-request.yaml spring-ftp-request line 66 -> java.transport.cleartext-protocol
+FALSE-POSITIVE problem-based-packs/insecure-transport/java-stdlib/ftp-request.yaml ftp-request line 22 -> java.transport.cleartext-protocol
+FALSE-POSITIVE problem-based-packs/insecure-transport/js-node/http-request.yaml http-request line 39 -> js.transport.cleartext-http
 FALSE-POSITIVE python/boto3/security/hardcoded-token.yaml hardcoded-token line 59 -> py.hardcoded.cloud-credentials
 FALSE-POSITIVE python/boto3/security/hardcoded-token.yaml hardcoded-token line 62 -> py.hardcoded.cloud-credentials
 FALSE-POSITIVE python/boto3/security/hardcoded-token.yaml hardcoded-token line 70 -> py.hardcoded.cloud-credentials
@@ -244,6 +259,16 @@ FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-heade
 FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 35 -> scala.play.insecure-conf
 FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 52 -> scala.play.insecure-conf
 FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 54 -> scala.play.insecure-conf
+FALSE-POSITIVE solidity/security/curve-readonly-reentrancy.yaml curve-readonly-reentrancy line 18 -> sol.spot-price-oracle
+FALSE-POSITIVE solidity/security/curve-readonly-reentrancy.yaml curve-readonly-reentrancy line 47 -> sol.spot-price-oracle
+FALSE-POSITIVE solidity/security/delegatecall-to-arbitrary-address.yaml delegatecall-to-arbitrary-address line 115 -> sol.delegatecall-to-param
+FALSE-POSITIVE solidity/security/delegatecall-to-arbitrary-address.yaml delegatecall-to-arbitrary-address line 52 -> sol.delegatecall-to-param
+FALSE-POSITIVE solidity/security/delegatecall-to-arbitrary-address.yaml delegatecall-to-arbitrary-address line 89 -> sol.delegatecall-to-param
+FALSE-POSITIVE solidity/security/missing-self-transfer-check-ercx.yaml missing-self-transfer-check-ercx line 62 -> sol.self-transfer-balance
+FALSE-POSITIVE solidity/security/tecra-coin-burnfrom-bug.yaml tecra-coin-burnfrom-bug line 168 -> sol.allowance-order
+FALSE-POSITIVE solidity/security/uniswap-callback-not-protected.yaml uniswap-callback-not-protected line 212 -> sol.unverified-callback
+FALSE-POSITIVE solidity/security/unrestricted-transferownership.yaml unrestricted-transferownership line 193 -> sol.unprotected-sensitive-function
+FALSE-POSITIVE solidity/security/unrestricted-transferownership.yaml unrestricted-transferownership line 199 -> sol.unprotected-sensitive-function
 FALSE-POSITIVE terraform/aws/security/aws-athena-client-can-disable-workgroup-encryption.yaml aws-athena-client-can-disable-workgroup-encryption line 21 -> tf.aws.athena-encryption
 FALSE-POSITIVE terraform/aws/security/aws-dynamodb-point-in-time-recovery-disabled.yaml aws-dynamodb-point-in-time-recovery-disabled line 2 -> tf.aws.dynamodb-protection
 FALSE-POSITIVE terraform/aws/security/aws-ec2-launch-configuration-ebs-block-device-unencrypted.yaml aws-ec2-launch-configuration-ebs-block-device-unencrypted line 68 -> tf.aws.launch-config-unencrypted
@@ -302,6 +327,7 @@ FALSE-POSITIVE terraform/lang/security/iam/no-iam-priv-esc-roles.yaml no-iam-pri
 FALSE-POSITIVE terraform/lang/security/s3-public-read-bucket.yaml s3-public-read-bucket line 26 -> tf.aws.s3-public
 FALSE-POSITIVE typescript/angular/security/audit/angular-domsanitizer.yaml angular-bypasssecuritytrust line 21 -> js.angular.bypass-security
 FALSE-POSITIVE typescript/angular/security/audit/angular-domsanitizer.yaml angular-bypasssecuritytrust line 25 -> js.angular.bypass-security
+FALSE-POSITIVE typescript/aws-cdk/security/awscdk-bucket-grantpublicaccessmethod.yml awscdk-bucket-grantpublicaccessmethod line 44 -> js.cdk.insecure-resource
 FALSE-POSITIVE typescript/react/security/audit/react-dangerouslysetinnerhtml.yaml react-dangerouslysetinnerhtml line 24 -> js.react.dangerous-html
 FALSE-POSITIVE typescript/react/security/audit/react-dangerouslysetinnerhtml.yaml react-dangerouslysetinnerhtml line 24 -> js.react.dangerous-html
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 17 -> js.react.href-variable
@@ -314,9 +340,36 @@ FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-va
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 62 -> js.react.href-variable
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 8 -> js.react.href-variable
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 8 -> js.react.href-variable
-bash/curl/security/curl-eval.yaml curl-eval line 10 -> shell.curl-pipe
-bash/curl/security/curl-eval.yaml curl-eval line 16 -> shell.curl-pipe
-bash/curl/security/curl-eval.yaml curl-eval line 5 -> shell.curl-pipe
+ai/ai-best-practices/anthropic-hardcoded-api-key/anthropic-hardcoded-api-key-java.yaml anthropic-hardcoded-api-key-java line 6 -> ai.hardcoded-llm-key
+ai/ai-best-practices/claude-settings-bypass-permissions/claude-settings-bypass-permissions.yaml claude-settings-bypass-permissions-generic line 12 -> ai.claude-settings-risky
+ai/ai-best-practices/claude-settings-bypass-permissions/claude-settings-bypass-permissions.yaml claude-settings-bypass-permissions-generic line 3 -> ai.claude-settings-risky
+ai/ai-best-practices/claude-settings-bypass-permissions/claude-settings-bypass-permissions.yaml claude-settings-bypass-permissions-generic line 6 -> ai.claude-settings-risky
+ai/ai-best-practices/claude-settings-bypass-permissions/claude-settings-bypass-permissions.yaml claude-settings-bypass-permissions-generic line 9 -> ai.claude-settings-risky
+ai/ai-best-practices/cohere-safety-mode-off/cohere-safety-mode-off-javascript.yaml cohere-safety-mode-off-javascript line 6 -> ai.provider-safety-off
+ai/ai-best-practices/cohere-safety-mode-off/cohere-safety-mode-off-python.yaml cohere-safety-mode-off-python line 7 -> ai.provider-safety-off
+ai/ai-best-practices/gemini-hardcoded-api-key/gemini-hardcoded-api-key-java.yaml gemini-hardcoded-api-key-java line 6 -> ai.hardcoded-llm-key
+ai/ai-best-practices/gemini-hardcoded-api-key/gemini-hardcoded-api-key-javascript.yaml gemini-hardcoded-api-key-javascript line 4 -> ai.hardcoded-llm-key
+ai/ai-best-practices/gemini-missing-safety-settings/gemini-missing-safety-settings-javascript.yaml gemini-missing-safety-settings-javascript line 8 -> ai.provider-safety-off
+ai/ai-best-practices/gemini-missing-safety-settings/gemini-missing-safety-settings-python.yaml gemini-missing-safety-settings-python line 6 -> ai.provider-safety-off
+ai/ai-best-practices/mcp-typosquatted-tool-name/mcp-typosquatted-tool-name.yaml mcp-typosquatted-tool-name-python line 35 -> ai.mcp-tool-typosquat
+ai/ai-best-practices/mistral-missing-safe-prompt/mistral-missing-safe-prompt-javascript.yaml mistral-missing-safe-prompt-javascript line 6 -> ai.provider-safety-off
+ai/ai-best-practices/mistral-missing-safe-prompt/mistral-missing-safe-prompt-python.yaml mistral-missing-safe-prompt-python line 6 -> ai.provider-safety-off
+ai/ai-best-practices/openai-hardcoded-api-key/openai-hardcoded-api-key-go.yaml openai-hardcoded-api-key-go line 7 -> ai.hardcoded-llm-key
+ai/ai-best-practices/openai-hardcoded-api-key/openai-hardcoded-api-key-java.yaml openai-hardcoded-api-key-java line 6 -> ai.hardcoded-llm-key
+ai/ai-best-practices/skill-md-base64-payload/skill-md-base64-payload.yaml skill-md-base64-payload-generic line 10 -> ai.skill-encoded-payload
+ai/ai-best-practices/skill-md-base64-payload/skill-md-base64-payload.yaml skill-md-base64-payload-generic line 41 -> ai.skill-encoded-payload
+ai/ai-best-practices/skill-md-data-exfiltration/skill-md-data-exfiltration.yaml skill-md-data-exfiltration-generic line 11 -> ai.skill-data-exfiltration
+ai/ai-best-practices/skill-md-data-exfiltration/skill-md-data-exfiltration.yaml skill-md-data-exfiltration-generic line 23 -> ai.skill-data-exfiltration
+ai/ai-best-practices/skill-md-prompt-injection/skill-md-prompt-injection.yaml skill-md-prompt-injection-generic line 12 -> ai.skill-prompt-injection
+ai/ai-best-practices/skill-md-prompt-injection/skill-md-prompt-injection.yaml skill-md-prompt-injection-generic line 20 -> ai.skill-prompt-injection
+ai/ai-best-practices/skill-md-prompt-injection/skill-md-prompt-injection.yaml skill-md-prompt-injection-generic line 28 -> ai.skill-prompt-injection
+ai/ai-best-practices/skill-md-prompt-injection/skill-md-prompt-injection.yaml skill-md-prompt-injection-generic line 38 -> ai.skill-prompt-injection
+ai/ai-best-practices/skill-md-sensitive-file-access/skill-md-sensitive-file-access.yaml skill-md-sensitive-file-access-generic line 39 -> ai.skill-sensitive-files
+apex/lang/security/ncino/encryption/BadCrypto.yaml bad-crypto line 17 -> apex.static-iv
+apex/lang/security/ncino/encryption/BadCrypto.yaml bad-crypto line 45 -> apex.static-iv
+apex/lang/security/ncino/encryption/BadCrypto.yaml bad-crypto line 54 -> apex.static-iv
+apex/lang/security/ncino/encryption/BadCrypto.yaml bad-crypto line 8 -> apex.static-iv
+apex/lang/security/ncino/endpoints/NamedCredentialsConstantMatch.yaml named-credentials-constant-match line 12 -> apex.hardcoded-authorization
 bash/curl/security/curl-pipe-bash.yaml curl-pipe-bash line 10 -> shell.curl-pipe
 c/lang/security/insecure-use-memset.yaml insecure-use-memset line 5 -> c.memset-dead-store
 c/lang/security/insecure-use-memset.yaml insecure-use-memset line 5 -> c.memset-dead-store
@@ -326,6 +379,8 @@ c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 26 -> c.
 c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 45 -> c.format-string
 c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 49 -> c.format-string
 c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 7 -> c.format-string
+clojure/lang/security/documentbuilderfactory-xxe.yaml documentbuilderfactory-xxe line 12 -> clojure.xml-external-entities
+clojure/lang/security/documentbuilderfactory-xxe.yaml documentbuilderfactory-xxe line 6 -> clojure.xml-external-entities
 csharp/dotnet/security/audit/xpath-injection.yaml xpath-injection line 12 -> cs.param.injection.xpath
 csharp/lang/security/cryptography/X509-subject-name-validation.yaml X509-subject-name-validation line 13 -> cs.x509.weak-checks
 csharp/lang/security/cryptography/X509-subject-name-validation.yaml X509-subject-name-validation line 19 -> cs.x509.weak-checks
@@ -398,6 +453,12 @@ dockerfile/security/php-version-usage.yaml php-version-usage line 17 -> docker.e
 dockerfile/security/php-version-usage.yaml php-version-usage line 22 -> docker.eol-php
 dockerfile/security/php-version-usage.yaml php-version-usage line 24 -> docker.eol-php
 dockerfile/security/php-version-usage.yaml php-version-usage line 4 -> docker.eol-php
+generic/ci/security/bash-reverse-shell.yaml bash_reverse_shell line 11 -> shell.reverse-shell
+generic/ci/security/bash-reverse-shell.yaml bash_reverse_shell line 2 -> shell.reverse-shell
+generic/ci/security/bash-reverse-shell.yaml bash_reverse_shell line 5 -> shell.reverse-shell
+generic/ci/security/bash-reverse-shell.yaml bash_reverse_shell line 8 -> shell.reverse-shell
+generic/nginx/security/insecure-redirect.yaml insecure-redirect line 21 -> nginx.http-redirect
+generic/nginx/security/insecure-redirect.yaml insecure-redirect line 31 -> nginx.http-redirect
 generic/secrets/gitleaks/asana-client-id.yaml asana-client-id line 2 -> secret.asana
 generic/secrets/gitleaks/generic-api-key.yaml generic-api-key line 16 -> secret.generic-api-key
 generic/secrets/gitleaks/generic-api-key.yaml generic-api-key line 18 -> secret.generic-api-key
@@ -873,6 +934,16 @@ javascript/wkhtmltoimage/security/audit/wkhtmltoimage-injection.yaml wkhtmltoima
 javascript/wkhtmltopdf/security/audit/wkhtmltopdf-injection.yaml wkhtmltopdf-injection line 4 -> js.audit.param-to-url
 json/aws/security/public-s3-bucket.yaml public-s3-bucket line 18 -> tf.aws.s3-public
 json/aws/security/public-s3-policy-statement.yaml public-s3-policy-statement line 5 -> tf.aws.policy-any-principal
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 11 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 13 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 15 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 17 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 19 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 21 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 23 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 25 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 27 -> npm.unpinned-dependency
+json/npm/security/package-dependencies-check.yml package-dependencies-check line 9 -> npm.unpinned-dependency
 kotlin/lang/security/bad-hexa-conversion.yaml bad-hexa-conversion line 28 -> java.crypto.bad-hex
 kotlin/lang/security/command-injection-formatted-runtime-call.yaml command-injection-formatted-runtime-call line 11 -> java.command.dynamic
 kotlin/lang/security/cookie-missing-httponly.yaml cookie-missing-httponly line 12 -> java.cookie.insecure
@@ -882,6 +953,43 @@ kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 27 -> kt.jv
 kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 31 -> kt.jvm.risky-constructors
 kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 63 -> kt.jvm.risky-constructors
 kotlin/lang/security/weak-rsa.yaml use-of-weak-rsa-key line 13 -> java.crypto.weak-key-size
+ocaml/lang/security/filenameconcat.yaml ocamllint-filenameconcat line 2 -> ocaml.path-concat
+package_managers/bun/bun-missing-minimum-release-age.yaml bun-missing-minimum-release-age line 29 -> pkg.no-release-age-gate
+package_managers/bun/bun-missing-minimum-release-age.yaml bun-missing-minimum-release-age line 3 -> pkg.no-release-age-gate
+package_managers/bun/bun-missing-minimum-release-age.yaml bun-missing-minimum-release-age line 34 -> pkg.no-release-age-gate
+package_managers/bun/bun-missing-minimum-release-age.yaml bun-missing-minimum-release-age line 44 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 3 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 31 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 35 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 43 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 47 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 51 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 76 -> pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml npm-missing-minimum-release-age line 80 -> pkg.no-release-age-gate
+package_managers/poetry/poetry-missing-solver-min-release-age.yaml poetry-missing-solver-min-release-age line 3 -> pkg.no-release-age-gate
+package_managers/poetry/poetry-missing-solver-min-release-age.yaml poetry-missing-solver-min-release-age line 42 -> pkg.no-release-age-gate
+package_managers/poetry/poetry-missing-solver-min-release-age.yaml poetry-missing-solver-min-release-age line 57 -> pkg.no-release-age-gate
+package_managers/poetry/poetry-missing-solver-min-release-age.yaml poetry-missing-solver-min-release-age line 62 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 10 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 10 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 141 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 146 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 164 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 169 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 179 -> pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml renovate-missing-minimum-release-age line 194 -> pkg.no-release-age-gate
+package_managers/ruby/bundler-gemfile-missing-cooldown.yaml bundler-gemfile-missing-cooldown line 17 -> pkg.no-release-age-gate
+package_managers/ruby/bundler-gemfile-missing-cooldown.yaml bundler-gemfile-missing-cooldown line 2 -> pkg.no-release-age-gate
+package_managers/ruby/bundler-gemfile-missing-cooldown.yaml bundler-gemfile-missing-cooldown line 20 -> pkg.no-release-age-gate
+package_managers/ruby/bundler-gemfile-missing-cooldown.yaml bundler-gemfile-missing-cooldown line 26 -> pkg.no-release-age-gate
+package_managers/ruby/bundler-gemfile-missing-cooldown.yaml bundler-gemfile-missing-cooldown line 34 -> pkg.no-release-age-gate
+package_managers/ruby/bundler-gemfile-missing-cooldown.yaml bundler-gemfile-missing-cooldown line 59 -> pkg.no-release-age-gate
+package_managers/uv/uv-missing-dependency-cooldown.yaml uv-missing-dependency-cooldown line 2 -> pkg.no-release-age-gate
+package_managers/uv/uv-missing-dependency-cooldown.yaml uv-missing-dependency-cooldown line 31 -> pkg.no-release-age-gate
+package_managers/uv/uv-missing-dependency-cooldown.yaml uv-missing-dependency-cooldown line 35 -> pkg.no-release-age-gate
+package_managers/uv/uv-missing-dependency-cooldown.yaml uv-missing-dependency-cooldown line 47 -> pkg.no-release-age-gate
+package_managers/uv/uv-missing-dependency-cooldown.yaml uv-missing-dependency-cooldown line 6 -> pkg.no-release-age-gate
+package_managers/uv/uv-missing-dependency-cooldown.yaml uv-missing-dependency-cooldown line 9 -> pkg.no-release-age-gate
 php/doctrine/security/audit/doctrine-orm-dangerous-query.yaml doctrine-orm-dangerous-query line 11 -> php.sql.string-built
 php/doctrine/security/audit/doctrine-orm-dangerous-query.yaml doctrine-orm-dangerous-query line 25 -> php.sql.string-built
 php/lang/security/audit/openssl-decrypt-validate.yaml openssl-decrypt-validate line 18 -> php.crypto.decrypt-unchecked
@@ -944,6 +1052,64 @@ php/wordpress-plugins/security/audit/wp-ssrf-audit.yaml wp-ssrf-audit line 25 ->
 php/wordpress-plugins/security/audit/wp-ssrf-audit.yaml wp-ssrf-audit line 29 -> php.ssrf
 php/wordpress-plugins/security/audit/wp-ssrf-audit.yaml wp-ssrf-audit line 45 -> php.ssrf
 php/wordpress-plugins/security/audit/wp-ssrf-audit.yaml wp-ssrf-audit line 49 -> php.ssrf
+problem-based-packs/insecure-transport/go-stdlib/bypass-tls-verification.yaml bypass-tls-verification line 15 -> go.tls.insecure
+problem-based-packs/insecure-transport/go-stdlib/bypass-tls-verification.yaml bypass-tls-verification line 27 -> go.tls.insecure
+problem-based-packs/insecure-transport/go-stdlib/bypass-tls-verification.yaml bypass-tls-verification line 62 -> go.tls.insecure
+problem-based-packs/insecure-transport/go-stdlib/disallow-old-tls-versions.yaml disallow-old-tls-versions line 105 -> go.tls.missing-min-version
+problem-based-packs/insecure-transport/go-stdlib/disallow-old-tls-versions.yaml disallow-old-tls-versions line 122 -> go.tls.missing-min-version
+problem-based-packs/insecure-transport/go-stdlib/disallow-old-tls-versions.yaml disallow-old-tls-versions line 87 -> go.tls.missing-min-version
+problem-based-packs/insecure-transport/go-stdlib/ftp-request.yaml ftp-request line 18 -> go.transport.cleartext-protocol
+problem-based-packs/insecure-transport/go-stdlib/ftp-request.yaml ftp-request line 25 -> go.transport.cleartext-protocol
+problem-based-packs/insecure-transport/go-stdlib/ftp-request.yaml ftp-request line 32 -> go.transport.cleartext-protocol
+problem-based-packs/insecure-transport/go-stdlib/grequests-http-request.yaml grequests-http-request line 19 -> go.transport.cleartext-http
+problem-based-packs/insecure-transport/go-stdlib/sling-http-request.yaml sling-http-request line 12 -> go.transport.cleartext-http
+problem-based-packs/insecure-transport/java-spring/bypass-tls-verification.yaml bypass-tls-verification line 12 -> java.tls.trust-all
+problem-based-packs/insecure-transport/java-spring/bypass-tls-verification.yaml bypass-tls-verification line 36 -> java.tls.trust-all
+problem-based-packs/insecure-transport/java-spring/spring-http-request.yaml spring-http-request line 10 -> java.transport.cleartext-http
+problem-based-packs/insecure-transport/java-spring/spring-http-request.yaml spring-http-request line 24 -> java.transport.cleartext-http
+problem-based-packs/insecure-transport/java-spring/spring-http-request.yaml spring-http-request line 30 -> java.transport.cleartext-http
+problem-based-packs/insecure-transport/java-spring/spring-http-request.yaml spring-http-request line 44 -> java.transport.cleartext-http
+problem-based-packs/insecure-transport/java-spring/spring-http-request.yaml spring-http-request line 54 -> java.transport.cleartext-http
+problem-based-packs/insecure-transport/java-spring/spring-http-request.yaml spring-http-request line 64 -> java.transport.cleartext-http
+problem-based-packs/insecure-transport/java-stdlib/disallow-old-tls-versions1.yaml disallow-old-tls-versions1 line 13 -> java.tls.weak-protocol
+problem-based-packs/insecure-transport/java-stdlib/disallow-old-tls-versions1.yaml disallow-old-tls-versions1 line 21 -> java.tls.weak-protocol
+problem-based-packs/insecure-transport/java-stdlib/disallow-old-tls-versions1.yaml disallow-old-tls-versions1 line 4 -> java.tls.weak-protocol
+problem-based-packs/insecure-transport/java-stdlib/disallow-old-tls-versions2.yaml disallow-old-tls-versions2 line 4 -> java.tls.weak-protocol
+problem-based-packs/insecure-transport/java-stdlib/disallow-old-tls-versions2.yaml disallow-old-tls-versions2 line 8 -> java.tls.weak-protocol
+problem-based-packs/insecure-transport/java-stdlib/http-components-request.yaml http-components-request line 11 -> java.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/bypass-tls-verification.yaml bypass-tls-verification line 19 -> js.tls.verify-disabled
+problem-based-packs/insecure-transport/js-node/bypass-tls-verification.yaml bypass-tls-verification line 3 -> js.tls.verify-disabled
+problem-based-packs/insecure-transport/js-node/bypass-tls-verification.yaml bypass-tls-verification line 32 -> js.tls.verify-disabled
+problem-based-packs/insecure-transport/js-node/bypass-tls-verification.yaml bypass-tls-verification line 8 -> js.tls.verify-disabled
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions1.yaml disallow-old-tls-versions1 line 38 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions1.yaml disallow-old-tls-versions1 line 46 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions1.yaml disallow-old-tls-versions1 line 54 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions1.yaml disallow-old-tls-versions1 line 61 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions2.yaml disallow-old-tls-versions2 line 50 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions2.yaml disallow-old-tls-versions2 line 61 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions2.yaml disallow-old-tls-versions2 line 72 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/disallow-old-tls-versions2.yaml disallow-old-tls-versions2 line 82 -> js.tls.insecure
+problem-based-packs/insecure-transport/js-node/http-request.yaml http-request line 13 -> js.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/http-request.yaml http-request line 5 -> js.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/http-request.yaml http-request line 52 -> js.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/rest-http-client-support.yaml rest-http-client-support line 126 -> js.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/rest-http-client-support.yaml rest-http-client-support line 43 -> js.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/rest-http-client-support.yaml rest-http-client-support line 74 -> js.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/rest-http-client-support.yaml rest-http-client-support line 8 -> js.transport.cleartext-http
+problem-based-packs/insecure-transport/js-node/telnet-request.yaml telnet-request line 13 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/js-node/telnet-request.yaml telnet-request line 19 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/js-node/telnet-request.yaml telnet-request line 39 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/js-node/telnet-request.yaml telnet-request line 46 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/js-node/telnet-request.yaml telnet-request line 66 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/js-node/telnet-request.yaml telnet-request line 7 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/js-node/using-http-server.yaml using-http-server line 17 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/js-node/using-http-server.yaml using-http-server line 20 -> js.transport.cleartext-protocol
+problem-based-packs/insecure-transport/ruby-stdlib/http-client-requests.yaml http-client-requests line 11 -> ruby.transport.cleartext-http
+problem-based-packs/insecure-transport/ruby-stdlib/http-client-requests.yaml http-client-requests line 24 -> ruby.transport.cleartext-http
+problem-based-packs/insecure-transport/ruby-stdlib/http-client-requests.yaml http-client-requests line 29 -> ruby.transport.cleartext-http
+problem-based-packs/insecure-transport/ruby-stdlib/net-telnet-request.yaml net-telnet-request line 3 -> ruby.transport.cleartext-protocol
+problem-based-packs/insecure-transport/ruby-stdlib/openuri-request.yaml openuri-request line 25 -> ruby.transport.cleartext-http
+problem-based-packs/insecure-transport/ruby-stdlib/openuri-request.yaml openuri-request line 32 -> ruby.transport.cleartext-http
 python/airflow/security/audit/formatted-string-bashoperator.yaml formatted-string-bashoperator line 35 -> py.process.shell-true
 python/airflow/security/audit/formatted-string-bashoperator.yaml formatted-string-bashoperator line 45 -> py.process.shell-true
 python/airflow/security/audit/formatted-string-bashoperator.yaml formatted-string-bashoperator line 91 -> py.process.shell-true
@@ -1453,6 +1619,12 @@ ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 28 -> 
 ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 33 -> ruby.ssrf
 ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 39 -> ruby.ssrf
 ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 45 -> ruby.ssrf
+rust/lang/security/insecure-hashes.yml insecure-hashes line 11 -> rust.weak-hash
+rust/lang/security/insecure-hashes.yml insecure-hashes line 8 -> rust.weak-hash
+rust/lang/security/reqwest-set-sensitive.yml reqwest-set-sensitive line 10 -> rust.secret-header-not-sensitive
+rust/lang/security/reqwest-set-sensitive.yml reqwest-set-sensitive line 15 -> rust.secret-header-not-sensitive
+rust/lang/security/reqwest-set-sensitive.yml reqwest-set-sensitive line 25 -> rust.secret-header-not-sensitive
+rust/lang/security/reqwest-set-sensitive.yml reqwest-set-sensitive line 5 -> rust.secret-header-not-sensitive
 scala/jwt-scala/security/jwt-scala-hardcode.yaml jwt-scala-hardcode line 11 -> scala.jwt.hardcoded-secret
 scala/jwt-scala/security/jwt-scala-hardcode.yaml jwt-scala-hardcode line 29 -> scala.jwt.hardcoded-secret
 scala/jwt-scala/security/jwt-scala-hardcode.yaml jwt-scala-hardcode line 39 -> scala.jwt.hardcoded-secret
@@ -1490,6 +1662,38 @@ scala/play/security/tainted-sql-from-http-request.yaml tainted-sql-from-http-req
 scala/play/security/webservice-ssrf.yaml webservice-ssrf line 15 -> scala.injection.play-request
 scala/play/security/webservice-ssrf.yaml webservice-ssrf line 34 -> scala.injection.play-request
 scala/play/security/webservice-ssrf.yaml webservice-ssrf line 59 -> scala.injection.play-request
+solidity/security/balancer-readonly-reentrancy-getpooltokens.yaml balancer-readonly-reentrancy-getpooltokens line 108 -> sol.spot-price-oracle
+solidity/security/balancer-readonly-reentrancy-getpooltokens.yaml balancer-readonly-reentrancy-getpooltokens line 12 -> sol.spot-price-oracle
+solidity/security/balancer-readonly-reentrancy-getpooltokens.yaml balancer-readonly-reentrancy-getpooltokens line 20 -> sol.spot-price-oracle
+solidity/security/balancer-readonly-reentrancy-getrate.yaml balancer-readonly-reentrancy-getrate line 16 -> sol.spot-price-oracle
+solidity/security/balancer-readonly-reentrancy-getrate.yaml balancer-readonly-reentrancy-getrate line 60 -> sol.spot-price-oracle
+solidity/security/basic-arithmetic-underflow.yaml basic-arithmetic-underflow line 264 -> sol.old-compiler-arithmetic
+solidity/security/basic-arithmetic-underflow.yaml basic-arithmetic-underflow line 394 -> sol.old-compiler-arithmetic
+solidity/security/basic-oracle-manipulation.yaml basic-oracle-manipulation line 103 -> sol.spot-price-oracle
+solidity/security/compound-borrowfresh-reentrancy.yaml compound-borrowfresh-reentrancy line 1934 -> sol.receiver-hook-reentrancy
+solidity/security/delegatecall-to-arbitrary-address.yaml delegatecall-to-arbitrary-address line 14 -> sol.delegatecall-to-param
+solidity/security/delegatecall-to-arbitrary-address.yaml delegatecall-to-arbitrary-address line 40 -> sol.delegatecall-to-param
+solidity/security/encode-packed-collision.yaml encode-packed-collision line 30 -> sol.encodepacked-collision
+solidity/security/encode-packed-collision.yaml encode-packed-collision line 79 -> sol.encodepacked-collision
+solidity/security/encode-packed-collision.yaml encode-packed-collision line 81 -> sol.encodepacked-collision
+solidity/security/missing-self-transfer-check-ercx.yaml missing-self-transfer-check-ercx line 13 -> sol.self-transfer-balance
+solidity/security/no-slippage-check.yaml no-slippage-check line 123 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 151 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 230 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 302 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 353 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 411 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 46 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 72 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 81 -> sol.swap-without-slippage
+solidity/security/no-slippage-check.yaml no-slippage-check line 99 -> sol.swap-without-slippage
+solidity/security/openzeppelin-ecdsa-recover-malleable.yaml openzeppelin-ecdsa-recover-malleable line 13 -> sol.signature-replay
+solidity/security/openzeppelin-ecdsa-recover-malleable.yaml openzeppelin-ecdsa-recover-malleable line 4 -> sol.signature-replay
+solidity/security/proxy-storage-collision.yaml proxy-storage-collision line 108 -> sol.proxy-storage-collision
+solidity/security/uniswap-callback-not-protected.yaml uniswap-callback-not-protected line 235 -> sol.unverified-callback
+solidity/security/uniswap-callback-not-protected.yaml uniswap-callback-not-protected line 265 -> sol.unverified-callback
+solidity/security/uniswap-callback-not-protected.yaml uniswap-callback-not-protected line 306 -> sol.unverified-callback
+solidity/security/uniswap-callback-not-protected.yaml uniswap-callback-not-protected line 41 -> sol.unverified-callback
 swift/lang/crypto/insecure-random.yaml insecure-random line 29 -> swift.random.insecure
 swift/lang/crypto/insecure-random.yaml insecure-random line 31 -> swift.random.insecure
 swift/lang/crypto/insecure-random.yaml insecure-random line 33 -> swift.random.insecure
@@ -1836,6 +2040,20 @@ terraform/lang/security/iam/no-iam-star-actions.yaml no-iam-star-actions line 66
 terraform/lang/security/rds-insecure-password-storage-in-source-code.yaml rds-insecure-password-storage-in-source-code line 81 -> tf.aws.db-password-in-code
 terraform/lang/security/rds-public-access.yaml rds-public-access line 29 -> tf.aws.db-public
 terraform/lang/security/s3-public-read-bucket.yaml s3-public-read-bucket line 15 -> tf.aws.s3-public
+typescript/aws-cdk/security/audit/awscdk-bucket-encryption.yml awscdk-bucket-encryption line 21 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-encryption.yml awscdk-bucket-encryption line 29 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-encryption.yml awscdk-bucket-encryption line 35 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-encryption.yml awscdk-bucket-encryption line 50 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-enforcessl.yml aws-cdk-bucket-enforcessl line 17 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-enforcessl.yml aws-cdk-bucket-enforcessl line 21 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-enforcessl.yml aws-cdk-bucket-enforcessl line 27 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-enforcessl.yml aws-cdk-bucket-enforcessl line 38 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-sqs-unencryptedqueue.yml awscdk-sqs-unencryptedqueue line 29 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-sqs-unencryptedqueue.yml awscdk-sqs-unencryptedqueue line 32 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/awscdk-bucket-grantpublicaccessmethod.yml awscdk-bucket-grantpublicaccessmethod line 23 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/awscdk-codebuild-project-public.yml awscdk-codebuild-project-public line 12 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/awscdk-codebuild-project-public.yml awscdk-codebuild-project-public line 33 -> js.cdk.insecure-resource
+typescript/aws-cdk/security/awscdk-codebuild-project-public.yml awscdk-codebuild-project-public line 53 -> js.cdk.insecure-resource
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 17 -> js.cors.regex-unescaped-dot
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 20 -> js.cors.regex-unescaped-dot
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 24 -> js.cors.regex-unescaped-dot

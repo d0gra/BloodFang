@@ -1,8 +1,31 @@
 semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+generic/bicep/security/secure-parameter-for-secrets.yaml,secure-parameter-for-secrets,security,CWE-532,bicep.secret-param-not-secure
+generic/ci/audit/changed-semgrepignore.yaml,changed-semgrepignore,best-practice,,"skip: code-quality rule, not a security finding"
+generic/ci/security/bash-reverse-shell.yaml,bash_reverse_shell,security,CWE-94,shell.reverse-shell
+generic/dockerfile/best-practice/missing-yum-clean-all.yaml,missing-yum-clean-all,best-practice,,"skip: code-quality rule, not a security finding"
+generic/dockerfile/best-practice/use-absolute-workdir.yaml,use-absolute-workdir,best-practice,,"skip: code-quality rule, not a security finding"
+generic/dockerfile/correctness/alias-must-be-unique.yaml,alias-must-be-unique,correctness,,"skip: code-quality rule, not a security finding"
+generic/dockerfile/correctness/copy-from-own-alias.yaml,copy-from-own-alias,correctness,,"skip: code-quality rule, not a security finding"
+generic/dockerfile/correctness/multiple-cmd-instructions.yaml,multiple-cmd-instructions,correctness,,"skip: code-quality rule, not a security finding"
+generic/dockerfile/missing-zypper-no-confirm-switch.yaml,missing-zypper-no-confirm-switch,best-practice,,"skip: code-quality rule, not a security finding"
+generic/gradle/security/build-gradle-password-hardcoded.yaml,build-gradle-password-hardcoded,security,CWE-798,gradle.password-fallback
 generic/html-templates/security/unquoted-attribute-var.yaml,unquoted-attribute-var,security,CWE-79,tpl.unquoted-attribute
 generic/html-templates/security/var-in-href.yaml,var-in-href,security,CWE-79,tpl.var-in-href
 generic/html-templates/security/var-in-script-src.yaml,var-in-script-src,security,CWE-79,tpl.var-in-script-src
 generic/html-templates/security/var-in-script-tag.yaml,var-in-script-tag,security,CWE-79,tpl.var-in-script
+generic/hugo/best-practice/invalid-base-url.yaml,invalid-base-url,best-practice,,"skip: code-quality rule, not a security finding"
+generic/hugo/best-practice/localhost-base-url.yaml,localhost-base-url,best-practice,,"skip: code-quality rule, not a security finding"
+generic/nginx/security/alias-path-traversal.yaml,alias-path-traversal,security,CWE-22,nginx.alias-traversal
+generic/nginx/security/dynamic-proxy-host.yaml,dynamic-proxy-host,security,CWE-441,nginx.dynamic-proxy-target
+generic/nginx/security/dynamic-proxy-scheme.yaml,dynamic-proxy-scheme,security,CWE-16,nginx.dynamic-proxy-target
+generic/nginx/security/header-injection.yaml,header-injection,security,CWE-113,nginx.regex-capture-in-header
+generic/nginx/security/header-redefinition.yaml,header-redefinition,security,CWE-16,nginx.header-dropped-in-location
+generic/nginx/security/insecure-redirect.yaml,insecure-redirect,security,CWE-319,nginx.http-redirect
+generic/nginx/security/insecure-ssl-version.yaml,insecure-ssl-version,security,CWE-326,nginx.old-tls
+generic/nginx/security/missing-internal.yaml,missing-internal,security,CWE-16,nginx.proxy-location-not-internal
+generic/nginx/security/missing-ssl-version.yaml,missing-ssl-version,security,CWE-326,nginx.tls-version-unset
+generic/nginx/security/possible-h2c-smuggling.yaml,possible-nginx-h2c-smuggling,security,CWE-444,nginx.h2c-upgrade
+generic/nginx/security/request-host-used.yaml,request-host-used,security,CWE-290,nginx.client-host-header
 generic/secrets/gitleaks/adafruit-api-key.yaml,adafruit-api-key,security,CWE-798,secret.adafruit
 generic/secrets/gitleaks/adobe-client-id.yaml,adobe-client-id,security,CWE-798,secret.adobe-client-id
 generic/secrets/gitleaks/adobe-client-secret.yaml,adobe-client-secret,security,CWE-798,secret.adobe-client-secret
@@ -229,3 +252,7 @@ generic/secrets/security/detected-twilio-api-key.yaml,detected-twilio-api-key,se
 generic/secrets/security/detected-username-and-password-in-uri.yaml,detected-username-and-password-in-uri,security,CWE-798,secret.url-credentials
 generic/secrets/security/google-maps-apikeyleak.yaml,google-maps-apikeyleak,security,CWE-538,secret.google-maps-key
 generic/unicode/security/bidi.yml,contains-bidirectional-characters,security,CWE-94,generic.bidi-characters
+generic/visualforce/security/ncino/html/UseSRIForCDNs.yaml,use-SRI-for-CDNs,security,CWE-346,html.missing-integrity
+generic/visualforce/security/ncino/vf/XSSFromUnescapedURLParam.yaml,xss-from-unescaped-url-param,security,CWE-79,visualforce.unescaped-url-param
+generic/visualforce/security/ncino/xml/CSPHeaderAttribute.yaml,csp-header-attribute,security,CWE-79,visualforce.csp-off
+generic/visualforce/security/ncino/xml/VisualForceAPIVersion.yaml,visualforce-page-api-version,security,CWE-79,visualforce.old-api-version

@@ -1,0 +1,253 @@
+# Unencrypted transport across languages: plain HTTP, FTP and telnet clients, and unsafe TLS settings.
+rules:
+  - id: java.transport.cleartext-http
+    title: An HTTP client calls a plain http:// address
+    severity: low
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [319]
+    taint:
+      sources:
+        - pattern: '"=~http://|HTTP://|Http://"'
+      sanitizers:
+        - pattern: '"=~http://localhost|http://127.0.0.1"'
+      sinks:
+        - pattern: new URL($U, ...)
+          focus: $U
+        - pattern: URI.create($U)
+          focus: $U
+        - pattern: new $REQ($U)
+          focus: $U
+        - pattern: HttpRequest.newBuilder($U)
+          focus: $U
+        - pattern: Unirest.$M($U)
+          focus: $U
+        - pattern: $T.getForObject($U, ...)
+          focus: $U
+        - pattern: $T.getForEntity($U, ...)
+          focus: $U
+        - pattern: $T.postForObject($U, ...)
+          focus: $U
+        - pattern: $T.postForEntity($U, ...)
+          focus: $U
+        - pattern: $T.exchange($U, ...)
+          focus: $U
+        - pattern: $T.put($U, ...)
+          focus: $U
+        - pattern: $T.delete($U, ...)
+          focus: $U
+    message: The request and its answer travel unencrypted and can be read or changed on the network.
+    fix: Use https://.
+    tests:
+      bad: tests/Bad.java
+      good: tests/Good.java
+
+  - id: java.transport.cleartext-protocol
+    title: FTP or telnet sends data and passwords unencrypted
+    severity: medium
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [319]
+    match:
+      patterns:
+        - new FTPClient()
+        - new TelnetClient(...)
+        - new DefaultFtpSessionFactory(...)
+        - 'new URL("=~ftp://|FTP://", ...)'
+        - 'new Socket("=~telnet://", ...)'
+    message: $SINK sends the login and the data in the clear.
+    fix: Use SFTP or FTPS (FTPSClient, DefaultSftpSessionFactory) or SSH.
+    tests:
+      bad: tests/Bad.java
+      good: tests/Good.java
+
+  - id: java.tls.unsafe-renegotiation
+    title: Unsafe TLS renegotiation is turned on
+    severity: high
+    confidence: high
+    languages: [java, kotlin]
+    cwe: [319, 757]
+    match:
+      patterns:
+        - 'System.setProperty("sun.security.ssl.allowUnsafeRenegotiation", "true")'
+        - 'System.setProperty("sun.security.ssl.allowUnsafeRenegotiation", true)'
+        - 'java.lang.System.setProperty("sun.security.ssl.allowUnsafeRenegotiation", "true")'
+        - 'java.lang.System.setProperty("sun.security.ssl.allowUnsafeRenegotiation", true)'
+    message: Unsafe renegotiation lets an attacker in the middle add their own data to the start of a session.
+    fix: Remove the property; it is off by default.
+    tests:
+      bad: tests/Bad.java
+      good: tests/Good.java
+
+  - id: go.transport.cleartext-http
+    title: An HTTP client calls a plain http:// address
+    severity: low
+    confidence: medium
+    languages: [go]
+    cwe: [319]
+    taint:
+      sources:
+        - pattern: '"=~http://|HTTP://"'
+      sanitizers:
+        - pattern: '"=~http://localhost|http://127.0.0.1"'
+      sinks:
+        - pattern: http.$M($U, ...)
+          focus: $U
+        - pattern: http.NewRequest($M, $U, ...)
+          focus: $U
+        - pattern: http.NewRequestWithContext($C, $M, $U, ...)
+          focus: $U
+        - pattern: $C.Get($U)
+          focus: $U
+        - pattern: $C.Post($U, ...)
+          focus: $U
+        - pattern: $C.Head($U)
+          focus: $U
+        - pattern: grequests.$M($U, ...)
+          focus: $U
+        - pattern: $R.Put($U)
+          focus: $U
+        - pattern: $R.Delete($U)
+          focus: $U
+        - pattern: $R.Patch($U)
+          focus: $U
+    message: The request and its answer travel unencrypted and can be read or changed on the network.
+    fix: Use https://.
+    tests:
+      bad: tests/bad.go
+      good: tests/good.go
+
+  - id: go.transport.cleartext-protocol
+    title: FTP or telnet sends data and passwords unencrypted
+    severity: medium
+    confidence: medium
+    languages: [go]
+    cwe: [319]
+    match:
+      patterns:
+        - ftp.Dial(...)
+        - ftp.DialTimeout(...)
+        - ftp.Connect(...)
+        - telnet.DialToAndCall(...)
+        - telnet.DialTo(...)
+        - telnet.Dial(...)
+    message: $SINK sends the login and the data in the clear.
+    fix: Use SFTP (github.com/pkg/sftp) or SSH.
+    tests:
+      bad: tests/bad.go
+      good: tests/good.go
+
+  - id: ruby.transport.cleartext-http
+    title: An HTTP client calls a plain http:// address
+    severity: low
+    confidence: medium
+    languages: [ruby]
+    cwe: [319]
+    taint:
+      sources:
+        - pattern: '"=~http://|HTTP://"'
+      sanitizers:
+        - pattern: '"=~http://localhost|http://127.0.0.1"'
+      sinks:
+        - pattern: HTTParty.$M($U, ...)
+          focus: $U
+        - pattern: URI($U)
+          focus: $U
+        - pattern: URI.parse($U)
+          focus: $U
+        - pattern: URI.open($U, ...)
+          focus: $U
+        - pattern: open($U, ...)
+          focus: $U
+        - pattern: RestClient.$M($U, ...)
+          focus: $U
+        - pattern: Faraday.new($U, ...)
+          focus: $U
+    message: The request and its answer travel unencrypted and can be read or changed on the network.
+    fix: Use https://.
+    tests:
+      bad: tests/bad.rb
+      good: tests/good.rb
+
+  - id: ruby.transport.cleartext-protocol
+    title: FTP or telnet sends data and passwords unencrypted
+    severity: medium
+    confidence: medium
+    languages: [ruby]
+    cwe: [319]
+    match:
+      patterns:
+        - Net::FTP.new(...)
+        - Net::FTP.open(...)
+        - Net::Telnet::new(...)
+        - Net::Telnet.new(...)
+        - Net::SSH::Telnet.new(...)
+      not:
+        - 'Net::FTP.new($H, ssl: true, ...)'
+        - 'Net::FTP.open($H, ssl: true, ...)'
+    message: $SINK sends the login and the data in the clear.
+    fix: 'Use Net::SFTP, or Net::FTP with ssl: true.'
+    tests:
+      bad: tests/bad.rb
+      good: tests/good.rb
+
+  - id: js.transport.cleartext-http
+    title: An HTTP client calls a plain http:// address
+    severity: low
+    confidence: medium
+    languages: [javascript]
+    cwe: [319]
+    taint:
+      sources:
+        - pattern: '"=~http://|HTTP://"'
+      sanitizers:
+        - pattern: '"=~http://localhost|http://127.0.0.1"'
+      sinks:
+        - pattern: http.request($U, ...)
+          focus: $U
+        - pattern: http.get($U, ...)
+          focus: $U
+        - pattern: new URL($U, ...)
+          focus: $U
+        - pattern: $C.get($U, ...)
+          focus: $U
+        - pattern: $C.post($U, ...)
+          focus: $U
+        - pattern: $C.put($U, ...)
+          focus: $U
+        - pattern: $C.delete($U, ...)
+          focus: $U
+        - pattern: $C.patch($U, ...)
+          focus: $U
+        - pattern: got($U, ...)
+          focus: $U
+        - pattern: request($U, ...)
+          focus: $U
+        - pattern: superagent.$M($U)
+          focus: $U
+    message: The request and its answer travel unencrypted and can be read or changed on the network.
+    fix: Use https://.
+    tests:
+      bad: tests/bad.js
+      good: tests/good.js
+
+  - id: js.transport.cleartext-protocol
+    title: FTP, telnet or a plain HTTP server sends data unencrypted
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [319]
+    match:
+      patterns:
+        - require('ftp')
+        - require('telnet-client')
+        - require('telnet')
+        - http.createServer(...)
+        - new http.Server(...)
+      not:
+        - '$C.connect({..., secure: true, ...})'
+    message: $SINK carries data, and any passwords, without encryption.
+    fix: Use FTPS, SFTP or SSH, and serve HTTPS (or put a TLS proxy in front).
+    tests:
+      bad: tests/bad.js
+      good: tests/good.js

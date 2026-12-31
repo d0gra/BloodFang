@@ -118,6 +118,6 @@ returns `True`).
 - `blocks: [header regex, ...]` checks each `{ ... }` block that follows a header on its own.
   `regex`/`regexes` matches inside the block are findings; `missing: [...]` makes a block a
   finding when none of the regexes match it (a required setting is absent).
-- `report: block` puts block findings on the header line.
+- `report: block` puts block findings on the header line. A header regex may include the block's opening `{`.
 - `unless_file: [...]` skips a file that matches any of these (a setting that makes it safe).
 - `if_file: [...]` runs only on files that match one of these.

@@ -1,0 +1,3 @@
+# expect: pkg.no-release-age-gate, pkg.pnpm-no-trust-policy, pkg.pnpm-exotic-subdeps
+packages:
+  - "apps/*"

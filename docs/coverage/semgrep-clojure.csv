@@ -1,0 +1,6 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+clojure/lang/security/command-injection-shell-call.yaml,command-injection-shell-call,security,CWE-78,clojure.shell-command
+clojure/lang/security/documentbuilderfactory-xxe.yaml,documentbuilderfactory-xxe,security,CWE-611,clojure.xml-external-entities
+clojure/lang/security/use-of-md5.yaml,use-of-md5,security,CWE-328,clojure.weak-hash
+clojure/lang/security/use-of-sha1.yaml,use-of-sha1,security,CWE-327 CWE-328,clojure.weak-hash
+clojure/security/clojure-read-string/read-string-unsafe.yaml,read-string-unsafe,security,CWE-502,clojure.read-string

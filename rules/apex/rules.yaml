@@ -1,0 +1,158 @@
+# Salesforce Apex: SOQL injection, sharing, CSRF in constructors, secrets and crypto.
+rules:
+  - id: apex.soql-injection
+    title: Outside input is built into a dynamic SOQL query
+    severity: high
+    confidence: medium
+    languages: [apex]
+    cwe: [943, 89]
+    taint:
+      sources:
+        - any_param: 'true'
+        - pattern: ApexPages.currentPage().getParameters().get(...)
+        - pattern: ApexPage.getCurrentPage().getParameters.get(...)
+        - pattern: ApexPages.currentPage().getParameters()
+      sanitizers:
+        - pattern: String.escapeSingleQuotes($X)
+        - pattern: Integer.valueOf($X)
+        - pattern: Id.valueOf($X)
+      sinks:
+        - pattern: Database.query($Q, ...)
+          focus: $Q
+        - pattern: Database.countQuery($Q, ...)
+          focus: $Q
+        - pattern: Database.getQueryLocator($Q, ...)
+          focus: $Q
+        - pattern: Search.query($Q, ...)
+          focus: $Q
+    message: A quote in the input can change the query and read or change other records.
+    fix: Use bind variables (:name) in static SOQL, or String.escapeSingleQuotes for dynamic parts.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls
+
+  - id: apex.sharing-not-declared
+    title: A class does not say whether it enforces sharing rules
+    severity: medium
+    confidence: low
+    languages: [apex]
+    cwe: [284]
+    regex:
+      regexes:
+        - '(?mi)^\s*(public|global|private)\s+(virtual\s+|abstract\s+)?class\s+\w+[^{\n]*\{'
+      allow:
+        - regex: '(?i)\b(with|without|inherited)\s+sharing\b'
+        - regex: '(?i)@isTest'
+        - regex: '(?i)\bclass\s+\w*Exception\b'
+    message: Without a sharing keyword the class can run in system mode and show records the user may not see.
+    fix: Declare "with sharing", or "inherited sharing" for shared helpers; use "without sharing" only on purpose.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls
+
+  - id: apex.dml-in-constructor
+    title: A constructor changes records
+    severity: medium
+    confidence: low
+    languages: [apex]
+    cwe: [352]
+    regex:
+      blocks:
+        - '(?m)^\s*(public|private|global|protected)?\s*([A-Z]\w*)\s*\([^)]*\)\s*\{'
+        - '(?m)^\s*static\s*\{'
+      regexes:
+        - '(?mi)^\s*(insert|update|upsert|delete|undelete)\s+[^;=]+;'
+        - '(?i)\bDatabase\.(insert|update|upsert|delete)\s*\('
+      unless_file:
+        - '(?i)\bclass\s+\w*Test\b'
+    message: Visualforce runs controller constructors on page load, so a crafted link can change data without a CSRF check.
+    fix: Move DML into an action method that the page calls with a POST.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls
+
+  - id: apex.dml-without-access-check
+    title: Records are changed without checking the user's access
+    severity: low
+    confidence: low
+    languages: [apex]
+    cwe: [863]
+    regex:
+      regexes:
+        - '(?mi)^\s*(insert|update|upsert|delete)\s+[^;=]+;'
+        - '(?i)\bDatabase\.(insert|update|upsert|delete)\s*\([^)]*\)'
+      allow:
+        - regex: '(?i)AccessLevel\.USER_MODE'
+        - regex: '(?i)\bas\s+user\b'
+      unless_file:
+        - '(?i)Security\.stripInaccessible'
+        - '(?i)\.isCreateable\(\)|\.isUpdateable\(\)|\.isDeletable\(\)'
+    message: Apex DML runs in system mode and ignores field and object permissions.
+    fix: Use "insert as user" or Database.insert(records, AccessLevel.USER_MODE), or Security.stripInaccessible first.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls
+
+  - id: apex.static-iv
+    title: Encryption uses a fixed initialization vector
+    severity: high
+    confidence: medium
+    languages: [apex]
+    cwe: [329, 321]
+    regex:
+      regexes:
+        - '(?i)Blob\s+\w+\s*=\s*Blob\.valueOf\(\s*''[^'']*''\s*\)\s*;[^;]*Crypto\.(encrypt|decrypt)\s*\('
+        - '(?i)Crypto\.(encrypt|decrypt)\(\s*[^,]+,\s*[^,]+,\s*Blob\.valueOf\(\s*'''
+    message: The same IV for every message lets an attacker spot repeated plaintext.
+    fix: Use Crypto.encryptWithManagedIV, or a new random IV from Crypto.generateAesKey for each message.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls
+
+  - id: apex.hardcoded-authorization
+    title: An Authorization header is set in code
+    severity: medium
+    confidence: medium
+    languages: [apex]
+    cwe: [540, 798]
+    regex:
+      regexes:
+        - '(?i)\.setHeader\(\s*''authorization''\s*,'
+        - '(?i)String\s+\w+\s*=\s*''authorization''\s*;'
+    message: The credential sits in code where anyone with source access can read it.
+    fix: Store the endpoint and credential in a Named Credential and call it with callout:Name.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls
+
+  - id: apex.http-endpoint
+    title: A callout uses plain HTTP
+    severity: medium
+    confidence: medium
+    languages: [apex]
+    cwe: [319]
+    regex:
+      regexes:
+        - '''http://[^'']+'''
+      allow:
+        - regex: 'http://(localhost|127\.0\.0\.1)'
+    message: Plain HTTP can be read and changed by anyone on the network.
+    fix: Use https:// or a Named Credential.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls
+
+  - id: apex.debug-logging
+    title: System.debug may write sensitive data to logs
+    severity: info
+    confidence: low
+    languages: [apex]
+    cwe: [489, 532]
+    match:
+      patterns:
+        - System.debug(...)
+    message: Debug logs can be read by admins and support staff, and they keep whatever is written.
+    fix: Remove debug statements before release, or log only values that are safe to share.
+    tests:
+      bad: tests/Bad.cls
+      good: tests/Good.cls

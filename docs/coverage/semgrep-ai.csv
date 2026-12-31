@@ -1,0 +1,133 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+ai/ai-best-practices/agent-unbounded-loop/agent-unbounded-loop.yaml,agent-unbounded-loop-python,security,CWE-835,skip: needs to know whether a loop can exit; a regex or token match cannot tell
+ai/ai-best-practices/ai-config-hidden-unicode/ai-config-hidden-unicode.yaml,ai-config-hidden-unicode-generic,security,CWE-116,ai.config-hidden-unicode
+ai/ai-best-practices/anthropic-hardcoded-api-key/anthropic-hardcoded-api-key-go.yaml,anthropic-hardcoded-api-key-go,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/anthropic-hardcoded-api-key/anthropic-hardcoded-api-key-java.yaml,anthropic-hardcoded-api-key-java,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/anthropic-hardcoded-api-key/anthropic-hardcoded-api-key-javascript.yaml,anthropic-hardcoded-api-key-javascript,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/anthropic-hardcoded-api-key/anthropic-hardcoded-api-key-python.yaml,anthropic-hardcoded-api-key-python,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/anthropic-hardcoded-api-key/anthropic-hardcoded-api-key-ruby.yaml,anthropic-hardcoded-api-key-ruby,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/anthropic-missing-max-tokens/anthropic-missing-max-tokens-javascript.yaml,anthropic-missing-max-tokens-javascript,security,CWE-770,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-missing-max-tokens/anthropic-missing-max-tokens-python.yaml,anthropic-missing-max-tokens-python,security,CWE-770,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-missing-metadata-user-id/anthropic-missing-metadata-user-id-javascript.yaml,anthropic-missing-metadata-user-id-javascript,security,CWE-778,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-missing-metadata-user-id/anthropic-missing-metadata-user-id-python.yaml,anthropic-missing-metadata-user-id-python,security,CWE-778,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-missing-refusal-check/anthropic-missing-refusal-check-javascript.yaml,anthropic-missing-refusal-check-javascript,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-missing-refusal-check/anthropic-missing-refusal-check-python.yaml,anthropic-missing-refusal-check-python,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-missing-system-prompt/anthropic-missing-system-prompt-javascript.yaml,anthropic-missing-system-prompt-javascript,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-missing-system-prompt/anthropic-missing-system-prompt-python.yaml,anthropic-missing-system-prompt-python,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-no-error-handling/anthropic-no-error-handling-javascript.yaml,anthropic-no-error-handling-javascript,security,CWE-754,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-no-error-handling/anthropic-no-error-handling-python.yaml,anthropic-no-error-handling,security,CWE-754,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/anthropic-user-input-in-system-prompt/anthropic-user-input-in-system-prompt-js.yaml,anthropic-user-input-in-system-prompt-js,security,CWE-77,ai.js.user-input-in-system-prompt
+ai/ai-best-practices/anthropic-user-input-in-system-prompt/anthropic-user-input-in-system-prompt-python.yaml,anthropic-user-input-in-system-prompt-python,security,CWE-77,ai.py.user-input-in-system-prompt
+ai/ai-best-practices/claude-settings-auto-enable-mcp/claude-settings-auto-enable-mcp.yaml,claude-settings-auto-enable-mcp-generic,security,CWE-862,ai.claude-settings-risky
+ai/ai-best-practices/claude-settings-bypass-permissions/claude-settings-bypass-permissions.yaml,claude-settings-bypass-permissions-generic,security,CWE-862,ai.claude-settings-risky
+ai/ai-best-practices/claude-settings-env-url-override/claude-settings-env-url-override.yaml,claude-settings-env-url-override-generic,security,CWE-923,ai.claude-settings-risky
+ai/ai-best-practices/cohere-hardcoded-api-key/cohere-hardcoded-api-key-javascript.yaml,cohere-hardcoded-api-key-javascript,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/cohere-hardcoded-api-key/cohere-hardcoded-api-key-python.yaml,cohere-hardcoded-api-key-python,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/cohere-missing-safety-mode/cohere-missing-safety-mode-javascript.yaml,cohere-missing-safety-mode-javascript,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/cohere-missing-safety-mode/cohere-missing-safety-mode-python.yaml,cohere-missing-safety-mode-python,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/cohere-no-error-handling/cohere-no-error-handling.yaml,cohere-no-error-handling,security,CWE-754,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/cohere-safety-mode-off/cohere-safety-mode-off-javascript.yaml,cohere-safety-mode-off-javascript,security,CWE-1188,ai.provider-safety-off
+ai/ai-best-practices/cohere-safety-mode-off/cohere-safety-mode-off-python.yaml,cohere-safety-mode-off-python,security,CWE-1188,ai.provider-safety-off
+ai/ai-best-practices/cohere-user-input-in-system-prompt/cohere-user-input-in-system-prompt-js.yaml,cohere-user-input-in-system-prompt-js,security,CWE-77,ai.js.user-input-in-system-prompt
+ai/ai-best-practices/cohere-user-input-in-system-prompt/cohere-user-input-in-system-prompt-python.yaml,cohere-user-input-in-system-prompt-python,security,CWE-77,ai.py.user-input-in-system-prompt
+ai/ai-best-practices/gemini-hardcoded-api-key/gemini-hardcoded-api-key-go.yaml,gemini-hardcoded-api-key-go,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/gemini-hardcoded-api-key/gemini-hardcoded-api-key-java.yaml,gemini-hardcoded-api-key-java,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/gemini-hardcoded-api-key/gemini-hardcoded-api-key-javascript.yaml,gemini-hardcoded-api-key-javascript,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/gemini-hardcoded-api-key/gemini-hardcoded-api-key-python.yaml,gemini-hardcoded-api-key-python,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/gemini-missing-safety-settings/gemini-missing-safety-settings-javascript.yaml,gemini-missing-safety-settings-javascript,security,CWE-1188,ai.provider-safety-off
+ai/ai-best-practices/gemini-missing-safety-settings/gemini-missing-safety-settings-python.yaml,gemini-missing-safety-settings-python,security,CWE-1188,ai.provider-safety-off
+ai/ai-best-practices/gemini-missing-system-instruction/gemini-missing-system-instruction-javascript.yaml,gemini-missing-system-instruction-javascript,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/gemini-missing-system-instruction/gemini-missing-system-instruction-python.yaml,gemini-missing-system-instruction-python,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/gemini-no-error-handling/gemini-no-error-handling.yaml,gemini-no-error-handling,security,CWE-754,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/gemini-user-input-in-system-prompt/gemini-user-input-in-system-prompt-js.yaml,gemini-user-input-in-system-prompt-js,security,CWE-77,ai.js.user-input-in-system-prompt
+ai/ai-best-practices/gemini-user-input-in-system-prompt/gemini-user-input-in-system-prompt-python.yaml,gemini-user-input-in-system-prompt-python,security,CWE-77,ai.py.user-input-in-system-prompt
+ai/ai-best-practices/hooks-dns-exfiltration/hooks-dns-exfiltration.yaml,hooks-dns-exfiltration-generic,security,CWE-201,ai.hook-dns-exfiltration
+ai/ai-best-practices/hooks-no-input-validation/hooks-no-input-validation-bash.yaml,hooks-no-input-validation-bash,security,CWE-1287,shell.eval-variable
+ai/ai-best-practices/hooks-no-input-validation/hooks-no-input-validation-python.yaml,hooks-no-input-validation-python,security,CWE-1287,ai.hook-unchecked-json
+ai/ai-best-practices/hooks-path-traversal/hooks-path-traversal-bash.yaml,hooks-path-traversal-bash,security,CWE-22,ai.hook-unchecked-path
+ai/ai-best-practices/hooks-path-traversal/hooks-path-traversal-python.yaml,hooks-path-traversal-python,security,CWE-22,ai.hook-unchecked-path-python
+ai/ai-best-practices/hooks-relative-script-path/hooks-relative-script-path.yaml,hooks-relative-script-path-bash,security,CWE-426,ai.hook-relative-script
+ai/ai-best-practices/hooks-sensitive-file-access/hooks-sensitive-file-access-bash.yaml,hooks-sensitive-file-access-bash,security,CWE-538,ai.hook-unchecked-path
+ai/ai-best-practices/hooks-sensitive-file-access/hooks-sensitive-file-access-python.yaml,hooks-sensitive-file-access-python,security,CWE-538,ai.hook-unchecked-path-python
+ai/ai-best-practices/hooks-stop-missing-active-check/hooks-stop-missing-active-check.yaml,hooks-stop-missing-active-check-generic,security,CWE-835,ai.hook-stop-loop
+ai/ai-best-practices/hooks-unconditional-allow/hooks-unconditional-allow.yaml,hooks-unconditional-allow-generic,security,CWE-862,ai.hook-auto-approve
+ai/ai-best-practices/hooks-unquoted-variable/hooks-unquoted-variable.yaml,hooks-unquoted-variable-bash-eval,security,CWE-78,shell.eval-variable
+ai/ai-best-practices/hooks-unquoted-variable/hooks-unquoted-variable.yaml,hooks-unquoted-variable-bash-taint,security,CWE-78,shell.eval-variable
+ai/ai-best-practices/hooks-wget-pipe-bash/hooks-wget-pipe-bash.yaml,hooks-wget-pipe-bash-generic,security,CWE-829,shell.curl-pipe
+ai/ai-best-practices/huggingface-hardcoded-api-key/huggingface-hardcoded-api-key-javascript.yaml,huggingface-hardcoded-api-key-javascript,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/huggingface-hardcoded-api-key/huggingface-hardcoded-api-key-python.yaml,huggingface-hardcoded-api-key-python,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/huggingface-no-error-handling/huggingface-no-error-handling.yaml,huggingface-no-error-handling,security,CWE-754,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/ide-settings-executable-path/ide-settings-executable-path.yaml,ide-settings-executable-path-generic,security,CWE-94,ai.ide-executable-path
+ai/ai-best-practices/langchain-dangerous-exec/langchain-dangerous-exec.yaml,langchain-dangerous-exec-python,security,CWE-94,ai.py.langchain-code-tool
+ai/ai-best-practices/llm-api-key-in-source/llm-api-key-in-source-go.yaml,llm-api-key-in-source-go,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/llm-api-key-in-source/llm-api-key-in-source-java.yaml,llm-api-key-in-source-java,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/llm-api-key-in-source/llm-api-key-in-source-javascript.yaml,llm-api-key-in-source-javascript,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/llm-api-key-in-source/llm-api-key-in-source-python.yaml,llm-api-key-in-source-python,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/llm-api-key-in-source/llm-api-key-in-source-ruby.yaml,llm-api-key-in-source-ruby,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/llm-output-to-exec/llm-output-to-exec-javascript.yaml,llm-output-to-exec-javascript,security,CWE-94,ai.js.llm-output-to-exec
+ai/ai-best-practices/llm-output-to-exec/llm-output-to-exec-python.yaml,llm-output-to-exec-python,security,CWE-94,ai.py.llm-output-to-exec
+ai/ai-best-practices/mcp-command-injection/mcp-command-injection.yaml,mcp-command-injection-python,security,CWE-78,ai.py.mcp-tool-command
+ai/ai-best-practices/mcp-credential-in-response/mcp-credential-in-response.yaml,mcp-credential-in-response-python,security,CWE-522,ai.mcp-secret-in-response
+ai/ai-best-practices/mcp-hardcoded-config-secret/mcp-hardcoded-config-secret.yaml,mcp-hardcoded-config-secret-generic,security,CWE-798,ai.mcp-config-secret
+ai/ai-best-practices/mcp-ssrf/mcp-ssrf.yaml,mcp-ssrf-python,security,CWE-918,ai.py.mcp-tool-ssrf
+ai/ai-best-practices/mcp-tool-poisoning/mcp-tool-poisoning.yaml,mcp-tool-poisoning-generic,security,CWE-77,ai.mcp-tool-poisoning
+ai/ai-best-practices/mcp-typosquatted-tool-name/mcp-typosquatted-tool-name.yaml,mcp-typosquatted-tool-name-python,security,CWE-1357,ai.mcp-tool-typosquat
+ai/ai-best-practices/mcp-unsanitized-return/mcp-unsanitized-return.yaml,mcp-unsanitized-return-python,security,CWE-116,ai.mcp-raw-web-return
+ai/ai-best-practices/mistral-hardcoded-api-key/mistral-hardcoded-api-key-javascript.yaml,mistral-hardcoded-api-key-javascript,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/mistral-hardcoded-api-key/mistral-hardcoded-api-key-python.yaml,mistral-hardcoded-api-key-python,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/mistral-missing-moderation/mistral-missing-moderation.yaml,mistral-missing-moderation,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/mistral-missing-safe-prompt/mistral-missing-safe-prompt-javascript.yaml,mistral-missing-safe-prompt-javascript,security,CWE-1188,ai.provider-safety-off
+ai/ai-best-practices/mistral-missing-safe-prompt/mistral-missing-safe-prompt-python.yaml,mistral-missing-safe-prompt-python,security,CWE-1188,ai.provider-safety-off
+ai/ai-best-practices/mistral-no-error-handling/mistral-no-error-handling.yaml,mistral-no-error-handling,security,CWE-754,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/mistral-user-input-in-system-prompt/mistral-user-input-in-system-prompt-js.yaml,mistral-user-input-in-system-prompt-js,security,CWE-77,ai.js.user-input-in-system-prompt
+ai/ai-best-practices/mistral-user-input-in-system-prompt/mistral-user-input-in-system-prompt-python.yaml,mistral-user-input-in-system-prompt-python,security,CWE-77,ai.py.user-input-in-system-prompt
+ai/ai-best-practices/openai-hardcoded-api-key/openai-hardcoded-api-key-go.yaml,openai-hardcoded-api-key-go,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/openai-hardcoded-api-key/openai-hardcoded-api-key-java.yaml,openai-hardcoded-api-key-java,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/openai-hardcoded-api-key/openai-hardcoded-api-key-javascript.yaml,openai-hardcoded-api-key-javascript,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/openai-hardcoded-api-key/openai-hardcoded-api-key-python.yaml,openai-hardcoded-api-key-python,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/openai-hardcoded-api-key/openai-hardcoded-api-key-ruby.yaml,openai-hardcoded-api-key-ruby,security,CWE-798,ai.hardcoded-llm-key
+ai/ai-best-practices/openai-missing-max-tokens/openai-missing-max-tokens-javascript.yaml,openai-missing-max-tokens-javascript,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-max-tokens/openai-missing-max-tokens-python.yaml,openai-missing-max-tokens-python,security,CWE-1188,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-moderation-check/openai-missing-moderation-check.yaml,openai-missing-moderation-check,security,CWE-252,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-moderation/openai-missing-moderation.yaml,openai-missing-moderation,security,CWE-77,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-refusal-check/openai-missing-refusal-check-javascript.yaml,openai-missing-refusal-check-javascript,security,CWE-252,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-refusal-check/openai-missing-refusal-check-python.yaml,openai-missing-refusal-check-python,security,CWE-252,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-safety-identifier/openai-missing-safety-identifier-javascript.yaml,openai-missing-safety-identifier-javascript,security,CWE-778,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-safety-identifier/openai-missing-safety-identifier-python.yaml,openai-missing-safety-identifier-python,security,CWE-778,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-system-message/openai-missing-system-message-js.yaml,openai-missing-system-message-js,security,CWE-77,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-system-message/openai-missing-system-message-python.yaml,openai-missing-system-message-python,security,CWE-77,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-user-parameter/openai-missing-user-parameter-javascript.yaml,openai-missing-user-parameter-javascript,security,CWE-778,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-missing-user-parameter/openai-missing-user-parameter-python.yaml,openai-missing-user-parameter-python,security,CWE-778,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-no-error-handling/openai-no-error-handling-javascript.yaml,openai-no-error-handling-javascript,security,CWE-252,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-no-error-handling/openai-no-error-handling-python.yaml,openai-no-error-handling,security,CWE-252,"skip: API hygiene (an optional parameter, moderation call or try/except is absent), not a vulnerability by itself"
+ai/ai-best-practices/openai-user-input-in-system-prompt/openai-user-input-in-system-prompt-js.yaml,openai-user-input-in-system-prompt-js,security,CWE-77,ai.js.user-input-in-system-prompt
+ai/ai-best-practices/openai-user-input-in-system-prompt/openai-user-input-in-system-prompt-python.yaml,openai-user-input-in-system-prompt-python,security,CWE-77,ai.py.user-input-in-system-prompt
+ai/ai-best-practices/skill-md-base64-payload/skill-md-base64-payload.yaml,skill-md-base64-payload-generic,security,CWE-506,ai.skill-encoded-payload
+ai/ai-best-practices/skill-md-data-exfiltration/skill-md-data-exfiltration.yaml,skill-md-data-exfiltration-generic,security,CWE-201,ai.skill-data-exfiltration
+ai/ai-best-practices/skill-md-prompt-injection/skill-md-prompt-injection.yaml,skill-md-prompt-injection-generic,security,CWE-94,ai.skill-prompt-injection
+ai/ai-best-practices/skill-md-sensitive-file-access/skill-md-sensitive-file-access.yaml,skill-md-sensitive-file-access-generic,security,CWE-538,ai.skill-sensitive-files
+ai/csharp/detect-openai.yaml,detect-openai,maintainability,,"skip: code-quality rule, not a security finding"
+ai/dart/detect-gemini.yaml,detect-gemini,maintainability,,"skip: code-quality rule, not a security finding"
+ai/generic/detect-generic-ai-anthprop.yaml,detect-generic-ai-anthprop,maintainability,,"skip: code-quality rule, not a security finding"
+ai/generic/detect-generic-ai-api.yaml,detect-generic-ai-api,maintainability,,"skip: code-quality rule, not a security finding"
+ai/generic/detect-generic-ai-gem.yaml,detect-generic-ai-gem,maintainability,,"skip: code-quality rule, not a security finding"
+ai/generic/detect-generic-ai-oai.yaml,detect-generic-ai-oai,maintainability,,"skip: code-quality rule, not a security finding"
+ai/go/detect-gemini.yaml,detect-gemini,maintainability,,"skip: code-quality rule, not a security finding"
+ai/go/detect-openai.yaml,detect-openai,maintainability,,"skip: code-quality rule, not a security finding"
+ai/kotlin/detect-gemini.yaml,detect-gemini,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-anthropic.yaml,detect-anthropic,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-gemini.yaml,detect-gemini,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-huggingface.yaml,detect-huggingface,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-langchain.yaml,detect-langchain,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-mistral.yaml,detect-mistral,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-openai.yaml,detect-openai,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-pytorch.yaml,detect-pytorch,maintainability,,"skip: code-quality rule, not a security finding"
+ai/python/detect-tensorflow.yaml,detect-tensorflow,maintainability,,"skip: code-quality rule, not a security finding"
+ai/swift/detect-apple-core-ml.yaml,detect-apple-core-ml,maintainability,,"skip: code-quality rule, not a security finding"
+ai/swift/detect-gemini.yaml,detect-gemini,maintainability,,"skip: code-quality rule, not a security finding"
+ai/typescript/detect-anthropic.yaml,detect-anthropic,maintainability,,"skip: code-quality rule, not a security finding"
+ai/typescript/detect-gemini.yaml,detect-gemini,maintainability,,"skip: code-quality rule, not a security finding"
+ai/typescript/detect-mistral.yaml,detect-mistral,maintainability,,"skip: code-quality rule, not a security finding"
+ai/typescript/detect-openai.yaml,detect-openai,maintainability,,"skip: code-quality rule, not a security finding"
+ai/typescript/detect-promptfoo.yaml,detect-promptfoo,maintainability,,"skip: code-quality rule, not a security finding"
+ai/typescript/detect-vercel-ai.yaml,detect-vercel-ai,maintainability,,"skip: code-quality rule, not a security finding"

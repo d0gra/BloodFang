@@ -707,7 +707,7 @@ priv fn run_blocks(e: Engine, ri: u64, file: str, text: str, lines: [str], mut o
         let heads = regex.find_all(hm, text)
         for hi in 0..heads.len() {
             let h = heads.get(hi)
-            let (bo, bc) = block_end(text, h.hi)
+            let (bo, bc) = block_end(text, h.lo)
             if bc == 0 { continue }
             let body = text[bo..bc].clone()
             let head = text[h.lo..h.hi].clone()

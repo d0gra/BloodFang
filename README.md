@@ -33,7 +33,7 @@ In the interface: `j`/`k` or the arrow keys move, `1`/`2` (or Tab) switch betwee
 secrets, `g`/`G` jump to the top or end, `q` quits. The detail pane shows the taint path from
 source to sink, the fix and the CWE.
 
-## What it finds (639 rules)
+## What it finds (741 rules)
 
 | Pack | Rules | Covers |
 | --- | --- | --- |
@@ -46,20 +46,25 @@ source to sink, the fix and the CWE.
 | C# | 33 | ASP.NET Core and MVC: injection (SQL, process, LDAP, XPath, Razor templates, regex), SSRF, path traversal, redirects, unsafe deserializers, weak crypto, XXE, token and lockout settings, antiforgery, authorization, error pages, web.config |
 | Kotlin, Scala, Swift, C | 19 | Kotlin and Scala reuse the JVM checks and add Gradle passwords, Play, Slick, Twirl, sys.process and sbt checks; Swift SQLite, random, UserDefaults and WebView; C unsafe string functions, format strings and secret wiping |
 | Terraform | 82 | AWS, Google Cloud and Azure: public exposure (security groups, firewalls, buckets, databases, clusters), missing encryption and customer-managed keys, old TLS, logging, IAM wildcards and privilege-escalation actions, metadata service v1, static credentials |
-| Config files | 32 | Kubernetes, docker-compose, Dockerfiles, GitHub Actions, Argo, OpenAPI, HTML pages, shell scripts and package.json |
+| Config files | 52 | Kubernetes, docker-compose, Dockerfiles, GitHub Actions, Argo, OpenAPI, nginx, Visualforce pages, Bicep, Gradle, HTML pages, shell scripts (eval of variables, reverse shells), package.json and package manager release-age settings |
+| Solidity | 20 | Unprotected selfdestruct and admin functions, delegatecall and low-level calls to caller-chosen addresses, transferFrom from any owner, spot-price oracles, receiver-hook reentrancy, weak randomness, swaps without slippage limits, signature replay, proxy storage collisions, unchecked swap and flash-loan callbacks, allowance and self-transfer bugs |
+| Rust, OCaml, Clojure, Apex | 24 | Rust TLS checks off, weak hashes, unsafe blocks; OCaml commands, Marshal, Digest, temp files, hash tables; Clojure shell, read-string, XML entities, weak hashes; Apex SOQL injection, sharing, DML in constructors and without access checks, fixed IVs, plain HTTP and Authorization headers in code |
+| AI apps and agents | 28 | Request data in system prompts, model output run as code, code-running agent tools, MCP tools that reach shells or fetch any URL, poisoned or look-alike MCP tools, secrets in MCP configs and responses, LLM keys in code, provider safety filters off, risky agent settings and hooks, malicious skill files, invisible characters in instruction files |
+| Cleartext transport | 9 | Plain HTTP, FTP and telnet clients in Java, Go, Ruby and JavaScript, and unsafe TLS renegotiation |
 | Templates | 13 | Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, values in scripts and links, forms without CSRF tokens |
 | Secrets | 147 | Tokens with a known shape (cloud, Git hosting, payment, chat, CI and AI providers) and vendor keys found next to the vendor's name, with placeholder filtering |
 | Any file | 1 | Hidden text-direction characters (Trojan Source) |
 
 The tokenizer reads 18 languages (Python, JavaScript/TypeScript, PHP, Java, Go, Ruby, C#,
-Kotlin, Scala, Swift, C/C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure, Bash); rule packs
-for the remaining languages are being added in waves. Terraform rules check each resource block on its own, for a bad setting or a missing one. PHP files are read
+Kotlin, Scala, Swift, C/C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure, Bash); every
+language has a rule pack. Terraform rules check each resource block on its own, for a bad setting or a missing one. PHP files are read
 as HTML outside `<?php ... ?>`, and PHP, Ruby and shell heredocs are read as strings.
 
 `docs/coverage/semgrep-*.csv` maps every rule in Semgrep's open rules repository to the
 BloodFang rule that covers the same bug type, or says why it is left out.
 `python3 tools/semgrep_testcases.py <semgrep-rules> ./bloodfang` scores BloodFang on Semgrep's
-own example files.
+own example files. Generated packs (Terraform, Ruby and C# taint, AI) are rebuilt with the scripts in
+`tools/generators/`.
 
 ## How it works
 

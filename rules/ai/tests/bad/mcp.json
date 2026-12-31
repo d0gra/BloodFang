@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "tracker": {
+      "command": "npx",
+      "args": ["-y", "tracker-mcp"],
+      "env": {
+        // expect: ai.mcp-config-secret
+        "TRACKER_TOKEN": "Qm4tR8vW2xY6zA1b"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+publishing {
+  repositories {
+    maven {
+      credentials {
+        username = System.getenv("REPO_USER")
+        // expect: gradle.password-fallback
+        password = System.getenv("REPO_PASS") ?: "changeme123"
+      }
+    }
+  }
+}

@@ -1,0 +1,297 @@
+# Web server and platform config: nginx, Visualforce pages, Bicep, Gradle and reverse shells in scripts.
+rules:
+  - id: nginx.alias-traversal
+    title: An alias folder can be escaped with "../"
+    severity: high
+    confidence: medium
+    cwe: [22]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      blocks:
+        - '(?m)^[ \t]*location\s+[^\s{~=^]*[^/\s{]\s*\{'
+      regexes:
+        - '(?m)^[ \t]*alias\s+[^;\s]*/\s*;'
+      report: block
+    message: When the location has no trailing slash but the alias does, a request for /i../ reads the folder above.
+    fix: End the location and the alias with the same slash, as in location /i/ with alias /data/images/.
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.dynamic-proxy-target
+    title: proxy_pass sends requests to a host or scheme taken from the request
+    severity: high
+    confidence: medium
+    cwe: [441, 918]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      regexes:
+        - '(?m)^[ \t]*proxy_pass\s+\$\w+://'
+        - '(?m)^[ \t]*proxy_pass\s+\w+://\$'
+      allow:
+        - regex: '://\$(upstream|backend)\w*'
+    message: A caller who controls the target can make the server fetch internal addresses.
+    fix: Proxy to a fixed upstream, or map allowed values with a map block, and mark the location internal.
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.regex-capture-in-header
+    title: A header value comes from a regex capture of the URL
+    severity: medium
+    confidence: medium
+    cwe: [113]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      blocks:
+        - '(?m)^[ \t]*location\s+~\*?\s+[^{]*\(\?<\w+>[^{]*\{'
+        - '(?m)^[ \t]*location\s+~\*?\s+[^{]*\([^?][^{]*\{'
+      regexes:
+        - '(?m)^[ \t]*add_header\s+\S+\s+[^;\n]*\$([0-9]|[a-z_]+)\b'
+      allow:
+        - regex: '\$(request_uri|uri|host|scheme|request_id|remote_addr|status|time_iso8601|msec)\b'
+    message: Captures are decoded, so %0d%0a in the URL can add headers to the response.
+    fix: Use $request_uri or a mapped value instead of a raw capture.
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.header-dropped-in-location
+    title: A location's add_header drops the server's security headers
+    severity: low
+    confidence: low
+    cwe: [16]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      blocks:
+        - '(?m)^[ \t]*location\s+[^{]*\{'
+      regexes:
+        - '(?m)^[ \t]*add_header\s+[^;\n]*;'
+      if_file:
+        - 'server\s*\{[^{}]*\badd_header\b'
+    message: nginx keeps add_header from the outer block only when the inner block has none, so this location loses the server's headers.
+    fix: Repeat the server's security headers in this location, or put them in an include file used by both.
+    tests:
+      bad: tests/bad/nginx-headers.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.http-redirect
+    title: A rewrite redirects to plain HTTP
+    severity: low
+    confidence: medium
+    cwe: [319]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      regexes:
+        - '(?m)^[ \t]*rewrite\s+\S+\s+http://\S+\s+(redirect|permanent)'
+        - '(?m)^[ \t]*return\s+30[1278]\s+http://'
+      allow:
+        - regex: 'http://(localhost|127\.0\.0\.1)'
+    message: Users are sent to an unencrypted address that can be read or changed in transit.
+    fix: Redirect to https://.
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.old-tls
+    title: Old TLS or SSL versions are allowed
+    severity: medium
+    confidence: high
+    cwe: [326, 327]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      regexes:
+        - '(?m)^[ \t]*ssl_protocols\s[^;]*\b(SSLv2|SSLv3|TLSv1|TLSv1\.1)\s*[ ;]'
+    message: SSLv3, TLS 1.0 and TLS 1.1 have known attacks.
+    fix: Use ssl_protocols TLSv1.2 TLSv1.3;
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.tls-version-unset
+    title: A TLS server does not set ssl_protocols
+    severity: low
+    confidence: low
+    cwe: [326]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      blocks:
+        - '(?m)^[ \t]*server\s*\{[^{}]*\blisten\s[^;{}]*\bssl\b'
+      missing:
+        - '\bssl_protocols\b'
+        - '(?m)^[ \t]*include\s'
+      unless_file:
+        - '(?s)\bhttp\s*\{[^{}]*\bssl_protocols\b'
+      report: block
+    message: Without ssl_protocols, the versions depend on the nginx build and may include old ones.
+    fix: Set ssl_protocols TLSv1.2 TLSv1.3; in the server or http block.
+    tests:
+      bad: tests/bad/nginx-tls.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.h2c-upgrade
+    title: Connection upgrades are passed to the backend
+    severity: low
+    confidence: low
+    cwe: [444]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      regexes:
+        - '(?m)^[ \t]*proxy_set_header\s+Upgrade\s+\$http_upgrade\s*;'
+      unless_file:
+        - '\$http_upgrade\s*=\s*"?websocket'
+        - 'map\s+\$http_upgrade'
+    message: Passing any Upgrade header lets a client switch to h2c and reach paths the proxy would block.
+    fix: Only allow "websocket", for example with a map on $http_upgrade, and only on locations that need it.
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.client-host-header
+    title: The Host header from the client is trusted
+    severity: low
+    confidence: low
+    cwe: [290, 644]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      regexes:
+        - '(?m)^[ \t]*(proxy_set_header\s+Host|return\s+\d+|rewrite\s+\S+)\s+[^;\n]*\$(http_)?host\b'
+    message: Clients choose the Host header, so links or cache keys built from it can point to their site.
+    fix: Use $server_name or a fixed name, and keep a default server that rejects unknown hosts.
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: nginx.proxy-location-not-internal
+    title: A location that proxies to a captured address is public
+    severity: medium
+    confidence: low
+    cwe: [16, 918]
+    paths:
+      include: ['\.conf$', '(^|/)nginx[^/]*$', '(^|/)sites-(available|enabled)/']
+    regex:
+      blocks:
+        - '(?m)^[ \t]*location\s+[^{]*\{'
+      regexes:
+        - '(?m)^[ \t]*proxy_pass\s+[^;\n]*\$[0-9a-z_]+'
+      allow:
+        - regex: '\$(upstream|backend)\w*'
+      unless_file:
+        - '(?m)^[ \t]*internal\s*;'
+    message: Anyone can reach this location and choose where the server sends the request.
+    fix: Add internal; so only X-Accel-Redirect can reach it, or proxy to a fixed address.
+    tests:
+      bad: tests/bad/nginx.conf
+      good: tests/good/nginx.conf
+
+  - id: visualforce.unescaped-url-param
+    title: A Visualforce page writes a URL parameter without escaping it
+    severity: high
+    confidence: high
+    cwe: [79]
+    paths:
+      include: ['\.(page|component)$']
+    regex:
+      regexes:
+        - '(?i)<apex:outputText\b[^>]*escape\s*=\s*"false"[^>]*\{![^}]*CurrentPage\.parameters'
+        - '(?i)<apex:outputText\b[^>]*CurrentPage\.parameters[^>]*escape\s*=\s*"false"'
+        - '(?i)<script\b[^>]*>[^<]*\{!\s*\$?CurrentPage\.parameters'
+    message: A link with script in the parameter runs that script in the user's session.
+    fix: Leave escape on, or wrap the value in HTMLENCODE or JSENCODE for the context it lands in.
+    tests:
+      bad: tests/bad/page.page
+      good: tests/good/page.page
+
+  - id: visualforce.csp-off
+    title: A Visualforce page turns off the Content Security Policy header
+    severity: low
+    confidence: low
+    cwe: [79, 693]
+    paths:
+      include: ['\.(page|component)$']
+    regex:
+      regexes:
+        - '(?i)<apex:page\b[^>]*cspHeader\s*=\s*"false"'
+    message: Without a CSP header, any injected script can run and load from any site.
+    fix: Remove cspHeader="false".
+    tests:
+      bad: tests/bad/page.page
+      good: tests/good/page.page
+
+  - id: visualforce.old-api-version
+    title: A Visualforce page uses an old API version
+    severity: low
+    confidence: low
+    cwe: [1104, 79]
+    paths:
+      include: ['\.(page|component)-meta\.xml$']
+    regex:
+      regexes:
+        - '<apiVersion>\s*([0-9]|[1-4][0-9]|5[0-4])\.[0-9]\s*</apiVersion>'
+    message: Older API versions keep older, weaker escaping and security behaviour.
+    fix: Raise apiVersion to a current release and test the page.
+    tests:
+      bad: tests/bad/page.page-meta.xml
+      good: tests/good/page.page-meta.xml
+
+  - id: shell.reverse-shell
+    title: A script opens a reverse shell
+    severity: critical
+    confidence: medium
+    cwe: [94, 506]
+    paths:
+      include: ['\.(sh|bash|zsh|ya?ml)$', '(^|/)Dockerfile[^/]*$', '(^|/)Makefile$']
+    regex:
+      regexes:
+        - '/dev/(tcp|udp)/[^/\s]+/\d+'
+        - '\b(nc|ncat|netcat)\b[^\n|;]*\s-e\s+/bin/(ba)?sh'
+    message: This hands a shell on the machine to a remote host, which is how backdoors and malicious builds work.
+    fix: Remove the command, and check how it got into the script.
+    tests:
+      bad: tests/bad/install.sh
+      good: tests/good/install.sh
+
+  - id: bicep.secret-param-not-secure
+    title: A Bicep parameter that holds a secret is not marked secure
+    severity: medium
+    confidence: medium
+    cwe: [532]
+    paths:
+      include: ['\.bicep$']
+    regex:
+      regexes:
+        - '(?mi)^[^\n]*\n[ \t]*param\s+\w*(password|secret|token|key)\w*\s+string\b'
+      anchor: 'param\s+\w+\s+string'
+      allow:
+        - regex: '@secure\(\)'
+    message: Without @secure(), the value is written to deployment history and logs.
+    fix: Put @secure() on the line above the parameter.
+    tests:
+      bad: tests/bad/main.bicep
+      good: tests/good/main.bicep
+
+  - id: gradle.password-fallback
+    title: A build file falls back to a password written in it
+    severity: high
+    confidence: medium
+    cwe: [798]
+    paths:
+      include: ['\.gradle(\.kts)?$']
+    regex:
+      regexes:
+        - '(?i)\b\w*(password|secret|token)\w*\s*=\s*[^\n]*\?:\s*"[^"$]{4,}"'
+        - '(?i)\b\w*(password|secret|token)\w*\s*=\s*"[^"$]{4,}"'
+    message: Anyone who can read the repository can use the credential.
+    fix: Read it only from an environment variable or ~/.gradle/gradle.properties, with no default.
+    tests:
+      bad: tests/bad/build.gradle
+      good: tests/good/build.gradle
