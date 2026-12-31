@@ -1,0 +1,717 @@
+# Risky Java APIs and settings, found without tracing data.
+rules:
+  - id: java.crypto.weak-cipher
+    title: A broken or weak cipher is used
+    severity: high
+    confidence: high
+    languages: [java, kotlin, scala]
+    cwe: [327, 326]
+    match:
+      patterns:
+        - '$C.getInstance("=~DES|RC2|RC4|ARCFOUR|Blowfish|/ECB")'
+        - '$C.getInstance("=~DES|RC2|RC4|ARCFOUR|Blowfish|/ECB", ...)'
+        - Cipher.getInstance("AES")
+        - Cipher.getInstance("AES", ...)
+        - $P.Cipher.getInstance("AES")
+        - new NullCipher(...)
+        - new javax.crypto.NullCipher(...)
+        - '$C.getInstance("=~/NoPadding")'
+      not:
+        - $C.getInstance("AES/GCM/NoPadding", ...)
+        - $C.getInstance("AES/GCM/NoPadding")
+        - $C.getInstance("ChaCha20-Poly1305")
+        - $C.getInstance("=~OAEP")
+        - $C.getInstance("=~OAEP", ...)
+    message: $SINK uses a broken cipher, ECB mode, no padding for RSA, or the AES default (which is ECB).
+    fix: Use AES/GCM/NoPadding with a random 12-byte IV.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.crypto.cbc-padding-oracle
+    title: CBC with PKCS5 padding and no integrity check
+    severity: medium
+    confidence: low
+    languages: [java, kotlin, scala]
+    cwe: [327]
+    match:
+      patterns:
+        - '$C.getInstance("=~/CBC/PKCS5Padding", ...)'
+        - '$C.getInstance("=~/CBC/PKCS5Padding")'
+    message: $SINK uses CBC without authentication, which is open to padding-oracle attacks when errors are visible.
+    fix: Use AES/GCM/NoPadding, or add an HMAC over the ciphertext.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.crypto.weak-hash
+    title: MD5, SHA-1 or SHA-224 is used
+    severity: medium
+    confidence: medium
+    languages: [java, kotlin, scala]
+    cwe: [327, 328]
+    match:
+      patterns:
+        - '$MD.getInstance("=~md5|md2|md4|sha1|sha-1|sha-224|sha224|sha3-224|sha512/224", ...)'
+        - '$MD.getInstance("=~md5|md2|md4|sha1|sha-1|sha-224|sha224|sha3-224|sha512/224")'
+        - DigestUtils.md5(...)
+        - DigestUtils.md5Hex(...)
+        - DigestUtils.sha1(...)
+        - DigestUtils.sha1Hex(...)
+        - DigestUtils.shaHex(...)
+        - DigestUtils.getMd5Digest()
+        - DigestUtils.getMd2Digest()
+        - DigestUtils.getSha1Digest()
+        - DigestUtils.getShaDigest()
+        - DigestUtils.getSha3_224Digest()
+        - DigestUtils.sha3_224(...)
+        - DigestUtils.sha3_224Hex(...)
+        - Hashing.md5()
+        - Hashing.sha1()
+    message: $SINK uses a broken or short hash; it must not protect passwords, tokens or signatures.
+    fix: Use SHA-256 or better, and bcrypt, scrypt or Argon2 for passwords.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.crypto.custom-digest
+    title: A home-made MessageDigest is defined
+    severity: low
+    confidence: medium
+    languages: [java]
+    cwe: [327]
+    match:
+      patterns:
+        - class $C extends MessageDigest
+    message: $SINK implements its own hash, which is easy to get wrong.
+    fix: Use a standard MessageDigest algorithm.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.crypto.weak-key-size
+    title: A key is generated too small
+    severity: high
+    confidence: medium
+    languages: [java, kotlin, scala]
+    cwe: [326]
+    match:
+      patterns:
+        - $K.initialize(512, ...)
+        - $K.initialize(768, ...)
+        - $K.initialize(1024, ...)
+        - $K.init(32)
+        - $K.init(40)
+        - $K.init(56)
+        - $K.init(64)
+        - $K.init(80)
+        - new RSAKeyGenParameterSpec(512, ...)
+        - new RSAKeyGenParameterSpec(1024, ...)
+    message: $SINK creates a key too small to resist current attacks.
+    fix: Use at least 2048-bit RSA or DSA, or switch to elliptic curves.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.crypto.static-iv
+    title: An IV or GCM nonce is fixed
+    severity: high
+    confidence: medium
+    languages: [java, kotlin, scala]
+    cwe: [329, 323]
+    match:
+      patterns:
+        - new IvParameterSpec("...".getBytes(...), ...)
+        - new GCMParameterSpec($N, "...".getBytes(...), ...)
+        - new IvParameterSpec(new byte[] {...}, ...)
+        - new IvParameterSpec(new byte[$N], ...)
+        - new GCMParameterSpec($N, new byte[$M], ...)
+    message: $SINK uses the same IV or nonce every time, so equal messages encrypt alike and GCM loses its security.
+    fix: Fill the IV from SecureRandom for every message and store it with the ciphertext.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.crypto.weak-random
+    title: A predictable random generator is used
+    severity: medium
+    confidence: low
+    languages: [java, kotlin, scala]
+    cwe: [330, 338]
+    match:
+      patterns:
+        - new Random(...)
+        - new java.util.Random(...)
+        - Math.random()
+        - ThreadLocalRandom.current()
+        - RandomStringUtils.random(...)
+        - RandomStringUtils.randomAlphanumeric(...)
+    message: $SINK is predictable; do not use it for tokens, passwords, IDs or keys.
+    fix: Use SecureRandom.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.crypto.bad-hex
+    title: Hash bytes are turned to hex without padding
+    severity: low
+    confidence: medium
+    languages: [java]
+    cwe: [704]
+    match:
+      patterns:
+        - Integer.toHexString($B)
+        - Integer.toHexString($B & 0xFF)
+        - Integer.toHexString($B & 0xff)
+      inside:
+        - for (byte $X : $D) {...}
+    message: $SINK drops the leading zero of small bytes, so different hashes can print the same.
+    fix: Use String.format("%02x", b) or HexFormat.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.tls.trust-all
+    title: Certificate or hostname checks are turned off
+    severity: high
+    confidence: high
+    languages: [java, kotlin, scala]
+    cwe: [295]
+    match:
+      patterns:
+        - implements X509TrustManager
+        - new X509TrustManager() {...}
+        - extends X509ExtendedTrustManager
+        - implements HostnameVerifier
+        - new HostnameVerifier() {...}
+        - NoopHostnameVerifier.INSTANCE
+        - new NoopHostnameVerifier()
+        - SSLConnectionSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER
+        - new AllowAllHostnameVerifier()
+        - '($HOST, $SESSION) -> true'
+        - InsecureTrustManagerFactory.INSTANCE
+    message: $SINK accepts any certificate or host name, so traffic can be intercepted.
+    fix: Use the default trust manager and hostname verifier.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.tls.weak-protocol
+    title: An old SSL/TLS version is used
+    severity: medium
+    confidence: high
+    languages: [java, kotlin, scala]
+    cwe: [326, 327]
+    match:
+      patterns:
+        - '$C.getInstance("=~ssl|sslv3|tlsv1$|tlsv1.1|^tls$")'
+        - $C.getInstance("TLS")
+        - $C.getInstance("SSL")
+        - $C.getInstance("TLSv1")
+        - $C.getInstance("TLSv1.1")
+        - $C.getInstance("SSLv3")
+        - new DefaultHttpClient(...)
+    message: $SINK allows old protocol versions or an unmaintained client with weak defaults.
+    fix: Ask for "TLSv1.3" or "TLSv1.2", and use HttpClients.createDefault() or java.net.http.HttpClient.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.transport.cleartext-socket
+    title: A plain socket sends data unencrypted
+    severity: low
+    confidence: low
+    languages: [java, kotlin, scala]
+    cwe: [319]
+    match:
+      patterns:
+        - new Socket(...)
+        - new ServerSocket(...)
+        - new SimpleEmail(...)
+        - new HtmlEmail(...)
+      not:
+        - new Socket()
+        - new ServerSocket()
+    message: $SINK sends data without TLS, so anyone on the network can read it.
+    fix: Use SSLSocketFactory, or turn on SSL/STARTTLS for mail with setSSLOnConnect(true).
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.xxe.parser
+    title: An XML parser may resolve external entities
+    severity: high
+    confidence: medium
+    languages: [java, kotlin, scala]
+    cwe: [611, 776]
+    match:
+      patterns:
+        - DocumentBuilderFactory.newInstance()
+        - SAXParserFactory.newInstance()
+        - TransformerFactory.newInstance()
+        - SchemaFactory.newInstance(...)
+        - XMLInputFactory.newInstance()
+        - XMLInputFactory.newFactory(...)
+        - new SAXReader()
+        - new SAXBuilder()
+        - XMLReaderFactory.createXMLReader()
+        - '$F.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false)'
+        - '$F.setFeature("=~external-general-entities|external-parameter-entities", true)'
+        - '$F.setProperty("javax.xml.stream.isSupportingExternalEntities", true)'
+        - '$F.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, true)'
+        - new XMLDecoder(...)
+      not_in_function:
+        - '$F.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)'
+        - '$F.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)'
+        - '$F.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")'
+        - '$F.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "")'
+        - '$F.setProperty("javax.xml.stream.supportDTD", false)'
+        - '$F.setProperty(XMLInputFactory.SUPPORT_DTD, false)'
+        - '$F.setExpandEntityReferences(false)'
+    message: $SINK parses XML without turning off DTDs, so a document can read local files or call other servers.
+    fix: Call setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) on the factory.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.deserialization
+    title: Data is deserialized into arbitrary objects
+    severity: high
+    confidence: medium
+    languages: [java, kotlin, scala]
+    cwe: [502]
+    match:
+      patterns:
+        - new ObjectInputStream(...)
+        - $OM.enableDefaultTyping(...)
+        - $OM.activateDefaultTyping(...)
+        - '@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, ...)'
+        - '@JsonTypeInfo(use = Id.CLASS, ...)'
+        - new Yaml()
+        - new XStream(...)
+        - $MSG.getObject()
+        - new HessianInput(...)
+        - '@Consumes({"=~x-java-serialized-object|\*/\*"})'
+        - '@Consumes("=~x-java-serialized-object|\*/\*")'
+        - '@Consumes(MediaType.WILDCARD)'
+        - '@Consumes({MediaType.WILDCARD_TYPE})'
+        - SerializationUtils.deserialize(...)
+      not:
+        - new Yaml(new SafeConstructor(...))
+        - new Yaml(new SafeConstructor())
+    message: $SINK can build any class from the data, and gadget classes on the classpath turn that into code execution.
+    fix: Use a data format with fixed types, or an ObjectInputFilter allow list.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.rmi.object-parameter
+    title: An RMI method takes an object parameter
+    severity: medium
+    confidence: low
+    languages: [java]
+    cwe: [502]
+    regex:
+      regex: 'extends\s+(java\.rmi\.)?Remote\b[^}]*\(\s*(Object|Map|List|Serializable|[A-Z][A-Za-z0-9_<>]*)\s+[a-z][A-Za-z0-9_]*\s*\)\s*throws'
+      allow:
+        - regex: '\((String|Integer|Long|Boolean|Double|Float|Short|Byte|Character)\s+[a-z][A-Za-z0-9_]*\s*\)\s*throws$'
+    message: $SINK declares a remote method whose argument is deserialized, so any client can send a gadget object.
+    fix: Use primitive parameters, or a JEP 290 serialization filter.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.command.dynamic
+    title: A command is built at runtime
+    severity: medium
+    confidence: low
+    languages: [java, kotlin]
+    cwe: [78]
+    match:
+      patterns:
+        - $RT.exec($A + $B, ...)
+        - $RT.exec(String.format(...), ...)
+        - 'new ProcessBuilder("=~^(sh|bash|cmd|cmd.exe|/bin/sh|/bin/bash|powershell)$", "=~^(-c|/c)$", $X, ...)'
+        - new ProcessBuilder($A + $B, ...)
+        - 'Runtime.getRuntime().exec(new String[]{"=~sh|bash|cmd", "=~-c|/c", $X})'
+    message: $SINK runs a command built from strings, so a variable part can add commands.
+    fix: Run a fixed program with separate arguments, without a shell.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.reverse-shell
+    title: A socket is wired to a shell
+    severity: critical
+    confidence: medium
+    languages: [java]
+    cwe: [78, 506]
+    regex:
+      regex: '(?s)new\s+Socket\([^;]*;.{0,800}?(getRuntime\(\)\.exec|new\s+ProcessBuilder)\([^)]*"(/bin/(ba)?sh|cmd(\.exe)?)"'
+    message: $SINK connects a socket to a shell, which looks like a backdoor.
+    fix: Remove the code and check how it got here.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.sql.string-built
+    title: A SQL string is built from variables
+    severity: medium
+    confidence: low
+    languages: [java, kotlin]
+    cwe: [89]
+    match:
+      patterns:
+        - $S.executeQuery("..." + $X, ...)
+        - $S.executeUpdate("..." + $X, ...)
+        - $S.execute("..." + $X, ...)
+        - $S.addBatch("..." + $X)
+        - $C.prepareStatement("..." + $X, ...)
+        - $EM.createQuery("..." + $X, ...)
+        - $EM.createNativeQuery("..." + $X, ...)
+        - $S.createSQLQuery("..." + $X, ...)
+        - $S.createQuery("..." + $X, ...)
+        - $J.query("..." + $X, ...)
+        - $J.queryForObject("..." + $X, ...)
+        - $J.queryForList("..." + $X, ...)
+        - $J.update("..." + $X, ...)
+        - $J.execute("..." + $X, ...)
+        - $S.executeQuery(String.format(...), ...)
+        - $S.execute(String.format(...), ...)
+        - $C.prepareStatement(String.format(...), ...)
+        - $J.queryForObject(String.format(...), ...)
+        - $EM.createQuery(String.format(...), ...)
+        - $PM.newQuery("..." + $X, ...)
+        - $CLIENT.query("..." + $X)
+        - $CLIENT.preparedQuery("..." + $X)
+        - Restrictions.sqlRestriction("..." + $X, ...)
+        - 'String $V = "=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT" + $X'
+        - '$V = "=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT" + $X'
+        - 'String.format("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", ...)'
+    message: $SINK builds SQL text from variables; check every part is a constant or a typed value.
+    fix: Use ? placeholders and bind values.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.cookie.insecure
+    title: A cookie is sent without Secure or HttpOnly
+    severity: low
+    confidence: medium
+    languages: [java, kotlin, scala]
+    cwe: [614, 1004, 319]
+    match:
+      patterns:
+        - $C.setSecure(false)
+        - $C.setHttpOnly(false)
+        - $C.secure(false)
+        - $C.httpOnly(false)
+    message: $SINK lets the cookie travel over HTTP or be read by page scripts.
+    fix: Set Secure and HttpOnly to true.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.cors.permissive
+    title: CORS allows any origin
+    severity: medium
+    confidence: medium
+    languages: [java, kotlin, scala]
+    cwe: [346, 942, 183]
+    match:
+      patterns:
+        - '$R.addHeader("=~Access-Control-Allow-Origin|access-control-allow-origin", "*")'
+        - '$R.setHeader("=~Access-Control-Allow-Origin|access-control-allow-origin", "*")'
+        - '$R.addHeader("=~Access-Control-Allow-Origin|access-control-allow-origin", "null")'
+        - '$R.setHeader("=~Access-Control-Allow-Origin|access-control-allow-origin", "null")'
+        - '@CrossOrigin'
+        - '@CrossOrigin(origins = "*")'
+        - '@CrossOrigin("*")'
+        - $C.allowedOrigins("*")
+        - $C.addAllowedOrigin("*")
+        - $C.setAllowedOrigins(List.of("*"))
+        - $C.allowedOriginPatterns("*")
+    message: $SINK lets any website call this server from a browser.
+    fix: List the exact origins that may call the API.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.spring.csrf-disabled
+    title: Spring Security CSRF protection is off
+    severity: medium
+    confidence: high
+    languages: [java, kotlin]
+    cwe: [352]
+    match:
+      patterns:
+        - $H.csrf().disable()
+        - $H.csrf(...).disable()
+        - $H.csrf(AbstractHttpConfigurer::disable)
+        - $H.csrf($C -> $C.disable())
+        - $H.csrf { disable() }
+    message: $SINK turns off CSRF checks; browser-based sessions are then open to cross-site requests.
+    fix: Keep CSRF on for cookie-based sessions; turn it off only for token-only APIs.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.spring.request-mapping-any-method
+    title: A @RequestMapping accepts every HTTP method
+    severity: low
+    confidence: low
+    languages: [java, kotlin]
+    cwe: [352]
+    match:
+      patterns:
+        - '@RequestMapping("...")'
+        - '@RequestMapping(value = "...")'
+        - '@RequestMapping(path = "...")'
+      not_in_function:
+        - '@RequestMapping(..., method = $M, ...)'
+    message: $SINK serves GET as well as POST, so state changes can be triggered by a link and skip CSRF checks.
+    fix: Use @GetMapping or @PostMapping, or set method = RequestMethod.POST.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.spring.actuator-exposed
+    title: All or sensitive Spring Actuator endpoints are exposed
+    severity: high
+    confidence: high
+    cwe: [200, 215]
+    regex:
+      regexes:
+        - '(?m)^\s*management\.endpoints\.web\.exposure\.include\s*[=:]\s*["'']?\*'
+        - '(?m)^\s*management\.endpoints\.web\.exposure\.include\s*[=:].*\b(env|heapdump|threaddump|jolokia|logfile|configprops|shutdown|restart|refresh|gateway|trace|httptrace|mappings|beans)\b'
+        - '(?m)^\s+include\s*:\s*["'']?\*["'']?\s*$'
+        - '(?m)^\s+include\s*:.*\b(env|heapdump|jolokia|shutdown|restart|refresh|gateway|logfile|httptrace)\b'
+    paths:
+      include: ['\.properties$', 'application.*\.ya?ml$', 'bootstrap.*\.ya?ml$']
+    message: $SINK publishes Actuator endpoints that reveal secrets, memory dumps or control the app.
+    fix: Expose only health and info, and protect the rest with authentication.
+    tests:
+      bad: tests/application.properties
+      good: tests/good/application.properties
+
+  - id: java.spring.spel-in-jsp
+    title: A JSP evaluates a SpEL expression
+    severity: medium
+    confidence: medium
+    cwe: [95, 917]
+    paths:
+      include: ['\.jspx?$', '\.tag$']
+    regex:
+      regex: '<spring:eval\b[^>]*expression\s*='
+    message: $SINK evaluates SpEL in the page; if any part comes from the request, it runs code.
+    fix: Compute the value in the controller instead.
+    tests:
+      bad: tests/bad.jsp
+      good: tests/good.jsp
+
+  - id: java.jsp.unescaped-output
+    title: A JSP prints EL or scriptlet output without escaping
+    severity: medium
+    confidence: low
+    cwe: [79, 116]
+    paths:
+      include: ['\.jspx?$', '\.tag$']
+    regex:
+      regexes:
+        - '<%=\s*[^%]*request\.getParameter'
+        - '>[^<$]*\$\{\s*(param|header|cookie)\.'
+        - 'escapeXml\s*=\s*["'']false["'']'
+    message: $SINK writes request data or unescaped values into the page.
+    fix: Print values through <c:out value="..."/> or fn:escapeXml.
+    tests:
+      bad: tests/bad.jsp
+      good: tests/good.jsp
+
+  - id: java.web-xml.http-method-constraint
+    title: A security constraint lists HTTP methods
+    severity: medium
+    confidence: medium
+    cwe: [863, 650]
+    paths:
+      include: ['web\.xml$']
+    regex:
+      regex: '<http-method>\s*\w+\s*</http-method>'
+    message: $SINK protects only the listed methods, so other methods such as HEAD skip the check.
+    fix: Remove <http-method> so the constraint covers every method, or use <http-method-omission>.
+    tests:
+      bad: tests/web.xml
+      good: tests/good/web.xml
+
+  - id: java.android.exported-component
+    title: An Android component is exported
+    severity: medium
+    confidence: low
+    cwe: [926]
+    paths:
+      include: ['AndroidManifest\.xml$']
+    regex:
+      regex: '<(activity|service|receiver|provider)\b[^>]*android:exported\s*=\s*"true"[^>]*>'
+      allow:
+        - regex: 'android:permission'
+    message: $SINK can be started by any app on the device.
+    fix: Set android:exported="false" or require a permission.
+    tests:
+      bad: tests/AndroidManifest.xml
+      good: tests/good/AndroidManifest.xml
+
+  - id: java.jwt.unverified
+    title: A JWT is decoded without checking its signature, or signed with none
+    severity: high
+    confidence: high
+    languages: [java, kotlin]
+    cwe: [345, 347, 327]
+    match:
+      patterns:
+        - JWT.decode(...)
+        - com.auth0.jwt.JWT.decode(...)
+        - Algorithm.none()
+        - $J.parseClaimsJwt(...)
+        - $J.parseUnsecuredClaims(...)
+        - Jwts.parser().parse(...)
+        - $B.signWith(SignatureAlgorithm.NONE, ...)
+        - Jwts.builder()
+      not_in_function:
+        - $B.signWith(...)
+        - JWT.require(...)
+    message: $SINK reads or makes a token whose signature is never checked, so anyone can forge claims.
+    fix: Verify with JWT.require(alg).build().verify(token), or parseSignedClaims.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.jwt.hardcoded-secret
+    title: A JWT is signed with a secret in the code
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [798, 321]
+    match:
+      patterns:
+        - Algorithm.HMAC256("...")
+        - Algorithm.HMAC384("...")
+        - Algorithm.HMAC512("...")
+        - $B.signWith($ALG, "...")
+        - $B.signWith($ALG, "...".getBytes(...))
+        - Keys.hmacShaKeyFor("...".getBytes(...))
+    message: $SINK signs tokens with a fixed secret, so anyone with the code can make valid tokens.
+    fix: Load the secret from configuration or a secret store.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.ldap.anonymous-or-poisoning
+    title: LDAP is used anonymously or returns objects
+    severity: medium
+    confidence: medium
+    languages: [java]
+    cwe: [287, 90]
+    match:
+      patterns:
+        - '$ENV.put(Context.SECURITY_AUTHENTICATION, "none")'
+        - '$ENV.put($C.SECURITY_AUTHENTICATION, "none")'
+        - new SearchControls($S, $C, $T, $A, true, $D)
+        - $SC.setReturningObjFlag(true)
+    message: $SINK binds without credentials or lets LDAP results become Java objects.
+    fix: Bind with a service account and keep returningObjFlag false.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.file.permissive-permissions
+    title: A file is made world writable or readable
+    severity: medium
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [276, 732]
+    match:
+      patterns:
+        - 'PosixFilePermissions.fromString("=~rwxrwxrwx|rw-rw-rw-|rwxrwxrw-|rwxrwxr-x|rw-rw-r--|rwxr-xr-x|rw-r--r--|rwxrw-rw-")'
+        - $F.setWritable(true, false)
+        - $F.setReadable(true, false)
+        - $F.setExecutable(true, false)
+        - PosixFilePermission.OTHERS_WRITE
+    message: $SINK gives every user on the machine access to the file.
+    fix: Grant access only to the owner, such as "rw-------".
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.reflection.dynamic
+    title: Classes or code are loaded by a computed name
+    severity: low
+    confidence: low
+    languages: [java, kotlin]
+    cwe: [470, 94]
+    match:
+      patterns:
+        - Class.forName($X, ...)
+        - $SHELL.evaluate($X, ...)
+        - $SHELL.parse($X, ...)
+        - $SHELL.parseClass($X, ...)
+        - $ENGINE.eval($X, ...)
+        - AccessController.doPrivileged(...)
+      not:
+        - Class.forName("...", ...)
+        - $SHELL.evaluate("...", ...)
+        - $ENGINE.eval("...", ...)
+    message: $SINK loads code by a name or text that is not fixed; check where it comes from.
+    fix: Use a fixed table of allowed classes and avoid script engines on input.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.url-rewriting
+    title: The session ID is written into URLs
+    severity: low
+    confidence: medium
+    languages: [java]
+    cwe: [200, 598]
+    match:
+      patterns:
+        - $RESP.encodeURL(...)
+        - $RESP.encodeRedirectURL(...)
+        - $RESP.encodeUrl(...)
+        - $RESP.encodeRedirectUrl(...)
+    message: $SINK can put the session ID in the URL, where logs and Referer headers leak it.
+    fix: Use cookie-only sessions (tracking-mode COOKIE).
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.xss.blocklist-filter
+    title: XSS is filtered with a hand-written blocklist
+    severity: medium
+    confidence: medium
+    languages: [java]
+    cwe: [79, 184]
+    regex:
+      regexes:
+        - 'class\s+XSS\w*\s+extends\s+HttpServletRequestWrapper'
+        - 'Pattern\.compile\(\s*"<script>|Pattern\.compile\(\s*"</script>'
+    message: $SINK strips script tags with patterns, which other tags and encodings get around.
+    fix: Encode output where it is printed (Encode.forHtml) instead of filtering input.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java
+
+  - id: java.tls.empty-cert-check
+    title: A trust manager accepts every certificate
+    severity: high
+    confidence: high
+    languages: [java]
+    cwe: [295]
+    regex:
+      regexes:
+        - 'void\s+check(Server|Client)Trusted\s*\([^)]*\)\s*(throws\s+[A-Za-z0-9_.,\s]+)?\{\s*(//[^\n]*\s*)*\}'
+        - 'getAcceptedIssuers\s*\(\s*\)\s*\{\s*return\s+null\s*;'
+        - 'boolean\s+verify\s*\([^)]*\)\s*\{\s*return\s+true\s*;'
+    message: $SINK does no checking, so any certificate or host is trusted and traffic can be intercepted.
+    fix: Remove the custom trust manager and use the platform default.
+    tests:
+      bad: tests/BadAudit.java
+      good: tests/GoodAudit.java

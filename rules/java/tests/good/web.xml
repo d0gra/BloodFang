@@ -1,0 +1,7 @@
+<web-app>
+  <security-constraint>
+    <web-resource-collection>
+      <url-pattern>/admin/*</url-pattern>
+    </web-resource-collection>
+  </security-constraint>
+</web-app>

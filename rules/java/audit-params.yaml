@@ -1,0 +1,231 @@
+# Audit mode: any method parameter is treated as outside input.
+rules:
+- id: java.sql.param-to-query
+  title: A method parameter is built into a SQL query
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 89
+  - 564
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $S.executeQuery($Q, ...)
+      focus: $Q
+    - pattern: $S.executeUpdate($Q, ...)
+      focus: $Q
+    - pattern: $S.execute($Q, ...)
+      focus: $Q
+    - pattern: $S.addBatch($Q)
+      focus: $Q
+    - pattern: $C.prepareStatement($Q, ...)
+      focus: $Q
+    - pattern: $C.prepareCall($Q, ...)
+      focus: $Q
+    - pattern: $C.nativeSQL($Q)
+      focus: $Q
+    - pattern: $EM.createQuery($Q, ...)
+      focus: $Q
+    - pattern: $EM.createNativeQuery($Q, ...)
+      focus: $Q
+    - pattern: $SESSION.createSQLQuery($Q, ...)
+      focus: $Q
+    - pattern: $SESSION.createNativeQuery($Q, ...)
+      focus: $Q
+    - pattern: $J.query($Q, ...)
+      focus: $Q
+    - pattern: $J.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: $J.queryForList($Q, ...)
+      focus: $Q
+    - pattern: $J.queryForMap($Q, ...)
+      focus: $Q
+    - pattern: $J.queryForRowSet($Q, ...)
+      focus: $Q
+    - pattern: $J.update($Q, ...)
+      focus: $Q
+    - pattern: $J.batchUpdate($Q, ...)
+      focus: $Q
+    - pattern: new PreparedStatementCreatorFactory($Q, ...)
+      focus: $Q
+    - pattern: Restrictions.sqlRestriction($Q, ...)
+      focus: $Q
+    - pattern: $PM.newQuery($Q, ...)
+      focus: $Q
+    - pattern: $CLIENT.preparedQuery($Q)
+      focus: $Q
+    - pattern: $CLIENT.query($Q)
+      focus: $Q
+    - pattern: $P.executeQuery($Q, ...)
+      focus: $Q
+    - pattern: $J.execute($Q, ...)
+      focus: $Q
+    - pattern: $S.createQuery($Q, ...)
+      focus: $Q
+    sanitizers:
+    - pattern: Integer.parseInt($X)
+    - pattern: Long.parseLong($X)
+    - pattern: Integer.valueOf($X)
+    - pattern: UUID.fromString($X)
+  message: Parameter $SOURCE reaches the query at $SINK; if callers pass user input, the query can be changed.
+  fix: Use PreparedStatement with ? placeholders, or named parameters in JPA.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.command.param-to-exec
+  title: A method parameter reaches a system command
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 78
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $RT.exec($X, ...)
+      focus: $X
+    - pattern: new ProcessBuilder($X, ...)
+      focus: $X
+    - pattern: $PB.command($X, ...)
+      focus: $X
+    - pattern: new CommandLine($X)
+      focus: $X
+    - pattern: CommandLine.parse($X)
+      focus: $X
+    sanitizers:
+    - pattern: Integer.parseInt($X)
+  message: Parameter $SOURCE reaches the command at $SINK; if callers pass user input, they can run programs.
+  fix: Pass a fixed program and separate arguments, and check input against an allow list.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.regex.param-pattern
+  title: A method parameter is compiled as a regular expression
+  severity: low
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 1333
+  - 400
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: Pattern.compile($X, ...)
+      focus: $X
+    - pattern: Pattern.matches($X, ...)
+      focus: $X
+    - pattern: $S.matches($X)
+      focus: $X
+    - pattern: $S.replaceAll($X, ...)
+      focus: $X
+    - pattern: $S.split($X)
+      focus: $X
+    sanitizers:
+    - pattern: Pattern.quote($X)
+  message: Parameter $SOURCE is used as a pattern at $SINK; a crafted pattern from a caller can hang the thread.
+  fix: Quote input with Pattern.quote, or match it as plain text.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.redirect.param
+  title: A method parameter sets a redirect
+  severity: low
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 601
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $RESP.sendRedirect($X)
+      focus: $X
+    - pattern: $RESP.setHeader("Location", $X)
+      focus: $X
+    - pattern: $RESP.addHeader("Location", $X)
+      focus: $X
+    - pattern: '"redirect:" + $X'
+    - pattern: new RedirectView($X, ...)
+      focus: $X
+    - pattern: new ModelAndView("redirect:" + $X)
+  message: Parameter $SOURCE sets the redirect at $SINK; check callers cannot pass outside URLs.
+  fix: Redirect to fixed paths, or check the target against an allow list.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.ldap.param-filter
+  title: A method parameter is built into an LDAP filter
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 90
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $CTX.search($BASE, $F, ...)
+      focus: $F
+    - pattern: $T.search($BASE, $F, ...)
+      focus: $F
+    sanitizers:
+    - pattern: LdapEncoder.filterEncode($X)
+    - pattern: Encode.forLdap($X)
+  message: Parameter $SOURCE is built into the filter at $SINK; escape it before use.
+  fix: Escape values with LdapEncoder.filterEncode or use filter placeholders.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.expression.param
+  title: A method parameter is evaluated as an expression
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 94
+  - 917
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $P.parseExpression($X, ...)
+      focus: $X
+    - pattern: $EF.createValueExpression($C, $X, ...)
+      focus: $X
+    - pattern: $EF.createMethodExpression($C, $X, ...)
+      focus: $X
+    - pattern: $ENGINE.eval($X, ...)
+      focus: $X
+    - pattern: $SHELL.evaluate($X, ...)
+      focus: $X
+    - pattern: $SHELL.parse($X, ...)
+      focus: $X
+    - pattern: Ognl.getValue($X, ...)
+      focus: $X
+    - pattern: Ognl.parseExpression($X)
+      focus: $X
+    - pattern: $OGNL.getValue($X, ...)
+      focus: $X
+    - pattern: $P.getGetMethod($T, $X, ...)
+      focus: $X
+  message: Parameter $SOURCE is evaluated at $SINK; if callers pass user input it runs code.
+  fix: Never evaluate input; use fixed expressions and pass values as variables.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java

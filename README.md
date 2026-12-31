@@ -33,19 +33,23 @@ In the interface: `j`/`k` or the arrow keys move, `1`/`2` (or Tab) switch betwee
 secrets, `g`/`G` jump to the top or end, `q` quits. The detail pane shows the taint path from
 source to sink, the fix and the CWE.
 
-## What it finds (316 rules)
+## What it finds (443 rules)
 
 | Pack | Rules | Covers |
 | --- | --- | --- |
 | Python | 86 | Injection (SQL, NoSQL, shell, code, templates, XML, CSV, email), XSS, SSRF, path traversal, open redirect, deserialization, weak crypto and TLS, cleartext protocols, JWT, Flask, Django and Pyramid settings, files, logging, processes |
 | JavaScript and TypeScript | 69 | The same injection families for Express, Koa, NestJS, Next.js and the browser (DOM and jQuery XSS, postMessage, prototype pollution), React, Angular, Vue, headless browsers, Node crypto, JWT and sessions, CORS, AWS CDK |
+| PHP | 40 | Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection (SQL, shell, code, file inclusion, object creation, extract), XSS, SSRF, path traversal, redirects, unserialize, sessions, weak crypto, cURL TLS, CORS, Blade CSRF, Laravel session cookies and debug mode |
+| Java | 54 | Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, SpEL/EL/OGNL/scripts, LDAP, XPath, NoSQL, regex, reflection), XSS, SSRF, redirects, header and log splitting, XXE, deserialization, weak ciphers, hashes, keys and IVs, trust-all TLS, cookies, CORS, CSRF, Actuator, JSP, web.xml, Android manifest, JWT |
+| Go | 33 | net/http, gin, echo, chi, gorilla, gorm and Lambda: injection (SQL, shell, templates), XSS, SSRF, path traversal, zip slip, redirects, weak crypto and TLS, gRPC without TLS, cookies, WebSocket origin, pprof, unsafe, JWT, decompression bombs |
 | Templates | 13 | Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, values in scripts and links, forms without CSRF tokens |
 | Secrets | 147 | Tokens with a known shape (cloud, Git hosting, payment, chat, CI and AI providers) and vendor keys found next to the vendor's name, with placeholder filtering |
 | Any file | 1 | Hidden text-direction characters (Trojan Source) |
 
 The tokenizer reads 18 languages (Python, JavaScript/TypeScript, PHP, Java, Go, Ruby, C#,
 Kotlin, Scala, Swift, C/C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure, Bash); rule packs
-for the languages after JavaScript are being added in waves.
+for Ruby, C#, Kotlin, Scala, Swift, C and the rest are being added in waves. PHP files are read
+as HTML outside `<?php ... ?>`, and PHP, Ruby and shell heredocs are read as strings.
 
 `docs/coverage/semgrep-*.csv` maps every rule in Semgrep's open rules repository to the
 BloodFang rule that covers the same bug type, or says why it is left out.

@@ -1,0 +1,247 @@
+# Request data reaching dangerous Go APIs (net/http, gin, echo, chi, gorilla).
+rules:
+  - id: go.injection.sql
+    title: User input is built into a SQL query
+    severity: critical
+    confidence: high
+    languages: [go]
+    cwe: [89]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: $DB.Query($Q, ...)
+          focus: $Q
+        - pattern: $DB.QueryRow($Q, ...)
+          focus: $Q
+        - pattern: $DB.Exec($Q, ...)
+          focus: $Q
+        - pattern: $DB.QueryContext($CTX, $Q, ...)
+          focus: $Q
+        - pattern: $DB.QueryRowContext($CTX, $Q, ...)
+          focus: $Q
+        - pattern: $DB.ExecContext($CTX, $Q, ...)
+          focus: $Q
+        - pattern: $DB.Prepare($Q)
+        - pattern: $DB.PrepareContext($CTX, $Q)
+          focus: $Q
+        - pattern: $DB.Raw($Q, ...)
+          focus: $Q
+        - pattern: $DB.Where($Q, ...)
+          focus: $Q
+        - pattern: $DB.Order($Q)
+        - pattern: $DB.Group($Q)
+        - pattern: $DB.Having($Q, ...)
+          focus: $Q
+        - pattern: $DB.Joins($Q, ...)
+          focus: $Q
+        - pattern: $DB.Select($Q, ...)
+          focus: $Q
+        - pattern: $DB.Get($DEST, $Q, ...)
+          focus: $Q
+        - pattern: $DB.QueryOne($M, $Q, ...)
+          focus: $Q
+        - pattern: $DB.Queryx($Q, ...)
+          focus: $Q
+        - pattern: $DB.MustExec($Q, ...)
+          focus: $Q
+      sanitizers:
+        - pattern: strconv.Atoi($X)
+        - pattern: strconv.ParseInt($X, ...)
+        - pattern: uuid.Parse($X)
+    message: Input from $SOURCE is built into the query at $SINK, so a caller can read or change other data.
+    fix: Pass values as query arguments ($1 or ?), never by building the SQL string.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go
+
+  - id: go.injection.os-command
+    title: User input reaches a system command
+    severity: critical
+    confidence: high
+    languages: [go]
+    cwe: [78]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: exec.Command($X, ...)
+        - pattern: exec.Command("=~^(sh|bash|/bin/sh|/bin/bash|cmd|cmd.exe|powershell)$", "=~^(-c|/c)$", $X, ...)
+          focus: $X
+        - pattern: exec.CommandContext($CTX, $X, ...)
+          focus: $X
+        - pattern: syscall.Exec($X, ...)
+          focus: $X
+        - pattern: syscall.ForkExec($X, ...)
+          focus: $X
+    message: Input from $SOURCE picks the program or shell text run at $SINK.
+    fix: Run a fixed program with separate, checked arguments and no shell.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go
+
+  - id: go.path-traversal
+    title: User input picks a file path
+    severity: high
+    confidence: medium
+    languages: [go]
+    cwe: [22, 73]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: os.Open($X)
+        - pattern: os.OpenFile($X, ...)
+          focus: $X
+        - pattern: os.ReadFile($X)
+        - pattern: ioutil.ReadFile($X)
+        - pattern: os.WriteFile($X, ...)
+          focus: $X
+        - pattern: ioutil.WriteFile($X, ...)
+          focus: $X
+        - pattern: os.Create($X)
+        - pattern: os.Remove($X)
+        - pattern: os.RemoveAll($X)
+        - pattern: http.ServeFile($W, $R, $X)
+          focus: $X
+        - pattern: $C.File($X)
+        - pattern: $C.FileAttachment($X, ...)
+          focus: $X
+        - pattern: $C.SendFile($X, ...)
+          focus: $X
+      sanitizers:
+        - pattern: filepath.Base($X)
+        - pattern: path.Base($X)
+    message: Input from $SOURCE picks the file at $SINK, so ../ can reach other files.
+    fix: Use filepath.Base, then check the joined path still starts with the allowed folder.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go
+
+  - id: go.ssrf
+    title: User input picks a URL the server fetches
+    severity: high
+    confidence: medium
+    languages: [go]
+    cwe: [918]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: http.Get($X)
+        - pattern: http.Head($X)
+        - pattern: http.Post($X, ...)
+          focus: $X
+        - pattern: http.PostForm($X, ...)
+          focus: $X
+        - pattern: http.NewRequest($M, $X, ...)
+          focus: $X
+        - pattern: http.NewRequestWithContext($CTX, $M, $X, ...)
+          focus: $X
+        - pattern: http.DefaultClient.Get($X)
+        - pattern: net.Dial($N, $X)
+          focus: $X
+    message: Input from $SOURCE sets the URL fetched at $SINK, which can reach internal services.
+    fix: Check the URL's scheme and host against an allow list before fetching.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go
+
+  - id: go.xss.response
+    title: User input is written into the HTML response
+    severity: high
+    confidence: medium
+    languages: [go]
+    cwe: [79]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: $W.Write($X)
+        - pattern: fmt.Fprintf($W, $F, ...)
+        - pattern: fmt.Fprint($W, ...)
+        - pattern: fmt.Fprintln($W, ...)
+        - pattern: io.WriteString($W, $X)
+          focus: $X
+        - pattern: template.HTML($X)
+        - pattern: template.HTMLAttr($X)
+        - pattern: template.JS($X)
+        - pattern: template.URL($X)
+        - pattern: template.CSS($X)
+        - pattern: $C.HTML($CODE, $X)
+          focus: $X
+        - pattern: $C.Data($CODE, "=~html", $X)
+          focus: $X
+        - pattern: $C.String($CODE, $X, ...)
+          focus: $X
+      sanitizers:
+        - pattern: html.EscapeString($X)
+        - pattern: template.HTMLEscapeString($X)
+        - pattern: url.QueryEscape($X)
+        - pattern: strconv.Atoi($X)
+        - pattern: json.Marshal($X)
+        - pattern: json.NewEncoder($W).Encode($X)
+    message: Input from $SOURCE is written to the page at $SINK without escaping.
+    fix: Render through html/template, or escape with html.EscapeString.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go
+
+  - id: go.open-redirect
+    title: User input sets a redirect
+    severity: medium
+    confidence: medium
+    languages: [go]
+    cwe: [601]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: http.Redirect($W, $R, $X, ...)
+          focus: $X
+        - pattern: $C.Redirect($CODE, $X)
+          focus: $X
+        - pattern: '$W.Header().Set("Location", $X)'
+          focus: $X
+    message: Input from $SOURCE sets the redirect at $SINK, which can send users to another site.
+    fix: Redirect only to fixed or relative paths you check, not full URLs from the request.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go
+
+  - id: go.template.ssti
+    title: User input becomes template source
+    severity: high
+    confidence: medium
+    languages: [go]
+    cwe: [1336, 94]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: $T.Parse($X)
+        - pattern: template.Must($T.Parse($X))
+          focus: $X
+    message: Input from $SOURCE is parsed as a template at $SINK, so a caller can read fields and call methods.
+    fix: Keep templates fixed and pass input as data.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go
+
+  - id: go.reflection.by-name
+    title: User input picks a method or field by name
+    severity: medium
+    confidence: medium
+    languages: [go]
+    cwe: [470]
+    taint:
+      sources:
+        - model: go.web.request-input
+      sinks:
+        - pattern: $V.MethodByName($X)
+        - pattern: $V.FieldByName($X)
+    message: Input from $SOURCE chooses the method or field reached at $SINK.
+    fix: Map allowed names to functions in a fixed table.
+    tests:
+      bad: tests/bad_taint.go
+      good: tests/good_taint.go

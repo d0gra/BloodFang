@@ -1,0 +1,85 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+go/aws-lambda/security/database-sqli.yaml,database-sqli,security,CWE-89,go.injection.sql
+go/aws-lambda/security/tainted-sql-string.yaml,tainted-sql-string,security,CWE-89,go.injection.sql
+go/gorilla/security/audit/handler-assignment-from-multiple-sources.yaml,handler-assignment-from-multiple-sources,security,CWE-289,"skip: flags reading one value from several request places; a logic-review hint, not a vulnerability by itself"
+go/gorilla/security/audit/session-cookie-missing-httponly.yaml,session-cookie-missing-httponly,security,CWE-1004,go.cookie.insecure
+go/gorilla/security/audit/session-cookie-missing-secure.yaml,session-cookie-missing-secure,security,CWE-614,go.cookie.insecure
+go/gorilla/security/audit/session-cookie-samesitenone.yaml,session-cookie-samesitenone,security,CWE-1275,go.cookie.insecure
+go/gorilla/security/audit/websocket-missing-origin-check.yaml,websocket-missing-origin-check,security,CWE-352,go.websocket.any-origin
+go/gorm/security/audit/gorm-dangerous-methods-usage.yaml,gorm-dangerous-method-usage,security,CWE-89,go.injection.sql
+go/grpc/security/grpc-client-insecure-connection.yaml,grpc-client-insecure-connection,security,CWE-300,go.grpc.insecure
+go/grpc/security/grpc-server-insecure-connection.yaml,grpc-server-insecure-connection,security,CWE-300,go.grpc.insecure
+go/jwt-go/security/audit/jwt-parse-unverified.yaml,jwt-go-parse-unverified,security,CWE-345,go.jwt.insecure
+go/jwt-go/security/jwt-none-alg.yaml,jwt-go-none-algorithm,security,CWE-327,go.jwt.insecure
+go/jwt-go/security/jwt.yaml,hardcoded-jwt-key,security,CWE-798,go.jwt.insecure
+go/lang/best-practice/channel-guarded-with-mutex.yaml,channel-guarded-with-mutex,best-practice,,"skip: code-quality rule, not a security finding"
+go/lang/best-practice/hidden-goroutine.yaml,hidden-goroutine,best-practice,,"skip: code-quality rule, not a security finding"
+go/lang/correctness/looppointer.yaml,exported_loop_pointer,correctness,,"skip: code-quality rule, not a security finding"
+go/lang/correctness/overflow/overflow.yaml,integer-overflow-int16,correctness,,"skip: code-quality rule, not a security finding"
+go/lang/correctness/overflow/overflow.yaml,integer-overflow-int32,correctness,,"skip: code-quality rule, not a security finding"
+go/lang/correctness/permissions/file_permission.yaml,incorrect-default-permission,correctness,CWE-276,"skip: code-quality rule, not a security finding"
+go/lang/correctness/use-filepath-join.yaml,use-filepath-join,correctness,,"skip: code-quality rule, not a security finding"
+go/lang/correctness/useless-eqeq.yaml,eqeq-is-bad,correctness,,"skip: code-quality rule, not a security finding"
+go/lang/correctness/useless-eqeq.yaml,hardcoded-eq-true-or-false,correctness,,"skip: code-quality rule, not a security finding"
+go/lang/maintainability/useless-ifelse.yaml,useless-if-body,maintainability,,"skip: code-quality rule, not a security finding"
+go/lang/maintainability/useless-ifelse.yaml,useless-if-conditional,maintainability,,"skip: code-quality rule, not a security finding"
+go/lang/security/audit/crypto/bad_imports.yaml,insecure-module-used,security,CWE-327,go.http.cgi
+go/lang/security/audit/crypto/insecure_ssh.yaml,avoid-ssh-insecure-ignore-host-key,security,CWE-322,go.tls.insecure
+go/lang/security/audit/crypto/math_random.yaml,math-random-used,security,CWE-338,go.crypto.math-rand
+go/lang/security/audit/crypto/missing-ssl-minversion.yaml,missing-ssl-minversion,security,CWE-327,go.tls.missing-min-version
+go/lang/security/audit/crypto/sha224-hash.yaml,sha224-hash,security,CWE-328,go.crypto.weak
+go/lang/security/audit/crypto/ssl.yaml,ssl-v3-is-insecure,security,CWE-327,go.tls.insecure
+go/lang/security/audit/crypto/tls.yaml,tls-with-insecure-cipher,security,CWE-327,go.tls.insecure
+go/lang/security/audit/crypto/use_of_weak_crypto.yaml,use-of-DES,security,CWE-327,go.crypto.weak
+go/lang/security/audit/crypto/use_of_weak_crypto.yaml,use-of-md5,security,CWE-328,go.crypto.weak
+go/lang/security/audit/crypto/use_of_weak_crypto.yaml,use-of-rc4,security,CWE-327,go.crypto.weak
+go/lang/security/audit/crypto/use_of_weak_crypto.yaml,use-of-sha1,security,CWE-328,go.crypto.weak
+go/lang/security/audit/crypto/use_of_weak_rsa_key.yaml,use-of-weak-rsa-key,security,CWE-326,go.crypto.weak-rsa-key
+go/lang/security/audit/dangerous-command-write.yaml,dangerous-command-write,security,CWE-78,skip: writing to a command's stdin is only risky when the command itself is a shell; that case is go.exec.dynamic
+go/lang/security/audit/dangerous-exec-cmd.yaml,dangerous-exec-cmd,security,CWE-94,go.exec.dynamic
+go/lang/security/audit/dangerous-exec-command.yaml,dangerous-exec-command,security,CWE-94,go.exec.dynamic
+go/lang/security/audit/dangerous-syscall-exec.yaml,dangerous-syscall-exec,security,CWE-94,go.exec.dynamic
+go/lang/security/audit/database/string-formatted-query.yaml,string-formatted-query,security,CWE-89,go.sql.string-built
+go/lang/security/audit/md5-used-as-password.yaml,md5-used-as-password,security,CWE-327,go.crypto.md5-password
+go/lang/security/audit/net/bind_all.yaml,avoid-bind-to-all-interfaces,security,CWE-200,go.net.bind-all
+go/lang/security/audit/net/cookie-missing-httponly.yaml,cookie-missing-httponly,security,CWE-1004,go.cookie.insecure
+go/lang/security/audit/net/cookie-missing-secure.yaml,cookie-missing-secure,security,CWE-614,go.cookie.insecure
+go/lang/security/audit/net/dynamic-httptrace-clienttrace.yaml,dynamic-httptrace-clienttrace,security,CWE-913,go.unsafe
+go/lang/security/audit/net/formatted-template-string.yaml,formatted-template-string,security,CWE-79,go.template.unescaped
+go/lang/security/audit/net/fs-directory-listing.yaml,fs-directory-listing,security,CWE-548,go.http.directory-listing
+go/lang/security/audit/net/pprof.yaml,pprof-debug-exposure,security,CWE-489,go.http.pprof-exposed
+go/lang/security/audit/net/unescaped-data-in-htmlattr.yaml,unescaped-data-in-htmlattr,security,CWE-79,go.template.unescaped
+go/lang/security/audit/net/unescaped-data-in-js.yaml,unescaped-data-in-js,security,CWE-79,go.template.unescaped
+go/lang/security/audit/net/unescaped-data-in-url.yaml,unescaped-data-in-url,security,CWE-79,go.template.unescaped
+go/lang/security/audit/net/use-tls.yaml,use-tls,security,CWE-319,go.http.no-tls
+go/lang/security/audit/net/wip-xss-using-responsewriter-and-printf.yaml,wip-xss-using-responsewriter-and-printf,security,CWE-79,go.http.direct-write
+go/lang/security/audit/reflect-makefunc.yaml,reflect-makefunc,security,CWE-913,go.unsafe
+go/lang/security/audit/sqli/gosql-sqli.yaml,gosql-sqli,security,CWE-89,go.sql.string-built
+go/lang/security/audit/sqli/pg-orm-sqli.yaml,pg-orm-sqli,security,CWE-89,go.sql.string-built
+go/lang/security/audit/sqli/pg-sqli.yaml,pg-sqli,security,CWE-89,go.sql.string-built
+go/lang/security/audit/sqli/pgx-sqli.yaml,pgx-sqli,security,CWE-89,go.sql.string-built
+go/lang/security/audit/unsafe-reflect-by-name.yaml,unsafe-reflect-by-name,security,CWE-470,go.reflection.by-name
+go/lang/security/audit/unsafe.yaml,use-of-unsafe-block,security,CWE-242,go.unsafe
+go/lang/security/audit/xss/import-text-template.yaml,import-text-template,security,CWE-79,go.template.unescaped
+go/lang/security/audit/xss/no-direct-write-to-responsewriter.yaml,no-direct-write-to-responsewriter,security,CWE-79,go.http.direct-write
+go/lang/security/audit/xss/no-fprintf-to-responsewriter.yaml,no-fprintf-to-responsewriter,security,CWE-79,go.http.direct-write
+go/lang/security/audit/xss/no-interpolation-in-tag.yaml,no-interpolation-in-tag,security,CWE-79,skip: template output used as an HTML tag name; html/template already refuses to render it
+go/lang/security/audit/xss/no-interpolation-js-template-string.yaml,no-interpolation-js-template-string,security,CWE-79,tpl.var-in-script
+go/lang/security/audit/xss/no-io-writestring-to-responsewriter.yaml,no-io-writestring-to-responsewriter,security,CWE-79,go.http.direct-write
+go/lang/security/audit/xss/no-printf-in-responsewriter.yaml,no-printf-in-responsewriter,security,CWE-79,go.http.direct-write
+go/lang/security/audit/xss/template-html-does-not-escape.yaml,unsafe-template-type,security,CWE-79,go.template.unescaped
+go/lang/security/audit/xxe/parsing-external-entities-enabled.yaml,parsing-external-entities-enabled,security,CWE-611,go.xxe.libxml2
+go/lang/security/bad_tmp.yaml,bad-tmp-file-creation,security,CWE-377,go.tmp-file
+go/lang/security/decompression_bomb.yaml,potential-dos-via-decompression-bomb,security,CWE-400,go.decompression-bomb
+go/lang/security/deserialization/unsafe-deserialization-interface.yaml,go-unsafe-deserialization-interface,security,CWE-502,"skip: Go's json and yaml decoders build only maps, slices and basic types into interface{}, so no code runs"
+go/lang/security/filepath-clean-misuse.yaml,filepath-clean-misuse,security,CWE-22,go.path-traversal
+go/lang/security/injection/open-redirect.yaml,open-redirect,security,CWE-601,go.open-redirect
+go/lang/security/injection/raw-html-format.yaml,raw-html-format,security,CWE-79,go.xss.response
+go/lang/security/injection/tainted-sql-string.yaml,tainted-sql-string,security,CWE-89,go.injection.sql
+go/lang/security/injection/tainted-url-host.yaml,tainted-url-host,security,CWE-918,go.ssrf
+go/lang/security/reverseproxy-director.yaml,reverseproxy-director,security,CWE-115,go.http.reverseproxy-director
+go/lang/security/shared-url-struct-mutation.yaml,shared-url-struct-mutation,security,CWE-436,"skip: data race on a shared url.URL; a concurrency bug, not an input-driven vulnerability"
+go/lang/security/zip.yaml,path-traversal-inside-zip-extraction,security,CWE-22,go.zip.slip
+go/otto/security/audit/dangerous-execution.yaml,dangerous-execution,security,CWE-94,go.exec.dynamic
+go/template/security/insecure-types.yaml,go-insecure-templates,security,CWE-79,go.template.unescaped
+go/template/security/ssti.yaml,go-ssti,security,CWE-1336,go.template.ssti

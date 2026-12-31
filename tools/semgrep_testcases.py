@@ -121,6 +121,7 @@ def main():
             s["ok"] += 1
             if line in lines:
                 s["fp"] += 1
+                misses.append(f"FALSE-POSITIVE {rel} {rid} line {line} -> {bf}")
     print(f"{'folder':12s} {'should flag':>11s} {'flagged':>8s} {'recall':>7s} {'ok lines':>9s} {'false pos':>10s}")
     for top, s in sorted(stats.items()):
         rec = s["hit"] / s["want"] if s["want"] else 0

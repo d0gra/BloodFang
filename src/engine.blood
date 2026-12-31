@@ -304,8 +304,38 @@ pub fn starts_function(toks: [bloodfang.lex.Token], lo: u64, hi: u64, lang: bloo
 priv fn params_of(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Vec<(str, u64)> {
     let out: Vec<(str, u64)> = []
     let open: Option<u64> = .None
+    // the parameter list follows `function`/`fn`/`func`, or sits just before `=>`
+    let kw: Option<u64> = .None
+    let arrow: Option<u64> = .None
     for i in lo..hi {
-        if toks[i].kind is .Op && toks[i].text == "(" { open = .Some(i); break }
+        let t = toks[i]
+        if t.kind is .Ident && (t.text == "function" || t.text == "fn" || t.text == "func" || t.text == "fun" || t.text == "def") { kw = .Some(i) }
+        if t.kind is .Op && t.text == "=>" && arrow.is_none() { arrow = .Some(i) }
+    }
+    if kw is .Some(k) {
+        for i in k..hi {
+            if toks[i].kind is .Op && toks[i].text == "(" { open = .Some(i); break }
+        }
+    } else if arrow is .Some(ar) {
+        // the matching open of the `( ... )` just before `=>`
+        if ar > lo && toks[ar - 1].kind is .Op && toks[ar - 1].text == ")" {
+            let depth: u64 = 0
+            let j: u64 = ar
+            while j > lo {
+                j -= 1
+                let u = toks[j]
+                if u.kind is .Op && u.text == ")" { depth += 1 }
+                if u.kind is .Op && u.text == "(" && depth > 0 {
+                    depth -= 1
+                    if depth == 0 { open = .Some(j); break }
+                }
+            }
+        }
+    }
+    if open.is_none() {
+        for i in lo..hi {
+            if toks[i].kind is .Op && toks[i].text == "(" { open = .Some(i); break }
+        }
     }
     let .Some(a) = open else { return out }
     let depth: u64 = 0
@@ -314,8 +344,8 @@ priv fn params_of(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Vec<(str, u6
         let t = toks[i]
         if t.kind is .Op && (t.text == "(" || t.text == "[" || t.text == "{") { depth += 1 }
         if t.kind is .Op && (t.text == ")" || t.text == "]" || t.text == "}") {
+            if depth <= 1 { break }
             depth -= 1
-            if depth == 0 { break }
         }
         if depth == 1 && t.kind is .Ident {
             let p = toks[i - 1]
@@ -350,13 +380,12 @@ priv fn param_taint(ts: bloodfang.rules.TaintSpec, toks: [bloodfang.lex.Token], 
     }
     // or on the header itself, before the parameter list
     if !decorated {
-        let open: u64 = hi
-        for i in lo..hi {
-            if toks[i].kind is .Op && toks[i].text == "(" { open = i; break }
-        }
+        // on the header itself, before the first parameter
+        let first_param: u64 = if params.len() > 0 { let (_, at0) = params[0]; at0 } else { hi }
         for dp in ts.param_decos {
-            for m in bloodfang.pat.find_all(dp, toks, lo, open) {
-                if m.start >= lo { decorated = true }
+            for m in bloodfang.pat.find_all(dp, toks, lo, first_param) {
+                // an annotation right before a parameter is handled per parameter below
+                if first_param - m.end > 3 { decorated = true }
             }
         }
     }
@@ -408,7 +437,8 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                 continue
             }
             if !(t.kind is .Ident) || inside(clean, i) { continue }
-            if i > lo && toks[i - 1].kind is .Op && (toks[i - 1].text == "." || toks[i - 1].text == "?." || toks[i - 1].text == "->" || toks[i - 1].text == "::") { continue }
+            // `.x` is a member, not a variable, except in PHP where `.` joins strings
+            if i > lo && toks[i - 1].kind is .Op && ((toks[i - 1].text == "." && !(lang is .Php)) || toks[i - 1].text == "?." || toks[i - 1].text == "->" || toks[i - 1].text == "::") { continue }
             if find_taint(tainted, t.text) is .Some(k) {
                 hot.push((i, tainted[k].line, tainted[k].origin.clone()))
             }
@@ -711,4 +741,12 @@ test "regex rules honour paths" {
 test "variety separates random values from filler" {
     assert value_variety("password = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") == 1
     assert value_variety("key = q8Vz3Lk9Pw2Xr7Tn5Bm1Yc6Hd4Fs0Ja") > 20
+}
+
+test "closure parameters of a framework route are tainted" {
+    let rule = "id: php.r\nseverity: high\nlanguages: [php]\ntaint:\n  sources:\n    - params_of: 'Route::$$M'\n  sinks:\n    - pattern: system($$X)\nmessage: m\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("r.yaml", rule)]))
+    let src = "<?php\nRoute::get('/ping/{host}', function ($$host) {\n    system(\"ping \" . $$host);\n});\n"
+    let fs = scan_text(e, "r.php", src)
+    assert fs.len() == 1 && fs[0].line == 3
 }

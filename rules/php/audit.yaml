@@ -1,0 +1,552 @@
+# Risky PHP functions and settings, found without tracing data.
+rules:
+  - id: php.exec.dynamic
+    title: Code is built and run at runtime
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [94, 95]
+    match:
+      patterns:
+        - eval($X)
+        - assert($X, ...)
+        - create_function(...)
+        - call_user_func($F, ...)
+        - call_user_func_array($F, ...)
+        - preg_replace("=~/e", ...)
+        - mb_ereg_replace($P, $R, $S, "=~e")
+        - mb_ereg_replace($P, $R, $S, $O)
+      not:
+        - eval("...")
+        - assert("...", ...)
+        - assert($A > $B, ...)
+        - assert($A < $B, ...)
+        - assert($A >= $B, ...)
+        - assert($A <= $B, ...)
+        - assert($A == $B, ...)
+        - assert($A != $B, ...)
+        - assert($A === $B, ...)
+        - assert($A !== $B, ...)
+        - assert($A || $B, ...)
+        - assert($A && $B, ...)
+        - assert($A instanceof $B, ...)
+        - assert(!$A, ...)
+        - call_user_func("...", ...)
+        - call_user_func_array("...", ...)
+        - mb_ereg_replace($P, $R, $S, "...")
+    message: $SINK runs code that is not a fixed string; check where every part of it comes from.
+    fix: Use a lookup table of allowed functions instead of building code.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.exec.command
+    title: A shell command is built at runtime
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [78]
+    match:
+      patterns:
+        - exec($X, ...)
+        - system($X, ...)
+        - passthru($X, ...)
+        - shell_exec($X)
+        - popen($X, ...)
+        - proc_open($X, ...)
+        - pcntl_exec($X, ...)
+      not:
+        - exec("...", ...)
+        - system("...", ...)
+        - passthru("...", ...)
+        - shell_exec("...")
+        - popen("...", ...)
+        - proc_open("...", ...)
+    message: $SINK runs a shell command built from variables; any outside part can add commands.
+    fix: Pass each value through escapeshellarg, or avoid the shell.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.file.non-literal
+    title: A file is included, read or deleted by a computed name
+    severity: low
+    confidence: low
+    languages: [php]
+    cwe: [22, 73, 98]
+    match:
+      patterns:
+        - include($F)
+        - include_once($F)
+        - require($F)
+        - require_once($F)
+        - unlink($F, ...)
+        - wp_delete_file($F)
+        - readfile($F, ...)
+        - file($F, ...)
+        - fread($F, ...)
+      not:
+        - include("...")
+        - include_once("...")
+        - require("...")
+        - require_once("...")
+        - require_once(__DIR__ . "...")
+        - require_once(dirname(__FILE__) . "...")
+        - include(__DIR__ . "...")
+        - require(__DIR__ . "...")
+        - unlink("...", ...)
+        - readfile("...", ...)
+        - fread($H, $N)
+    message: $SINK uses a file name built at runtime; check it cannot come from a user.
+    fix: Use fixed paths, or basename() and a fixed folder.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.unserialize
+    title: Data is unserialized
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [502]
+    match:
+      patterns:
+        - unserialize($X, ...)
+        - maybe_unserialize($X)
+      not:
+        - unserialize("...", ...)
+        - unserialize($X, ["allowed_classes" => false])
+        - unserialize($X, ['allowed_classes' => false])
+    message: $SINK can rebuild any object; it is only safe for data the app wrote and signed.
+    fix: Store data as JSON, or pass ["allowed_classes" => false].
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.crypto.weak-hash
+    title: A broken hash or cipher-like function is used
+    severity: medium
+    confidence: medium
+    languages: [php]
+    cwe: [327, 328]
+    match:
+      patterns:
+        - md5(...)
+        - md5_file(...)
+        - sha1(...)
+        - sha1_file(...)
+        - crypt($X)
+        - str_rot13(...)
+        - hash("=~md5|sha1|sha224|sha512/224|sha3-224|md4|crc32", ...)
+        - hash_hmac("=~md5|sha1|sha224|sha512/224|sha3-224", ...)
+        - hash_file("=~md5|sha1", ...)
+    message: $SINK uses a broken or very short hash; it must not protect passwords, tokens or signatures.
+    fix: Use password_hash for passwords and hash('sha256') or hash_hmac('sha256') elsewhere.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.crypto.md5-password
+    title: A password is hashed with a fast hash
+    severity: high
+    confidence: medium
+    languages: [php]
+    cwe: [916, 327]
+    regex:
+      regex: '(?i)\b(md5|sha1|hash\(\s*["''](md5|sha1|sha256|sha512)["'']\s*,)\s*\(?[^)\n]*pass(word|wd)?'
+    message: $SINK hashes a password with a fast hash, so stolen hashes can be cracked quickly.
+    fix: Use password_hash and password_verify.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.crypto.mcrypt
+    title: The removed mcrypt extension is used
+    severity: medium
+    confidence: high
+    languages: [php]
+    cwe: [676, 327]
+    regex:
+      regex: '\bm(crypt|decrypt)_[a-z_]+\s*\('
+    message: $SINK uses mcrypt, which is unmaintained and was removed from PHP 7.2.
+    fix: Use sodium_crypto_secretbox or openssl_encrypt with aes-256-gcm.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.crypto.static-iv
+    title: Encryption uses a fixed IV
+    severity: high
+    confidence: high
+    languages: [php]
+    cwe: [329]
+    match:
+      patterns:
+        - openssl_encrypt($D, $M, $K, $F, "...", ...)
+        - openssl_decrypt($D, $M, $K, $F, "...", ...)
+    message: $SINK uses the same IV every time, so equal messages encrypt the same way.
+    fix: Use a fresh random_bytes IV per message and store it with the ciphertext.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.crypto.decrypt-unchecked
+    title: A decryption result is not checked
+    severity: low
+    confidence: low
+    languages: [php]
+    cwe: [252]
+    regex:
+      regex: '(?m)^\s*openssl_decrypt\('
+    message: $SINK discards the result, so a failed decryption goes unnoticed.
+    fix: Check the result is not false before using it.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.crypto.loose-hash-compare
+    title: A hash is compared with == instead of hash_equals
+    severity: medium
+    confidence: medium
+    languages: [php]
+    cwe: [697, 1254]
+    match:
+      patterns:
+        - md5(...) == $X
+        - $X == md5(...)
+        - md5(...) != $X
+        - $X != md5(...)
+        - sha1(...) == $X
+        - $X == sha1(...)
+        - hash(...) == $X
+        - $X == hash(...)
+        - hash_hmac(...) == $X
+        - $X == hash_hmac(...)
+        - crc32(...) == $X
+        - $X == crc32(...)
+    message: $SINK compares a hash loosely; strings like "0e123..." compare equal as numbers, and the comparison leaks timing.
+    fix: Use hash_equals($known, $given).
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.crypto.base-convert-precision
+    title: Random bytes lose precision in base_convert
+    severity: medium
+    confidence: medium
+    languages: [php]
+    cwe: [190, 330]
+    regex:
+      regex: 'base_convert\(\s*(bin2hex\(\s*[^()]*(random_bytes|openssl_random_pseudo_bytes)\(\s*([89]|[1-9][0-9]+)\b|(md5|sha1|hash|uniqid)\()'
+    message: $SINK passes a long random value through base_convert, which rounds it to 53 bits, so the token is guessable.
+    fix: Use bin2hex(random_bytes(n)) directly.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.tls.curl-verify-off
+    title: cURL does not check the server's certificate
+    severity: high
+    confidence: high
+    languages: [php]
+    cwe: [295, 319]
+    match:
+      patterns:
+        - curl_setopt($C, CURLOPT_SSL_VERIFYPEER, false)
+        - curl_setopt($C, CURLOPT_SSL_VERIFYPEER, 0)
+        - curl_setopt($C, CURLOPT_SSL_VERIFYPEER, null)
+        - curl_setopt($C, CURLOPT_SSL_VERIFYHOST, 0)
+        - curl_setopt($C, CURLOPT_SSL_VERIFYHOST, false)
+        - '$C => false'
+      inside:
+        - CURLOPT_SSL_VERIFYPEER
+        - CURLOPT_SSL_VERIFYHOST
+        - curl_setopt(...)
+    message: $SINK accepts any certificate, so traffic can be intercepted.
+    fix: Keep CURLOPT_SSL_VERIFYPEER true and CURLOPT_SSL_VERIFYHOST 2.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.transport.ftp
+    title: FTP sends data in clear text
+    severity: medium
+    confidence: high
+    languages: [php]
+    cwe: [319]
+    regex:
+      regex: '\bftp_(connect|login|get|put|fget|fput|nlist)\s*\('
+    message: $SINK uses plain FTP, so passwords and files cross the network unencrypted.
+    fix: Use ftp_ssl_connect or SFTP.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.ldap.anonymous-bind
+    title: LDAP binds without a password
+    severity: high
+    confidence: medium
+    languages: [php]
+    cwe: [287]
+    match:
+      patterns:
+        - ldap_bind($L)
+        - ldap_bind($L, $DN)
+        - ldap_bind($L, $DN, NULL)
+        - ldap_bind($L, $DN, null)
+        - ldap_bind($L, $DN, "")
+    message: $SINK logs in anonymously or with an empty password, which many servers accept as any user.
+    fix: Check the password is not empty before binding.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.info.phpinfo
+    title: phpinfo() is reachable
+    severity: medium
+    confidence: high
+    languages: [php]
+    cwe: [200]
+    match:
+      patterns:
+        - phpinfo(...)
+    message: $SINK prints the server's configuration, paths and environment variables.
+    fix: Remove phpinfo() from deployed code.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.cors.permissive
+    title: CORS allows any origin
+    severity: medium
+    confidence: high
+    languages: [php]
+    cwe: [346, 942]
+    regex:
+      regex: '(?i)["'']\s*access-control-allow-origin\s*:\s*\*\s*["'']|["'']access-control-allow-origin["'']\s*=>\s*["'']\*["'']'
+    message: $SINK lets any website call this server from a browser.
+    fix: Send the specific allowed origin instead of *.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.redirect.request-uri
+    title: A redirect echoes the request URI
+    severity: medium
+    confidence: medium
+    languages: [php]
+    cwe: [601]
+    match:
+      patterns:
+        - 'header("Location: " . $_SERVER["REQUEST_URI"], ...)'
+        - 'header("Location:" . $_SERVER["REQUEST_URI"], ...)'
+        - 'header("location: " . $_SERVER["REQUEST_URI"], ...)'
+        - 'header("Location: " . $_SERVER["REQUEST_URI"] . $X, ...)'
+    message: $SINK redirects to a URL the browser sent, so //evil.example in the path leaves the site.
+    fix: Build the redirect from your own base URL and a validated path.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.laravel.debug-on
+    title: Laravel debug mode is turned on
+    severity: high
+    confidence: high
+    languages: [php]
+    cwe: [489]
+    match:
+      patterns:
+        - putenv("APP_DEBUG=true")
+        - 'config(["app.debug" => true])'
+        - 'config(["app.debug" => "true"])'
+        - '$_ENV["APP_DEBUG"] = "true"'
+        - '$_ENV["APP_DEBUG"] = true'
+    message: $SINK shows stack traces, settings and secrets to anyone who triggers an error.
+    fix: Leave APP_DEBUG false outside local development.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.laravel.session-cookie-config
+    title: The Laravel session cookie is weakly configured
+    severity: medium
+    confidence: medium
+    languages: [php]
+    cwe: [614, 1004, 1275, 613]
+    paths:
+      include: ['config/session\.php$', 'session\.php$']
+    match:
+      patterns:
+        - '"http_only" => false'
+        - '"secure" => false'
+        - '"same_site" => null'
+        - '"domain" => null'
+        - '"same_site" => "none"'
+        - '"secure" => env("SESSION_SECURE_COOKIE")'
+        - '"secure" => env("SESSION_SECURE_COOKIE", false)'
+        - '"lifetime" => $N'
+      not:
+        - '"lifetime" => env(...)'
+        - '"lifetime" => 120'
+    message: $SINK leaves the session cookie readable by scripts, sent over HTTP, sent cross-site, or valid for too long.
+    fix: Set secure true, http_only true, same_site lax and a short lifetime.
+    tests:
+      bad: tests/config/session.php
+      good: tests/config_good/session.php
+
+  - id: php.laravel.mass-assignment
+    title: A model allows every field to be mass-assigned
+    severity: medium
+    confidence: high
+    languages: [php]
+    cwe: [915]
+    match:
+      patterns:
+        - protected $guarded = [];
+        - $guarded = [];
+        - Model::unguard()
+    message: $SINK lets create() and fill() set any column, including roles and owners.
+    fix: List the assignable fields in $fillable.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.symfony.csrf-disabled
+    title: Symfony CSRF protection is off
+    severity: high
+    confidence: high
+    languages: [php]
+    cwe: [352]
+    match:
+      patterns:
+        - '"csrf_protection" => false'
+    message: $SINK turns off CSRF checks for the form or the framework.
+    fix: Keep csrf_protection on.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.redirect.non-literal
+    title: A redirect target is computed
+    severity: low
+    confidence: low
+    languages: [php]
+    cwe: [601]
+    match:
+      patterns:
+        - $this->redirect($X, ...)
+        - wp_redirect($X, ...)
+      not:
+        - $this->redirect("...", ...)
+        - $this->redirect()
+        - wp_redirect("...", ...)
+        - $this->redirect($this->generateUrl(...), ...)
+    message: $SINK redirects to a computed URL; check it cannot come from the request.
+    fix: Use wp_safe_redirect or redirect to named routes.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.wordpress.unauthenticated-ajax
+    title: An AJAX action is open to logged-out users
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [285, 862]
+    match:
+      patterns:
+        - 'add_action("=~wp_ajax_nopriv_", ...)'
+    message: $SINK lets anyone, logged in or not, call this action; check it does nothing private.
+    fix: Register only wp_ajax_ for actions that need a user, and check capabilities inside.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.wordpress.weak-authorization
+    title: is_admin or login checks are used as permission checks
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [285, 863]
+    match:
+      patterns:
+        - if (is_admin()) {...}
+        - if (is_user_logged_in()) {...}
+        - if (is_admin())
+        - if (is_user_logged_in())
+    message: $SINK checks the admin area or login, not the user's rights; any subscriber passes.
+    fix: Check capabilities with current_user_can("manage_options") and a nonce.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.wordpress.nonce-not-enforced
+    title: A nonce check does not stop the request
+    severity: high
+    confidence: high
+    languages: [php]
+    cwe: [352]
+    match:
+      patterns:
+        - check_ajax_referer($A, $Q, false)
+        - check_admin_referer($A, $Q, false)
+        - wp_verify_nonce(...);
+    message: $SINK checks the nonce but carries on when it fails, so CSRF protection does nothing.
+    fix: Let check_ajax_referer die on failure, or stop when wp_verify_nonce returns false.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.sql.string-built
+    title: A SQL query is built from variables
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [89]
+    match:
+      patterns:
+        - '$DB->query("..." . $X, ...)'
+        - '$DB->query("=~select|insert|update|delete", ...)'
+        - '$DB->get_results("..." . $X, ...)'
+        - '$DB->get_var("..." . $X, ...)'
+        - '$DB->get_row("..." . $X, ...)'
+        - 'mysqli_query($C, "..." . $X, ...)'
+        - 'DB::raw("..." . $X)'
+        - '$CONN->executeQuery("..." . $X, ...)'
+        - '$CONN->prepare("..." . $X)'
+      not:
+        - '$DB->query("...")'
+    message: $SINK pastes variables into SQL text; check each one is cast or escaped.
+    fix: Use $wpdb->prepare or PDO placeholders.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php
+
+  - id: php.laravel.blade-form-no-csrf
+    title: A Blade POST form has no CSRF token
+    severity: medium
+    confidence: medium
+    cwe: [352]
+    paths:
+      include: ['\.blade\.php$']
+    regex:
+      regex: '(?is)<form\b[^>]*method\s*=\s*["'']post["''][^>]*>[^@]*</form>'
+    message: $SINK posts without @csrf, so Laravel either rejects it or the route was excluded from CSRF checks.
+    fix: Add @csrf inside the form.
+    tests:
+      bad: tests/bad.blade.php
+      good: tests/good.blade.php
+
+  - id: php.exec.backtick
+    title: The backtick operator runs a shell command with a variable
+    severity: high
+    confidence: medium
+    languages: [php]
+    cwe: [78]
+    regex:
+      regex: '(=|echo|print|return|\()\s*`[^`\n]*\$[A-Za-z_{][^`\n]*`'
+    message: $SINK runs a shell command built from a variable; any outside part can add commands.
+    fix: Use escapeshellarg on each value, or avoid the shell.
+    tests:
+      bad: tests/bad_audit.php
+      good: tests/good_audit.php

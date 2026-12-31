@@ -194,6 +194,53 @@ priv fn skip_string(s: str, i: u64, triple: bool) -> u64 {
     n
 }
 
+/// End offset of a heredoc that starts at `i`, and whether its body is literal (quoted
+/// marker); `(0, false)` when `i` does not start one.
+priv fn heredoc_end(s: str, i: u64, lang: Lang) -> (u64, bool) {
+    let n = s.len()
+    let j: u64 = i + 2
+    if lang is .Php {
+        if j >= n || s.byte(j) != '<' { return (0, false) }
+        j += 1
+        while j < n && (s.byte(j) == ' ' || s.byte(j) == '\t') { j += 1 }
+    } else if j < n && (s.byte(j) == '~' || s.byte(j) == '-') {
+        j += 1
+    }
+    let literal = false
+    let quote: u8 = 0
+    if j < n && (s.byte(j) == '\'' || s.byte(j) == '"') {
+        quote = s.byte(j)
+        literal = quote == '\''
+        j += 1
+    }
+    if j >= n || !is_ident_start(s.byte(j)) { return (0, false) }
+    let a = j
+    while j < n && is_ident_char(s.byte(j)) { j += 1 }
+    let id = s[a..j].clone()
+    if quote != 0 {
+        if j >= n || s.byte(j) != quote { return (0, false) }
+        j += 1
+    }
+    // Ruby and shell markers are upper-case words; this keeps `a <<b` shifts out.
+    if !(lang is .Php) {
+        for k in 0..id.len() {
+            let ch = id.byte(k)
+            if ch >= 'a' && ch <= 'z' { return (0, false) }
+        }
+    }
+    while j < n && s.byte(j) != '\n' { j += 1 }
+    while j < n {
+        j += 1
+        let k = j
+        while k < n && (s.byte(k) == ' ' || s.byte(k) == '\t') { k += 1 }
+        if k + id.len() <= n && s[k..k + id.len()] == id && (k + id.len() == n || !is_ident_char(s.byte(k + id.len()))) {
+            return (k + id.len(), literal)
+        }
+        while j < n && s.byte(j) != '\n' { j += 1 }
+    }
+    (0, false)
+}
+
 priv fn op_len(s: str, i: u64) -> u64 {
     let n = s.len()
     for op in ["===", "!==", "**=", "//=", ">>=", "<<=", "...", "?.", "=>", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "->", "**", "//", "&&", "||", "??", "<<", ">>", ":="] {
@@ -221,8 +268,35 @@ pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
     let line_start: u64 = 0
     // open brackets; in JavaScript a line inside a `{` block still ends a statement
     let stack: Vec<u8> = []
+    // PHP files start as HTML; only text inside `<?php ... ?>` is code. A file with no
+    // open tag at all is read as code, so snippets still scan.
+    let html = lang is .Php && src.contains("<?")
     while i < n {
+        if html {
+            let j: u64 = i
+            while j + 1 < n && !(src.byte(j) == '<' && src.byte(j + 1) == '?') {
+                if src.byte(j) == '\n' { line += 1; line_start = j + 1 }
+                j += 1
+            }
+            if j + 1 >= n { break }
+            if j + 2 < n && src.byte(j + 2) == '=' {
+                out.push(Token { kind: .Ident, text: "echo", line, col: j - line_start + 1, start: j, end: j + 3 })
+                i = j + 3
+            } else if j + 4 < n && src[j + 2..j + 5] == "php" {
+                i = j + 5
+            } else {
+                i = j + 2
+            }
+            html = false
+            continue
+        }
         let c = src.byte(i)
+        if lang is .Php && c == '?' && i + 1 < n && src.byte(i + 1) == '>' {
+            out.push(Token { kind: .Newline, text: ";", line, col: i - line_start + 1, start: i, end: i + 2 })
+            html = true
+            i += 2
+            continue
+        }
         if c == '\n' {
             let top: u8 = if stack.len() > 0 { stack[stack.len() - 1] } else { 0 }
             if stack.len() == 0 || (braces(lang) && top == '{') {
@@ -272,6 +346,22 @@ pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
             }
         }
         let col = i - line_start + 1
+        // heredocs: PHP `<<<ID`, Ruby `<<~ID`, shell `<<EOF`; the body runs to the closing ID line
+        if c == '<' && i + 2 < n && src.byte(i + 1) == '<' && (lang is .Php || lang is .Ruby || lang is .Bash) {
+            let (hd_end, literal) = heredoc_end(src, i, lang)
+            if hd_end > 0 {
+                let start_line = line
+                for k in i..hd_end {
+                    if src.byte(k) == '\n' { line += 1; line_start = k + 1 }
+                }
+                let body = src[i..hd_end].clone()
+                let live = !literal && (body.contains("$") || body.contains("#{"))
+                let kind: Kind = if live { .FStr } else { .Str }
+                out.push(Token { kind, text: body, line: start_line, col, start: i, end: hd_end })
+                i = hd_end
+                continue
+            }
+        }
         let cs_interp = lang is .CSharp && (c == '$' || c == '@') && i + 1 < n && (src.byte(i + 1) == '"' || (i + 2 < n && src.byte(i + 2) == '"' && (src.byte(i + 1) == '$' || src.byte(i + 1) == '@')))
         if c == '"' || c == '\'' || c == '`' || cs_interp {
             let q_at: u64 = if !cs_interp { i } else if src.byte(i + 1) == '"' { i + 1 } else { i + 2 }
@@ -407,4 +497,24 @@ test "javascript blocks split into statements" {
 test "non-ASCII text outside strings does not break the lexer" {
     let toks = tokenize("x = 5 × 2 # ok\ny = \"é\"\n", .Python)
     assert toks.len() > 4
+}
+
+test "a PHP heredoc is one string token" {
+    let src = "<?php\n$$t = <<<EOT\nwrite code (for you)\nEOT;\necho $$t;\n"
+    let toks = tokenize(src, .Php)
+    let strs: u64 = 0
+    for t in toks { if t.kind is .Str || t.kind is .FStr { strs += 1 } }
+    let idents: u64 = 0
+    for t in toks { if t.kind is .Ident && t.text == "code" { idents += 1 } }
+    assert strs == 1 && idents == 0
+}
+
+test "PHP outside the open tag is HTML, not code" {
+    let src = "<p>run (such as shutdown)</p>\n<?php system($$cmd); ?>\n<b>done</b>\n"
+    let toks = tokenize(src, .Php)
+    let words: Vec<str> = []
+    for t in toks { if t.kind is .Ident { words.push(t.text.clone()) } }
+    let html_words: u64 = 0
+    for w in words { if w == "such" || w == "shutdown" || w == "done" || w == "run" { html_words += 1 } }
+    assert html_words == 0 && words[0] == "system"
 }

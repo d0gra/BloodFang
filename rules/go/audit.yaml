@@ -1,0 +1,493 @@
+# Risky Go APIs and settings, found without tracing data.
+rules:
+  - id: go.crypto.weak
+    title: A broken hash or cipher is used
+    severity: medium
+    confidence: high
+    languages: [go]
+    cwe: [327, 328]
+    match:
+      patterns:
+        - md5.New()
+        - md5.Sum(...)
+        - sha1.New()
+        - sha1.Sum(...)
+        - sha256.New224()
+        - sha256.Sum224(...)
+        - sha3.New224()
+        - sha3.Sum224(...)
+        - des.NewCipher(...)
+        - des.NewTripleDESCipher(...)
+        - rc4.NewCipher(...)
+    message: $SINK uses a broken or short algorithm; do not use it for passwords, signatures or secrecy.
+    fix: Use sha256, AES-GCM or chacha20poly1305, and bcrypt or argon2 for passwords.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.crypto.md5-password
+    title: A password is hashed with a fast hash
+    severity: high
+    confidence: medium
+    languages: [go]
+    cwe: [916, 327]
+    regex:
+      regex: '(?i)\b(md5|sha1|sha256|sha512)\.(Sum\w*|New\w*)\([^)\n]*pass(word|wd)?'
+    message: $SINK hashes a password with a fast hash, so stolen hashes are easy to crack.
+    fix: Use golang.org/x/crypto/bcrypt or argon2.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.crypto.weak-rsa-key
+    title: An RSA key is too small
+    severity: high
+    confidence: high
+    languages: [go]
+    cwe: [326]
+    match:
+      patterns:
+        - rsa.GenerateKey($R, 512)
+        - rsa.GenerateKey($R, 768)
+        - rsa.GenerateKey($R, 1024)
+        - rsa.GenerateMultiPrimeKey($R, $N, 1024)
+    message: $SINK creates a key too small to resist current attacks.
+    fix: Use at least 2048 bits.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.crypto.math-rand
+    title: A predictable random generator is used
+    severity: medium
+    confidence: low
+    languages: [go]
+    cwe: [338]
+    match:
+      patterns:
+        - '"math/rand"'
+        - '"math/rand/v2"'
+    message: $SINK is predictable; do not use it for tokens, keys or passwords.
+    fix: Use crypto/rand.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.tls.insecure
+    title: TLS checks are off or old versions are allowed
+    severity: high
+    confidence: high
+    languages: [go]
+    cwe: [295, 327]
+    match:
+      patterns:
+        - 'InsecureSkipVerify: true'
+        - 'MinVersion: tls.VersionSSL30'
+        - 'MinVersion: tls.VersionTLS10'
+        - 'MinVersion: tls.VersionTLS11'
+        - 'MaxVersion: tls.VersionSSL30'
+        - tls.TLS_RSA_WITH_RC4_128_SHA
+        - tls.TLS_ECDHE_RSA_WITH_RC4_128_SHA
+        - tls.TLS_ECDHE_ECDSA_WITH_RC4_128_SHA
+        - tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA
+        - tls.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA
+        - tls.TLS_RSA_WITH_AES_128_CBC_SHA256
+        - ssh.InsecureIgnoreHostKey()
+    message: $SINK accepts any certificate or host key, an old protocol, or a broken cipher suite.
+    fix: Leave verification on, set MinVersion to tls.VersionTLS12, and check SSH host keys.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.tls.missing-min-version
+    title: A TLS config has no minimum version
+    severity: low
+    confidence: low
+    languages: [go]
+    cwe: [327]
+    match:
+      patterns:
+        - 'tls.Config{...}'
+        - '&tls.Config{...}'
+      not:
+        - 'tls.Config{..., MinVersion: $V, ...}'
+        - '&tls.Config{..., MinVersion: $V, ...}'
+    message: $SINK relies on Go's default minimum, which older toolchains set to TLS 1.0.
+    fix: Set MinVersion to tls.VersionTLS12 or higher.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.grpc.insecure
+    title: gRPC runs without TLS
+    severity: medium
+    confidence: high
+    languages: [go]
+    cwe: [300, 319]
+    match:
+      patterns:
+        - grpc.WithInsecure(...)
+        - insecure.NewCredentials()
+        - grpc.NewServer()
+      not_in_function:
+        - grpc.Creds(...)
+    message: $SINK sends gRPC traffic in clear text.
+    fix: Use grpc.WithTransportCredentials(credentials.NewTLS(...)) and grpc.Creds on the server.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.http.no-tls
+    title: An HTTP server listens without TLS
+    severity: low
+    confidence: low
+    languages: [go]
+    cwe: [319]
+    match:
+      patterns:
+        - http.ListenAndServe(...)
+      not:
+        - 'http.ListenAndServe("=~localhost|127.0.0.1", ...)'
+    message: $SINK serves plain HTTP; fine behind a TLS proxy, otherwise traffic is readable.
+    fix: Use ListenAndServeTLS, or terminate TLS in front of the service.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.net.bind-all
+    title: A listener binds to every interface
+    severity: low
+    confidence: medium
+    languages: [go]
+    cwe: [200, 1327]
+    match:
+      patterns:
+        - 'net.Listen($N, "=~0.0.0.0:")'
+        - 'tls.Listen($N, "=~0.0.0.0:", ...)'
+    message: $SINK listens on all network interfaces, not just the one you meant.
+    fix: Bind to a specific address, or read it from configuration.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.cookie.insecure
+    title: A cookie or session lacks Secure, HttpOnly or SameSite
+    severity: low
+    confidence: medium
+    languages: [go]
+    cwe: [614, 1004, 1275]
+    match:
+      patterns:
+        - 'Secure: false'
+        - 'HttpOnly: false'
+        - 'SameSite: http.SameSiteNoneMode'
+    message: $SINK lets the cookie travel over HTTP, be read by scripts, or be sent cross-site.
+    fix: Set Secure and HttpOnly true and SameSite to Lax or Strict.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.websocket.any-origin
+    title: A WebSocket upgrader accepts any origin
+    severity: medium
+    confidence: medium
+    languages: [go]
+    cwe: [352, 346]
+    match:
+      patterns:
+        - 'CheckOrigin: func($R *http.Request) bool { return true }'
+        - 'CheckOrigin: func(...) bool { return true }'
+    message: $SINK lets any website open a WebSocket with the user's cookies.
+    fix: Compare the Origin header against your own host.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.exec.dynamic
+    title: A command or script is built at runtime
+    severity: medium
+    confidence: low
+    languages: [go]
+    cwe: [78, 94]
+    match:
+      patterns:
+        - exec.Command($X, ...)
+        - exec.CommandContext($C, $X, ...)
+        - 'exec.Cmd{..., Path: $X, ...}'
+        - syscall.Exec($X, ...)
+        - syscall.ForkExec($X, ...)
+        - 'exec.Command("=~sh|bash|cmd", "=~-c|/c", $X + $Y, ...)'
+        - 'exec.Command("=~sh|bash|cmd", "=~-c|/c", fmt.Sprintf(...), ...)'
+        - $VM.Run($X, ...)
+      not:
+        - exec.Command("...", ...)
+        - exec.CommandContext($C, "...", ...)
+        - syscall.Exec("...", ...)
+        - $VM.Run("...", ...)
+    message: $SINK runs a program or script whose name or text is not fixed; check where it comes from.
+    fix: Use a fixed program and pass checked values as separate arguments.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.sql.string-built
+    title: A SQL string is built with Sprintf or +
+    severity: medium
+    confidence: low
+    languages: [go]
+    cwe: [89]
+    match:
+      patterns:
+        - '$DB.Query(fmt.Sprintf("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", $A, ...), ...)'
+        - '$DB.QueryRow(fmt.Sprintf("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", $A, ...), ...)'
+        - '$DB.Exec(fmt.Sprintf("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", $A, ...), ...)'
+        - '$DB.QueryContext($C, fmt.Sprintf("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", $A, ...), ...)'
+        - '$DB.ExecContext($C, fmt.Sprintf("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", $A, ...), ...)'
+        - '$DB.Raw(fmt.Sprintf("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", $A, ...), ...)'
+        - $DB.Query("..." + $X, ...)
+        - $DB.QueryRow("..." + $X, ...)
+        - $DB.Exec("..." + $X, ...)
+        - $DB.Raw("..." + $X, ...)
+        - $DB.Where("..." + $X, ...)
+        - $DB.Where(fmt.Sprintf(...), ...)
+        - $DB.Order($X + $Y)
+        - '"=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT" + $X'
+        - '$X + "=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT"'
+        - 'fmt.Sprintf("=~SELECT |INSERT |UPDATE |DELETE |select |insert |update |delete |INSERT into|AND INSERT", $A, ...)'
+      not:
+        - '$DB.$M("..." + "...", ...)'
+        - '$DB.$M("..." + "..." + "...", ...)'
+        - '$DB.$M("..." + "..." + "..." + "...", ...)'
+        - '"..." + "..."'
+    message: $SINK builds SQL text from values; check each one is a constant or a typed number.
+    fix: Pass values as query arguments ($1 or ?).
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.template.unescaped
+    title: html/template escaping is turned off
+    severity: medium
+    confidence: medium
+    languages: [go]
+    cwe: [79]
+    match:
+      patterns:
+        - template.HTML($X)
+        - template.HTMLAttr($X)
+        - template.JS($X)
+        - template.URL($X)
+        - template.CSS($X)
+        - template.JSStr($X)
+        - '"text/template"'
+      not:
+        - template.HTML("...")
+        - template.HTML("..." + "...")
+        - template.HTMLAttr("...")
+        - template.JS("...")
+        - template.URL("...")
+        - template.CSS("...")
+    message: $SINK marks content as safe or uses text/template, so it is printed without HTML escaping.
+    fix: Let html/template escape values; only wrap constants in template.HTML.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.http.direct-write
+    title: A handler writes formatted output straight to the response
+    severity: low
+    confidence: low
+    languages: [go]
+    cwe: [79]
+    match:
+      patterns:
+        - fmt.Fprintf($W, "=~<", $A, ...)
+        - '$W.Write([]byte(fmt.Sprintf("=~<", ...)))'
+        - 'io.WriteString($W, "=~<" + $X)'
+    message: $SINK builds HTML by hand, which skips html/template escaping.
+    fix: Render HTML with html/template.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.http.pprof-exposed
+    title: The pprof debug handlers are registered
+    severity: medium
+    confidence: medium
+    languages: [go]
+    cwe: [489, 200]
+    match:
+      patterns:
+        - '_ "net/http/pprof"'
+    message: $SINK registers /debug/pprof on the default mux, which reveals memory and code details.
+    fix: Serve pprof on a separate localhost-only mux, or remove it.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.http.directory-listing
+    title: A file server lists directories
+    severity: low
+    confidence: low
+    languages: [go]
+    cwe: [548]
+    match:
+      patterns:
+        - http.FileServer(http.Dir(...))
+    message: $SINK shows directory listings, so every file in the folder can be found.
+    fix: Wrap the file system to refuse directories, or serve an index file in each.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.http.cgi
+    title: The net/http/cgi package is used
+    severity: medium
+    confidence: medium
+    languages: [go]
+    cwe: [327, 1395]
+    match:
+      patterns:
+        - '"net/http/cgi"'
+    message: $SINK pulls in CGI support, which has had header-injection bugs (httpoxy).
+    fix: Serve HTTP directly.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.http.reverseproxy-director
+    title: A ReverseProxy sets a custom Director
+    severity: low
+    confidence: low
+    languages: [go]
+    cwe: [115, 644]
+    match:
+      patterns:
+        - $P.Director = $F
+        - 'httputil.ReverseProxy{..., Director: $F, ...}'
+    message: $SINK replaces the Director, which runs before hop-by-hop headers are stripped; use Rewrite instead.
+    fix: Use ReverseProxy.Rewrite (Go 1.20+).
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.zip.slip
+    title: Archive entries are written to paths taken from the archive
+    severity: high
+    confidence: medium
+    languages: [go]
+    cwe: [22]
+    match:
+      patterns:
+        - filepath.Join($D, $F.Name)
+        - filepath.Join($D, $H.Name)
+        - path.Join($D, $F.Name)
+      not_in_function:
+        - strings.HasPrefix(...)
+        - filepath.IsLocal(...)
+        - filepath.Rel(...)
+    message: $SINK joins an archive entry name to a folder, so ../ in the name escapes it.
+    fix: Reject names where filepath.IsLocal is false, or check the result stays in the folder.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.decompression-bomb
+    title: Decompressed data is copied without a size limit
+    severity: medium
+    confidence: low
+    languages: [go]
+    cwe: [400, 409]
+    match:
+      patterns:
+        - io.Copy($DST, $SRC)
+        - io.CopyBuffer($DST, $SRC, ...)
+        - io.ReadAll($SRC)
+      in_function:
+        - gzip.NewReader(...)
+        - zlib.NewReader(...)
+        - flate.NewReader(...)
+        - bzip2.NewReader(...)
+        - zip.OpenReader(...)
+        - zip.NewReader(...)
+        - $F.Open()
+      not_in_function:
+        - io.LimitReader(...)
+        - io.CopyN(...)
+        - http.MaxBytesReader(...)
+    message: $SINK reads decompressed data with no limit, so a small archive can fill memory or disk.
+    fix: Wrap the reader in io.LimitReader or use io.CopyN.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.tmp-file
+    title: A file is created at a fixed path in /tmp
+    severity: low
+    confidence: medium
+    languages: [go]
+    cwe: [377]
+    match:
+      patterns:
+        - 'os.Create("=~/tmp/")'
+        - 'os.WriteFile("=~/tmp/", ...)'
+        - 'ioutil.WriteFile("=~/tmp/", ...)'
+        - 'os.OpenFile("=~/tmp/", ...)'
+    message: $SINK uses a fixed name in a shared folder, which another user can create first.
+    fix: Use os.CreateTemp.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.unsafe
+    title: The unsafe package or reflect.MakeFunc is used
+    severity: low
+    confidence: low
+    languages: [go]
+    cwe: [242, 913]
+    match:
+      patterns:
+        - unsafe.Pointer(...)
+        - unsafe.Slice(...)
+        - unsafe.String(...)
+        - unsafe.Add(...)
+        - reflect.MakeFunc(...)
+        - httptrace.WithClientTrace($C, $T)
+    message: $SINK skips Go's type and memory safety; check it carefully.
+    fix: Use safe code where you can.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.jwt.insecure
+    title: A JWT is unsigned, unverified, or signed with a fixed key
+    severity: high
+    confidence: medium
+    languages: [go]
+    cwe: [327, 345, 798]
+    match:
+      patterns:
+        - jwt.SigningMethodNone
+        - jwt.UnsafeAllowNoneSignatureType
+        - $P.ParseUnverified(...)
+        - '$T.SignedString([]byte("..."))'
+    message: $SINK accepts or makes tokens whose signature cannot be trusted.
+    fix: Sign with a secret from configuration and parse with jwt.Parse plus a key function that checks the method.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
+
+  - id: go.xxe.libxml2
+    title: libxml2 parsing expands external entities
+    severity: high
+    confidence: high
+    languages: [go]
+    cwe: [611]
+    match:
+      patterns:
+        - parser.XMLParseNoEnt
+    message: $SINK turns on entity expansion, so a document can read local files.
+    fix: Leave XMLParseNoEnt off.
+    tests:
+      bad: tests/bad_audit.go
+      good: tests/good_audit.go
