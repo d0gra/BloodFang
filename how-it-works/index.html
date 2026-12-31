@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How BloodFang works: parser, pattern matcher and taint engine</title>
-<meta name="description" content="Inside BloodFang&#x27;s six-stage SAST engine: sandboxed tree-sitter parsing, structural pattern matching, a control-flow taint engine and SARIF output.">
+<title>How BloodFang works: lexer, pattern matcher and taint engine</title>
+<meta name="description" content="Inside BloodFang 0.1: one lexer for 18 languages, token-level structural patterns, taint inside functions, secret rules and SARIF output, plus where the engine is going next.">
 <meta name="keywords" content="BloodFang, SAST, static analysis, application security, How it works">
 <meta name="author" content="BloodFang contributors">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0a0607">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="BloodFang">
-<meta property="og:title" content="How BloodFang works: parser, pattern matcher and taint engine">
-<meta property="og:description" content="Inside BloodFang&#x27;s six-stage SAST engine: sandboxed tree-sitter parsing, structural pattern matching, a control-flow taint engine and SARIF output.">
+<meta property="og:title" content="How BloodFang works: lexer, pattern matcher and taint engine">
+<meta property="og:description" content="Inside BloodFang 0.1: one lexer for 18 languages, token-level structural patterns, taint inside functions, secret rules and SARIF output, plus where the engine is going next.">
 <meta property="og:url" content="https://d0gra.github.io/BloodFang/how-it-works/">
 <meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,8 +21,8 @@
 <meta property="og:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How BloodFang works: parser, pattern matcher and taint engine">
-<meta name="twitter:description" content="Inside BloodFang&#x27;s six-stage SAST engine: sandboxed tree-sitter parsing, structural pattern matching, a control-flow taint engine and SARIF output.">
+<meta name="twitter:title" content="How BloodFang works: lexer, pattern matcher and taint engine">
+<meta name="twitter:description" content="Inside BloodFang 0.1: one lexer for 18 languages, token-level structural patterns, taint inside functions, secret rules and SARIF output, plus where the engine is going next.">
 <meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -32,15 +32,15 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <script src="../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "How it works", "item": "https://d0gra.github.io/BloodFang/how-it-works/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "How BloodFang works: parser, pattern matcher and taint engine", "description": "Inside BloodFang's six-stage SAST engine: sandboxed tree-sitter parsing, structural pattern matching, a control-flow taint engine and SARIF output.", "url": "https://d0gra.github.io/BloodFang/how-it-works/", "inLanguage": "en", "dateModified": "2026-12-31", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "How BloodFang works: lexer, pattern matcher and taint engine", "description": "Inside BloodFang 0.1: one lexer for 18 languages, token-level structural patterns, taint inside functions, secret rules and SARIF output, plus where the engine is going next.", "url": "https://d0gra.github.io/BloodFang/how-it-works/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="../roadmap/">See the roadmap</a></div>
+<div class="banner" role="note">BloodFang 0.1 is an early release on pre-alpha Blood. <a href="../benchmark/">See how it compares with Semgrep</a></div>
 <header class="site-header"><div class="wrap nav">
 <a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../benchmark/">Benchmark</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
 <a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang" aria-label="BloodFang on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="lbl">GitHub</span></a>
 </div></header>
 <main id="main">
@@ -48,61 +48,56 @@
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">BloodFang</a></li><li aria-current="page">How it works</li></ol></nav>
 <span class="kicker">Architecture</span>
 <h1>How BloodFang works</h1>
-<p class="lead">A SAST engine in six stages, written in Blood and built to read hostile code safely.</p>
+<p class="lead">A SAST engine written in Blood: what version 0.1 does, and what comes next.</p>
 </div></div>
 <section><div class="wrap">
-<div class="sec-head"><span class="kicker">Architecture</span><h2>From source file to ranked finding</h2>
-<p>The engine is six stages in a straight line. Rules and framework models feed the matcher and the taint engine; exploit
-data feeds the enrichment stage.</p></div>
+<div class="sec-head"><span class="kicker">Architecture</span><h2>From source file to finding</h2>
+<p>Version 0.1 works in six steps. Rules and shared source models feed the matcher and the taint engine.</p></div>
 <ol class="pipeline">
-<li><b>Parse</b><span>Tree-sitter grammars, run inside a WebAssembly sandbox so hostile input stays contained.</span></li>
-<li><b>Normalize</b><span>One shared node set for calls, assignments, literals and imports, with exact source positions.</span></li>
-<li><b>Match</b><span>Structural patterns with <code>$X</code> placeholders and <code>...</code>, compiled once and run in parallel.</span></li>
-<li><b>Trace taint</b><span>A control-flow IR that follows untrusted input from sources to sinks, past sanitizers.</span></li>
-<li><b>Enrich</b><span>Deduplicate, fingerprint, tag CWE and OWASP, and attach exploit intelligence.</span></li>
-<li><b>Report</b><span>Red TUI, SARIF 2.1.0, JSON, CI annotations and an MCP server for coding agents.</span></li>
+<li><b>Walk</b><span>Walks the repository and skips vendored, binary and minified files.</span></li>
+<li><b>Tokenize</b><span>One lexer reads 18 languages into tokens and statements, with exact positions.</span></li>
+<li><b>Match</b><span>Token-level structural patterns with <code>$X</code> placeholders, <code>...</code> and filters.</span></li>
+<li><b>Trace taint</b><span>Follows request input to sinks inside each function, past sanitizers.</span></li>
+<li><b>Find secrets</b><span>Keyword-prefiltered regex rules with placeholder filtering, in any file.</span></li>
+<li><b>Report</b><span>Red TUI, text, JSON and SARIF 2.1.0 with code flows, plus CI exit codes.</span></li>
 </ol>
 </div></section>
 <section><div class="wrap prose">
-<h2>1. Parser layer</h2>
-<p>BloodFang uses tree-sitter grammars for breadth of language support. Parsing runs inside BloodFang's WebAssembly build so
-that a crash or memory bug triggered by a hostile file stays contained, and every parser is fuzzed continuously.
-Hand-written Blood parsers are the long-term path for the most important languages.</p>
-<h2>2. Normalized syntax tree</h2>
-<p>Each language's syntax tree is mapped onto one shared node set: call, assignment, member access, literal, function,
-import and return. The original node and its exact source position are kept, so findings point at the right line and
-column while most rules work across languages.</p>
-<h2>3. Pattern matcher</h2>
-<p>Patterns are written as code with placeholders. <code>$X</code> binds any expression and must bind the same code
-everywhere it appears in a rule. <code>...</code> matches any sequence of arguments or statements. <code>not</code>
-removes matches, <code>inside</code> keeps matches only inside another pattern, and <code>where</code> filters what a
-placeholder bound with a regex. Patterns compile once into match plans indexed by the root node kind.</p>
-<h2>4. IR and taint engine</h2>
-<p>Each function is lowered to a control-flow graph in a simple three-address form. The taint engine tracks values from
-sources to sinks, through propagators, and stops at sanitizers. Taint starts inside one function and grows to function
-summaries that carry results across functions and files.</p>
-<h2>5. Findings and enrichment</h2>
-<p>Duplicate findings are merged. Each finding gets a stable fingerprint for baselines and suppressions, CWE and OWASP
-tags, and, as planned, exploit intelligence linked through its CWE.</p>
-<h2>6. Output</h2>
-<p>The red terminal interface for people, SARIF 2.1.0 and JSON for machines, CI annotations for pull requests, and an MCP
-server for coding agents.</p>
-<h2>Built to scan code it does not trust</h2>
-<p>A security scanner runs inside CI, often next to secrets, and reads files written by anyone. BloodFang's plan treats
-that seriously:</p>
+<h2>The parts of version 0.1 <span class="badge b-ok">Available</span></h2>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th scope="col">Part</th><th scope="col">File</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td data-l="Part">Lexer</td><td data-l="File"><code>src/lexer.blood</code></td><td data-l="What it does">Tokens for 18 languages, with statements split at newlines, <code>;</code> and blocks</td></tr>
+<tr><td data-l="Part">Patterns</td><td data-l="File"><code>src/pattern.blood</code></td><td data-l="What it does">Token-level structural matching with placeholders, <code>...</code> and string patterns</td></tr>
+<tr><td data-l="Part">Rules</td><td data-l="File"><code>src/rules.blood</code></td><td data-l="What it does">Loads YAML rules and shared source models</td></tr>
+<tr><td data-l="Part">Engine</td><td data-l="File"><code>src/engine.blood</code></td><td data-l="What it does">Match rules with statement and function filters, taint inside each function, regex and secret rules</td></tr>
+<tr><td data-l="Part">Scan</td><td data-l="File"><code>src/scan.blood</code></td><td data-l="What it does">Walks the tree and skips vendored, binary and minified files</td></tr>
+<tr><td data-l="Part">Output</td><td data-l="File"><code>src/output.blood</code></td><td data-l="What it does">Text, JSON and SARIF 2.1.0 with code flows</td></tr>
+<tr><td data-l="Part">Interface</td><td data-l="File"><code>src/ui.blood</code></td><td data-l="What it does">The red full-screen interface</td></tr>
+</tbody></table></div>
+<h2>Taint inside a function</h2>
+<p>Sources are request input from shared models, parameters of route handlers and annotated functions, and named
+parameters such as a Lambda <code>event</code>. Taint flows through assignments, loops and interpolated strings, stops
+at sanitizers, and is reported when it reaches a sink. A sink can name a <code>focus</code>, so only tainted data in the
+dangerous argument counts.</p>
+<h2>Where the engine is going <span class="badge b-plan">Planned</span></h2>
 <ul>
-<li>Parsing runs in a WebAssembly sandbox with per-file time and memory limits.</li>
-<li>Parsers are fuzzed from the first day of development.</li>
-<li>Maps keyed by names from scanned code use a seeded hash, so crafted identifiers cannot slow a scan to a crawl.</li>
-<li>Releases are planned to be signed and immutable, with pinned versions recommended in CI.</li>
+<li><b>Syntax trees:</b> tree-sitter grammars and a shared node set, in place of token matching.</li>
+<li><b>Taint across functions and files:</b> function summaries and framework models for Django, Express and FastAPI.</li>
+<li><b>Sandboxed parsing:</b> run parsers inside the WebAssembly build, with time and memory limits per file, because a
+scanner reads code it should not trust.</li>
+<li><b>Exploit intelligence:</b> link each finding's CWE to CVE and known-exploited data.</li>
 </ul>
-<p>Read the full plan in <a href="https://github.com/d0gra/BloodFang/blob/bloodfang-start/docs/PLAN.md">docs/PLAN.md</a> on GitHub.</p>
+<h2>Built to scan code it does not trust</h2>
+<p>A security scanner runs inside CI, often next to secrets, and reads files written by anyone. Blood is pre-alpha and
+its memory-safety checker is not yet complete, so BloodFang pins one compiler version, and the plan adds sandboxed
+parsing and continuous fuzzing. Signed, immutable releases are planned too.</p>
+<p>Read the code in <a href="https://github.com/d0gra/BloodFang/tree/bloodfang-start/src">src/</a> and the plan in <a href="https://github.com/d0gra/BloodFang/blob/bloodfang-start/docs/PLAN.md">docs/PLAN.md</a>.</p>
 </div></section>
 
 <div class="cta"><div class="wrap">
-<h2>Follow BloodFang from the first commit</h2>
-<p>Star the repository to follow the engine as it is built, try the evaluation runner on your own code, and send rule ideas
-and test cases.</p>
+<h2>Try BloodFang on your own code</h2>
+<p>Build it from source, scan a project, and tell us what it got wrong. Star the repository to follow each release.</p>
 <div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
 <a class="btn btn-ghost" href="../roadmap/">Read the roadmap</a></div>
 </div></div>
@@ -110,8 +105,8 @@ and test cases.</p>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
-and TypeScript first.</p></div>
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>
 <li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../terminal/">Terminal UI</a></li>
@@ -119,7 +114,7 @@ and TypeScript first.</p></div>
 <div><h2>Scan</h2><ul>
 <li><a href="../python/">Python</a></li><li><a href="../javascript-typescript/">JavaScript and TypeScript</a></li>
 <li><a href="../secret-scanning/">Secret scanning</a></li><li><a href="../rules/">Rule language</a></li>
-<li><a href="../benchmarks/">Benchmarks</a></li></ul></div>
+<li><a href="../benchmark/">Benchmark</a></li><li><a href="../benchmarks/">Evaluation runner</a></li></ul></div>
 <div><h2>Project</h2><ul>
 <li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="../roadmap/">Roadmap</a></li>
 <li><a href="../blood/">Why Blood</a></li><li><a href="../faq/">FAQ</a></li>

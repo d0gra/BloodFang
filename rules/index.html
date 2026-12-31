@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BloodFang rule language: write SAST rules in YAML with tests</title>
-<meta name="description" content="BloodFang&#x27;s YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, secret rules, and tests beside every rule.">
+<meta name="description" content="BloodFang&#x27;s YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, regex and secret rules, and tests beside every rule.">
 <meta name="keywords" content="BloodFang, SAST, static analysis, application security, Rules">
 <meta name="author" content="BloodFang contributors">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="BloodFang">
 <meta property="og:title" content="BloodFang rule language: write SAST rules in YAML with tests">
-<meta property="og:description" content="BloodFang&#x27;s YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, secret rules, and tests beside every rule.">
+<meta property="og:description" content="BloodFang&#x27;s YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, regex and secret rules, and tests beside every rule.">
 <meta property="og:url" content="https://d0gra.github.io/BloodFang/rules/">
 <meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BloodFang rule language: write SAST rules in YAML with tests">
-<meta name="twitter:description" content="BloodFang&#x27;s YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, secret rules, and tests beside every rule.">
+<meta name="twitter:description" content="BloodFang&#x27;s YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, regex and secret rules, and tests beside every rule.">
 <meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -32,15 +32,15 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <script src="../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Rules", "item": "https://d0gra.github.io/BloodFang/rules/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang rule language: write SAST rules in YAML with tests", "description": "BloodFang's YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, secret rules, and tests beside every rule.", "url": "https://d0gra.github.io/BloodFang/rules/", "inLanguage": "en", "dateModified": "2026-12-31", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang rule language: write SAST rules in YAML with tests", "description": "BloodFang's YAML rule format: taint rules with sources, sinks and sanitizers, structural patterns, regex and secret rules, and tests beside every rule.", "url": "https://d0gra.github.io/BloodFang/rules/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="../roadmap/">See the roadmap</a></div>
+<div class="banner" role="note">BloodFang 0.1 is an early release on pre-alpha Blood. <a href="../benchmark/">See how it compares with Semgrep</a></div>
 <header class="site-header"><div class="wrap nav">
 <a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/" aria-current="page">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/" aria-current="page">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../benchmark/">Benchmark</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
 <a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang" aria-label="BloodFang on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="lbl">GitHub</span></a>
 </div></header>
 <main id="main">
@@ -48,18 +48,20 @@
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">BloodFang</a></li><li aria-current="page">Rules</li></ol></nav>
 <span class="kicker">Rule language</span>
 <h1>The BloodFang rule language</h1>
-<p class="lead">Short YAML rules in BloodFang&#x27;s own format, with a vulnerable and a safe test file beside every rule.</p>
+<p class="lead">Short YAML rules in BloodFang&#x27;s own format, with a vulnerable and a safe test file beside every code rule.</p>
 </div></div>
 <section><div class="wrap split">
 <div class="prose">
 <h2>Taint rules <span class="badge b-ok">Available</span></h2>
 <p>A taint rule names where untrusted data comes from, where it becomes dangerous and what makes it safe. Sources usually
-point at a shared <b>model</b> such as <code>python.web.request-input</code>, which lists every way a web framework hands
+point at a shared <b>model</b> such as <code>python.web.request-input</code>, which lists the ways a web framework hands
 user input to your code.</p>
 <p>This rule flags user input reaching a shell, through <code>subprocess</code> with <code>shell=True</code>,
-<code>os.system</code> or <code>os.popen</code>, unless it passes through <code>shlex.quote</code> first.</p>
+<code>os.system</code>, <code>os.popen</code> and dozens of other process APIs, unless it passes through
+<code>shlex.quote</code> first.</p>
 </div>
-<div><div class="code"><div class="code-head"><span>rules/python/injection/os-command.yaml</span><button class="copy" type="button" aria-label="Copy rules/python/injection/os-command.yaml">Copy</button></div><pre><code class=lang-yaml><span class="k">id</span>: <span class="s">py.injection.os-command</span>
+<div><div class="code"><div class="code-head"><span>rules/python/os-command.yaml</span><button class="copy" type="button" aria-label="Copy rules/python/os-command.yaml">Copy</button></div><pre><code class=lang-yaml><span class="c"># excerpt: the full rule lists about 40 shell and process sinks</span>
+<span class="k">id</span>: <span class="s">py.injection.os-command</span>
 <span class="k">title</span>: <span class="s">User input reaches a shell command</span>
 <span class="k">severity</span>: <span class="n">critical</span>
 <span class="k">confidence</span>: <span class="n">high</span>
@@ -69,17 +71,17 @@ user input to your code.</p>
 <span class="k">taint</span>:
   <span class="k">sources</span>:
     - <span class="k">model</span>: <span class="s">python.web.request-input</span>
+    - <span class="k">model</span>: <span class="s">python.lambda-event</span>
   <span class="k">sinks</span>:
     - <span class="k">pattern</span>: <span class="s">subprocess.$FN(..., shell=True, ...)</span>
     - <span class="k">pattern</span>: <span class="s">os.system($CMD)</span>
     - <span class="k">pattern</span>: <span class="s">os.popen($CMD, ...)</span>
+    - <span class="k">pattern</span>: <span class="s">asyncio.create_subprocess_shell($CMD, ...)</span>
+    <span class="c"># ...</span>
   <span class="k">sanitizers</span>:
     - <span class="k">pattern</span>: <span class="s">shlex.quote($X)</span>
 <span class="k">message</span>: <span class="s">Input from $SOURCE reaches a shell at $SINK.</span>
-<span class="k">fix</span>: <span class="s">Pass the command as a list of arguments and drop shell=True.</span>
-<span class="k">tests</span>:
-  <span class="k">bad</span>: <span class="s">tests/os-command/bad.py</span>
-  <span class="k">good</span>: <span class="s">tests/os-command/good.py</span></code></pre></div></div>
+<span class="k">fix</span>: <span class="s">Pass the command as a list of arguments and drop shell=True.</span></code></pre></div></div>
 </div></section>
 <section><div class="wrap split">
 <div><div class="code"><div class="code-head"><span>rules/secrets/aws-access-key.yaml</span><button class="copy" type="button" aria-label="Copy rules/secrets/aws-access-key.yaml">Copy</button></div><pre><code class=lang-yaml><span class="k">id</span>: <span class="s">secret.aws.access-key-id</span>
@@ -105,47 +107,49 @@ almost always documentation.</p>
 </div></section>
 <section><div class="wrap prose">
 <h2>Fields</h2>
-<div class="table-wrap"><table class="stack">
+<div class="table-wrap"><table>
 <thead><tr><th scope="col">Field</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
 <tr><td data-l="Field"><code>id</code></td><td data-l="Required">yes</td><td data-l="Meaning"><code>&lt;language&gt;.&lt;category&gt;.&lt;name&gt;</code>, unique</td></tr>
 <tr><td data-l="Field"><code>title</code></td><td data-l="Required">yes</td><td data-l="Meaning">One line, plain words</td></tr>
 <tr><td data-l="Field"><code>severity</code></td><td data-l="Required">yes</td><td data-l="Meaning"><code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code></td></tr>
 <tr><td data-l="Field"><code>confidence</code></td><td data-l="Required">yes</td><td data-l="Meaning"><code>high</code>, <code>medium</code>, <code>low</code>: how often a hit is a real bug</td></tr>
-<tr><td data-l="Field"><code>languages</code></td><td data-l="Required">yes</td><td data-l="Meaning">For example <code>[python]</code></td></tr>
+<tr><td data-l="Field"><code>languages</code></td><td data-l="Required">yes</td><td data-l="Meaning">For example <code>[python]</code>, or <code>[any]</code></td></tr>
 <tr><td data-l="Field"><code>cwe</code></td><td data-l="Required">yes</td><td data-l="Meaning">CWE numbers</td></tr>
-<tr><td data-l="Field"><code>match</code> or <code>taint</code></td><td data-l="Required">one of them</td><td data-l="Meaning">A structural pattern with filters, or sources, sinks, sanitizers and propagators</td></tr>
-<tr><td data-l="Field"><code>message</code></td><td data-l="Required">yes</td><td data-l="Meaning">Shown to the user; may use bound names like <code>$SINK</code></td></tr>
+<tr><td data-l="Field"><code>match</code>, <code>taint</code>, <code>regex</code> or <code>secret</code></td><td data-l="Required">one of them</td><td data-l="Meaning">What to look for</td></tr>
+<tr><td data-l="Field"><code>paths</code></td><td data-l="Required">no</td><td data-l="Meaning"><code>include</code> and <code>exclude</code> regexes on the file path</td></tr>
+<tr><td data-l="Field"><code>message</code></td><td data-l="Required">yes</td><td data-l="Meaning">Shown to the user; may use <code>$SOURCE</code>, <code>$SINK</code>, <code>$LOCATION</code> and bound placeholders</td></tr>
 <tr><td data-l="Field"><code>fix</code></td><td data-l="Required">yes</td><td data-l="Meaning">One line on how to fix it</td></tr>
-<tr><td data-l="Field"><code>tests</code></td><td data-l="Required">yes</td><td data-l="Meaning">Paths to <code>bad</code> and <code>good</code> example files</td></tr>
+<tr><td data-l="Field"><code>tests</code></td><td data-l="Required">code rules</td><td data-l="Meaning"><code>bad</code> and <code>good</code> example files</td></tr>
 </tbody></table></div>
 <h2>Pattern syntax</h2>
 <ul>
-<li><code>$X</code> binds any expression; the same name must bind the same code everywhere in a rule.</li>
-<li><code>...</code> matches any sequence of arguments or statements.</li>
-<li><code>not:</code> drops matches that also match another pattern.</li>
-<li><code>inside:</code> keeps matches only inside another pattern, for example a request handler.</li>
-<li><code>where: { $X: { regex: "..." } }</code> filters what a placeholder bound.</li>
+<li><code>$X</code> binds an expression; the same name must bind the same code everywhere in one pattern.</li>
+<li><code>...</code> matches any run of arguments, or nothing.</li>
+<li><code>"..."</code> matches any string literal; <code>f"..."</code> any interpolated string.</li>
+<li><code>"=~a|b"</code> matches a string literal that contains any of the words, ignoring case.</li>
+<li><code>not</code>, <code>inside</code>, <code>not_inside</code>, <code>in_function</code> and
+<code>not_in_function</code> narrow where a match counts.</li>
 </ul>
+<h2>Tests beside every rule</h2>
+<p>Lines in a rule's bad test file marked with an <code>expect: &lt;rule id&gt;</code> comment must be flagged, and
+nothing in its good file may be. <code>bloodfang test-rules</code> checks every rule, and a separate script checks every
+secret rule against a generated sample.</p>
 <h2>How a rule earns its place</h2>
 <ol>
-<li><b>Research the bug class:</b> the APIs that bring in user input, the dangerous APIs, the functions that make data safe,
-and how false positives happen.</li>
+<li><b>Research the bug class:</b> the APIs that bring in user input, the dangerous APIs, the functions that make data
+safe, and how false positives happen.</li>
 <li><b>Write the rule</b> in BloodFang's own format, with its own ID, message, severity and confidence.</li>
 <li><b>Write tests beside it:</b> vulnerable and safe example files, including known false-positive traps.</li>
-<li><b>Measure it</b> with the evaluation runner on benchmark repositories. A rule that misses its own test bugs or adds
-noise goes back to step 2.</li>
-<li><b>Mine CVE fixes:</b> the code before and after a real CVE fix becomes a new rule and a new test case.</li>
+<li><b>Measure it</b> with the evaluation runner on vulnerable and ordinary repositories.</li>
+<li><b>Mine CVE fixes:</b> the code before and after a real CVE fix becomes a new rule and a new test case. <span class="badge b-plan">Planned</span></li>
 </ol>
-<h2>Packs</h2>
-<p>Rules ship in versioned packs: a folder of rules, models and tests with a manifest. Packs are planned to be signed so
-they can be verified offline. Browse the current rules in <a href="https://github.com/d0gra/BloodFang/tree/bloodfang-start/rules">rules/ on GitHub</a>.</p>
+<p>Browse every rule in <a href="https://github.com/d0gra/BloodFang/tree/bloodfang-start/rules">rules/ on GitHub</a>.</p>
 </div></section>
 
 <div class="cta"><div class="wrap">
-<h2>Follow BloodFang from the first commit</h2>
-<p>Star the repository to follow the engine as it is built, try the evaluation runner on your own code, and send rule ideas
-and test cases.</p>
+<h2>Try BloodFang on your own code</h2>
+<p>Build it from source, scan a project, and tell us what it got wrong. Star the repository to follow each release.</p>
 <div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
 <a class="btn btn-ghost" href="../roadmap/">Read the roadmap</a></div>
 </div></div>
@@ -153,8 +157,8 @@ and test cases.</p>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
-and TypeScript first.</p></div>
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>
 <li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../terminal/">Terminal UI</a></li>
@@ -162,7 +166,7 @@ and TypeScript first.</p></div>
 <div><h2>Scan</h2><ul>
 <li><a href="../python/">Python</a></li><li><a href="../javascript-typescript/">JavaScript and TypeScript</a></li>
 <li><a href="../secret-scanning/">Secret scanning</a></li><li><a href="../rules/">Rule language</a></li>
-<li><a href="../benchmarks/">Benchmarks</a></li></ul></div>
+<li><a href="../benchmark/">Benchmark</a></li><li><a href="../benchmarks/">Evaluation runner</a></li></ul></div>
 <div><h2>Project</h2><ul>
 <li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="../roadmap/">Roadmap</a></li>
 <li><a href="../blood/">Why Blood</a></li><li><a href="../faq/">FAQ</a></li>

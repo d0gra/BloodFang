@@ -47,7 +47,7 @@ kbd{background:var(--surface2);border:1px solid var(--line2);border-bottom-width
 .brand svg{width:30px;height:30px}
 .brand span b{color:var(--red)}
 .nav-links{display:flex;gap:4px;list-style:none;padding:0;margin:0}
-.nav-links a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:.95rem}
+.nav-links a{white-space:nowrap;color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:.95rem}
 .nav-links a:hover,.nav-links a[aria-current=page]{color:var(--text);background:var(--surface2)}
 
 .menu-btn{display:none;min-height:44px;min-width:44px;background:none;border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
@@ -193,6 +193,19 @@ td:first-child{color:var(--text);font-weight:600}
 .stats b{display:block;font:700 1.5rem var(--mono);color:var(--text);margin-bottom:4px}
 .stats span{color:var(--dim);font-size:.9rem}
 
+/* bars */
+.bar-row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:12px;align-items:center;margin:10px 0}
+.bar-label{color:var(--muted);font-size:.92rem}
+.bar-track{height:12px;border-radius:999px;background:var(--surface2);overflow:hidden;display:block}
+.bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blood),var(--red))}
+.bar-fill.dim{background:#6b5a5d}
+.bar-fill.both{background:linear-gradient(90deg,#7a3a44,#c9707d)}
+.bar-val{font:600 .9rem var(--mono);color:var(--text);min-width:4.5em;text-align:right}
+.card h3+.bar-row{margin-top:14px}
+table.bench td:not(:first-child):not(:nth-child(2)),table.bench th:not(:first-child):not(:nth-child(2)){text-align:right;font-variant-numeric:tabular-nums}
+table.bench{font-size:.88rem}
+table.bench tr.total td{color:var(--text);font-weight:700;border-top:2px solid var(--line2)}
+
 /* callout + cta */
 .note{border:1px solid rgba(255,196,107,.3);background:rgba(255,196,107,.05);border-radius:12px;padding:16px 20px;color:#f2dfc4;font-size:.95rem}
 .note b{color:var(--warn)}
@@ -266,6 +279,12 @@ td:first-child{color:var(--text);font-weight:600}
   table.stack td::before{content:attr(data-l);display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
   table.stack td:first-child::before{display:none}
   table.stack td:first-child{font-size:1.02rem}
+  table.stack.bench td{text-align:left!important;display:flex;justify-content:space-between;gap:12px}
+  table.stack.bench td::before{display:inline;margin:0}
+  table.stack.bench td:first-child{display:block}
+  table.stack.bench td:first-child::before{display:none}
+  table.stack.bench td:empty{display:none}
+  .bar-row{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto;gap:8px}
   .mobile-hint{display:block;font-size:.8rem;color:var(--dim);margin:8px 0 0}
   .term .scan{display:none}
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BloodFang terminal UI: a red TUI for security scan results</title>
-<meta name="description" content="The design of BloodFang&#x27;s full-screen terminal interface: tabs for code, secrets and dependencies, severity bars, taint paths, single-key actions, and NO_COLOR support.">
+<meta name="description" content="BloodFang&#x27;s full-screen red terminal interface: code and secrets tabs, a findings list, taint paths and single-key navigation, with NO_COLOR support.">
 <meta name="keywords" content="BloodFang, SAST, static analysis, application security, Terminal UI">
 <meta name="author" content="BloodFang contributors">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="BloodFang">
 <meta property="og:title" content="BloodFang terminal UI: a red TUI for security scan results">
-<meta property="og:description" content="The design of BloodFang&#x27;s full-screen terminal interface: tabs for code, secrets and dependencies, severity bars, taint paths, single-key actions, and NO_COLOR support.">
+<meta property="og:description" content="BloodFang&#x27;s full-screen red terminal interface: code and secrets tabs, a findings list, taint paths and single-key navigation, with NO_COLOR support.">
 <meta property="og:url" content="https://d0gra.github.io/BloodFang/terminal/">
 <meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BloodFang terminal UI: a red TUI for security scan results">
-<meta name="twitter:description" content="The design of BloodFang&#x27;s full-screen terminal interface: tabs for code, secrets and dependencies, severity bars, taint paths, single-key actions, and NO_COLOR support.">
+<meta name="twitter:description" content="BloodFang&#x27;s full-screen red terminal interface: code and secrets tabs, a findings list, taint paths and single-key navigation, with NO_COLOR support.">
 <meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -32,15 +32,15 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <script src="../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Terminal UI", "item": "https://d0gra.github.io/BloodFang/terminal/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang terminal UI: a red TUI for security scan results", "description": "The design of BloodFang's full-screen terminal interface: tabs for code, secrets and dependencies, severity bars, taint paths, single-key actions, and NO_COLOR support.", "url": "https://d0gra.github.io/BloodFang/terminal/", "inLanguage": "en", "dateModified": "2026-12-31", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang terminal UI: a red TUI for security scan results", "description": "BloodFang's full-screen red terminal interface: code and secrets tabs, a findings list, taint paths and single-key navigation, with NO_COLOR support.", "url": "https://d0gra.github.io/BloodFang/terminal/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="../roadmap/">See the roadmap</a></div>
+<div class="banner" role="note">BloodFang 0.1 is an early release on pre-alpha Blood. <a href="../benchmark/">See how it compares with Semgrep</a></div>
 <header class="site-header"><div class="wrap nav">
 <a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../benchmark/">Benchmark</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
 <a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang" aria-label="BloodFang on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="lbl">GitHub</span></a>
 </div></header>
 <main id="main">
@@ -75,54 +75,42 @@
 <span class="t-d">──────────────────────────────────────────────────────</span>
  <span class="t-inv"> j k </span> move <span class="t-inv"> ⏎ </span> code <span class="t-inv"> / </span> filter <span class="t-inv"> i </span> ignore <span class="t-inv"> q </span> quit</pre>
 </div>
-<p class="caption">Design preview of the terminal interface, from <a href="../terminal/">the TUI design</a>. Not a screenshot of a released build.</p></div>
+<p class="caption">Design preview from <a href="../terminal/">the TUI design</a>. The interface in version 0.1 has the code and secrets tabs.</p></div>
 <div class="prose">
-<h2>Security results in the terminal, in red <span class="badge b-plan">Planned</span></h2>
-<p><code>bloodfang scan &lt;path&gt;</code> is designed to open a full-screen interface when output goes to a terminal.
-Piped output, <code>--format sarif|json|text</code> and <code>NO_COLOR</code> skip it, so scripts and CI get clean
-machine output.</p>
+<h2>Security results in the terminal, in red <span class="badge b-ok">Available</span></h2>
+<p><code>bloodfang scan &lt;path&gt;</code> opens a full-screen interface when output goes to a terminal.
+<code>--format text|json|sarif</code>, <code>--no-color</code> and <code>NO_COLOR</code> skip it, so scripts and CI get
+clean output.</p>
 <ul>
-<li><b>Title bar</b> with the project and commit.</li>
-<li><b>Tabs</b> for code findings, secrets, dependencies and scanner comparison.</li>
-<li><b>Severity bars</b> and a one-line scan summary.</li>
-<li><b>Findings list</b> with the selected row in solid red.</li>
-<li><b>Detail pane</b> with the taint path from source to sink, the fix and exploit intel.</li>
-<li><b>Key bar</b> with every action one key away.</li>
+<li><b>Tabs</b> for code findings and secrets. <span class="badge b-ok">Available</span></li>
+<li><b>Findings list</b> with the selected row in solid red. <span class="badge b-ok">Available</span></li>
+<li><b>Detail pane</b> with the taint path from source to sink, the fix and the CWE. <span class="badge b-ok">Available</span></li>
+<li><b>Tabs for dependencies and scanner comparison, filters and in-place suppressions.</b> <span class="badge b-plan">Planned</span></li>
 </ul>
 </div>
 </div></section>
 <section><div class="wrap prose">
 <h2>Keys</h2>
-<div class="table-wrap"><table class="stack">
-<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><td data-l="Key"><kbd>j</kbd> / <kbd>k</kbd>, arrows</td><td data-l="Action">Move in the list</td></tr>
-<tr><td data-l="Key"><kbd>1</kbd>–<kbd>4</kbd>, <kbd>tab</kbd></td><td data-l="Action">Switch tab</td></tr>
-<tr><td data-l="Key"><kbd>⏎</kbd></td><td data-l="Action">Open the full code view around the finding</td></tr>
-<tr><td data-l="Key"><kbd>/</kbd></td><td data-l="Action">Filter by rule, file or text</td></tr>
-<tr><td data-l="Key"><kbd>s</kbd></td><td data-l="Action">Cycle the severity filter</td></tr>
-<tr><td data-l="Key"><kbd>i</kbd></td><td data-l="Action">Ignore the finding (writes a suppression to <code>.bloodfang/ignore.yaml</code>)</td></tr>
-<tr><td data-l="Key"><kbd>e</kbd></td><td data-l="Action">Export the current view to SARIF or JSON</td></tr>
-<tr><td data-l="Key"><kbd>?</kbd></td><td data-l="Action">Help</td></tr>
-<tr><td data-l="Key"><kbd>q</kbd></td><td data-l="Action">Quit</td></tr>
+<tr><td data-l="Key"><kbd>j</kbd> / <kbd>k</kbd>, arrows</td><td data-l="Action">Move in the list</td><td data-l="Status">Available</td></tr>
+<tr><td data-l="Key"><kbd>1</kbd> / <kbd>2</kbd>, <kbd>tab</kbd></td><td data-l="Action">Switch between code and secrets</td><td data-l="Status">Available</td></tr>
+<tr><td data-l="Key"><kbd>g</kbd> / <kbd>G</kbd></td><td data-l="Action">Jump to the top or end</td><td data-l="Status">Available</td></tr>
+<tr><td data-l="Key"><kbd>q</kbd></td><td data-l="Action">Quit</td><td data-l="Status">Available</td></tr>
+<tr><td data-l="Key"><kbd>/</kbd></td><td data-l="Action">Filter by rule, file or text</td><td data-l="Status">Planned</td></tr>
+<tr><td data-l="Key"><kbd>i</kbd></td><td data-l="Action">Ignore the finding with a suppression file</td><td data-l="Status">Planned</td></tr>
+<tr><td data-l="Key"><kbd>e</kbd></td><td data-l="Action">Export the current view</td><td data-l="Status">Planned</td></tr>
 </tbody></table></div>
-<h2>Tabs</h2>
-<ol>
-<li><b>code:</b> rule findings from the pattern matcher and taint engine.</li>
-<li><b>secrets:</b> secret-rule hits, with the value masked except the first four characters.</li>
-<li><b>deps:</b> vulnerable dependencies, reachable first, then exploited.</li>
-<li><b>compare:</b> the evaluation runner's tables when other scanners' results are loaded.</li>
-</ol>
 <h2>Colour, and no colour</h2>
 <p>Red only, in three strengths: solid red for the title bar, selected row and key caps; red text for critical and high;
-dim text for medium, low and metadata. <code>NO_COLOR</code> is respected, with bold and underline on terminals without
-colour. The design is in <a href="https://github.com/d0gra/BloodFang/blob/bloodfang-start/docs/TUI.md">docs/TUI.md</a>.</p>
+dim text for medium, low and metadata. <code>NO_COLOR</code> is respected. The design is in
+<a href="https://github.com/d0gra/BloodFang/blob/bloodfang-start/docs/TUI.md">docs/TUI.md</a>.</p>
 </div></section>
 
 <div class="cta"><div class="wrap">
-<h2>Follow BloodFang from the first commit</h2>
-<p>Star the repository to follow the engine as it is built, try the evaluation runner on your own code, and send rule ideas
-and test cases.</p>
+<h2>Try BloodFang on your own code</h2>
+<p>Build it from source, scan a project, and tell us what it got wrong. Star the repository to follow each release.</p>
 <div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
 <a class="btn btn-ghost" href="../roadmap/">Read the roadmap</a></div>
 </div></div>
@@ -130,8 +118,8 @@ and test cases.</p>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
-and TypeScript first.</p></div>
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>
 <li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../terminal/">Terminal UI</a></li>
@@ -139,7 +127,7 @@ and TypeScript first.</p></div>
 <div><h2>Scan</h2><ul>
 <li><a href="../python/">Python</a></li><li><a href="../javascript-typescript/">JavaScript and TypeScript</a></li>
 <li><a href="../secret-scanning/">Secret scanning</a></li><li><a href="../rules/">Rule language</a></li>
-<li><a href="../benchmarks/">Benchmarks</a></li></ul></div>
+<li><a href="../benchmark/">Benchmark</a></li><li><a href="../benchmarks/">Evaluation runner</a></li></ul></div>
 <div><h2>Project</h2><ul>
 <li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="../roadmap/">Roadmap</a></li>
 <li><a href="../blood/">Why Blood</a></li><li><a href="../faq/">FAQ</a></li>

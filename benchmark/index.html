@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloodFang vs Semgrep: benchmark on 22 vulnerable apps</title>
+<meta name="description" content="BloodFang and Semgrep on 22 deliberately vulnerable apps: precision from hand-checked samples, scan time, overlap, per-app results, method and caveats.">
+<meta name="keywords" content="BloodFang, SAST, static analysis, application security, Benchmark">
+<meta name="author" content="BloodFang contributors">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://d0gra.github.io/BloodFang/benchmark/">
+<meta name="theme-color" content="#0a0607">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BloodFang">
+<meta property="og:title" content="BloodFang vs Semgrep: benchmark on 22 vulnerable apps">
+<meta property="og:description" content="BloodFang and Semgrep on 22 deliberately vulnerable apps: precision from hand-checked samples, scan time, overlap, per-app results, method and caveats.">
+<meta property="og:url" content="https://d0gra.github.io/BloodFang/benchmark/">
+<meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BloodFang vs Semgrep: benchmark on 22 vulnerable apps">
+<meta name="twitter:description" content="BloodFang and Semgrep on 22 deliberately vulnerable apps: precision from hand-checked samples, scan time, overlap, per-app results, method and caveats.">
+<meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
+<meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "BloodFang vs Semgrep on 22 vulnerable apps", "description": "BloodFang and Semgrep on 22 deliberately vulnerable apps: precision from hand-checked samples, scan time, overlap, per-app results, method and caveats.", "url": "https://d0gra.github.io/BloodFang/benchmark/", "creator": {"@type": "Person", "name": "d0gra", "url": "https://github.com/d0gra"}, "datePublished": "2026-12-31", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://d0gra.github.io/BloodFang/benchmark/benchmark.json"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Benchmark", "item": "https://d0gra.github.io/BloodFang/benchmark/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang vs Semgrep: benchmark on 22 vulnerable apps", "description": "BloodFang and Semgrep on 22 deliberately vulnerable apps: precision from hand-checked samples, scan time, overlap, per-app results, method and caveats.", "url": "https://d0gra.github.io/BloodFang/benchmark/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner" role="note">BloodFang 0.1 is an early release on pre-alpha Blood. <a href="../benchmark/">See how it compares with Semgrep</a></div>
+<header class="site-header"><div class="wrap nav">
+<a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../benchmark/" aria-current="page">Benchmark</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
+<a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang" aria-label="BloodFang on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="lbl">GitHub</span></a>
+</div></header>
+<main id="main">
+<div class="page-hero"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">BloodFang</a></li><li aria-current="page">Benchmark</li></ol></nav>
+<span class="kicker">Benchmark · Dec 31, 2026</span>
+<h1>BloodFang vs Semgrep on 22 vulnerable apps</h1>
+<p class="lead">Both tools, the same apps, the same machine, and a random sample of findings read by hand.</p>
+</div></div>
+<section class="tight"><div class="wrap">
+<div class="stats" role="list">
+<div role="listitem"><b>22</b><span>deliberately vulnerable apps, 9 languages and config formats</span></div>
+<div role="listitem"><b>55% vs 56%</b><span>sampled findings that were real, BloodFang vs Semgrep</span></div>
+<div role="listitem"><b>7.4×</b><span>faster in total, 3.5 vs 26.0 minutes</span></div>
+<div role="listitem"><b>884</b><span>issues both report; 1195 only BloodFang, 1219 only Semgrep</span></div>
+</div>
+</div></section>
+
+<section><div class="wrap split">
+<div class="prose">
+<h2>What this shows</h2>
+<ul>
+<li><b>About equally precise.</b> About half of each tool's findings, picked at random, were real problems: BloodFang
+114 of 208 (48–61% at 95% confidence), Semgrep 112 of
+199 (49–63%). The difference is within the noise.</li>
+<li><b>BloodFang is much faster here.</b> 212 seconds for all 22 apps against
+1562 seconds for Semgrep. Semgrep spent about 50 seconds of each run loading its rules, so on one large
+repository the gap would be smaller.</li>
+<li><b>They find different things.</b> Fewer than half of either tool's issues were found by the other, so running both
+catches the most.</li>
+<li><b>Known bugs:</b> on the one app with a list of its planted bugs, both found all 5. BloodFang raised no false alarms
+there and Semgrep raised 6, but that app is BloodFang's own test app, so
+treat this as a sanity check, not independent evidence.</li>
+<li><b>Shared weak spot:</b> both tools lose most of their precision on unminified copies of jQuery, Bootstrap and
+similar libraries checked into an app (DVGA, DVPWA, WebGoat). That is the clearest next fix for BloodFang.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Sampled findings that were real</h3>
+<div class="bar-row"><span class="bar-label">BloodFang</span><span class="bar-track"><span class="bar-fill " style="width:54.8%"></span></span><span class="bar-val">114/208</span></div>
+<div class="bar-row"><span class="bar-label">Semgrep</span><span class="bar-track"><span class="bar-fill dim" style="width:56.3%"></span></span><span class="bar-val">112/199</span></div>
+<h3 style="margin-top:24px">Total scan time</h3>
+<div class="bar-row"><span class="bar-label">BloodFang</span><span class="bar-track"><span class="bar-fill " style="width:13.6%"></span></span><span class="bar-val">212 s</span></div>
+<div class="bar-row"><span class="bar-label">Semgrep</span><span class="bar-track"><span class="bar-fill dim" style="width:100.0%"></span></span><span class="bar-val">1562 s</span></div>
+<h3 style="margin-top:24px">Distinct issues reported</h3>
+<div class="bar-row"><span class="bar-label">Both</span><span class="bar-track"><span class="bar-fill both" style="width:72.5%"></span></span><span class="bar-val">884</span></div>
+<div class="bar-row"><span class="bar-label">Only BloodFang</span><span class="bar-track"><span class="bar-fill " style="width:98.0%"></span></span><span class="bar-val">1195</span></div>
+<div class="bar-row"><span class="bar-label">Only Semgrep</span><span class="bar-track"><span class="bar-fill dim" style="width:100.0%"></span></span><span class="bar-val">1219</span></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="kicker">Results by app</span><h2>All 22 apps</h2>
+<p>"Real (sample)" is how many of up to 10 randomly picked findings were real problems when read by hand. Small samples:
+read per-app numbers as rough.</p></div>
+<div class="table-wrap"><table class="stack bench">
+<thead><tr><th scope="col">App</th><th scope="col">Language</th><th scope="col">BloodFang findings</th><th scope="col">Semgrep security findings</th><th scope="col">Issues both find</th><th scope="col">Only BloodFang</th><th scope="col">Only Semgrep</th><th scope="col">BloodFang real (sample)</th><th scope="col">Semgrep real (sample)</th><th scope="col">BloodFang seconds</th><th scope="col">Semgrep seconds</th></tr></thead>
+<tbody>
+<tr><td data-l="App"><a href="https://github.com/OWASP/NodeGoat">NodeGoat</a></td><td data-l="Language">JavaScript</td><td data-l="BloodFang findings">67</td><td data-l="Semgrep security findings">71</td><td data-l="Issues both find">23</td><td data-l="Only BloodFang">5</td><td data-l="Only Semgrep">11</td><td data-l="BloodFang real (sample)">9/9</td><td data-l="Semgrep real (sample)">9/9</td><td data-l="BloodFang seconds">1.5</td><td data-l="Semgrep seconds">57.4</td></tr><tr><td data-l="App"><a href="https://github.com/juice-shop/juice-shop">OWASP Juice Shop</a></td><td data-l="Language">TypeScript</td><td data-l="BloodFang findings">521</td><td data-l="Semgrep security findings">254</td><td data-l="Issues both find">51</td><td data-l="Only BloodFang">307</td><td data-l="Only Semgrep">104</td><td data-l="BloodFang real (sample)">5/10</td><td data-l="Semgrep real (sample)">4/10</td><td data-l="BloodFang seconds">24.4</td><td data-l="Semgrep seconds">121.2</td></tr><tr><td data-l="App"><a href="https://github.com/appsecco/dvna">DVNA</a></td><td data-l="Language">JavaScript</td><td data-l="BloodFang findings">41</td><td data-l="Semgrep security findings">42</td><td data-l="Issues both find">14</td><td data-l="Only BloodFang">8</td><td data-l="Only Semgrep">6</td><td data-l="BloodFang real (sample)">6/10</td><td data-l="Semgrep real (sample)">9/10</td><td data-l="BloodFang seconds">0.6</td><td data-l="Semgrep seconds">53.4</td></tr><tr><td data-l="App"><a href="https://github.com/snoopysecurity/dvws-node">DVWS-Node</a></td><td data-l="Language">JavaScript</td><td data-l="BloodFang findings">146</td><td data-l="Semgrep security findings">92</td><td data-l="Issues both find">29</td><td data-l="Only BloodFang">68</td><td data-l="Only Semgrep">17</td><td data-l="BloodFang real (sample)">4/10</td><td data-l="Semgrep real (sample)">7/10</td><td data-l="BloodFang seconds">3.1</td><td data-l="Semgrep seconds">53.2</td></tr><tr><td data-l="App"><a href="https://github.com/WebGoat/WebGoat">WebGoat</a></td><td data-l="Language">Java</td><td data-l="BloodFang findings">522</td><td data-l="Semgrep security findings">608</td><td data-l="Issues both find">209</td><td data-l="Only BloodFang">255</td><td data-l="Only Semgrep">271</td><td data-l="BloodFang real (sample)">3/9</td><td data-l="Semgrep real (sample)">1/10</td><td data-l="BloodFang seconds">96.6</td><td data-l="Semgrep seconds">159.1</td></tr><tr><td data-l="App"><a href="https://github.com/jerryhoff/WebGoat.NET">WebGoat.NET</a></td><td data-l="Language">C#</td><td data-l="BloodFang findings">84</td><td data-l="Semgrep security findings">74</td><td data-l="Issues both find">57</td><td data-l="Only BloodFang">22</td><td data-l="Only Semgrep">15</td><td data-l="BloodFang real (sample)">3/10</td><td data-l="Semgrep real (sample)">0/10</td><td data-l="BloodFang seconds">2.2</td><td data-l="Semgrep seconds">52.5</td></tr><tr><td data-l="App"><a href="https://github.com/OWASP/railsgoat">RailsGoat</a></td><td data-l="Language">Ruby</td><td data-l="BloodFang findings">88</td><td data-l="Semgrep security findings">225</td><td data-l="Issues both find">32</td><td data-l="Only BloodFang">39</td><td data-l="Only Semgrep">110</td><td data-l="BloodFang real (sample)">6/10</td><td data-l="Semgrep real (sample)">3/10</td><td data-l="BloodFang seconds">16.9</td><td data-l="Semgrep seconds">57.0</td></tr><tr><td data-l="App"><a href="https://github.com/0c34/govwa">GoVWA</a></td><td data-l="Language">Go</td><td data-l="BloodFang findings">43</td><td data-l="Semgrep security findings">117</td><td data-l="Issues both find">22</td><td data-l="Only BloodFang">12</td><td data-l="Only Semgrep">51</td><td data-l="BloodFang real (sample)">7/10</td><td data-l="Semgrep real (sample)">2/10</td><td data-l="BloodFang seconds">1.6</td><td data-l="Semgrep seconds">67.0</td></tr><tr><td data-l="App"><a href="https://github.com/stamparm/DSVW">DSVW</a></td><td data-l="Language">Python</td><td data-l="BloodFang findings">14</td><td data-l="Semgrep security findings">15</td><td data-l="Issues both find">6</td><td data-l="Only BloodFang">6</td><td data-l="Only Semgrep">5</td><td data-l="BloodFang real (sample)">8/10</td><td data-l="Semgrep real (sample)">9/10</td><td data-l="BloodFang seconds">0.7</td><td data-l="Semgrep seconds">51.8</td></tr><tr><td data-l="App"><a href="https://github.com/we45/Vulnerable-Flask-App">Vulnerable Flask App</a></td><td data-l="Language">Python</td><td data-l="BloodFang findings">20</td><td data-l="Semgrep security findings">38</td><td data-l="Issues both find">7</td><td data-l="Only BloodFang">9</td><td data-l="Only Semgrep">19</td><td data-l="BloodFang real (sample)">6/10</td><td data-l="Semgrep real (sample)">6/10</td><td data-l="BloodFang seconds">0.3</td><td data-l="Semgrep seconds">68.3</td></tr><tr><td data-l="App"><a href="https://github.com/erev0s/VAmPI">VAmPI</a></td><td data-l="Language">Python</td><td data-l="BloodFang findings">15</td><td data-l="Semgrep security findings">9</td><td data-l="Issues both find">3</td><td data-l="Only BloodFang">11</td><td data-l="Only Semgrep">4</td><td data-l="BloodFang real (sample)">3/10</td><td data-l="Semgrep real (sample)">7/9</td><td data-l="BloodFang seconds">0.3</td><td data-l="Semgrep seconds">52.3</td></tr><tr><td data-l="App"><a href="https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application">DVGA</a></td><td data-l="Language">Python (GraphQL)</td><td data-l="BloodFang findings">113</td><td data-l="Semgrep security findings">101</td><td data-l="Issues both find">28</td><td data-l="Only BloodFang">65</td><td data-l="Only Semgrep">62</td><td data-l="BloodFang real (sample)">0/10</td><td data-l="Semgrep real (sample)">0/10</td><td data-l="BloodFang seconds">11.6</td><td data-l="Semgrep seconds">108.5</td></tr><tr><td data-l="App"><a href="https://github.com/anxolerd/dvpwa">DVPWA</a></td><td data-l="Language">Python (aiohttp)</td><td data-l="BloodFang findings">16</td><td data-l="Semgrep security findings">155</td><td data-l="Issues both find">4</td><td data-l="Only BloodFang">12</td><td data-l="Only Semgrep">108</td><td data-l="BloodFang real (sample)">1/10</td><td data-l="Semgrep real (sample)">0/10</td><td data-l="BloodFang seconds">7.6</td><td data-l="Semgrep seconds">87.5</td></tr><tr><td data-l="App"><a href="https://github.com/s4n7h0/xvwa">XVWA</a></td><td data-l="Language">PHP</td><td data-l="BloodFang findings">66</td><td data-l="Semgrep security findings">116</td><td data-l="Issues both find">24</td><td data-l="Only BloodFang">33</td><td data-l="Only Semgrep">57</td><td data-l="BloodFang real (sample)">4/10</td><td data-l="Semgrep real (sample)">5/10</td><td data-l="BloodFang seconds">2.7</td><td data-l="Semgrep seconds">70.5</td></tr><tr><td data-l="App"><a href="https://github.com/bridgecrewio/terragoat">TerraGoat</a></td><td data-l="Language">Terraform</td><td data-l="BloodFang findings">135</td><td data-l="Semgrep security findings">137</td><td data-l="Issues both find">26</td><td data-l="Only BloodFang">61</td><td data-l="Only Semgrep">58</td><td data-l="BloodFang real (sample)">9/10</td><td data-l="Semgrep real (sample)">10/10</td><td data-l="BloodFang seconds">0.3</td><td data-l="Semgrep seconds">57.2</td></tr><tr><td data-l="App"><a href="https://github.com/madhuakula/kubernetes-goat">Kubernetes Goat</a></td><td data-l="Language">Kubernetes YAML</td><td data-l="BloodFang findings">132</td><td data-l="Semgrep security findings">115</td><td data-l="Issues both find">66</td><td data-l="Only BloodFang">41</td><td data-l="Only Semgrep">23</td><td data-l="BloodFang real (sample)">10/10</td><td data-l="Semgrep real (sample)">10/10</td><td data-l="BloodFang seconds">0.9</td><td data-l="Semgrep seconds">55.0</td></tr><tr><td data-l="App"><a href="https://github.com/crytic/not-so-smart-contracts">Not So Smart Contracts</a></td><td data-l="Language">Solidity</td><td data-l="BloodFang findings">22</td><td data-l="Semgrep security findings">1</td><td data-l="Issues both find">1</td><td data-l="Only BloodFang">18</td><td data-l="Only Semgrep">0</td><td data-l="BloodFang real (sample)">0/10</td><td data-l="Semgrep real (sample)">0/1</td><td data-l="BloodFang seconds">0.2</td><td data-l="Semgrep seconds">51.3</td></tr><tr><td data-l="App"><a href="https://github.com/OWASP/DVSA">DVSA</a></td><td data-l="Language">JavaScript (serverless)</td><td data-l="BloodFang findings">47</td><td data-l="Semgrep security findings">43</td><td data-l="Issues both find">22</td><td data-l="Only BloodFang">12</td><td data-l="Only Semgrep">5</td><td data-l="BloodFang real (sample)">9/10</td><td data-l="Semgrep real (sample)">9/10</td><td data-l="BloodFang seconds">11.1</td><td data-l="Semgrep seconds">69.3</td></tr><tr><td data-l="App"><a href="https://github.com/OWASP/wrongsecrets">WrongSecrets</a></td><td data-l="Language">Java (secrets)</td><td data-l="BloodFang findings">171</td><td data-l="Semgrep security findings">349</td><td data-l="Issues both find">40</td><td data-l="Only BloodFang">85</td><td data-l="Only Semgrep">209</td><td data-l="BloodFang real (sample)">7/10</td><td data-l="Semgrep real (sample)">5/10</td><td data-l="BloodFang seconds">24.5</td><td data-l="Semgrep seconds">77.3</td></tr><tr><td data-l="App"><a href="https://github.com/digininja/DVWA">DVWA</a></td><td data-l="Language">PHP</td><td data-l="BloodFang findings">116</td><td data-l="Semgrep security findings">127</td><td data-l="Issues both find">46</td><td data-l="Only BloodFang">40</td><td data-l="Only Semgrep">52</td><td data-l="BloodFang real (sample)">8/10</td><td data-l="Semgrep real (sample)">7/10</td><td data-l="BloodFang seconds">2.4</td><td data-l="Semgrep seconds">63.9</td></tr><tr><td data-l="App"><a href="https://github.com/adeyosemanputra/pygoat">PyGoat</a></td><td data-l="Language">Python (Django, Flask)</td><td data-l="BloodFang findings">287</td><td data-l="Semgrep security findings">239</td><td data-l="Issues both find">169</td><td data-l="Only BloodFang">86</td><td data-l="Only Semgrep">29</td><td data-l="BloodFang real (sample)">6/10</td><td data-l="Semgrep real (sample)">9/10</td><td data-l="BloodFang seconds">2.1</td><td data-l="Semgrep seconds">66.9</td></tr><tr><td data-l="App">Flask demo (BloodFang repo)</td><td data-l="Language">Python (Flask, ground truth)</td><td data-l="BloodFang findings">8</td><td data-l="Semgrep security findings">14</td><td data-l="Issues both find">5</td><td data-l="Only BloodFang">0</td><td data-l="Only Semgrep">3</td><td data-l="BloodFang real (sample)">8/8 (all)</td><td data-l="Semgrep real (sample)">11/17 (all)</td><td data-l="BloodFang seconds">0.3</td><td data-l="Semgrep seconds">61.0</td></tr>
+<tr class="total"><td>Total</td><td></td><td>2674</td><td>2942</td><td>884</td><td>1195</td><td>1219</td><td>114/208</td><td>112/199</td><td>212</td><td>1562</td></tr>
+</tbody></table></div>
+<p class="caption" style="text-align:left">The per-app numbers are also available as <a href="benchmark.json">benchmark.json</a>.</p>
+</div></section>
+
+<section><div class="wrap prose">
+<h2>Where each tool is strong and weak</h2>
+<ul>
+<li><b>Infrastructure:</b> both tools were accurate on TerraGoat and Kubernetes Goat (19 or 20 of 20 sampled findings
+real), and BloodFang scanned each in under a second.</li>
+<li><b>Web apps:</b> on DVWA, DSVW, NodeGoat, DVSA and RailsGoat most sampled BloodFang findings were real. Semgrep did
+better on PyGoat, DVNA, DVWS-Node and VAmPI, where BloodFang's reflected-XSS and test-file findings missed.</li>
+<li><b>Vendored libraries:</b> DVGA and DVPWA ship full copies of jQuery and Materialize; almost every sampled finding from
+both tools sat in that code.</li>
+<li><b>Solidity:</b> BloodFang's old-compiler arithmetic rule flagged guarded subtractions (0 of 10 sampled real), and its
+selfdestruct rule missed an owner check written inside the function body.</li>
+<li><b>C#:</b> on WebGoat.NET both tools flagged SQL built from constant table names with bound parameters; none of those
+were injectable.</li>
+<li><b>Secrets:</b> BloodFang reported placeholder webhooks and test tokens in WrongSecrets; Semgrep reported them too,
+along with more generic key matches.</li>
+</ul>
+
+<h2>How it was measured</h2>
+<ul>
+<li>Run on December 31, 2026, on one machine, through BloodFang's <a href="../benchmarks/">evaluation runner</a>.
+BloodFang at commit <code>ec2887d</code> with 741 rules; Semgrep OSS 1.190.0; Bandit 1.9.4 on Python apps (not compared
+here).</li>
+<li>Each app was cloned at its latest commit, shown in <a href="benchmark.json">benchmark.json</a>.</li>
+<li>Semgrep ran every rule from its open rules repository (2,067 rule files across all languages), because its registry
+could not be reached from the test machine. Pro-only rules did not run. Semgrep findings from style, correctness and
+performance rules are left out.</li>
+<li>An issue is one location after merging a tool's findings within 3 lines and in the same vulnerability class. "Both
+find" means both tools have an issue there.</li>
+<li>Precision: for each app and tool, up to 10 findings were picked at random with a fixed seed, and the code around each
+was read to decide whether the weakness is real. Low-severity hygiene, such as a container running as root or a script
+from a CDN without an integrity hash, counts as real.</li>
+<li>Recall was measured only on the Flask demo, which has a list of its planted bugs.</li>
+</ul>
+
+<h2>Read this with care</h2>
+<ul>
+<li><b>Vulnerable on purpose.</b> These apps are full of real bugs, so most flagged code really is unsafe. Precision on
+ordinary code will be different, likely lower for both tools.</li>
+<li><b>Not independent.</b> BloodFang's team ran the benchmark and judged the findings. BloodFang's rules were written to
+cover the same bug types as Semgrep's open rules, and some of these apps are well known, so BloodFang may be better tuned
+to them than to new code.</li>
+<li><b>Not Semgrep at its best.</b> Semgrep's own registry rule sets and Pro engine were not used, and loading every open
+rule at once slows it down.</li>
+<li><b>Small samples.</b> 10 findings per app and tool is enough for overall rates, not for firm per-app verdicts.</li>
+</ul>
+<p>Semgrep is a trademark of its owner. This is our own measurement; it is not endorsed by or affiliated with Semgrep.</p>
+</div></section>
+
+<div class="cta"><div class="wrap">
+<h2>Try BloodFang on your own code</h2>
+<p>Build it from source, scan a project, and tell us what it got wrong. Star the repository to follow each release.</p>
+<div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
+<a class="btn btn-ghost" href="../roadmap/">Read the roadmap</a></div>
+</div></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="foot-grid">
+<div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+tracking, secrets and SARIF.</p></div>
+<div><h2>Product</h2><ul>
+<li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>
+<li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../terminal/">Terminal UI</a></li>
+<li><a href="../sarif-ci/">SARIF and CI</a></li></ul></div>
+<div><h2>Scan</h2><ul>
+<li><a href="../python/">Python</a></li><li><a href="../javascript-typescript/">JavaScript and TypeScript</a></li>
+<li><a href="../secret-scanning/">Secret scanning</a></li><li><a href="../rules/">Rule language</a></li>
+<li><a href="../benchmark/">Benchmark</a></li><li><a href="../benchmarks/">Evaluation runner</a></li></ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="../roadmap/">Roadmap</a></li>
+<li><a href="../blood/">Why Blood</a></li><li><a href="../faq/">FAQ</a></li>
+<li><a href="https://github.com/d0gra/BloodFang/blob/main/LICENSE">License (GPL-3.0)</a></li></ul></div>
+</div>
+<div class="fine"><span>© 2026 BloodFang contributors. Released under GPL-3.0.</span>
+<span>Third-party names are trademarks of their owners.</span></div>
+</div></footer>
+</body>
+</html>

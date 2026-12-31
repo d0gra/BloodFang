@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SARIF output and CI integration for BloodFang SAST</title>
-<meta name="description" content="BloodFang plans SARIF 2.1.0 and JSON output, stable finding fingerprints, in-repo suppressions and GitHub and GitLab CI integrations for its open-source SAST scanner.">
+<meta name="description" content="BloodFang writes SARIF 2.1.0 with code flows, JSON and text, with --fail-on and --min-severity for CI gates. GitHub and GitLab integrations are planned.">
 <meta name="keywords" content="BloodFang, SAST, static analysis, application security, SARIF &amp; CI">
 <meta name="author" content="BloodFang contributors">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="BloodFang">
 <meta property="og:title" content="SARIF output and CI integration for BloodFang SAST">
-<meta property="og:description" content="BloodFang plans SARIF 2.1.0 and JSON output, stable finding fingerprints, in-repo suppressions and GitHub and GitLab CI integrations for its open-source SAST scanner.">
+<meta property="og:description" content="BloodFang writes SARIF 2.1.0 with code flows, JSON and text, with --fail-on and --min-severity for CI gates. GitHub and GitLab integrations are planned.">
 <meta property="og:url" content="https://d0gra.github.io/BloodFang/sarif-ci/">
 <meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SARIF output and CI integration for BloodFang SAST">
-<meta name="twitter:description" content="BloodFang plans SARIF 2.1.0 and JSON output, stable finding fingerprints, in-repo suppressions and GitHub and GitLab CI integrations for its open-source SAST scanner.">
+<meta name="twitter:description" content="BloodFang writes SARIF 2.1.0 with code flows, JSON and text, with --fail-on and --min-severity for CI gates. GitHub and GitLab integrations are planned.">
 <meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -32,15 +32,15 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <script src="../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "SARIF & CI", "item": "https://d0gra.github.io/BloodFang/sarif-ci/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "SARIF output and CI integration for BloodFang SAST", "description": "BloodFang plans SARIF 2.1.0 and JSON output, stable finding fingerprints, in-repo suppressions and GitHub and GitLab CI integrations for its open-source SAST scanner.", "url": "https://d0gra.github.io/BloodFang/sarif-ci/", "inLanguage": "en", "dateModified": "2026-12-31", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "SARIF output and CI integration for BloodFang SAST", "description": "BloodFang writes SARIF 2.1.0 with code flows, JSON and text, with --fail-on and --min-severity for CI gates. GitHub and GitLab integrations are planned.", "url": "https://d0gra.github.io/BloodFang/sarif-ci/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="banner" role="note">BloodFang is in early development. The engine is being written now. <a href="../roadmap/">See the roadmap</a></div>
+<div class="banner" role="note">BloodFang 0.1 is an early release on pre-alpha Blood. <a href="../benchmark/">See how it compares with Semgrep</a></div>
 <header class="site-header"><div class="wrap nav">
 <a class="brand" href="../" aria-label="BloodFang home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
+<nav aria-label="Main"><ul class="nav-links" id="nav-links"><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../benchmark/">Benchmark</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../faq/">FAQ</a></li></ul></nav>
 <a class="btn btn-red btn-sm nav-cta" href="https://github.com/d0gra/BloodFang" aria-label="BloodFang on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="lbl">GitHub</span></a>
 </div></header>
 <main id="main">
@@ -50,42 +50,43 @@
 <h1>SARIF and CI</h1>
 <p class="lead">Machine-readable results for dashboards, pipelines and pull requests.</p>
 </div></div>
-<section><div class="wrap"><div class="note"><b>Honest status:</b> BloodFang is in early development. The plan, the rule format, the first rules with tests and the evaluation runner are published. The Blood engine is being written now, so there is no release to download yet. Anything marked Planned is a goal, not a feature you can use today.</div></div></section>
 <section><div class="wrap split">
 <div class="prose">
-<h2>SARIF 2.1.0 output <span class="badge b-plan">Planned</span></h2>
-<p>SARIF is the standard JSON format for static analysis results. Code-scanning dashboards, including GitHub code
-scanning, read it directly. BloodFang's SARIF output is planned to include the rule, severity, CWE tags, the exact
-location and the taint path for each finding.</p>
+<h2>SARIF 2.1.0 output <span class="badge b-ok">Available</span></h2>
+<p>SARIF is the standard JSON format for static analysis results, and code-scanning dashboards read it directly.
+BloodFang's SARIF includes the rule, severity, CWE tags, the exact location and, for taint findings, the code flow from
+source to sink.</p>
 <h2>Built for CI</h2>
 <ul>
-<li><b>Clean machine output:</b> piped output and <code>--format</code> skip the TUI.</li>
-<li><b>Stable fingerprints:</b> baselines and suppressions survive refactors and line moves.</li>
-<li><b>Suppressions in the repo:</b> ignored findings live in <code>.bloodfang/ignore.yaml</code>, reviewed like code.</li>
-<li><b>One binary to pin:</b> signed, immutable releases are planned, and pinning a version in CI is recommended.</li>
+<li><b>Clean machine output:</b> <code>--format</code> and piped output skip the interface. <span class="badge b-ok">Available</span></li>
+<li><b>Exit codes:</b> <code>--fail-on critical</code> fails the build at a severity you choose. <span class="badge b-ok">Available</span></li>
+<li><b>Severity filter:</b> <code>--min-severity high</code> keeps reports short. <span class="badge b-ok">Available</span></li>
+<li><b>Stable fingerprints and suppression files.</b> <span class="badge b-plan">Planned</span></li>
+<li><b>Ready-made GitHub and GitLab integrations.</b> <span class="badge b-plan">Planned</span></li>
 </ul>
 </div>
-<div><div class="code"><div class="code-head"><span>Planned CLI (design, not released)</span><button class="copy" type="button" aria-label="Copy Planned CLI (design, not released)">Copy</button></div><pre><code><span class="c"># scan and write SARIF for a code-scanning dashboard</span>
-bloodfang scan --format sarif --out results.sarif .
+<div><div class="code"><div class="code-head"><span>terminal</span><button class="copy" type="button" aria-label="Copy terminal">Copy</button></div><pre><code><span class="c"># build once (Blood 0.0.28)</span>
+blood build -o bloodfang
 
-<span class="c"># JSON for your own tooling</span>
-bloodfang scan --format json .
+<span class="c"># SARIF for a code-scanning dashboard</span>
+./bloodfang scan . --format sarif -o bloodfang.sarif
 
-<span class="c"># full-screen red TUI when run in a terminal</span>
-bloodfang scan .</code></pre></div></div>
+<span class="c"># JSON, high and above, fail the build on critical</span>
+./bloodfang scan . --format json --min-severity high --fail-on critical
+
+<span class="c"># red full-screen interface</span>
+./bloodfang scan path/to/repo</code></pre></div></div>
 </div></section>
 <section><div class="wrap prose">
-<h2>CI integrations</h2>
-<p>Ready-made integrations for GitHub and GitLab pipelines are planned for Phase 3 of the <a href="../roadmap/">roadmap</a>.
-Until then, the planned SARIF output works with any CI system that can upload a file.</p>
-<p>The evaluation runner already uses SARIF as its contract: any scanner that writes SARIF 2.1.0 can be compared, and
-BloodFang's slot in the runner reads SARIF from the command set in <code>BLOOD_SAST_CMD</code>.</p>
+<h2>Use it in any CI system</h2>
+<p>Until ready-made integrations arrive, any CI system that can run a binary and upload a file works: build BloodFang,
+run it with <code>--format sarif</code>, and upload the file to your code-scanning dashboard. Pin the Blood compiler
+version, since Blood has no compatibility promise before 1.0.</p>
 </div></section>
 
 <div class="cta"><div class="wrap">
-<h2>Follow BloodFang from the first commit</h2>
-<p>Star the repository to follow the engine as it is built, try the evaluation runner on your own code, and send rule ideas
-and test cases.</p>
+<h2>Try BloodFang on your own code</h2>
+<p>Build it from source, scan a project, and tell us what it got wrong. Star the repository to follow each release.</p>
 <div class="actions"><a class="btn btn-red" href="https://github.com/d0gra/BloodFang"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
 <a class="btn btn-ghost" href="../roadmap/">Read the roadmap</a></div>
 </div></div>
@@ -93,8 +94,8 @@ and test cases.</p>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source, exploit-aware SAST scanner written in Blood. Python, JavaScript
-and TypeScript first.</p></div>
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>
 <li><a href="../exploit-aware/">Exploit-aware</a></li><li><a href="../terminal/">Terminal UI</a></li>
@@ -102,7 +103,7 @@ and TypeScript first.</p></div>
 <div><h2>Scan</h2><ul>
 <li><a href="../python/">Python</a></li><li><a href="../javascript-typescript/">JavaScript and TypeScript</a></li>
 <li><a href="../secret-scanning/">Secret scanning</a></li><li><a href="../rules/">Rule language</a></li>
-<li><a href="../benchmarks/">Benchmarks</a></li></ul></div>
+<li><a href="../benchmark/">Benchmark</a></li><li><a href="../benchmarks/">Evaluation runner</a></li></ul></div>
 <div><h2>Project</h2><ul>
 <li><a href="https://github.com/d0gra/BloodFang">GitHub</a></li><li><a href="../roadmap/">Roadmap</a></li>
 <li><a href="../blood/">Why Blood</a></li><li><a href="../faq/">FAQ</a></li>
