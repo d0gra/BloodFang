@@ -7,6 +7,8 @@ pub enum PTok {
     Lit { kind: bloodfang.lex.Kind, text: str }
     AnyStr
     AnyFStr
+    /// `"=~a|b"`: a string or f-string whose text contains any of the words, ignoring case.
+    StrHas { words: Vec<str>, fonly: bool }
     Meta(str)
     Ellipsis
 }
@@ -38,6 +40,9 @@ pub struct Match {
 
 priv fn is_meta_name(t: str) -> bool {
     if t.len() < 2 || t.byte(0) != '$' { return false }
+    // `$_GET` and other names that start with `_` are literal code, not placeholders
+    let c1 = t.byte(1)
+    if !(c1 >= 'A' && c1 <= 'Z') { return false }
     for i in 1..t.len() {
         let c = t.byte(i)
         if !((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_') { return false }
@@ -52,7 +57,19 @@ pub fn compile(text: str, lang: bloodfang.lex.Lang) -> Pattern {
         if t.kind is .Newline { continue }
         if t.kind is .Op && t.text == "..." { toks.push(.Ellipsis); continue }
         if t.kind is .Ident && is_meta_name(t.text) { toks.push(.Meta(t.text.clone())); continue }
+        // a `...` template literal means one that interpolates, like an f-string
+        if t.kind is .Str && t.text == "`...`" { toks.push(.AnyFStr); continue }
         if t.kind is .Str && bloodfang.lex.str_body(t.text) == "..." { toks.push(.AnyStr); continue }
+        if (t.kind is .Str || t.kind is .FStr) && bloodfang.lex.str_body(t.text).starts_with("=~") {
+            let body = bloodfang.lex.str_body(t.text)
+            let rest = body[2..body.len()].clone()
+            let words: Vec<str> = []
+            for w in rest.split("|") {
+                if !w.is_empty() { words.push(std.text.ascii_lower_str(w)) }
+            }
+            toks.push(.StrHas { words, fonly: t.kind is .FStr })
+            continue
+        }
         if t.kind is .FStr && bloodfang.lex.str_body(t.text) == "..." { toks.push(.AnyFStr); continue }
         toks.push(.Lit { kind: t.kind, text: t.text.clone() })
     }
@@ -149,6 +166,15 @@ priv fn go(p: [PTok], pi: u64, toks: [bloodfang.lex.Token], ti: u64, hi: u64, mo
         }
         .AnyFStr => {
             if ti < hi && toks[ti].kind is .FStr { go(p, pi + 1, toks, ti + 1, hi, binds) } else { .None }
+        }
+        .StrHas { words, fonly } => {
+            if ti >= hi || !(toks[ti].kind is .FStr || (!fonly && toks[ti].kind is .Str)) { return .None }
+            let low = std.text.ascii_lower_str(toks[ti].text)
+            let hit = false
+            for w in words {
+                if low.contains(w) { hit = true }
+            }
+            if hit { go(p, pi + 1, toks, ti + 1, hi, binds) } else { .None }
         }
         .Meta(name) => {
             if ti >= hi || stops_expr(toks[ti]) { return .None }
@@ -254,4 +280,12 @@ test "a trailing placeholder takes the whole expression" {
     let t = bloodfang.lex.tokenize("el.innerHTML = \"Hi \" + who;\n", .JavaScript)
     let ms = find_all(p, t, 0, t.len())
     assert ms.len() == 1 && ms[0].binds[1].text.contains("who")
+}
+
+test "string keyword placeholders" {
+    let p = compile("requests.get(\"=~http://|ftp://\", ...)", .Python)
+    let a = bloodfang.lex.tokenize("requests.get(\"HTTP://x.io\", timeout=3)\n", .Python)
+    let b = bloodfang.lex.tokenize("requests.get(\"https://x.io\")\n", .Python)
+    assert find_all(p, a, 0, a.len()).len() == 1
+    assert find_all(p, b, 0, b.len()).len() == 0
 }

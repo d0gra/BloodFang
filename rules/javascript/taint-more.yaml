@@ -1,0 +1,266 @@
+# More places request and browser data must not reach.
+rules:
+  - id: js.injection.nosql
+    title: User input shapes a MongoDB query
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [943]
+    taint:
+      sources:
+        - model: js.web.request-input
+        - model: js.lambda-event
+      sinks:
+        - pattern: $M.find($F, ...)
+          focus: $F
+        - pattern: $M.findOne($F, ...)
+          focus: $F
+        - pattern: $M.updateOne($F, ...)
+          focus: $F
+        - pattern: $M.deleteMany($F, ...)
+          focus: $F
+        - pattern: $M.aggregate($F, ...)
+          focus: $F
+        - pattern: '$M.$where($F)'
+        - pattern: '{..., $where: $F, ...}'
+        - pattern: $DOC.scan($P)
+          focus: $P
+        - pattern: $DOC.query($P)
+          focus: $P
+      sanitizers:
+        - pattern: String($X)
+        - pattern: Number($X)
+        - pattern: parseInt($X, ...)
+        - pattern: mongoSanitize($X)
+        - pattern: sanitize($X)
+    message: Input from $SOURCE shapes the query at $SINK, so a caller can send operators such as $ne or $where.
+    fix: Cast each value with String or Number, or use express-mongo-sanitize.
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.xss.dom-jquery
+    title: Browser data reaches a jQuery HTML method
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [79]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: $(...).html($X)
+          focus: $X
+        - pattern: $(...).append($X)
+          focus: $X
+        - pattern: $(...).prepend($X)
+          focus: $X
+        - pattern: $(...).after($X)
+          focus: $X
+        - pattern: $(...).before($X)
+          focus: $X
+        - pattern: $(...).replaceWith($X)
+          focus: $X
+        - pattern: $(...).wrap($X)
+          focus: $X
+        - pattern: $($X)
+        - pattern: jQuery($X)
+        - pattern: $.parseHTML($X, ...)
+          focus: $X
+        - pattern: $EL.html($X)
+          focus: $X
+      sanitizers:
+        - pattern: DOMPurify.sanitize($X, ...)
+        - pattern: encodeURIComponent($X)
+        - pattern: $.text($X)
+    message: Data from $SOURCE is parsed as HTML at $SINK.
+    fix: Use .text() or set textContent, or clean the HTML with DOMPurify.
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.xss.dom-sinks
+    title: Browser data reaches a DOM HTML sink
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [79]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: document.writeln(...)
+        - pattern: $R.createContextualFragment($X)
+        - pattern: $EL.setAttribute("=~href|src|srcdoc|onclick|onload|onerror|formaction", $X)
+          focus: $X
+        - pattern: $EL.src = $X
+          focus: $X
+        - pattern: $EL.srcdoc = $X
+          focus: $X
+        - pattern: '{..., __html: $X, ...}'
+        - pattern: createNodesFromMarkup($X, ...)
+        - pattern: $sce.trustAsHtml($X)
+        - pattern: $sce.trustAs($T, $X)
+        - pattern: $sce.trustAsJs($X)
+        - pattern: $sce.trustAsUrl($X)
+        - pattern: $sce.trustAsResourceUrl($X)
+        - pattern: $sce.trustAsCss($X)
+        - pattern: $SAN.bypassSecurityTrustHtml($X)
+        - pattern: $SAN.bypassSecurityTrustScript($X)
+        - pattern: $SAN.bypassSecurityTrustUrl($X)
+        - pattern: $SAN.bypassSecurityTrustResourceUrl($X)
+        - pattern: $SAN.bypassSecurityTrustStyle($X)
+        - pattern: $translateProvider.translations(..., $X)
+        - pattern: angular.element($X)
+      sanitizers:
+        - pattern: DOMPurify.sanitize($X, ...)
+        - pattern: encodeURIComponent($X)
+    message: Data from $SOURCE reaches $SINK, which runs it as HTML or script.
+    fix: Set text with textContent, or sanitize with DOMPurify before using HTML sinks.
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.regex-injection
+    title: User input becomes a regular expression
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [1333, 625]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: new RegExp($X, ...)
+          focus: $X
+        - pattern: RegExp($X, ...)
+          focus: $X
+      sanitizers:
+        - pattern: escapeRegExp($X)
+        - pattern: _.escapeRegExp($X)
+    message: Input from $SOURCE becomes a regular expression at $SINK, so a crafted pattern can hang the server.
+    fix: Escape the input (lodash escapeRegExp) or match it as plain text with includes().
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.header-injection
+    title: User input sets a security header
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [346, 942, 1021]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: $RES.setHeader("=~access-control-allow-origin|x-frame-options|content-security-policy", $V)
+          focus: $V
+        - pattern: $RES.set("=~access-control-allow-origin|x-frame-options|content-security-policy", $V)
+          focus: $V
+        - pattern: $RES.header("=~access-control-allow-origin|x-frame-options|content-security-policy", $V)
+          focus: $V
+        - pattern: '$RES.writeHead($C, {..., "Access-Control-Allow-Origin": $V, ...})'
+    message: Input from $SOURCE sets the header at $SINK, so any site can name itself as trusted.
+    fix: Compare the origin with a list of allowed origins before echoing it.
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.mass-assignment
+    title: Request data is copied into a model or object wholesale
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [915, 1321]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: Object.assign($T, $X)
+          focus: $X
+        - pattern: _.merge($T, $X)
+          focus: $X
+        - pattern: _.extend($T, $X)
+          focus: $X
+        - pattern: _.defaultsDeep($T, $X)
+          focus: $X
+        - pattern: $.extend(true, $T, $X)
+          focus: $X
+        - pattern: $M.update($X, ...)
+          focus: $X
+        - pattern: $M.create($X)
+          focus: $X
+        - pattern: $DOC.set($X)
+          focus: $X
+    message: Data from $SOURCE is copied in full at $SINK, so a caller can set fields such as isAdmin or __proto__.
+    fix: Pick the allowed fields by name before copying.
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.deserialization
+    title: User input is deserialized with a format that can run code
+    severity: critical
+    confidence: high
+    languages: [javascript]
+    cwe: [502]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: serialize.unserialize(...)
+        - pattern: unserialize(...)
+        - pattern: funcster.deepDeserialize(...)
+        - pattern: cryo.parse(...)
+        - pattern: yaml.load(...)
+        - pattern: $Y.load($X)
+        - pattern: $S.deserialize(...)
+        - pattern: bson.deserialize(...)
+    message: Input from $SOURCE is deserialized at $SINK, which can rebuild functions and run them.
+    fix: Accept JSON and parse it with JSON.parse.
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.xxe
+    title: User XML is parsed with external entities on
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [611]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: 'libxmljs.parseXml($X, {..., noent: true, ...})'
+        - pattern: 'libxmljs.parseXmlString($X, {..., noent: true, ...})'
+        - pattern: '$LIB.parseXml($X, {..., noent: true, ...})'
+        - pattern: xml2json.toJson($X, ...)
+        - pattern: $P.parse($X, ...)
+        - pattern: new DOMParser().parseFromString($X, ...)
+    message: XML from $SOURCE is parsed at $SINK with entity expansion, so a crafted document can read files or exhaust memory.
+    fix: Turn off entity expansion (noent false) or use a parser that never resolves entities.
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js
+
+  - id: js.log-or-format-injection
+    title: User input is the format string of a log call
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [134, 117]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: console.$M($FMT, ...)
+          focus: $FMT
+        - pattern: util.format($FMT, ...)
+          focus: $FMT
+    message: Input from $SOURCE is the first argument at $SINK, so %s and %o tokens in it are expanded and line breaks forge entries.
+    fix: Log with a fixed format string, console.log("%s", value).
+    tests:
+      bad: tests/bad_more.js
+      good: tests/good_more.js

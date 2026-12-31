@@ -14,6 +14,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood build -o bloodfang
 blood test src/*.blood          # unit tests
 ./bloodfang test-rules           # every rule against its bad and good test files
+python3 tools/test_secret_rules.py ./bloodfang   # every secret rule against a generated sample
 ```
 
 ## Use
@@ -32,22 +33,33 @@ In the interface: `j`/`k` or the arrow keys move, `1`/`2` (or Tab) switch betwee
 secrets, `g`/`G` jump to the top or end, `q` quits. The detail pane shows the taint path from
 source to sink, the fix and the CWE.
 
-## What it finds (30 rules)
+## What it finds (316 rules)
 
-| Pack | Rules |
-| --- | --- |
-| Python (13) | OS command injection, SQL injection, SQL built from formatted text, eval/exec, pickle and friends, unsafe YAML load, path traversal, SSRF, open redirect, Flask debug on, weak hashes, TLS verification off, `mktemp` |
-| JavaScript (10) | command injection, eval/Function, SQL injection, DOM XSS, reflected XSS, path traversal, open redirect, SSRF, weak hashes, TLS verification off |
-| Secrets (7) | AWS access keys, GitHub tokens, Slack tokens, private keys, Stripe keys, Google API keys, hard-coded passwords |
+| Pack | Rules | Covers |
+| --- | --- | --- |
+| Python | 86 | Injection (SQL, NoSQL, shell, code, templates, XML, CSV, email), XSS, SSRF, path traversal, open redirect, deserialization, weak crypto and TLS, cleartext protocols, JWT, Flask, Django and Pyramid settings, files, logging, processes |
+| JavaScript and TypeScript | 69 | The same injection families for Express, Koa, NestJS, Next.js and the browser (DOM and jQuery XSS, postMessage, prototype pollution), React, Angular, Vue, headless browsers, Node crypto, JWT and sessions, CORS, AWS CDK |
+| Templates | 13 | Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, values in scripts and links, forms without CSRF tokens |
+| Secrets | 147 | Tokens with a known shape (cloud, Git hosting, payment, chat, CI and AI providers) and vendor keys found next to the vendor's name, with placeholder filtering |
+| Any file | 1 | Hidden text-direction characters (Trojan Source) |
+
+The tokenizer reads 18 languages (Python, JavaScript/TypeScript, PHP, Java, Go, Ruby, C#,
+Kotlin, Scala, Swift, C/C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure, Bash); rule packs
+for the languages after JavaScript are being added in waves.
+
+`docs/coverage/semgrep-*.csv` maps every rule in Semgrep's open rules repository to the
+BloodFang rule that covers the same bug type, or says why it is left out.
+`python3 tools/semgrep_testcases.py <semgrep-rules> ./bloodfang` scores BloodFang on Semgrep's
+own example files.
 
 ## How it works
 
 | Part | File | What it does |
 | --- | --- | --- |
-| Lexer | `src/lexer.blood` | Tokens for Python and JavaScript, with statements split at newlines, `;` and JS blocks |
-| Patterns | `src/pattern.blood` | Token-level structural matching: `$X` placeholders, `...`, `"..."`, `f"..."` |
+| Lexer | `src/lexer.blood` | Tokens for 18 languages, with statements split at newlines, `;` and `{` blocks |
+| Patterns | `src/pattern.blood` | Token-level structural matching: `$X` placeholders, `...`, `"..."`, `f"..."`, `"=~words"` |
 | Rules | `src/rules.blood` | Loads YAML rules and shared source models |
-| Engine | `src/engine.blood` | Match rules, taint inside each function (sources, sanitizers, sinks, assignments, f-strings), secrets |
+| Engine | `src/engine.blood` | Match rules with statement and function filters; taint inside each function (sources, route and annotated parameters, sanitizers, sinks, assignments, loops, interpolated strings); regex and secret rules with path filters |
 | Scan | `src/scan.blood` | Walks the tree, skips vendored and binary files |
 | Output | `src/output.blood` | Text, JSON and SARIF 2.1.0 with code flows |
 | Interface | `src/ui.blood` | The red full-screen interface |

@@ -1,0 +1,11 @@
+<p>{{ user.bio }}</p>
+<form method="post" action="/transfer">
+  {% csrf_token %}
+  <input name="amount">
+</form>
+<div class="{{ theme }}">hi</div>
+<a href="/users/{{ profile.id }}">profile</a>
+<a href="{{ url_for('index') }}">home</a>
+{{ user_data|json_script:"user-data" }}
+<script src="/static/app.js"></script>
+{% blocktrans trimmed %}Hello{% endblocktrans %}

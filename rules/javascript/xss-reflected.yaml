@@ -7,7 +7,17 @@ cwe: [79]
 taint:
   sources:
     - model: js.web.request-input
+    - model: js.lambda-event
   sinks:
+    - pattern: '$RES.send(...)'
+    - pattern: '$RES.write(...)'
+    - pattern: '$RES.end(...)'
+    - pattern: '$CTX.body = $X'
+    - pattern: '$H.response(...)'
+    - pattern: 'new Response(...)'
+    - pattern: '$RES.status($S).send(...)'
+    - pattern: '$RES.set("Content-Type", "text/html").send(...)'
+    - pattern: '{..., body: $X, ..., headers: {..., "Content-Type": "text/html", ...}, ...}'
     - pattern: res.send(...)
     - pattern: res.write(...)
     - pattern: res.end(...)

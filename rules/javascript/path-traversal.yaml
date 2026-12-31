@@ -7,7 +7,20 @@ cwe: [22]
 taint:
   sources:
     - model: js.web.request-input
+    - model: js.lambda-event
+    - model: js.mcp-input
   sinks:
+    - pattern: 'fs.$F(...)'
+    - pattern: 'fsp.$F(...)'
+    - pattern: 'fs.promises.$F(...)'
+    - pattern: 'path.join(...)'
+    - pattern: 'path.resolve(...)'
+    - pattern: '$RES.sendFile(...)'
+    - pattern: '$RES.download(...)'
+    - pattern: 'send($REQ, ...)'
+    - pattern: 'new File(...)'
+    - pattern: 'Deno.readTextFile(...)'
+    - pattern: 'Deno.readFile(...)'
     - pattern: fs.readFile(...)
     - pattern: fs.readFileSync(...)
     - pattern: fs.createReadStream(...)

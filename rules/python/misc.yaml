@@ -1,0 +1,453 @@
+# Pyramid, JWT, XML, files, logging and process rules.
+rules:
+  - id: py.pyramid.csrf-disabled
+    title: Pyramid CSRF checks are off
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [352]
+    match:
+      patterns:
+        - $C.set_default_csrf_options(..., require_csrf=False, ...)
+        - $C.set_default_csrf_options(..., check_origin=False, ...)
+        - '@view_config(..., require_csrf=False, ...)'
+        - '@view_config(..., check_origin=False, ...)'
+    message: $SINK turns off CSRF or origin checks, so other sites can act as the user.
+    fix: Keep require_csrf and check_origin on.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.pyramid.insecure-auth-cookie
+    title: The Pyramid auth cookie lacks security flags
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [614, 1004, 1275]
+    match:
+      patterns:
+        - AuthTktCookieHelper(...)
+        - AuthTktAuthenticationPolicy(...)
+        - pyramid.authentication.AuthTktCookieHelper(...)
+        - pyramid.authentication.AuthTktAuthenticationPolicy(...)
+      not:
+        - AuthTktCookieHelper(..., secure=True, ..., httponly=True, ...)
+        - AuthTktAuthenticationPolicy(..., secure=True, ..., httponly=True, ...)
+        - AuthTktCookieHelper(..., **$P)
+        - AuthTktAuthenticationPolicy(..., **$P)
+    message: $SINK issues the login cookie without secure and httponly, so it can leak.
+    fix: Pass secure=True, httponly=True and samesite="Lax".
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.jwt.none-algorithm
+    title: JWT accepts the none algorithm
+    severity: critical
+    confidence: high
+    languages: [python]
+    cwe: [327, 347]
+    match:
+      patterns:
+        - jwt.encode(..., algorithm="none", ...)
+        - jwt.decode(..., algorithms=[..., "none", ...], ...)
+    message: $SINK allows unsigned tokens, so anyone can forge one.
+    fix: Pin algorithms to the one you sign with, such as ["HS256"] or ["RS256"].
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.jwt.unverified
+    title: A JWT is decoded without checking its signature
+    severity: critical
+    confidence: high
+    languages: [python]
+    cwe: [287, 347]
+    match:
+      patterns:
+        - jwt.decode(..., options={..., "verify_signature": False, ...}, ...)
+        - jwt.decode(..., verify=False, ...)
+        - '$OPTS = {..., "verify_signature": False, ...}'
+    message: $SINK reads a token without checking its signature, so its claims can be forged.
+    fix: Decode with the key and pinned algorithms, and keep signature checks on.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.jwt.hardcoded-secret
+    title: A JWT is signed with a key written in the code
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [798, 522]
+    match:
+      patterns:
+        - jwt.encode($P, "...", ...)
+        - jwt.decode($T, "...", ...)
+    message: $SINK uses a fixed key; anyone with the code can mint valid tokens.
+    fix: Load the signing key from the environment or a secret store.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.jwt.sensitive-payload
+    title: A password is put inside a JWT
+    severity: high
+    confidence: medium
+    languages: [python]
+    cwe: [522, 312]
+    match:
+      patterns:
+        - 'jwt.encode({..., "password": $P, ...}, ...)'
+        - 'jwt.encode({..., "passwd": $P, ...}, ...)'
+        - 'jwt.encode({..., "secret": $P, ...}, ...)'
+    message: $SINK puts a secret in the token body, which anyone holding the token can read.
+    fix: Keep only an ID and roles in the token.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.xml.unsafe-parser
+    title: The standard XML parsers are open to entity attacks
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [611, 776]
+    match:
+      patterns:
+        - xml.etree.ElementTree.parse($F, ...)
+        - xml.etree.ElementTree.fromstring($X, ...)
+        - ElementTree.fromstring($X, ...)
+        - ET.parse($F, ...)
+        - ET.fromstring($X, ...)
+        - xml.dom.minidom.parse(...)
+        - xml.dom.minidom.parseString(...)
+        - minidom.parseString(...)
+        - xml.sax.parse(...)
+        - xml.sax.parseString(...)
+        - xmlrpc.client.ServerProxy(...)
+        - SimpleXMLRPCServer(...)
+        - lxml.etree.XMLParser(..., resolve_entities=True, ...)
+        - etree.XMLParser(..., resolve_entities=True, ...)
+        - lxml.etree.parse($F)
+        - etree.parse($F)
+      not:
+        - ET.parse("...")
+        - xml.etree.ElementTree.parse("...")
+    message: $SINK parses XML with a library that can expand entities, so crafted XML can exhaust memory or read files.
+    fix: Parse with defusedxml (defusedxml.ElementTree and friends).
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.file.world-writable
+    title: A file is made writable or readable by everyone
+    severity: medium
+    confidence: high
+    languages: [python]
+    cwe: [276, 732]
+    match:
+      patterns:
+        - os.chmod($F, 0o777)
+        - os.chmod($F, 0o666)
+        - os.chmod($F, 0o776)
+        - os.chmod($F, 0o767)
+        - os.chmod($F, 0o757)
+        - os.chmod($F, 0o707)
+        - os.chmod($F, 0o677)
+        - os.chmod($F, 511)
+        - os.chmod($F, stat.S_IRWXO)
+        - os.chmod($F, ... | stat.S_IWOTH | ...)
+        - os.chmod($F, stat.S_IWOTH)
+        - os.fchmod($F, 0o777)
+        - os.lchmod($F, 0o777)
+        - os.makedirs($D, 0o777, ...)
+        - os.makedirs($D, mode=0o777, ...)
+        - os.mkdir($D, 0o777, ...)
+        - os.umask(0)
+    message: $SINK lets any user on the machine change or read the file.
+    fix: Use 0o600 for private files and 0o755 or tighter for folders.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.logging.listen
+    title: The logging config listener can run code
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [95]
+    match:
+      patterns:
+        - logging.config.listen(...)
+    message: $SINK accepts logging configs over a socket, and a config can run code.
+    fix: Load logging config from a file, or pass verify= to check what arrives.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.logging.secret
+    title: A secret is written to the log
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [532]
+    regex:
+      regex: '(?i)\b(logger|logging|log|_logger)\.(debug|info|warn|warning|error|exception|critical)\([^\n]*(password|passwd|secret|api_?key|access_?token|credential|private_?key)'
+    message: A secret may be logged at $SINK, where anyone with log access can read it.
+    fix: Log an ID or a masked value instead.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.import.non-literal
+    title: A module is imported by a computed name
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [706, 94]
+    match:
+      patterns:
+        - importlib.import_module($NAME, ...)
+        - __import__($NAME, ...)
+      not:
+        - importlib.import_module("...", ...)
+        - __import__("...", ...)
+    message: $SINK imports whatever module name it gets; a chosen name can run that module's code.
+    fix: Map allowed names to modules in a dict.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.exec.dynamic
+    title: Code is built and run at runtime
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [95]
+    match:
+      patterns:
+        - eval($X, ...)
+        - exec($X, ...)
+        - compile($X, $F, "exec", ...)
+        - _xxsubinterpreters.run_string($ID, $CODE, ...)
+        - _testcapi.run_in_subinterp($CODE, ...)
+        - $C.runsource($CODE, ...)
+        - $C.__annotations__[$N] = $X
+      not:
+        - eval("...", ...)
+        - exec("...", ...)
+        - _xxsubinterpreters.run_string($ID, "...", ...)
+        - _testcapi.run_in_subinterp("...", ...)
+        - $C.__annotations__[$N] = "..."
+    message: $SINK runs code that is not a fixed string; check where every part of it comes from.
+    fix: Use ast.literal_eval for data, or a dispatch table for actions.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.exec.dangerous-globals
+    title: A function is looked up by name in globals
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [96]
+    match:
+      patterns:
+        - globals()[$N]
+        - globals().get($N, ...)
+        - locals()[$N]
+        - locals().get($N, ...)
+      not:
+        - globals()["..."]
+        - globals().get("...", ...)
+    message: $SINK can reach any global by name, including os or open.
+    fix: Keep an explicit dict of allowed functions.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.process.shell-true
+    title: A process runs through the shell
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [78]
+    match:
+      patterns:
+        - subprocess.$F(..., shell=True, ...)
+        - subprocess.$F(..., shell=1, ...)
+        - os.system($X)
+        - os.popen($X, ...)
+        - asyncio.create_subprocess_shell($X, ...)
+        - $LOOP.subprocess_shell($P, $X, ...)
+        - $CLIENT.exec_command($X, ...)
+        - '$OP(..., bash_command="..." + $X, ...)'
+        - 'sh.$BIN($X + $Y)'
+        - 'sh.$BIN(f"...")'
+      not:
+        - subprocess.$F("...", ..., shell=True, ...)
+        - os.system("...")
+        - os.popen("...", ...)
+        - asyncio.create_subprocess_shell("...", ...)
+        - $CLIENT.exec_command("...", ...)
+    message: $SINK passes a built string to a shell; any part from outside can add commands.
+    fix: Pass a list of arguments without shell=True, and quote with shlex.quote if a shell is required.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.process.joined-args
+    title: An argument list is joined into one shell string
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [78]
+    match:
+      patterns:
+        - 'subprocess.$F(" ".join($L), ...)'
+        - 'os.system(" ".join($L))'
+    message: $SINK turns a safe argument list back into a shell string.
+    fix: Pass the list itself and drop the shell.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.process.wildcard
+    title: A shell command uses a wildcard
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [155]
+    match:
+      patterns:
+        - 'os.system("=~ *| */*|*.")'
+        - 'subprocess.$F("=~ *| */*|*.", ..., shell=True, ...)'
+        - 'os.popen("=~ *| */*|*.", ...)'
+    message: $SINK expands a wildcard; a file named like an option (-rf) can change the command.
+    fix: List files in Python (glob) and pass them after "--".
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.process.reverse-shell
+    title: Code that looks like a reverse shell
+    severity: critical
+    confidence: medium
+    languages: [python]
+    cwe: [553, 506]
+    match:
+      patterns:
+        - 'pty.spawn("=~/bin/sh|/bin/bash|sh|bash", ...)'
+        - 'subprocess.call(["=~/bin/sh|/bin/bash", ...], ...)'
+        - 'subprocess.Popen(["=~/bin/sh|/bin/bash", "-i"], ...)'
+        - 'os.dup2($S.fileno(), 0)'
+    message: $SINK hands a shell to a network socket, which is how backdoors work.
+    fix: Remove it unless this is an intended remote-admin tool, and review how it got here.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.deserialization.any
+    title: Data is deserialized with a format that can run code
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [502]
+    match:
+      patterns:
+        - pickle.$F($X, ...)
+        - _pickle.$F($X, ...)
+        - cPickle.$F($X, ...)
+        - dill.$F($X, ...)
+        - shelve.open(...)
+        - jsonpickle.decode($X, ...)
+        - marshal.load(...)
+        - marshal.loads(...)
+        - $CONN.recv()
+        - multiprocessing.connection.Client(...).recv()
+      not:
+        - pickle.$F("...", ...)
+        - pickle.dumps(...)
+        - pickle.dump(...)
+        - dill.dumps(...)
+        - jsonpickle.decode("...")
+        - $SOCK.recv($N)
+    message: $SINK loads data that can rebuild arbitrary objects; it is only safe for data you wrote yourself.
+    fix: Store data as JSON, or sign it and check the signature before loading.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.hardcoded.password-default
+    title: A function's default password is written in the code
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [798, 259]
+    match:
+      patterns:
+        - 'def $F(..., password="...", ...):'
+        - 'def $F(..., passwd="...", ...):'
+        - 'def $F(..., pwd="...", ...):'
+      not:
+        - 'def $F(..., password="", ...):'
+    message: $SINK gives a password a default value, which ends up in every copy of the code.
+    fix: Make the password a required argument or read it from the environment.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.hardcoded.cloud-credentials
+    title: Cloud credentials are written in the code
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [798]
+    match:
+      patterns:
+        - $C(..., aws_access_key_id="...", ...)
+        - $C(..., aws_secret_access_key="...", ...)
+        - $C(..., aws_session_token="...", ...)
+        - $C.$M(..., aws_secret_access_key="...", ...)
+      not:
+        - $C(..., aws_secret_access_key="", ...)
+    message: $SINK passes a cloud key written into the code.
+    fix: Let the SDK find credentials from the environment, a profile or an instance role.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.docker.privileged-or-arbitrary
+    title: A container is started with a computed image or privileges
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [250]
+    match:
+      patterns:
+        - $C.containers.run(..., privileged=True, ...)
+        - $C.containers.run($IMG, ...)
+        - $C.containers.create($IMG, ...)
+      not:
+        - $C.containers.run("...", ...)
+        - $C.containers.create("...", ...)
+    message: $SINK starts a container whose image or rights are not fixed, which can give host access.
+    fix: Use a fixed image from an allow list and never privileged=True.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py
+
+  - id: py.redos
+    title: A regular expression may take exponential time
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [1333]
+    regex:
+      regex: 're\.(compile|match|search|fullmatch|findall|sub)\(\s*r?["''][^"''\n]*\((?:[^()\n]*[+*])\)[+*]'
+    message: The pattern at $SINK nests repeats, so some inputs make matching take a very long time.
+    fix: Remove the nested repeat, or bound input length before matching.
+    tests:
+      bad: tests/bad_misc.py
+      good: tests/good_misc.py

@@ -8,7 +8,41 @@ owasp: [A03]
 taint:
   sources:
     - model: js.web.request-input
+    - model: js.lambda-event
+    - model: js.mcp-input
   sinks:
+    - pattern: '$S.query($Q, ...)'
+      focus: $Q
+    - pattern: '$K.raw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.whereRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.orderByRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.havingRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.joinRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$DB.$executeRawUnsafe($Q, ...)'
+      focus: $Q
+    - pattern: '$POOL.request().query($Q, ...)'
+      focus: $Q
+    - pattern: '$R.query($Q, ...)'
+      focus: $Q
+    - pattern: '$DB.sequelize.query($Q, ...)'
+      focus: $Q
+    - pattern: 'sequelize.literal($Q)'
+      focus: $Q
+    - pattern: 'Sequelize.literal($Q)'
+      focus: $Q
+    - pattern: 'db.all($Q, ...)'
+      focus: $Q
+    - pattern: 'db.get($Q, ...)'
+      focus: $Q
+    - pattern: 'db.run($Q, ...)'
+      focus: $Q
+    - pattern: 'db.exec($Q, ...)'
+      focus: $Q
     - pattern: $DB.query($Q, ...)
       focus: $Q
     - pattern: $DB.execute($Q, ...)

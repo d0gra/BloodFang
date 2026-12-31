@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""Maps every rule in Semgrep's open rules repository to the BloodFang rule that covers
+the same bug type, or records why it is left out.
+
+  python3 tools/semgrep_coverage.py /path/to/semgrep-rules [folder ...]
+
+Writes docs/coverage/semgrep-<folder>.csv and prints a summary. It fails if a mapping
+names a BloodFang rule that does not exist, or if any Semgrep rule is left unmapped.
+BloodFang rules are written from scratch; this file only records which bug type each
+Semgrep rule looks for and where BloodFang handles it.
+"""
+import csv
+import os
+import re
+import sys
+
+import yaml
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+QUALITY = "skip: code-quality rule, not a security finding"
+
+# Ordered (regex on "path::id", BloodFang rule id or "skip: reason"). First match wins.
+MAP = [
+    # ---------------- Python ----------------
+    (r"^python/.*::.*tainted-env-args", "py.injection.os-command-env"),
+    (r"^python/aws-lambda/.*::(dangerous-|.*spawn|.*subprocess|.*system)", "py.injection.os-command"),
+    (r"^python/aws-lambda/.*::dynamodb", "py.injection.nosql"),
+    (r"^python/aws-lambda/.*::(.*sqli|tainted-sql-string)", "py.injection.sql"),
+    (r"^python/aws-lambda/.*::tainted-code-exec", "py.injection.code"),
+    (r"^python/aws-lambda/.*::tainted-html", "py.xss.reflected"),
+    (r"^python/aws-lambda/.*::tainted-pickle", "py.deserialization.untrusted"),
+    (r"^python/lang/security/audit/.*::dangerous-(os-exec|spawn-process|subprocess-use|system-call|asyncio-(create-exec|exec|shell))-audit", "py.process.shell-true"),
+    (r"^python/lang/security/.*::dangerous-(os-exec|spawn-process|subprocess-use|system-call)$", "py.injection.os-command"),
+    (r"^python/lang/security/audit/.*::dangerous-(interactive-code-run|subinterpreters-run-string|testcapi-run-in-subinterp)-audit", "py.exec.dynamic"),
+    (r"^python/lang/security/.*::dangerous-(interactive-code-run|subinterpreters-run-string|testcapi-run-in-subinterp)$", "py.injection.code"),
+    (r"^python/lang/security/.*::dangerous-globals-use", "py.exec.dangerous-globals"),
+    (r"^python/lang/security/.*::md5-used-as-password", "py.crypto.md5-password"),
+    (r"^python/lang/security/.*::(insecure-hash|sha224-hash)", "py.crypto.weak-hash"),
+    (r"^python/lang/security/.*::insecure-uuid-version", "py.crypto.uuid1"),
+    (r"^python/lang/security/.*::unverified-ssl-context", "py.tls.verify-disabled"),
+    (r"^python/lang/security/.*::use-defused-xml", "py.xml.unsafe-parser"),
+    (r"^python/lang/security/.*::use-defusedcsv", "py.injection.csv"),
+    (r"^python/lang/security/.*::(multiprocessing-recv|marshal-usage|avoid-pickle|avoid-cPickle|avoid-dill|avoid-shelve|avoid-jsonpickle)", "py.deserialization.any"),
+    (r"^python/lang/security/.*::(avoid-pyyaml-load|avoid-unsafe-ruamel)", "py.deserialization.yaml-load"),
+    (r"^python/lang/security/.*::(dangerous-annotations-usage|eval-detected|exec-detected)", "py.exec.dynamic"),
+    (r"^python/lang/security/.*::dynamic-urllib-use-detected", "py.network.http-in-dynamic-urllib"),
+    (r"^python/lang/security/.*::(formatted-sql-query|aiopg-sqli|asyncpg-sqli|pg8000-sqli|psycopg-sqli)", "py.injection.sql-string-format"),
+    (r"^python/lang/security/.*::hardcoded-password-default-argument", "py.hardcoded.password-default"),
+    (r"^python/lang/security/.*::httpsconnection-detected", "skip: obsolete; HTTPSConnection checks certificates since Python 3.4.3 (disabled checks are py.tls.verify-disabled)"),
+    (r"^python/lang/security/.*::insecure-file-permissions", "py.file.world-writable"),
+    (r"^python/lang/security/.*::mako-templates-detected", "py.jinja.autoescape-off"),
+    (r"^python/lang/security/.*::non-literal-import", "py.import.non-literal"),
+    (r"^python/lang/security/.*::paramiko-implicit-trust-host-key", "py.ssh.auto-add-host-key"),
+    (r"^python/lang/security/.*::paramiko-exec-command", "py.process.shell-true"),
+    (r"^python/lang/security/.*::python-reverse-shell", "py.process.reverse-shell"),
+    (r"^python/lang/security/.*::regex_dos", "py.redos"),
+    (r"^python/lang/security/.*::(ssl-wrap-socket-is-deprecated|weak-ssl-version)", "py.tls.weak-version"),
+    (r"^python/lang/security/.*::no-set-ciphers", "py.tls.custom-ciphers"),
+    (r"^python/lang/security/.*::subprocess-list-passed-as-string", "py.process.joined-args"),
+    (r"^python/lang/security/.*::subprocess-shell-true", "py.process.shell-true"),
+    (r"^python/lang/security/.*::system-wildcard-detected", "py.process.wildcard"),
+    (r"^python/lang/security/.*::(telnetlib|use-ftp-tls|.*-ftp)$", "py.transport.cleartext-protocol"),
+    (r"^python/lang/security/.*::(insecure-openerdirector-open|insecure-request-object|insecure-urlopen|insecure-urlopener-open|insecure-urlopener-retrieve|insecure-urlretrieve|request-session-http-in-with-context|request-session-with-http|request-with-http|http-not-https-connection)$", "py.transport.cleartext-http"),
+    (r"^python/lang/security/.*::avoid-bind-to-all-interfaces", "py.network.bind-all-interfaces"),
+    (r"^python/lang/security/.*::disabled-cert-validation", "py.tls.verify-disabled"),
+    (r"^python/lang/security/.*::listen-eval", "py.logging.listen"),
+    (r"^python/lang/security/.*::python-logger-credential-disclosure", "py.logging.secret"),
+    (r"^python/flask/.*::(dangerous-template-string|render-template-string)", "py.flask.render-template-string"),
+    (r"^python/flask/.*::flask-api-method-string-format", "py.ssrf"),
+    (r"^python/(flask|django)/.*::hashids-with-.*-secret", "py.crypto.hardcoded-hmac-or-hashids-salt"),
+    (r"^python/flask/.*::insecure-deserialization", "py.deserialization.untrusted"),
+    (r"^python/(flask|django)/.*::open-redirect", "py.open-redirect"),
+    (r"^python/flask/.*::avoid_send_file_without_path_sanitization", "py.flask.send-file-param"),
+    (r"^python/flask/.*::unescaped-template-extension", "py.jinja.autoescape-off"),
+    (r"^python/flask/.*::(response-contains-unsanitized-input|directly-returned-format-string|raw-html-format|make-response-with-unknown-content)", "py.xss.reflected"),
+    (r"^python/flask/.*::direct-use-of-jinja2", "py.jinja.autoescape-off"),
+    (r"^python/(flask|django)/.*::template-autoescape-off", "tpl.autoescape-off"),
+    (r"^python/flask/.*::explicit-unescape-with-markup", "py.web.markup-unescape"),
+    (r"^python/flask/.*::template-unescaped-with-safe", "tpl.safe-filter"),
+    (r"^python/flask/.*::template-unquoted-attribute-var", "tpl.unquoted-attribute"),
+    (r"^python/flask/.*::(avoid_app_run_with_bad_host|avoid_using_app_run_directly)", "py.flask.run-exposed"),
+    (r"^python/flask/.*::debug-enabled", "py.flask.debug-enabled"),
+    (r"^python/flask/.*::flask-cors-misconfiguration", "py.web.cors-wildcard"),
+    (r"^python/flask/.*::flask-url-for-external-true", "py.flask.url-for-external"),
+    (r"^python/flask/.*::avoid_hardcoded_config_", "py.flask.hardcoded-config"),
+    (r"^python/flask/.*::host-header-injection-python", "py.injection.host-header"),
+    (r"^python/flask/.*::secure-set-cookie", "py.web.insecure-cookie"),
+    (r"^python/flask/.*::flask-wtf-csrf-disabled", "py.flask.csrf-disabled"),
+    (r"^python/(flask|django)/.*::csv-writer-injection", "py.injection.csv"),
+    (r"^python/(flask|django)/.*::nan-injection", "py.injection.nan"),
+    (r"^python/flask/.*::(os-system-injection|subprocess-injection)", "py.injection.os-command"),
+    (r"^python/flask/.*::path-traversal-open", "py.path-traversal"),
+    (r"^python/(flask|django)/.*::(ssrf-requests|tainted-url-host|ssrf-injection-requests|ssrf-injection-urllib)", "py.ssrf"),
+    (r"^python/(flask|django)/.*::tainted-sql-string", "py.injection.sql"),
+    (r"^python/flask/.*::(eval-injection|exec-injection)", "py.injection.code"),
+    (r"^python/django/.*::django-no-csrf-token", "tpl.form-without-csrf"),
+    (r"^python/django/.*::django-using-request-post-after-is-valid", "py.django.post-after-validation"),
+    (r"^python/django/.*::(globals|locals)-as-template-context", "py.django.template-context-globals"),
+    (r"^python/django/.*::avoid-insecure-deserialization", "py.deserialization.untrusted"),
+    (r"^python/django/.*::(avoid-mark-safe|class-extends-safestring|filter-with-is-safe|html-magic-method|html-safe)", "py.django.mark-safe"),
+    (r"^python/django/.*::no-csrf-exempt", "py.django.csrf-exempt"),
+    (r"^python/django/.*::(custom-expression-as-sql|extends-custom-expression|avoid-query-set-extra|avoid-raw-sql)", "py.django.raw-sql"),
+    (r"^python/django/.*::django-secure-set-cookie", "py.web.insecure-cookie"),
+    (r"^python/django/.*::unvalidated-password", "py.django.unvalidated-password"),
+    (r"^python/django/.*::(context-autoescape-off|global-autoescape-off)", "py.django.autoescape-off"),
+    (r"^python/django/.*::direct-use-of-httpresponse", "py.django.direct-httpresponse"),
+    (r"^python/django/.*::formathtml-fstring-parameter", "py.django.format-html-prebuilt"),
+    (r"^python/django/.*::(template-blocktranslate-no-escape|template-translate-as-no-escape)", "tpl.translate-unescaped"),
+    (r"^python/django/.*::template-var-unescaped-with-safeseq", "tpl.safe-filter"),
+    (r"^python/django/.*::debug-template-tag", "tpl.debug-tag"),
+    (r"^python/django/.*::missing-throttle-config", "py.django.rest-no-throttle"),
+    (r"^python/django/.*::(password-empty-string|use-none-for-password-default)", "py.django.empty-password"),
+    (r"^python/django/.*::mass-assignment", "py.mass-assignment"),
+    (r"^python/django/.*::(raw-html-format|reflected-data-httpresponse|reflected-data-httpresponsebadrequest)", "py.xss.reflected"),
+    (r"^python/django/.*::(request-data-fileresponse|path-traversal-)", "py.path-traversal"),
+    (r"^python/django/.*::request-data-write", "py.file.write-request-data"),
+    (r"^python/django/.*::sql-injection-", "py.injection.sql"),
+    (r"^python/django/.*::(globals-misuse-code-execution|user-eval|user-exec)", "py.injection.code"),
+    (r"^python/django/.*::(command-injection-os-system|subprocess-injection)", "py.injection.os-command"),
+    (r"^python/django/.*::(xss-html-email-body|xss-send-mail-html-message)", "py.injection.email-html"),
+    (r"^python/jwt/.*::jwt-python-none-alg", "py.jwt.none-algorithm"),
+    (r"^python/jwt/.*::jwt-python-hardcoded-secret", "py.jwt.hardcoded-secret"),
+    (r"^python/jwt/.*::unverified-jwt-decode", "py.jwt.unverified"),
+    (r"^python/jwt/.*::jwt-python-exposed-", "py.jwt.sensitive-payload"),
+    (r"^python/airflow/.*::formatted-string-bashoperator", "py.process.shell-true"),
+    (r"^python/twilio/.*::twiml-injection", "py.injection.xml-string"),
+    (r"^python/docker/.*::docker-arbitrary-container-run", "py.docker.privileged-or-arbitrary"),
+    (r"^python/sh/.*::string-concat", "py.process.shell-true"),
+    (r"^python/boto3/.*::hardcoded-token", "py.hardcoded.cloud-credentials"),
+    (r"^python/fastapi/.*::wildcard-cors", "py.web.cors-wildcard"),
+    (r"^python/pymongo/.*::mongo-client-bad-auth", "py.network.unencrypted-cluster"),
+    (r"^python/distributed/.*::require-encryption", "py.network.unencrypted-cluster"),
+    (r"^python/(cryptography|pycryptodome)/.*::empty-aes-key", "py.crypto.empty-key"),
+    (r"^python/(cryptography|pycryptodome)/.*::insecure-cipher-algorithm", "py.crypto.weak-cipher"),
+    (r"^python/(cryptography|pycryptodome)/.*::insecure-cipher-mode-ecb", "py.crypto.ecb-mode"),
+    (r"^python/(cryptography|pycryptodome)/.*::insecure-hash-algorithm", "py.crypto.weak-hash"),
+    (r"^python/(cryptography|pycryptodome)/.*::insufficient-.*-key-size", "py.crypto.weak-key-size"),
+    (r"^python/(cryptography|pycryptodome)/.*::crypto-mode-without-authentication", "py.crypto.unauthenticated-mode"),
+    (r"^python/requests/.*::disabled-cert-validation", "py.tls.verify-disabled"),
+    (r"^python/requests/.*::no-auth-over-http", "py.transport.cleartext-auth"),
+    (r"^python/jinja2/.*::", "py.jinja.autoescape-off"),
+    (r"^python/pyramid/.*::pyramid-authtkt-", "py.pyramid.insecure-auth-cookie"),
+    (r"^python/pyramid/.*::pyramid-csrf-", "py.pyramid.csrf-disabled"),
+    (r"^python/pyramid/.*::pyramid-set-cookie-", "py.web.insecure-cookie"),
+    (r"^python/pyramid/.*::pyramid-direct-use-of-response", "py.xss.reflected"),
+    (r"^python/(pyramid|sqlalchemy)/.*::(pyramid-sqlalchemy-sql-injection|sqlalchemy-sql-injection|avoid-sqlalchemy-text)", "py.injection.sql"),
+    (r"^python/sqlalchemy/.*::sqlalchemy-execute-raw-query", "py.injection.sql-string-format"),
+    # ---------------- JavaScript and TypeScript ----------------
+    (r"^javascript/(puppeteer|playwright)/.*::(.*evaluate-code-injection|.*evaluate-arg-injection|.*addinitscript-code-injection)$", "js.audit.param-to-code"),
+    (r"^javascript/(puppeteer|playwright|phantom|wkhtmltopdf|wkhtmltoimage)/.*::(.*goto-injection|.*setcontent-injection|phantom-injection|wkhtmlto.*-injection)$", "js.audit.param-to-url"),
+    (r"^javascript/chrome-remote-interface/.*::", "js.audit.param-to-code"),
+    (r"^javascript/(vm2|sandbox|bluebird|thenify)/.*::", "js.audit.param-to-code"),
+    (r"^javascript/(shelljs|deno)/.*::", "js.audit.param-to-shell"),
+    (r"^javascript/lang/security/(detect-child-process|audit/dangerous-spawn-shell|spawn-git-clone)\.yaml::", "js.audit.param-to-shell"),
+    (r"^javascript/lang/security/audit/sqli/.*::(node-mssql-sqli|node-mysql-sqli|node-postgres-sqli)$", "js.audit.param-to-sql"),
+    (r"^(javascript|typescript)/.*::(.*eval.*|.*code-string-concat|.*vm-runincontext.*|.*vm-injection|.*vm2-injection|.*sandbox.*injection|.*-code-injection|multiargs-code-execution|tofastproperties-code-execution|.*compilescript-injection)$", "js.injection.code"),
+    (r"^javascript/aws-lambda/.*::(detect-child-process)", "js.injection.os-command"),
+    (r"^javascript/aws-lambda/.*::dynamodb-request-object", "js.injection.nosql"),
+    (r"^javascript/aws-lambda/.*::(knex-sqli|mysql-sqli|pg-sqli|sequelize-sqli|tainted-sql-string)", "js.injection.sql"),
+    (r"^javascript/aws-lambda/.*::tainted-html-", "js.xss.reflected"),
+    (r"^(javascript|typescript)/.*::(apollo-axios-ssrf|express-ssrf|mcp-ssrf-typescript|.*-goto-injection|.*-setcontent-injection|express-phantom-injection|express-puppeteer-injection|express-wkhtml.*-injection|phantom-injection|wkhtmlto.*-injection|.*evaluate-arg-injection|.*addinitscript-code-injection)$", "js.ssrf"),
+    (r"^(javascript|typescript)/.*::(mcp-command-injection-typescript|detect-child-process|dangerous-spawn-shell|shelljs-exec-injection|deno-dangerous-run)$", "js.injection.os-command"),
+    (r"^javascript/lang/.*::spawn-git-clone", "js.process.non-literal-command"),
+    (r"^javascript/lang/.*::spawn-shell-true", "js.process.non-literal-command"),
+    (r"^(javascript|typescript)/.*::(express-open-redirect|unknown-value-in-redirect|js-open-redirect.*|detect-angular-open-redirect)$", "js.open-redirect"),
+    (r"^typescript/nestjs/.*::nestjs-open-redirect", "js.nestjs.open-redirect"),
+    (r"^(javascript|typescript)/.*::(express-path-join-resolve-traversal|express-res-sendfile|path-join-resolve-traversal|detect-non-literal-fs-filename|require-request)$", "js.path-traversal"),
+    (r"^(javascript|typescript)/.*::(tainted-sql-string|node-knex-sqli|node-mssql-sqli|node-mysql-sqli|node-postgres-sqli|express-sequelize-injection|sequelize-raw-query)$", "js.injection.sql"),
+    (r"^(javascript|typescript)/.*::(raw-html-format|direct-response-write|express-insecure-template-usage|res-render-injection)$", "js.xss.reflected"),
+    (r"^javascript/browser/.*::(dom-based-xss|insecure-document-method|insecure-innerhtml)$", "js.xss.dom"),
+    (r"^javascript/browser/.*::raw-html-concat", "js.html-in-template-string"),
+    (r"^javascript/browser/.*::raw-html-join", "js.html-join"),
+    (r"^javascript/browser/.*::wildcard-postmessage-configuration", "js.postmessage.wildcard-target"),
+    (r"^javascript/browser/.*::insufficient-postmessage-origin-validation", "js.postmessage.no-origin-check"),
+    (r"^javascript/jquery/.*::", "js.xss.dom-jquery"),
+    (r"^javascript/angular/.*::(detect-angular-element-methods|detect-angular-element-taint|detect-angular-translateprovider-translations-method)$", "js.xss.dom-sinks"),
+    (r"^javascript/angular/.*::(detect-angular-resource-loading|detect-angular-sce-disabled)$", "js.angular.sce-disabled"),
+    (r"^(javascript|typescript)/angular/.*::(detect-angular-trust-as-.*|angular-bypasssecuritytrust)$", "js.angular.bypass-security"),
+    (r"^javascript/fbjs/.*::", "js.react.dangerous-html"),
+    (r"^javascript/monaco-editor/.*::", "js.react.dangerous-html"),
+    (r"^(javascript|typescript)/react/.*::(react-dangerouslysetinnerhtml|react-markdown-insecure-html|react-unsanitized-method|react-unsanitized-property)$", "js.react.dangerous-html"),
+    (r"^typescript/react/.*::react-href-var", "js.react.href-variable"),
+    (r"^typescript/react/.*::(react-jwt-in-localstorage|react-jwt-decoded-property)$", "js.react.token-in-localstorage"),
+    (r"^typescript/react/.*::react-insecure-request", "js.transport.cleartext"),
+    (r"^(javascript|typescript)/.*::(hardcoded-passport-secret|hardcoded-jwt-secret|express-jwt-hardcoded-secret|express-session-hardcoded-secret|hardcoded-hmac-key)$", "js.jwt.hardcoded-secret"),
+    (r"^(javascript|typescript)/.*::(jwt-none-alg)$", "js.jwt.none-algorithm"),
+    (r"^(javascript|typescript)/.*::(jwt-decode-without-verify|jwt-simple-noverify)$", "js.jwt.decode-without-verify"),
+    (r"^(javascript|typescript)/.*::(jwt-exposed-data|jose-exposed-data)$", "js.jwt.sensitive-payload"),
+    (r"^javascript/express/.*::express-jwt-not-revoked", "js.jwt.not-revoked"),
+    (r"^javascript/express/.*::express-cookie-session-", "js.session.insecure-cookie"),
+    (r"^javascript/express/.*::express-check-directory-listing", "js.express.directory-listing"),
+    (r"^javascript/express/.*::express-check-csurf-middleware-usage", "skip: absence check for a library choice; CSRF gaps are reported where a route turns checks off"),
+    (r"^javascript/lang/.*::detect-no-csrf-before-method-override", "js.express.method-override-before-csrf"),
+    (r"^javascript/express/.*::express-detect-notevil-usage", "js.exec.dynamic-code"),
+    (r"^javascript/vm2/.*::vm2-context-injection", "js.injection.code"),
+    (r"^javascript/express/.*::(express-libxml-noent|express-libxml-vm-noent|express-expat-xxe|express-xml2json-xxe.*)$", "js.xxe"),
+    (r"^javascript/(sax|node-expat|xml2json)/.*::", "js.xml.entity-expansion"),
+    (r"^javascript/express/.*::(cors-misconfiguration|x-frame-options-misconfiguration)$", "js.header-injection"),
+    (r"^javascript/express/.*::(express-data-exfiltration|remote-property-injection)$", "js.mass-assignment"),
+    (r"^javascript/express/.*::express-third-party-object-deserialization", "js.deserialization"),
+    (r"^javascript/express/.*::(template-explicit-unescape|var-in-href|var-in-script-src|var-in-script-tag|escape-function-overwrite|template-and-attributes)$", "@template"),
+    (r"^javascript/vue/.*::avoid-v-html", "tpl.vue-v-html"),
+    (r"^javascript/node-crypto/.*::create-de-cipher-no-iv", "js.crypto.cipher-without-iv"),
+    (r"^javascript/node-crypto/.*::gcm-no-tag-length", "js.crypto.gcm-no-tag-length"),
+    (r"^javascript/node-crypto/.*::aead-no-final", "js.crypto.gcm-no-tag-length"),
+    (r"^javascript/argon2/.*::", "js.crypto.argon2-weak-type"),
+    (r"^javascript/lang/.*::md5-used-as-password", "js.crypto.md5-password"),
+    (r"^javascript/lang/.*::detect-pseudoRandomBytes", "js.crypto.insecure-random"),
+    (r"^javascript/lang/.*::detect-insecure-websocket", "js.transport.cleartext"),
+    (r"^javascript/grpc/.*::", "js.tls.insecure"),
+    (r"^javascript/sequelize/.*::(sequelize-enforce-tls|sequelize-tls-disabled-cert-validation)$", "js.db.unencrypted-connection"),
+    (r"^javascript/sequelize/.*::sequelize-weak-tls-version", "js.tls.insecure"),
+    (r"^javascript/lang/.*::detect-buffer-noassert", "js.buffer.no-assert"),
+    (r"^javascript/lang/.*::detect-disable-mustache-escape", "js.template.escape-disabled"),
+    (r"^javascript/serialize-javascript/.*::", "js.template.escape-disabled"),
+    (r"^javascript/lang/.*::html-in-template-string", "js.html-in-template-string"),
+    (r"^javascript/lang/.*::insecure-object-assign", "js.mass-assignment"),
+    (r"^javascript/lang/.*::(prototype-pollution-.*)$", "js.prototype-pollution"),
+    (r"^javascript/lang/.*::detect-non-literal-regexp", "js.regex-injection"),
+    (r"^javascript/lang/.*::detect-redos", "js.redos"),
+    (r"^javascript/lang/.*::detect-non-literal-require", "js.non-literal-require"),
+    (r"^javascript/lang/.*::incomplete-sanitization", "js.incomplete-sanitization"),
+    (r"^javascript/audit/.*::detect-replaceall-sanitization", "js.manual-html-escaping"),
+    (r"^javascript/lang/.*::unknown-value-with-script-tag", "js.html-in-template-string"),
+    (r"^javascript/lang/.*::unsafe-dynamic-method", "js.dynamic-method-call"),
+    (r"^javascript/lang/.*::unsafe-formatstring", "js.log-or-format-injection"),
+    (r"^(javascript|typescript)/lang/.*::cors-regex-wildcard", "js.cors.regex-unescaped-dot"),
+    (r"^typescript/nestjs/.*::nestjs-header-cors-any", "js.cors.permissive"),
+    (r"^typescript/nestjs/.*::nestjs-header-xss-disabled", "js.headers.xss-protection-off"),
+    (r"^javascript/(puppeteer|playwright)/.*::.*exposed-chrome-devtools", "js.headless.devtools-exposed"),
+    (r"^javascript/intercom/.*::", "js.misc.risky-options"),
+    (r"^javascript/ajv/.*::", "js.misc.risky-options"),
+    (r"^typescript/aws-cdk/.*::", "js.cdk.insecure-resource"),
+    (r"^javascript/jose/.*::", "js.jwt.hardcoded-secret"),
+    # ---------------- generic ----------------
+    (r"^generic/secrets/.*::(aws-access-token|detected-aws-access-key-id-value)$", "secret.aws-access-key-id-any"),
+    (r"^generic/secrets/.*::(detected-aws-secret-access-key)$", "secret.aws-secret"),
+    (r"^generic/secrets/.*::(detected-aws-session-token)$", "secret.aws-session-token"),
+    (r"^generic/secrets/.*::(detected-aws-account-id)$", "secret.aws-account-id"),
+    (r"^generic/secrets/.*::(detected-aws-appsync-graphql-key)$", "secret.aws-appsync-key"),
+    (r"^generic/secrets/.*::(detected-amazon-mws-auth-token)$", "secret.aws-mws-token"),
+    (r"^generic/secrets/.*::(detected-artifactory-password|detected-artifactory-token)$", "secret.artifactory-token"),
+    (r"^generic/secrets/.*::(detected-bcrypt-hash)$", "secret.bcrypt-hash"),
+    (r"^generic/secrets/.*::(detected-codeclimate)$", "secret.codeclimate"),
+    (r"^generic/secrets/.*::(detected-etc-shadow)$", "secret.etc-shadow"),
+    (r"^generic/secrets/.*::(detected-facebook-access-token|facebook-access-token|facebook-page-access-token)$", "secret.facebook-access-token"),
+    (r"^generic/secrets/.*::(detected-facebook-oauth|facebook-secret|facebook)$", "secret.facebook-secret"),
+    (r"^generic/secrets/.*::(detected-generic-api-key|detected-generic-secret|generic-api-key)$", "secret.generic-api-key"),
+    (r"^generic/secrets/.*::(detected-github-token|github-pat)$", "secret.github.token"),
+    (r"^generic/secrets/.*::(github-app-token|github-oauth|github-refresh-token)$", "secret.github-app-token"),
+    (r"^generic/secrets/.*::(github-fine-grained-pat)$", "secret.github-fine-grained-pat"),
+    (r"^generic/secrets/.*::(gitlab-pat|gitlab-ptt|gitlab-rrt)$", "secret.gitlab-token"),
+    (r"^generic/secrets/.*::(detected-google-api-key|detected-google-cloud-api-key|gcp-api-key|google-maps-apikeyleak)$", "secret.google-maps-key"),
+    (r"^generic/secrets/.*::(detected-google-gcm-service-account)$", "secret.gcp-service-account"),
+    (r"^generic/secrets/.*::(detected-google-oauth-access-token)$", "secret.google-oauth-token"),
+    (r"^generic/secrets/.*::(detected-google-oauth-url)$", "secret.google-oauth-client"),
+    (r"^generic/secrets/.*::(detected-heroku-api-key|heroku-api-key)$", "secret.heroku"),
+    (r"^generic/secrets/.*::(detected-hockeyapp)$", "secret.hockeyapp"),
+    (r"^generic/secrets/.*::(detected-jwt-token|jwt)$", "secret.jwt"),
+    (r"^generic/secrets/.*::(jwt-base64)$", "secret.jwt-base64"),
+    (r"^generic/secrets/.*::(detected-kolide-api-key)$", "secret.kolide-token"),
+    (r"^generic/secrets/.*::(detected-mailchimp-api-key)$", "secret.mailchimp-key"),
+    (r"^generic/secrets/.*::(mailchimp-api-key)$", "secret.mailchimp-key"),
+    (r"^generic/secrets/.*::(detected-mailgun-api-key|mailgun-private-api-token|mailgun-pub-key|mailgun-signing-key)$", "secret.mailgun-key"),
+    (r"^generic/secrets/.*::(detected-npm-registry-auth-token)$", "secret.npm-registry-auth"),
+    (r"^generic/secrets/.*::(detected-onfido-live-api-token)$", "secret.onfido-token"),
+    (r"^generic/secrets/.*::(detected-outlook-team|microsoft-teams-webhook)$", "secret.ms-teams-webhook"),
+    (r"^generic/secrets/.*::(detected-paypal-braintree-access-token)$", "secret.paypal-braintree-token"),
+    (r"^generic/secrets/.*::(detected-pgp-private-key-block)$", "secret.pgp-private-key"),
+    (r"^generic/secrets/.*::(detected-picatic-api-key|detected-stripe-api-key|stripe-access-token)$", "secret.stripe.live-key"),
+    (r"^generic/secrets/.*::(detected-stripe-restricted-api-key)$", "secret.stripe-restricted-key"),
+    (r"^generic/secrets/.*::(detected-private-key|private-key)$", "secret.private-key"),
+    (r"^generic/secrets/.*::(detected-sauce-token)$", "secret.sauce"),
+    (r"^generic/secrets/.*::(detected-sendgrid-api-key|sendgrid-api-token)$", "secret.sendgrid-key"),
+    (r"^generic/secrets/.*::(detected-slack-token|slack-bot-token|slack-user-token|slack-legacy-bot-token)$", "secret.slack.token"),
+    (r"^generic/secrets/.*::(slack-legacy-token|slack-legacy-workspace-token)$", "secret.slack-legacy-token"),
+    (r"^generic/secrets/.*::(slack-app-token|slack-config-access-token|slack-config-refresh-token)$", "secret.slack-app-or-config-token"),
+    (r"^generic/secrets/.*::(detected-slack-webhook|slack-webhook-url)$", "secret.slack-webhook"),
+    (r"^generic/secrets/.*::(detected-snyk-api-key|snyk-api-token)$", "secret.snyk"),
+    (r"^generic/secrets/.*::(detected-softlayer-api-key)$", "secret.softlayer"),
+    (r"^generic/secrets/.*::(detected-sonarqube-docs-api-key)$", "secret.sonar"),
+    (r"^generic/secrets/.*::(detected-square-access-token|detected-square-oauth-secret|square-access-token)$", "secret.square-token"),
+    (r"^generic/secrets/.*::(detected-ssh-password)$", "secret.ssh-password-in-command"),
+    (r"^generic/secrets/.*::(detected-telegram-bot-api-key|telegram-bot-api-token)$", "secret.telegram-bot-token"),
+    (r"^generic/secrets/.*::(detected-twilio-api-key|twilio-api-key)$", "secret.twilio-api-key"),
+    (r"^generic/secrets/.*::(detected-username-and-password-in-uri)$", "secret.url-credentials"),
+    (r"^generic/secrets/.*::(hashicorp-tf-password)$", "secret.hardcoded-password"),
+    (r"^generic/secrets/.*::(sidekiq-secret|sidekiq-sensitive-url)$", "secret.sidekiq-url"),
+    (r"^generic/secrets/.*::(new-relic-browser-api-token|new-relic-insert-key|new-relic-user-api-key)$", "secret.new-relic-key"),
+    (r"^generic/secrets/.*::(new-relic-user-api-id)$", "secret.newrelic-user-id"),
+    (r"^generic/secrets/.*::(digitalocean-.*)$", "secret.digitalocean-token"),
+    (r"^generic/secrets/.*::(easypost-.*)$", "secret.easypost-token"),
+    (r"^generic/secrets/.*::(flutterwave-.*)$", "secret.flutterwave-key"),
+    (r"^generic/secrets/.*::(grafana-.*)$", "secret.grafana-token"),
+    (r"^generic/secrets/.*::(huggingface-.*)$", "secret.huggingface-token"),
+    (r"^generic/secrets/.*::(planetscale-.*)$", "secret.planetscale-token"),
+    (r"^generic/secrets/.*::(shopify-.*)$", "secret.shopify-token"),
+    (r"^generic/secrets/.*::(vault-.*)$", "secret.vault-token"),
+    (r"^generic/secrets/.*::(lob-.*)$", "secret.lob"),
+    (r"^generic/secrets/.*::(linkedin-.*)$", "secret.linkedin"),
+    (r"^generic/secrets/.*::(linear-api-key)$", "secret.linear-api-key"),
+    (r"^generic/secrets/.*::(linear-client-secret)$", "secret.linear-secret"),
+    (r"^generic/secrets/.*::(npm-access-token)$", "secret.npm-token"),
+    (r"^generic/secrets/.*::(openai-api-key)$", "secret.openai-key"),
+    (r"^generic/secrets/.*::(hashicorp-tf-api-token)$", "secret.hashicorp-tf-token"),
+    (r"^generic/secrets/.*::(cloudflare-origin-ca-key)$", "secret.cloudflare-origin-ca-key"),
+    (r"^generic/secrets/.*::(cloudflare-.*)$", "secret.cloudflare"),
+    (r"^generic/secrets/.*::(alibaba-access-key-id)$", "secret.alibaba-access-key-id"),
+    (r"^generic/secrets/.*::(alibaba-secret-key)$", "secret.alibaba-secret"),
+    (r"^generic/secrets/.*::(adobe-client-id)$", "secret.adobe-client-id"),
+    (r"^generic/secrets/.*::(adobe-client-secret)$", "secret.adobe-client-secret"),
+    (r"^generic/secrets/.*::(asana-.*)$", "secret.asana"),
+    (r"^generic/secrets/.*::(atlassian-api-token)$", "secret.atlassian"),
+    (r"^generic/secrets/.*::(bitbucket-.*)$", "secret.bitbucket"),
+    (r"^generic/secrets/.*::(bittrex-.*)$", "secret.bittrex"),
+    (r"^generic/secrets/.*::(confluent-.*)$", "secret.confluent"),
+    (r"^generic/secrets/.*::(discord-.*)$", "secret.discord"),
+    (r"^generic/secrets/.*::(dropbox-.*)$", "secret.dropbox"),
+    (r"^generic/secrets/.*::(finicity-.*)$", "secret.finicity"),
+    (r"^generic/secrets/.*::(jfrog-.*)$", "secret.jfrog"),
+    (r"^generic/secrets/.*::(kucoin-.*)$", "secret.kucoin"),
+    (r"^generic/secrets/.*::(messagebird-.*)$", "secret.messagebird"),
+    (r"^generic/secrets/.*::(plaid-.*)$", "secret.plaid"),
+    (r"^generic/secrets/.*::(sendbird-.*)$", "secret.sendbird"),
+    (r"^generic/secrets/.*::(sumologic-.*)$", "secret.sumologic"),
+    (r"^generic/secrets/.*::(twitter-.*)$", "secret.twitter"),
+    (r"^generic/secrets/.*::(yandex-.*)$", "secret.yandex"),
+    (r"^generic/secrets/.*::(age-secret-key|clojars-api-token|databricks-api-token|doppler-api-token|duffel-api-token|dynatrace-api-token|frameio-api-token|harness-api-key|infracost-api-token|intra42-client-secret|postman-api-token|prefect-api-token|pulumi-api-token|pypi-upload-token|readme-api-token|rubygems-api-token|scalingo-api-token|sendinblue-api-token|shippo-api-token|authress-service-client-access-key)$", "@secret-prefix"),
+    (r"^generic/secrets/.*::", "@secret-vendor"),
+    (r"^generic/html-templates/.*::unquoted-attribute-var", "tpl.unquoted-attribute"),
+    (r"^generic/html-templates/.*::var-in-href", "tpl.var-in-href"),
+    (r"^generic/html-templates/.*::var-in-script-src", "tpl.var-in-script-src"),
+    (r"^generic/html-templates/.*::var-in-script-tag", "tpl.var-in-script"),
+    (r"^generic/unicode/.*::", "generic.bidi-characters"),
+]
+
+SECRET_ALIASES = {
+    "age-secret-key": "age-secret-key", "clojars-api-token": "clojars-token", "databricks-api-token": "databricks-token",
+    "doppler-api-token": "doppler-token", "duffel-api-token": "duffel-token", "dynatrace-api-token": "dynatrace-token",
+    "frameio-api-token": "frameio-token", "harness-api-key": "harness-token", "infracost-api-token": "infracost-token",
+    "intra42-client-secret": "intra42-secret", "postman-api-token": "postman-token", "prefect-api-token": "prefect-token",
+    "pulumi-api-token": "pulumi-token", "pypi-upload-token": "pypi-token", "readme-api-token": "readme-token",
+    "rubygems-api-token": "rubygems-token", "scalingo-api-token": "scalingo-token", "sendinblue-api-token": "sendinblue-key",
+    "shippo-api-token": "shippo-token", "authress-service-client-access-key": "authress-key",
+}
+
+
+def template_target(sg_path, sg_id):
+    if "/ejs/" in sg_path:
+        return {"template-explicit-unescape": "tpl.ejs-unescaped", "var-in-href": "tpl.var-in-href", "var-in-script-src": "tpl.var-in-script-src", "var-in-script-tag": "tpl.var-in-script"}.get(sg_id)
+    if "/mustache/" in sg_path:
+        return {"template-explicit-unescape": "tpl.mustache-unescaped", "var-in-script-tag": "tpl.var-in-script", "escape-function-overwrite": "js.template.escape-disabled"}.get(sg_id)
+    if "/pug/" in sg_path:
+        return {"template-explicit-unescape": "tpl.pug-unescaped", "template-and-attributes": "tpl.pug-unescaped", "var-in-href": "tpl.var-in-href", "var-in-script-tag": "tpl.var-in-script"}.get(sg_id)
+    return None
+
+
+def load_semgrep(root, folders):
+    rows = []
+    for folder in folders:
+        for dp, _, fs in os.walk(os.path.join(root, folder)):
+            for f in sorted(fs):
+                if not f.endswith((".yaml", ".yml")) or ".test." in f:
+                    continue
+                p = os.path.join(dp, f)
+                try:
+                    doc = yaml.safe_load(open(p))
+                except Exception:
+                    continue
+                if not isinstance(doc, dict) or "rules" not in doc:
+                    continue
+                for r in doc["rules"]:
+                    md = r.get("metadata") or {}
+                    cwe = md.get("cwe", "")
+                    if isinstance(cwe, list):
+                        cwe = "; ".join(cwe)
+                    rows.append({"path": os.path.relpath(p, root), "id": str(r.get("id")), "category": md.get("category", ""),
+                                 "languages": ",".join(r.get("languages") or []), "cwe": " ".join(re.findall(r"CWE-\d+", str(cwe)))})
+    return rows
+
+
+def bloodfang_ids():
+    ids = set()
+    for dp, _, fs in os.walk(os.path.join(ROOT, "rules")):
+        if "/tests" in dp:
+            continue
+        for f in fs:
+            if f.endswith(".yaml"):
+                doc = yaml.safe_load(open(os.path.join(dp, f)))
+                if isinstance(doc, dict):
+                    for r in doc.get("rules", [doc]):
+                        if isinstance(r, dict) and "id" in r:
+                            ids.add(r["id"])
+    return ids
+
+
+def resolve(row, have):
+    key = f"{row['path']}::{row['id']}"
+    for rx, target in MAP:
+        if re.search(rx, key):
+            if target == "@template":
+                return template_target(row["path"], row["id"]) or "UNMAPPED"
+            if target == "@secret-vendor":
+                parts = row["id"].split("-")
+                for n in range(len(parts), 0, -1):
+                    cand = "secret." + "-".join(parts[:n])
+                    if cand in have:
+                        return cand
+                return "UNMAPPED"
+            if target == "@secret-prefix":
+                return "secret." + SECRET_ALIASES.get(row["id"], row["id"])
+            return target
+    if row["category"] and row["category"] != "security":
+        return QUALITY
+    return "UNMAPPED"
+
+
+def main():
+    root = sys.argv[1]
+    folders = sys.argv[2:] or ["python", "javascript", "typescript", "generic/secrets", "generic/html-templates", "generic/unicode"]
+    have = bloodfang_ids()
+    rows = load_semgrep(root, folders)
+    os.makedirs(os.path.join(ROOT, "docs", "coverage"), exist_ok=True)
+    by_folder = {}
+    bad = []
+    for row in rows:
+        t = resolve(row, have)
+        row["bloodfang"] = t
+        if t == "UNMAPPED" or (not t.startswith("skip:") and t not in have):
+            bad.append((row["path"], row["id"], t))
+        top = row["path"].split("/")[0] if not row["path"].startswith("generic/") else "generic"
+        by_folder.setdefault(top, []).append(row)
+    for top, rs in by_folder.items():
+        with open(os.path.join(ROOT, "docs", "coverage", f"semgrep-{top}.csv"), "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["semgrep_file", "semgrep_rule", "category", "cwe", "bloodfang_rule_or_reason"])
+            for r in sorted(rs, key=lambda r: (r["path"], r["id"])):
+                w.writerow([r["path"], r["id"], r["category"], r["cwe"], r["bloodfang"]])
+        cov = sum(1 for r in rs if not r["bloodfang"].startswith("skip:") and r["bloodfang"] in have)
+        skip = sum(1 for r in rs if r["bloodfang"].startswith("skip:"))
+        print(f"{top:12s} {len(rs):4d} rules: {cov} covered, {skip} skipped with a reason, {len(rs) - cov - skip} open")
+    for b in bad:
+        print("OPEN", *b)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

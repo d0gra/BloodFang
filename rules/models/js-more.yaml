@@ -1,0 +1,13 @@
+models:
+  - model: js.lambda-event
+    languages: [javascript]
+    # A cloud function's event comes from the caller.
+    patterns: []
+    param_names: [event]
+  - model: js.mcp-input
+    languages: [javascript]
+    # Tool arguments a model sends to an MCP server.
+    patterns:
+      - $REQ.params.arguments
+      - request.params.arguments
+      - args.arguments

@@ -1,0 +1,185 @@
+# Weak ciphers, modes, keys and randomness.
+rules:
+  - id: py.crypto.weak-cipher
+    title: A broken cipher is used
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [327]
+    match:
+      patterns:
+        - Crypto.Cipher.DES.new(...)
+        - Crypto.Cipher.DES3.new(...)
+        - Crypto.Cipher.ARC2.new(...)
+        - Crypto.Cipher.ARC4.new(...)
+        - Crypto.Cipher.Blowfish.new(...)
+        - Crypto.Cipher.XOR.new(...)
+        - Cryptodome.Cipher.DES.new(...)
+        - Cryptodome.Cipher.DES3.new(...)
+        - Cryptodome.Cipher.ARC2.new(...)
+        - Cryptodome.Cipher.ARC4.new(...)
+        - Cryptodome.Cipher.Blowfish.new(...)
+        - DES.new(...)
+        - DES3.new(...)
+        - ARC2.new(...)
+        - ARC4.new(...)
+        - Blowfish.new(...)
+        - XOR.new(...)
+        - algorithms.ARC4(...)
+        - algorithms.Blowfish(...)
+        - algorithms.IDEA(...)
+        - algorithms.TripleDES(...)
+        - algorithms.CAST5(...)
+        - algorithms.SEED(...)
+    message: $SINK uses a cipher that is broken or too weak for new data.
+    fix: Use AES-GCM or ChaCha20-Poly1305 (for example cryptography's AESGCM).
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.ecb-mode
+    title: ECB mode leaks patterns in the data
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [327]
+    match:
+      patterns:
+        - modes.ECB(...)
+        - cryptography.hazmat.primitives.ciphers.modes.ECB(...)
+        - AES.new(..., AES.MODE_ECB, ...)
+        - $C.new(..., $C.MODE_ECB, ...)
+    message: $SINK encrypts each block alone, so equal blocks give equal ciphertext.
+    fix: Use an authenticated mode such as GCM.
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.unauthenticated-mode
+    title: Encryption without authentication
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [327, 353]
+    match:
+      patterns:
+        - AES.new(..., AES.MODE_CBC, ...)
+        - AES.new(..., AES.MODE_CTR, ...)
+        - AES.new(..., AES.MODE_CFB, ...)
+        - AES.new(..., AES.MODE_OFB, ...)
+        - Cipher(..., modes.CBC(...), ...)
+        - Cipher(..., modes.CTR(...), ...)
+        - Cipher(..., modes.CFB(...), ...)
+        - Cipher(..., modes.OFB(...), ...)
+    message: $SINK encrypts without a tag, so tampered ciphertext is not detected unless you add an HMAC.
+    fix: Use AES-GCM, or add an HMAC over the ciphertext and check it before decrypting.
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.weak-key-size
+    title: The key is too short
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [326]
+    match:
+      patterns:
+        - rsa.generate_private_key(..., key_size=512, ...)
+        - rsa.generate_private_key(..., key_size=1024, ...)
+        - rsa.generate_private_key(65537, 1024, ...)
+        - rsa.generate_private_key(65537, 512, ...)
+        - RSA.generate(1024, ...)
+        - RSA.generate(512, ...)
+        - RSA.generate(bits=1024, ...)
+        - dsa.generate_private_key(..., key_size=1024, ...)
+        - DSA.generate(1024, ...)
+        - DSA.generate(...)
+        - ec.generate_private_key(ec.SECP192R1(), ...)
+        - ec.generate_private_key(ec.SECT163K1(), ...)
+        - ec.generate_private_key(ec.SECT163R2(), ...)
+        - ec.SECP192R1()
+    message: $SINK makes a key that can be broken today.
+    fix: Use RSA keys of at least 2048 bits (3072 is better) or a P-256 or Ed25519 key.
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.empty-key
+    title: Encryption with an empty key
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [321, 310]
+    match:
+      patterns:
+        - AES.new("", ...)
+        - AES.new(b"", ...)
+    message: $SINK encrypts with an empty key, which protects nothing.
+    fix: Load a random 256-bit key from a secret store.
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.uuid1
+    title: uuid1 leaks the host and time
+    severity: low
+    confidence: medium
+    languages: [python]
+    cwe: [330, 200]
+    match:
+      patterns:
+        - uuid.uuid1(...)
+        - uuid1(...)
+    message: $SINK gives a predictable ID made from the MAC address and clock.
+    fix: Use uuid.uuid4 or secrets.token_urlsafe for IDs that must not be guessed.
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.insecure-random
+    title: The random module makes a security value
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [330, 338]
+    regex:
+      regex: '(?i)\b\w*(token|passw|secret|otp|nonce|salt|session|api_?key)\w*\s*=\s*[^\n]*\brandom\.(randint|random|choice|choices|getrandbits|randrange|sample)\('
+    message: $SINK uses the random module, which is predictable; values such as tokens or passwords can be guessed.
+    fix: Use the secrets module (secrets.token_urlsafe, secrets.choice).
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.hardcoded-hmac-or-hashids-salt
+    title: A signing salt reuses the app's secret key
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [327]
+    match:
+      patterns:
+        - hashids.Hashids(..., salt=settings.SECRET_KEY, ...)
+        - Hashids(..., salt=settings.SECRET_KEY, ...)
+        - Hashids(salt=app.config["SECRET_KEY"], ...)
+        - Hashids(..., salt=current_app.config["SECRET_KEY"], ...)
+        - Hashids(settings.SECRET_KEY, ...)
+    message: $SINK uses the secret key as the Hashids salt; the salt can be recovered from IDs, which leaks the secret key.
+    fix: Give Hashids its own salt and keep the secret key for signing only.
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py
+
+  - id: py.crypto.md5-password
+    title: A password is hashed with a fast hash
+    severity: high
+    confidence: medium
+    languages: [python]
+    cwe: [916, 327]
+    regex:
+      regex: '(?i)hashlib\.(md5|sha1|sha224|sha256|sha384|sha512)\([^)\n]*pass(word|wd)?'
+    message: $SINK hashes a password with a fast hash, so stolen hashes can be cracked quickly.
+    fix: Use bcrypt, scrypt, Argon2 or PBKDF2 with a high iteration count.
+    tests:
+      bad: tests/bad_crypto.py
+      good: tests/good_crypto.py

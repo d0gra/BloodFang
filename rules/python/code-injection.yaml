@@ -7,7 +7,19 @@ cwe: [94, 1336]
 taint:
   sources:
     - model: python.web.request-input
+    - model: python.lambda-event
   sinks:
+    - pattern: '$CONSOLE.push($CODE, ...)'
+    - pattern: '$CONSOLE.runsource($CODE, ...)'
+    - pattern: '$CONSOLE.runcode(...)'
+    - pattern: '_xxsubinterpreters.run_string($ID, $CODE, ...)'
+    - pattern: '_testcapi.run_in_subinterp($CODE, ...)'
+    - pattern: 'globals()[$NAME]'
+    - pattern: 'globals().get($NAME, ...)'
+    - pattern: 'locals()[$NAME]'
+    - pattern: 'importlib.import_module($NAME, ...)'
+    - pattern: '__import__($NAME, ...)'
+    - pattern: 'getattr($OBJ, $NAME)'
     - pattern: eval(...)
     - pattern: exec(...)
     - pattern: compile(...)

@@ -23,12 +23,16 @@ pub struct Finding {
     pub kind: str
 }
 
-/// A rule set ready to run, with each secret rule's regex compiled once.
+/// A rule set ready to run, with every regex compiled once.
 pub struct Engine {
     pub rules: Vec<bloodfang.rules.Rule>
-    pub secret_res: Vec<Option<regex.Matcher>>
+    /// Per rule: the regexes of a secret or regex rule.
+    pub body_res: Vec<Vec<regex.Matcher>>
     pub allow_res: Vec<Vec<regex.Matcher>>
     pub path_res: Vec<Vec<regex.Matcher>>
+    /// Per rule: `paths.include` and `paths.exclude`.
+    pub inc_res: Vec<Vec<regex.Matcher>>
+    pub exc_res: Vec<Vec<regex.Matcher>>
     pub warnings: Vec<str>
 }
 
@@ -46,25 +50,30 @@ priv fn compile_all(pats: [str], mut warn: Vec<str>, id: str) -> Vec<regex.Match
 
 pub fn Engine.new(move rs: bloodfang.rules.RuleSet) -> Engine {
     let warnings = rs.warnings
-    let secret_res: Vec<Option<regex.Matcher>> = []
+    let body_res: Vec<Vec<regex.Matcher>> = []
     let allow_res: Vec<Vec<regex.Matcher>> = []
     let path_res: Vec<Vec<regex.Matcher>> = []
+    let inc_res: Vec<Vec<regex.Matcher>> = []
+    let exc_res: Vec<Vec<regex.Matcher>> = []
     for r in rs.rules {
-        if r.body is .Secret(s) {
-            let m: Option<regex.Matcher> = try { .Some(regex.Matcher.compile(s.regex, regex.CompileOptions {})?) } catch { _ => {
-                warnings.push("${r.id}: regex not supported")
-                .None
-            } }
-            secret_res.push(m)
-            allow_res.push(compile_all(s.allow_regex, mut warnings, r.id))
-            path_res.push(compile_all(s.allow_path, mut warnings, r.id))
+        let spec: Option<bloodfang.rules.SecretSpec> = match r.body {
+            .Secret(x) => .Some(x.clone()),
+            .Regex(x) => .Some(x.clone()),
+            _ => .None,
+        }
+        if spec is .Some(x) {
+            body_res.push(compile_all(x.regexes, mut warnings, r.id))
+            allow_res.push(compile_all(x.allow_regex, mut warnings, r.id))
+            path_res.push(compile_all(x.allow_path, mut warnings, r.id))
         } else {
-            secret_res.push(.None)
+            body_res.push([])
             allow_res.push([])
             path_res.push([])
         }
+        inc_res.push(compile_all(r.path_inc, mut warnings, r.id))
+        exc_res.push(compile_all(r.path_exc, mut warnings, r.id))
     }
-    Engine { rules: rs.rules, secret_res, allow_res, path_res, warnings }
+    Engine { rules: rs.rules, body_res, allow_res, path_res, inc_res, exc_res, warnings }
 }
 
 // ---- helpers --------------------------------------------------------------
@@ -141,10 +150,25 @@ priv fn find_taint(ts: [Taint], name: str) -> Option<u64> {
     .None
 }
 
-/// True when an f-string or template literal interpolates `name`.
+priv fn word_char(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'
+}
+
+/// True when an interpolated string uses `name`: `{name}`, `${name}`, `#{name}`, `$name`,
+/// `\(name)` and the like.
 priv fn fstr_uses(text: str, name: str) -> bool {
-    for tail in ["}", ".", "[", ":", "!", " ", ")", "("] {
-        if text.contains("{$name$tail") { return true }
+    if name.is_empty() { return false }
+    let n = text.len()
+    let k = name.len()
+    let i: u64 = 0
+    while i + k <= n {
+        if text.byte(i) == name.byte(0) && text[i..i + k] == name {
+            let before: u8 = if i > 0 { text.byte(i - 1) } else { ' ' }
+            let after: u8 = if i + k < n { text.byte(i + k) } else { ' ' }
+            let opens = before == '{' || before == '$' || before == '(' || name.byte(0) == '$'
+            if opens && !word_char(after) && !(i > 0 && word_char(before)) { return true }
+        }
+        i += 1
     }
     false
 }
@@ -167,14 +191,60 @@ priv fn assign_at(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Option<u64> 
 
 // ---- rule runners ---------------------------------------------------------
 
-priv fn run_match(r: bloodfang.rules.Rule, m: bloodfang.rules.MatchSpec, file: str, toks: [bloodfang.lex.Token], stmts: [(u64, u64)], lines: [str], mut out: Vec<Finding>) {
+/// Token range `[lo, hi)` of the function around token `at`: from the statement that starts
+/// the function to the next one, or the whole file outside functions.
+priv fn function_range(toks: [bloodfang.lex.Token], stmts: [(u64, u64)], at: u64, lang: bloodfang.lex.Lang) -> (u64, u64) {
+    let lo: u64 = 0
+    let hi: u64 = toks.len()
+    for k in 0..stmts.len() {
+        let (a, b) = stmts[k]
+        if starts_function(toks, a, b, lang) {
+            // decorators and annotations on the lines above belong to the function
+            let start = a
+            let j: u64 = k
+            while j > 0 {
+                let (pa, _) = stmts[j - 1]
+                if !(toks[pa].kind is .Op && toks[pa].text == "@") { break }
+                start = pa
+                j -= 1
+            }
+            if start <= at { lo = start } else { hi = start; break }
+        }
+    }
+    (lo, hi)
+}
+
+priv fn run_match(r: bloodfang.rules.Rule, m: bloodfang.rules.MatchSpec, lang: bloodfang.lex.Lang, file: str, toks: [bloodfang.lex.Token], stmts: [(u64, u64)], lines: [str], mut out: Vec<Finding>) {
     for p in m.pats {
         for hit in bloodfang.pat.find_all(p, toks, 0, toks.len()) {
+            if m.in_fns.len() > 0 || m.not_in_fns.len() > 0 {
+                let (flo, fhi) = function_range(toks, stmts, hit.start, lang)
+                let keep = m.in_fns.len() == 0
+                for fp in m.in_fns {
+                    if bloodfang.pat.find_all(fp, toks, flo, fhi).len() > 0 { keep = true }
+                }
+                for fp in m.not_in_fns {
+                    if bloodfang.pat.find_all(fp, toks, flo, fhi).len() > 0 { keep = false }
+                }
+                if !keep { continue }
+            }
             let excluded = false
             for np in m.nots {
                 if bloodfang.pat.match_at(np, toks, hit.start, toks.len()) is .Some(_) { excluded = true }
             }
             if excluded { continue }
+            if m.not_insides.len() > 0 {
+                let dropped = false
+                for st in stmts {
+                    let (lo, hi) = st
+                    if hit.start >= lo && hit.start < hi {
+                        for ip in m.not_insides {
+                            if bloodfang.pat.find_all(ip, toks, lo, hi).len() > 0 { dropped = true }
+                        }
+                    }
+                }
+                if dropped { continue }
+            }
             if m.insides.len() > 0 {
                 let ok = false
                 for st in stmts {
@@ -196,24 +266,126 @@ priv fn run_match(r: bloodfang.rules.Rule, m: bloodfang.rules.MatchSpec, file: s
     }
 }
 
+priv fn is_control(t: str) -> bool {
+    match t {
+        "if" | "for" | "while" | "switch" | "catch" | "else" | "try" | "do" | "synchronized" | "using" | "lock" | "foreach" | "return" | "match" | "when" | "unsafe" | "loop" | "select" | "finally" | "static" | "with" | "case" | "default" => true,
+        _ => false,
+    }
+}
+
+/// True when the statement `[lo, hi)` starts a new function body.
+pub fn starts_function(toks: [bloodfang.lex.Token], lo: u64, hi: u64, lang: bloodfang.lex.Lang) -> bool {
+    let first = toks[lo]
+    match lang {
+        .Python => return first.kind is .Ident && (first.text == "def" || first.text == "async"),
+        .Ruby | .Elixir => return first.kind is .Ident && (first.text == "def" || first.text == "defp"),
+        .Clojure | .OCaml | .Bash | .Other => return false,
+        _ => {}
+    }
+    let opens = toks[hi - 1].kind is .Op && toks[hi - 1].text == "{"
+    if !opens { return false }
+    for i in lo..hi {
+        let t = toks[i]
+        if t.kind is .Ident && (t.text == "function" || t.text == "func" || t.text == "fun" || t.text == "fn" || t.text == "def") { return true }
+        if t.kind is .Op && (t.text == "=>" || t.text == "->") { return true }
+    }
+    // C-style: `type name(params) [throws X] {`, not a control statement
+    if first.kind is .Ident && is_control(first.text) { return false }
+    if first.kind is .Op && first.text == "}" { return false }
+    let paren = false
+    for i in lo..hi {
+        if toks[i].kind is .Op && toks[i].text == ")" { paren = true }
+    }
+    paren && !(first.kind is .Ident && (first.text == "class" || first.text == "interface" || first.text == "struct" || first.text == "namespace" || first.text == "enum"))
+}
+
+/// Parameter names of the function header in `[lo, hi)`: the words just inside the first
+/// parameter list's `(`, after each `,`, and before `,`, `)`, `:` or `=`.
+priv fn params_of(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Vec<(str, u64)> {
+    let out: Vec<(str, u64)> = []
+    let open: Option<u64> = .None
+    for i in lo..hi {
+        if toks[i].kind is .Op && toks[i].text == "(" { open = .Some(i); break }
+    }
+    let .Some(a) = open else { return out }
+    let depth: u64 = 0
+    let i: u64 = a
+    while i < hi {
+        let t = toks[i]
+        if t.kind is .Op && (t.text == "(" || t.text == "[" || t.text == "{") { depth += 1 }
+        if t.kind is .Op && (t.text == ")" || t.text == "]" || t.text == "}") {
+            depth -= 1
+            if depth == 0 { break }
+        }
+        if depth == 1 && t.kind is .Ident {
+            let p = toks[i - 1]
+            let after_open = p.kind is .Op && (p.text == "(" || p.text == "," || p.text == "*" || p.text == "&")
+            let nx = if i + 1 < hi { toks[i + 1].text.clone() } else { "" }
+            let before_end = nx == "," || nx == ")" || nx == ":" || nx == "="
+            if (after_open || before_end) && !(t.text == "self" || t.text == "cls" || t.text == "this") {
+                out.push((t.text.clone(), i))
+            }
+        }
+        i += 1
+    }
+    out
+}
+
+/// Taints the parameters of a function header that a route decorator or annotation marks.
+priv fn param_taint(ts: bloodfang.rules.TaintSpec, toks: [bloodfang.lex.Token], stmts: [(u64, u64)], si: u64, mut tainted: Vec<Taint>) {
+    let (lo, hi) = stmts[si]
+    let params = params_of(toks, lo, hi)
+    if params.len() == 0 { return }
+    let line = toks[lo].line
+    // decorators or annotations on the lines just above
+    let decorated = false
+    let k: u64 = si
+    while k > 0 {
+        let (plo, phi) = stmts[k - 1]
+        if !(toks[plo].kind is .Op && toks[plo].text == "@") { break }
+        for dp in ts.param_decos {
+            if bloodfang.pat.find_all(dp, toks, plo, phi).len() > 0 { decorated = true }
+        }
+        k -= 1
+    }
+    // or on the header itself, before the parameter list
+    if !decorated {
+        let open: u64 = hi
+        for i in lo..hi {
+            if toks[i].kind is .Op && toks[i].text == "(" { open = i; break }
+        }
+        for dp in ts.param_decos {
+            for m in bloodfang.pat.find_all(dp, toks, lo, open) {
+                if m.start >= lo { decorated = true }
+            }
+        }
+    }
+    for pr in params {
+        let (name, at) = pr
+        let hit = decorated || ts.all_params || ts.param_names.contains(name)
+        // an annotation right before this parameter, such as `@RequestParam String q`
+        if !hit {
+            for dp in ts.param_decos {
+                for m in bloodfang.pat.find_all(dp, toks, lo, at) {
+                    if m.end <= at && at - m.end <= 3 { hit = true }
+                }
+            }
+        }
+        if hit && find_taint(tainted, name).is_none() {
+            tainted.push(Taint { name: name.clone(), line, origin: "parameter $name" })
+        }
+    }
+}
+
 priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: bloodfang.lex.Lang, file: str, toks: [bloodfang.lex.Token], stmts: [(u64, u64)], lines: [str], mut out: Vec<Finding>) {
     let tainted: Vec<Taint> = []
-    for st in stmts {
-        let (lo, hi) = st
+    for si in 0..stmts.len() {
+        let (lo, hi) = stmts[si]
         // a new function starts a new scope
-        let first = toks[lo]
-        let new_scope = if lang is .Python {
-            first.kind is .Ident && (first.text == "def" || first.text == "async")
-        } else {
-            // a function or arrow whose body block opens on this line
-            let opens = toks[hi - 1].kind is .Op && toks[hi - 1].text == "{"
-            let found = false
-            for i in lo..hi {
-                if (toks[i].kind is .Ident && toks[i].text == "function") || (toks[i].kind is .Op && toks[i].text == "=>") { found = true }
-            }
-            found && opens
+        if starts_function(toks, lo, hi, lang) {
+            tainted.clear()
+            if ts.param_decos.len() > 0 || ts.param_names.len() > 0 || ts.all_params { param_taint(ts, toks, stmts, si, mut tainted) }
         }
-        if new_scope { tainted.clear() }
 
         let clean: Vec<(u64, u64)> = []
         for sp in ts.sanitizers {
@@ -236,7 +408,7 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                 continue
             }
             if !(t.kind is .Ident) || inside(clean, i) { continue }
-            if i > lo && toks[i - 1].kind is .Op && (toks[i - 1].text == "." || toks[i - 1].text == "?.") { continue }
+            if i > lo && toks[i - 1].kind is .Op && (toks[i - 1].text == "." || toks[i - 1].text == "?." || toks[i - 1].text == "->" || toks[i - 1].text == "::") { continue }
             if find_taint(tainted, t.text) is .Some(k) {
                 hot.push((i, tainted[k].line, tainted[k].origin.clone()))
             }
@@ -263,6 +435,29 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                         f.source_text = origin.clone()
                         out.push(f)
                         break
+                    }
+                }
+            }
+        }
+
+        // `for x in tainted` and `for (const x of tainted)` carry taint to the loop names
+        if toks[lo].kind is .Ident && toks[lo].text == "for" {
+            let sep: Option<u64> = .None
+            for i in lo..hi {
+                if toks[i].kind is .Ident && (toks[i].text == "in" || toks[i].text == "of") { sep = .Some(i); break }
+            }
+            if sep is .Some(k) {
+                let origin: Option<(u64, str)> = .None
+                for h in hot {
+                    let (at, src_line, text) = h
+                    if at > k && origin.is_none() { origin = .Some((src_line, text.clone())) }
+                }
+                if origin is .Some((l, o)) {
+                    for i in lo + 1..k {
+                        let t = toks[i]
+                        if t.kind is .Ident && !is_decl_kw(t.text) && find_taint(tainted, t.text).is_none() {
+                            tainted.push(Taint { name: t.text.clone(), line: l, origin: o.clone() })
+                        }
                     }
                 }
             }
@@ -304,15 +499,45 @@ priv fn line_of(text: str, at: u64) -> (u64, u64) {
     (line, at - start + 1)
 }
 
+priv fn token_char(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '_' || c == '-' || c == '='
+}
+
+/// Number of distinct characters in the longest run of token characters in `s`. Random
+/// keys use many different characters; placeholders such as "xxxx" or "changeme" use few.
+pub fn value_variety(s: str) -> u64 {
+    let best_lo: u64 = 0
+    let best_len: u64 = 0
+    let i: u64 = 0
+    while i < s.len() {
+        if !token_char(s.byte(i)) { i += 1; continue }
+        let j = i
+        while j < s.len() && token_char(s.byte(j)) { j += 1 }
+        if j - i > best_len { best_lo = i; best_len = j - i }
+        i = j
+    }
+    let seen: Vec<bool> = []
+    for _ in 0..256 { seen.push(false) }
+    let n: u64 = 0
+    for k in best_lo..best_lo + best_len {
+        let c = s.byte(k).to_u64()
+        if !seen[c] { seen[c] = true; n += 1 }
+    }
+    n
+}
+
 priv fn mask(s: str) -> str {
     if s.len() <= 4 { return "****" }
     "${s[0..4]}${"*".repeat(std.num.min(s.len() - 4, 12))}"
 }
 
-priv fn run_secret(e: Engine, ri: u64, file: str, text: str, lines: [str], mut out: Vec<Finding>) {
+priv fn run_regex(e: Engine, ri: u64, file: str, text: str, lines: [str], secret: bool, mut out: Vec<Finding>) {
     let r = e.rules[ri]
-    let .Secret(s) = r.body else { return }
-    let .Some(re) = e.secret_res[ri] else { return }
+    let s: bloodfang.rules.SecretSpec = match r.body {
+        .Secret(x) => x.clone(),
+        .Regex(x) => x.clone(),
+        _ => return,
+    }
     for pm in e.path_res[ri] {
         if regex.is_match(pm, file) { return }
     }
@@ -323,22 +548,41 @@ priv fn run_secret(e: Engine, ri: u64, file: str, text: str, lines: [str], mut o
         }
         if !any { return }
     }
-    let spans = regex.find_all(re, text)
-    for si in 0..spans.len() {
-        let sp = spans.get(si)
-        let found = text[sp.lo..sp.hi].clone()
-        let allowed = false
-        for am in e.allow_res[ri] {
-            if regex.is_match(am, found) { allowed = true }
+    for re in e.body_res[ri] {
+        let spans = regex.find_all(re, text)
+        for si in 0..spans.len() {
+            let sp = spans.get(si)
+            let found = text[sp.lo..sp.hi].clone()
+            let allowed = false
+            for am in e.allow_res[ri] {
+                if regex.is_match(am, found) { allowed = true }
+            }
+            if allowed { continue }
+            if s.min_distinct > 0 && value_variety(found) < s.min_distinct { continue }
+            let (line, col) = line_of(text, sp.lo)
+            let f = base(r, file, line, col, lines)
+            if secret {
+                f.kind = "secret"
+                f.snippet = line_text(lines, line).replace(found, mask(found))
+                f.message = fill(r.message, [], "", mask(found), "$file:$line")
+            } else {
+                f.message = fill(r.message, [], "", clip(found.trim(), 60), "$file:$line")
+            }
+            out.push(f)
         }
-        if allowed { continue }
-        let (line, col) = line_of(text, sp.lo)
-        let f = base(r, file, line, col, lines)
-        f.kind = "secret"
-        f.snippet = line_text(lines, line).replace(found, mask(found))
-        f.message = fill(r.message, [], "", mask(found), "$file:$line")
-        out.push(f)
     }
+}
+
+/// True when the rule's `paths` filters let it run on `file`.
+priv fn path_ok(e: Engine, ri: u64, file: str) -> bool {
+    for m in e.exc_res[ri] {
+        if regex.is_match(m, file) { return false }
+    }
+    if e.inc_res[ri].len() == 0 { return true }
+    for m in e.inc_res[ri] {
+        if regex.is_match(m, file) { return true }
+    }
+    false
 }
 
 /// Scans one file's text with every rule that applies to it.
@@ -351,10 +595,12 @@ pub fn scan_text(e: Engine, file: str, text: str) -> Vec<Finding> {
     let stmts = statements(toks)
     for ri in 0..e.rules.len() {
         let r = e.rules[ri]
+        if !path_ok(e, ri, file) { continue }
         match r.body {
-            .Match(m) => { if code && r.applies(lang) { run_match(r, m, file, toks, stmts, lines, mut out) } }
+            .Match(m) => { if code && r.applies(lang) { run_match(r, m, lang, file, toks, stmts, lines, mut out) } }
             .Taint(t) => { if code && r.applies(lang) { run_taint(r, t, lang, file, toks, stmts, lines, mut out) } }
-            .Secret(_) => run_secret(e, ri, file, text, lines, mut out),
+            .Secret(_) => run_regex(e, ri, file, text, lines, true, mut out),
+            .Regex(_) => { if r.applies(lang) || r.path_inc.len() > 0 { run_regex(e, ri, file, text, lines, false, mut out) } }
         }
     }
     dedupe(move out)
@@ -429,4 +675,40 @@ test "f-strings carry taint" {
     let e = test_engine()
     let src = "def a():\n    h = request.args.get(\"h\")\n    os.system(f\"ping {h}\")\n"
     assert scan_text(e, "a.py", src).len() == 1
+}
+
+test "route parameters are tainted" {
+    let rule = "id: py.r\nseverity: high\nlanguages: [python]\ntaint:\n  sources:\n    - params_of: '@$$APP.route(...)'\n  sinks:\n    - pattern: os.system($$X)\nmessage: m\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("r.yaml", rule)]))
+    let src = "@app.route('/p/<host>')\ndef ping(host):\n    os.system('ping ' + host)\n\ndef safe(host):\n    os.system('ping ' + host)\n"
+    let fs = scan_text(e, "a.py", src)
+    assert fs.len() == 1 && fs[0].line == 3
+}
+
+test "java annotations taint a parameter" {
+    let rule = "id: java.r\nseverity: high\nlanguages: [java]\ntaint:\n  sources:\n    - params_of: '@RequestParam'\n  sinks:\n    - pattern: $$RT.exec($$X)\nmessage: m\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("r.yaml", rule)]))
+    let src = "class C {\n  public String run(@RequestParam String cmd, int n) throws IOException {\n    Runtime.getRuntime().exec(cmd);\n    return \"\";\n  }\n}\n"
+    let fs = scan_text(e, "C.java", src)
+    assert fs.len() == 1 && fs[0].line == 3
+}
+
+test "php superglobals and interpolation" {
+    let rule = "id: php.r\nseverity: high\nlanguages: [php]\ntaint:\n  sources:\n    - pattern: $$_GET\n  sinks:\n    - pattern: shell_exec($$X)\nmessage: m\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("r.yaml", rule)]))
+    let src = "<?php\n$$ip = $$_GET['ip'];\n$$out = shell_exec(\"ping -c 1 $$ip\");\n"
+    let fs = scan_text(e, "a.php", src)
+    assert fs.len() == 1 && fs[0].line == 3
+}
+
+test "regex rules honour paths" {
+    let rule = "id: tpl\nseverity: medium\nlanguages: [any]\npaths:\n  include: ['\\.html$$']\nregex:\n  regex: '\\|\\s*safe'\nmessage: m $$SINK\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("r.yaml", rule)]))
+    assert scan_text(e, "t.html", "<p>{{ x|safe }}</p>\n").len() == 1
+    assert scan_text(e, "t.txt", "<p>{{ x|safe }}</p>\n").len() == 0
+}
+
+test "variety separates random values from filler" {
+    assert value_variety("password = aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") == 1
+    assert value_variety("key = q8Vz3Lk9Pw2Xr7Tn5Bm1Yc6Hd4Fs0Ja") > 20
 }

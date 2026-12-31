@@ -1,0 +1,283 @@
+# Request data reaching templates, responses, queries and files.
+rules:
+  - id: py.ssti
+    title: User input is rendered as a template
+    severity: critical
+    confidence: high
+    languages: [python]
+    cwe: [1336, 94]
+    taint:
+      sources:
+        - model: python.web.request-input
+        - model: python.lambda-event
+      sinks:
+        - pattern: render_template_string($T, ...)
+          focus: $T
+        - pattern: flask.render_template_string($T, ...)
+          focus: $T
+        - pattern: jinja2.Template($T, ...)
+        - pattern: Template($T, ...)
+          focus: $T
+        - pattern: $ENV.from_string($T, ...)
+          focus: $T
+        - pattern: mako.template.Template($T, ...)
+        - pattern: Engine().from_string($T)
+    message: Input from $SOURCE is used as template text at $SINK, which runs template code on the server.
+    fix: Render a fixed template file and pass the input as a variable.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.xss.reflected
+    title: User input is written into an HTML response
+    severity: high
+    confidence: medium
+    languages: [python]
+    cwe: [79]
+    taint:
+      sources:
+        - model: python.web.request-input
+        - model: python.lambda-event
+      sinks:
+        - pattern: make_response($X, ...)
+          focus: $X
+        - pattern: flask.make_response($X, ...)
+          focus: $X
+        - pattern: Response($X, ...)
+          focus: $X
+        - pattern: HttpResponse($X, ...)
+          focus: $X
+        - pattern: HttpResponseBadRequest($X, ...)
+          focus: $X
+        - pattern: HttpResponseNotFound($X, ...)
+          focus: $X
+        - pattern: HTMLResponse($X, ...)
+          focus: $X
+        - pattern: Markup($X)
+        - pattern: markupsafe.Markup($X)
+        - pattern: mark_safe($X)
+        - pattern: format_html($X, ...)
+          focus: $X
+        - pattern: '"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img" + $X'
+        - pattern: '"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img" % $X'
+        - pattern: '"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img".format(...)'
+        - pattern: 'f"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img"'
+        - pattern: '{..., "body": $X, ...}'
+      sanitizers:
+        - pattern: escape($X)
+        - pattern: html.escape($X)
+        - pattern: markupsafe.escape($X)
+        - pattern: bleach.clean($X, ...)
+        - pattern: django.utils.html.escape($X)
+        - pattern: jsonify(...)
+        - pattern: json.dumps(...)
+        - pattern: int($X)
+    message: Input from $SOURCE is written into a page at $SINK without escaping.
+    fix: Render a template with autoescaping, or escape the value with html.escape first.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.injection.nosql
+    title: User input builds a NoSQL query
+    severity: high
+    confidence: medium
+    languages: [python]
+    cwe: [943]
+    taint:
+      sources:
+        - model: python.web.request-input
+        - model: python.lambda-event
+      sinks:
+        - pattern: $TABLE.scan(..., ScanFilter=$F, ...)
+          focus: $F
+        - pattern: $TABLE.query(..., KeyConditions=$F, ...)
+          focus: $F
+        - pattern: '$COLL.find({..., "$where": $F, ...}, ...)'
+          focus: $F
+        - pattern: $COLL.find($F, ...)
+          focus: $F
+        - pattern: $COLL.find_one($F, ...)
+          focus: $F
+        - pattern: $COLL.aggregate($F, ...)
+          focus: $F
+        - pattern: $COLL.delete_many($F, ...)
+          focus: $F
+      sanitizers:
+        - pattern: str($X)
+        - pattern: int($X)
+        - pattern: ObjectId($X)
+    message: Input from $SOURCE shapes the database query at $SINK, so a caller can change what it matches.
+    fix: Build the filter from fixed keys and cast each value to the type you expect.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.injection.csv
+    title: User input is written to a CSV file unescaped
+    severity: low
+    confidence: medium
+    languages: [python]
+    cwe: [1236]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: $W.writerow(...)
+        - pattern: $W.writerows(...)
+      sanitizers:
+        - pattern: defusedcsv.writer(...)
+    message: Input from $SOURCE is written to a spreadsheet at $SINK; a cell starting with = can run a formula.
+    fix: Use defusedcsv, or prefix cells that start with = + - @ with a quote.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.injection.nan
+    title: User input is cast to float or complex
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [704]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: float($X)
+        - pattern: complex($X)
+        - pattern: bool($X)
+    message: Input from $SOURCE is cast at $SINK; the text "nan" or "inf" passes the cast and breaks comparisons.
+    fix: Check math.isfinite on the result, or parse with int or Decimal.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.injection.email-html
+    title: User input becomes the HTML body of an email
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [74, 79]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: send_mail(..., html_message=$X, ...)
+          focus: $X
+        - pattern: EmailMessage($S, $X, ...)
+          focus: $X
+        - pattern: $MSG.attach_alternative($X, "text/html")
+          focus: $X
+    message: Input from $SOURCE becomes HTML mail at $SINK, so a caller can send script or phishing links from your domain.
+    fix: Escape the value before it goes into the HTML body, or send plain text.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.injection.xml-string
+    title: User input is pasted into XML text
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [91]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: '"=~<?xml|<response|<say|<twiml|</" % $X'
+        - pattern: '"=~<?xml|<response|<say|<twiml|</".format(...)'
+        - pattern: 'f"=~<?xml|<response|<say|<twiml|</"'
+        - pattern: '"=~<?xml|<response|<say|<twiml|</" + $X'
+        - pattern: lxml.etree.fromstring($X, ...)
+      sanitizers:
+        - pattern: xml.sax.saxutils.escape($X)
+        - pattern: escape($X)
+    message: Input from $SOURCE is pasted into XML at $SINK, so a caller can add elements such as call instructions.
+    fix: Build the XML with a library (for example twilio's VoiceResponse) so values are escaped.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.file.write-request-data
+    title: Request data is written straight into a file
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [93]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: $F.write($X)
+        - pattern: $F.writelines($X)
+    message: Input from $SOURCE is written to a file at $SINK; line breaks in it can forge log or config lines.
+    fix: Validate the value and strip line breaks before writing it.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.injection.os-command-env
+    title: An environment variable reaches a shell command
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [78]
+    taint:
+      sources:
+        - model: python.env-input
+      sinks:
+        - pattern: subprocess.$FN(..., shell=True, ...)
+        - pattern: os.system($CMD)
+        - pattern: os.popen($CMD, ...)
+        - pattern: asyncio.create_subprocess_shell($CMD, ...)
+        - pattern: $LOOP.subprocess_shell($P, $CMD, ...)
+        - pattern: os.execvp(...)
+        - pattern: os.spawnlp(...)
+        - pattern: _xxsubinterpreters.run_string($ID, $CODE, ...)
+        - pattern: eval(...)
+        - pattern: exec(...)
+      sanitizers:
+        - pattern: shlex.quote($X)
+    message: The environment value from $SOURCE reaches $SINK; whoever controls the environment controls the command.
+    fix: Pass the value as one argument in a list, without a shell, or check it against allowed values.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.injection.host-header
+    title: The request's Host header builds a URL
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [20, 644]
+    match:
+      patterns:
+        - '"=~http://|https://" + request.host'
+        - '"=~http://|https://" + request.headers["Host"]'
+        - '"=~http://|https://" + request.get_host()'
+        - '"=~http://|https://".format(request.host, ...)'
+        - 'f"=~{request.host}|{request.get_host()}"'
+    message: $SINK builds a link from the Host header, which the caller chooses; reset links can point at an attacker's site.
+    fix: Build links from a configured base URL, or check the host against ALLOWED_HOSTS.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py
+
+  - id: py.mass-assignment
+    title: A model is created or updated from all request fields
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [915]
+    match:
+      patterns:
+        - $MODEL.objects.create(**request.$W)
+        - $MODEL.objects.update(**request.$W)
+        - $OBJ.update(**request.$W)
+        - $MODEL(**request.$W)
+        - $MODEL.objects.create(**request.$W.dict())
+    message: $SINK copies every field the caller sends, including ones such as is_admin.
+    fix: Copy only the fields you expect, or use a form or serializer with an explicit field list.
+    tests:
+      bad: tests/bad_web.py
+      good: tests/good_web.py

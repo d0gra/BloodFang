@@ -7,7 +7,40 @@ cwe: [94, 95]
 taint:
   sources:
     - model: js.web.request-input
+    - model: js.lambda-event
+    - model: js.mcp-input
   sinks:
+    - pattern: '$VM.runInContext(...)'
+    - pattern: '$VM.runInNewContext(...)'
+    - pattern: '$VM.runInThisContext(...)'
+    - pattern: 'new vm.Script(...)'
+    - pattern: 'new $VM.Script(...)'
+    - pattern: 'new VM(...).run(...)'
+    - pattern: '$V.run(...)'
+    - pattern: '$S.compileFunction(...)'
+    - pattern: 'Function(...)'
+    - pattern: 'setInterval($CODE, ...)'
+    - pattern: '$SANDBOX.run(...)'
+    - pattern: 'notevil(...)'
+    - pattern: 'safeEval(...)'
+    - pattern: 'require($M)'
+    - pattern: 'import($M)'
+    - pattern: '$UTIL.toFastProperties(...)'
+    - pattern: '$PAGE.evaluate($CODE, ...)'
+    - pattern: '$PAGE.evaluateHandle($CODE, ...)'
+    - pattern: '$PAGE.addInitScript($CODE, ...)'
+    - pattern: '$PAGE.addScriptTag(...)'
+    - pattern: '$CLIENT.Runtime.compileScript(...)'
+    - pattern: '$CLIENT.Runtime.evaluate(...)'
+    - pattern: '_.template($T, ...)'
+    - pattern: '$EJS.render($T, ...)'
+    - pattern: 'ejs.render($T, ...)'
+    - pattern: 'pug.compile($T, ...)'
+    - pattern: 'pug.render($T, ...)'
+    - pattern: 'Handlebars.compile($T, ...)'
+    - pattern: 'nunjucks.renderString($T, ...)'
+    - pattern: '$RES.render($VIEW, ...)'
+      focus: $VIEW
     - pattern: eval(...)
     - pattern: new Function(...)
     - pattern: vm.runInNewContext(...)

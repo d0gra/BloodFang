@@ -8,7 +8,26 @@ owasp: [A03]
 taint:
   sources:
     - model: python.web.request-input
+    - model: python.lambda-event
   sinks:
+    - pattern: '$C.mogrify($Q, ...)'
+      focus: $Q
+    - pattern: '$C.fetch($Q, ...)'
+      focus: $Q
+    - pattern: '$C.fetchrow($Q, ...)'
+      focus: $Q
+    - pattern: '$C.fetchval($Q, ...)'
+      focus: $Q
+    - pattern: '$M.objects.extra(...)'
+    - pattern: '$Q.extra(...)'
+    - pattern: 'RawSQL($Q, ...)'
+      focus: $Q
+    - pattern: 'sqlalchemy.text($Q)'
+    - pattern: '$S.query(...).filter($Q)'
+    - pattern: '$C.callproc($Q, ...)'
+      focus: $Q
+    - pattern: '$DB.engine.execute($Q, ...)'
+      focus: $Q
     - pattern: $C.execute($Q, ...)
       focus: $Q
     - pattern: $C.executemany($Q, ...)

@@ -1,0 +1,379 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+python/airflow/security/audit/formatted-string-bashoperator.yaml,formatted-string-bashoperator,security,CWE-78,py.process.shell-true
+python/attr/correctness/mutable-initializer.yaml,attr-mutable-initializer,correctness,,"skip: code-quality rule, not a security finding"
+python/aws-lambda/security/dangerous-asyncio-create-exec.yaml,dangerous-asyncio-create-exec,security,CWE-78,py.injection.os-command
+python/aws-lambda/security/dangerous-asyncio-exec.yaml,dangerous-asyncio-exec,security,CWE-78,py.injection.os-command
+python/aws-lambda/security/dangerous-asyncio-shell.yaml,dangerous-asyncio-shell,security,CWE-78,py.injection.os-command
+python/aws-lambda/security/dangerous-spawn-process.yaml,dangerous-spawn-process,security,CWE-78,py.injection.os-command
+python/aws-lambda/security/dangerous-subprocess-use.yaml,dangerous-subprocess-use,security,CWE-78,py.injection.os-command
+python/aws-lambda/security/dangerous-system-call.yaml,dangerous-system-call,security,CWE-78,py.injection.os-command
+python/aws-lambda/security/dynamodb-filter-injection.yaml,dynamodb-filter-injection,security,CWE-943,py.injection.nosql
+python/aws-lambda/security/mysql-sqli.yaml,mysql-sqli,security,CWE-89,py.injection.sql
+python/aws-lambda/security/psycopg-sqli.yaml,psycopg-sqli,security,CWE-89,py.injection.sql
+python/aws-lambda/security/pymssql-sqli.yaml,pymssql-sqli,security,CWE-89,py.injection.sql
+python/aws-lambda/security/pymysql-sqli.yaml,pymysql-sqli,security,CWE-89,py.injection.sql
+python/aws-lambda/security/sqlalchemy-sqli.yaml,sqlalchemy-sqli,security,CWE-89,py.injection.sql
+python/aws-lambda/security/tainted-code-exec.yaml,tainted-code-exec,security,CWE-95,py.injection.code
+python/aws-lambda/security/tainted-html-response.yaml,tainted-html-response,security,CWE-79,py.xss.reflected
+python/aws-lambda/security/tainted-html-string.yaml,tainted-html-string,security,CWE-79,py.xss.reflected
+python/aws-lambda/security/tainted-pickle-deserialization.yaml,tainted-pickle-deserialization,security,CWE-502,py.deserialization.untrusted
+python/aws-lambda/security/tainted-sql-string.yaml,tainted-sql-string,security,CWE-89,py.injection.sql
+python/bokeh/maintainability/deprecated/deprecated_apis.yaml,bokeh-deprecated-apis,maintainability,,"skip: code-quality rule, not a security finding"
+python/boto3/security/hardcoded-token.yaml,hardcoded-token,security,CWE-798,py.hardcoded.cloud-credentials
+python/click/best-practice/echo-style.yaml,use-click-secho,best-practice,,"skip: code-quality rule, not a security finding"
+python/correctness/check-is-none-explicitly.yaml,check-is-none-explicitly,correctness,,"skip: code-quality rule, not a security finding"
+python/correctness/socket-shutdown-close.yaml,socket-shutdown-close,correctness,,"skip: code-quality rule, not a security finding"
+python/correctness/suppressed-exception-handling-finally-break.yaml,suppressed-exception-handling-finally-break,correctness,,"skip: code-quality rule, not a security finding"
+python/cryptography/security/empty-aes-key.yaml,empty-aes-key,security,CWE-327 CWE-310,py.crypto.empty-key
+python/cryptography/security/insecure-cipher-algorithms-arc4.yaml,insecure-cipher-algorithm-arc4,security,CWE-327,py.crypto.weak-cipher
+python/cryptography/security/insecure-cipher-algorithms-blowfish.yaml,insecure-cipher-algorithm-blowfish,security,CWE-327,py.crypto.weak-cipher
+python/cryptography/security/insecure-cipher-algorithms.yaml,insecure-cipher-algorithm-idea,security,CWE-327,py.crypto.weak-cipher
+python/cryptography/security/insecure-cipher-mode-ecb.yaml,insecure-cipher-mode-ecb,security,CWE-327,py.crypto.ecb-mode
+python/cryptography/security/insecure-hash-algorithms-md5.yaml,insecure-hash-algorithm-md5,security,CWE-327,py.crypto.weak-hash
+python/cryptography/security/insecure-hash-algorithms.yaml,insecure-hash-algorithm-sha1,security,CWE-327,py.crypto.weak-hash
+python/cryptography/security/insufficient-dsa-key-size.yaml,insufficient-dsa-key-size,security,CWE-326,py.crypto.weak-key-size
+python/cryptography/security/insufficient-ec-key-size.yaml,insufficient-ec-key-size,security,CWE-326,py.crypto.weak-key-size
+python/cryptography/security/insufficient-rsa-key-size.yaml,insufficient-rsa-key-size,security,CWE-326,py.crypto.weak-key-size
+python/cryptography/security/mode-without-authentication.yaml,crypto-mode-without-authentication,security,CWE-327,py.crypto.unauthenticated-mode
+python/distributed/security.yaml,require-encryption,security,CWE-319,py.network.unencrypted-cluster
+python/django/best-practice/json_response.yaml,use-json-response,best-practice,,"skip: code-quality rule, not a security finding"
+python/django/best-practice/upsell_django_environ.yaml,use-django-environ,best-practice,,"skip: code-quality rule, not a security finding"
+python/django/best-practice/use-onetoonefield.yaml,use-onetoonefield,best-practice,,"skip: code-quality rule, not a security finding"
+python/django/compatibility/django-2_0-compat.yaml,django-compat-2_0-assert-redirects-helper,compatibility,,"skip: code-quality rule, not a security finding"
+python/django/compatibility/django-2_0-compat.yaml,django-compat-2_0-assignment-tag,compatibility,,"skip: code-quality rule, not a security finding"
+python/django/compatibility/django-2_0-compat.yaml,django-compat-2_0-check-aggregate-support,compatibility,,"skip: code-quality rule, not a security finding"
+python/django/compatibility/django-2_0-compat.yaml,django-compat-2_0-extra-forms,compatibility,,"skip: code-quality rule, not a security finding"
+python/django/compatibility/django-2_0-compat.yaml,django-compat-2_0-signals-weak,compatibility,,"skip: code-quality rule, not a security finding"
+python/django/correctness/model-save.yaml,django-db-model-save-super,correctness,,"skip: code-quality rule, not a security finding"
+python/django/correctness/nontext-field-must-set-null-true.yaml,nontext-field-must-set-null-true,correctness,,"skip: code-quality rule, not a security finding"
+python/django/correctness/string-field-null-checks.yaml,no-null-string-field,correctness,,"skip: code-quality rule, not a security finding"
+python/django/correctness/string-field-null-checks.yaml,string-field-must-set-null-true,correctness,,"skip: code-quality rule, not a security finding"
+python/django/correctness/use-decimalfield-for-money.yaml,use-decimalfield-for-money,correctness,,"skip: code-quality rule, not a security finding"
+python/django/maintainability/duplicate-path-assignment.yaml,conflicting-path-assignment,maintainability,,"skip: code-quality rule, not a security finding"
+python/django/maintainability/duplicate-path-assignment.yaml,duplicate-name-assignment,maintainability,,"skip: code-quality rule, not a security finding"
+python/django/maintainability/duplicate-path-assignment.yaml,duplicate-path-assignment,maintainability,,"skip: code-quality rule, not a security finding"
+python/django/maintainability/duplicate-path-assignment.yaml,duplicate-path-assignment-different-names,maintainability,,"skip: code-quality rule, not a security finding"
+python/django/performance/access-foreign-keys.yaml,access-foreign-keys,performance,,"skip: code-quality rule, not a security finding"
+python/django/performance/upsell-count.yaml,use-count-method,performance,,"skip: code-quality rule, not a security finding"
+python/django/performance/upsell_earliest_latest.yaml,use-earliest-or-latest,performance,,"skip: code-quality rule, not a security finding"
+python/django/security/audit/avoid-insecure-deserialization.yaml,avoid-insecure-deserialization,security,CWE-502,py.deserialization.untrusted
+python/django/security/audit/avoid-mark-safe.yaml,avoid-mark-safe,security,CWE-79,py.django.mark-safe
+python/django/security/audit/csrf-exempt.yaml,no-csrf-exempt,security,CWE-352,py.django.csrf-exempt
+python/django/security/audit/custom-expression-as-sql.yaml,custom-expression-as-sql,security,CWE-89,py.django.raw-sql
+python/django/security/audit/django-rest-framework/missing-throttle-config.yaml,missing-throttle-config,security,CWE-770,py.django.rest-no-throttle
+python/django/security/audit/extends-custom-expression.yaml,extends-custom-expression,security,CWE-89,py.django.raw-sql
+python/django/security/audit/query-set-extra.yaml,avoid-query-set-extra,security,CWE-89,py.django.raw-sql
+python/django/security/audit/raw-query.yaml,avoid-raw-sql,security,CWE-89,py.django.raw-sql
+python/django/security/audit/secure-cookies.yaml,django-secure-set-cookie,security,CWE-614,py.web.insecure-cookie
+python/django/security/audit/templates/debug-template-tag.yaml,debug-template-tag,security,CWE-489,tpl.debug-tag
+python/django/security/audit/unvalidated-password.yaml,unvalidated-password,security,CWE-521,py.django.unvalidated-password
+python/django/security/audit/xss/class-extends-safestring.yaml,class-extends-safestring,security,CWE-79,py.django.mark-safe
+python/django/security/audit/xss/context-autoescape-off.yaml,context-autoescape-off,security,CWE-79,py.django.autoescape-off
+python/django/security/audit/xss/direct-use-of-httpresponse.yaml,direct-use-of-httpresponse,security,CWE-79,py.django.direct-httpresponse
+python/django/security/audit/xss/filter-with-is-safe.yaml,filter-with-is-safe,security,CWE-79,py.django.mark-safe
+python/django/security/audit/xss/formathtml-fstring-parameter.yaml,formathtml-fstring-parameter,security,CWE-79,py.django.format-html-prebuilt
+python/django/security/audit/xss/global-autoescape-off.yaml,global-autoescape-off,security,CWE-79,py.django.autoescape-off
+python/django/security/audit/xss/html-magic-method.yaml,html-magic-method,security,CWE-79,py.django.mark-safe
+python/django/security/audit/xss/html-safe.yaml,html-safe,security,CWE-79,py.django.mark-safe
+python/django/security/audit/xss/template-autoescape-off.yaml,template-autoescape-off,security,CWE-79,tpl.autoescape-off
+python/django/security/audit/xss/template-blocktranslate-no-escape.yaml,template-blocktranslate-no-escape,security,CWE-79,tpl.translate-unescaped
+python/django/security/audit/xss/template-translate-as-no-escape.yaml,template-translate-as-no-escape,security,CWE-79,tpl.translate-unescaped
+python/django/security/audit/xss/template-var-unescaped-with-safeseq.yaml,template-var-unescaped-with-safeseq,security,CWE-79,tpl.safe-filter
+python/django/security/django-no-csrf-token.yaml,django-no-csrf-token,security,CWE-352,tpl.form-without-csrf
+python/django/security/django-using-request-post-after-is-valid.yaml,django-using-request-post-after-is-valid,security,CWE-20,py.django.post-after-validation
+python/django/security/globals-as-template-context.yaml,globals-as-template-context,security,CWE-96,py.django.template-context-globals
+python/django/security/hashids-with-django-secret.yaml,hashids-with-django-secret,security,CWE-327,py.crypto.hardcoded-hmac-or-hashids-salt
+python/django/security/injection/code/globals-misuse-code-execution.yaml,globals-misuse-code-execution,security,CWE-96,py.injection.code
+python/django/security/injection/code/user-eval-format-string.yaml,user-eval-format-string,security,CWE-95,py.injection.code
+python/django/security/injection/code/user-eval.yaml,user-eval,security,CWE-95,py.injection.code
+python/django/security/injection/code/user-exec-format-string.yaml,user-exec-format-string,security,CWE-95,py.injection.code
+python/django/security/injection/code/user-exec.yaml,user-exec,security,CWE-95,py.injection.code
+python/django/security/injection/command/command-injection-os-system.yaml,command-injection-os-system,security,CWE-78,py.injection.os-command
+python/django/security/injection/command/subprocess-injection.yaml,subprocess-injection,security,CWE-78,py.injection.os-command
+python/django/security/injection/csv-writer-injection.yaml,csv-writer-injection,security,CWE-1236,py.injection.csv
+python/django/security/injection/email/xss-html-email-body.yaml,xss-html-email-body,security,CWE-74,py.injection.email-html
+python/django/security/injection/email/xss-send-mail-html-message.yaml,xss-send-mail-html-message,security,CWE-74,py.injection.email-html
+python/django/security/injection/mass-assignment.yaml,mass-assignment,security,CWE-915,py.mass-assignment
+python/django/security/injection/open-redirect.yaml,open-redirect,security,CWE-601,py.open-redirect
+python/django/security/injection/path-traversal/path-traversal-file-name.yaml,path-traversal-file-name,security,CWE-22,py.path-traversal
+python/django/security/injection/path-traversal/path-traversal-join.yaml,path-traversal-join,security,CWE-22,py.path-traversal
+python/django/security/injection/path-traversal/path-traversal-open.yaml,path-traversal-open,security,CWE-22,py.path-traversal
+python/django/security/injection/raw-html-format.yaml,raw-html-format,security,CWE-79,py.xss.reflected
+python/django/security/injection/reflected-data-httpresponse.yaml,reflected-data-httpresponse,security,CWE-79,py.xss.reflected
+python/django/security/injection/reflected-data-httpresponsebadrequest.yaml,reflected-data-httpresponsebadrequest,security,CWE-79,py.xss.reflected
+python/django/security/injection/request-data-fileresponse.yaml,request-data-fileresponse,security,CWE-22,py.path-traversal
+python/django/security/injection/request-data-write.yaml,request-data-write,security,CWE-93,py.file.write-request-data
+python/django/security/injection/sql/sql-injection-extra.yaml,sql-injection-using-extra-where,security,CWE-89,py.injection.sql
+python/django/security/injection/sql/sql-injection-rawsql.yaml,sql-injection-using-rawsql,security,CWE-89,py.injection.sql
+python/django/security/injection/sql/sql-injection-using-db-cursor-execute.yaml,sql-injection-db-cursor-execute,security,CWE-89,py.injection.sql
+python/django/security/injection/sql/sql-injection-using-raw.yaml,sql-injection-using-raw,security,CWE-89,py.injection.sql
+python/django/security/injection/ssrf/ssrf-injection-requests.yaml,ssrf-injection-requests,security,CWE-918,py.ssrf
+python/django/security/injection/ssrf/ssrf-injection-urllib.yaml,ssrf-injection-urllib,security,CWE-918,py.ssrf
+python/django/security/injection/tainted-sql-string.yaml,tainted-sql-string,security,CWE-915,py.injection.sql
+python/django/security/injection/tainted-url-host.yaml,tainted-url-host,security,CWE-918,py.ssrf
+python/django/security/locals-as-template-context.yaml,locals-as-template-context,security,CWE-96,py.django.template-context-globals
+python/django/security/nan-injection.yaml,nan-injection,security,CWE-704,py.injection.nan
+python/django/security/passwords/password-empty-string.yaml,password-empty-string,security,CWE-521,py.django.empty-password
+python/django/security/passwords/use-none-for-password-default.yaml,use-none-for-password-default,security,CWE-521,py.django.empty-password
+python/docker/security/audit/docker-arbitrary-container-run.yaml,docker-arbitrary-container-run,security,CWE-250,py.docker.privileged-or-arbitrary
+python/fastapi/security/wildcard-cors.yaml,wildcard-cors,security,CWE-942,py.web.cors-wildcard
+python/flask/best-practice/get-class-method-with-side-effects.yaml,flask-class-method-get-side-effects,best-practice,,"skip: code-quality rule, not a security finding"
+python/flask/best-practice/use-jsonify.yaml,use-jsonify,best-practice,,"skip: code-quality rule, not a security finding"
+python/flask/caching/query-string.yaml,flask-cache-query-string,caching,,"skip: code-quality rule, not a security finding"
+python/flask/correctness/access-request-in-wrong-handler.yaml,avoid-accessing-request-in-wrong-handler,correctness,,"skip: code-quality rule, not a security finding"
+python/flask/correctness/same-handler-name.yaml,flask-duplicate-handler-name,correctness,,"skip: code-quality rule, not a security finding"
+python/flask/maintainability/deprecated/deprecated-apis.yaml,flask-deprecated-apis,maintainability,,"skip: code-quality rule, not a security finding"
+python/flask/security/audit/app-run-param-config.yaml,avoid_app_run_with_bad_host,security,CWE-668,py.flask.run-exposed
+python/flask/security/audit/app-run-security-config.yaml,avoid_using_app_run_directly,security,CWE-668,py.flask.run-exposed
+python/flask/security/audit/debug-enabled.yaml,debug-enabled,security,CWE-489,py.flask.debug-enabled
+python/flask/security/audit/directly-returned-format-string.yaml,directly-returned-format-string,security,CWE-79,py.xss.reflected
+python/flask/security/audit/flask-cors-misconfiguration.yaml,flask-cors-misconfiguration,security,CWE-942,py.web.cors-wildcard
+python/flask/security/audit/flask-url-for-external-true.yaml,flask-url-for-external-true,security,CWE-673,py.flask.url-for-external
+python/flask/security/audit/hardcoded-config.yaml,avoid_hardcoded_config_DEBUG,security,CWE-489,py.flask.hardcoded-config
+python/flask/security/audit/hardcoded-config.yaml,avoid_hardcoded_config_ENV,security,CWE-489,py.flask.hardcoded-config
+python/flask/security/audit/hardcoded-config.yaml,avoid_hardcoded_config_SECRET_KEY,security,CWE-489,py.flask.hardcoded-config
+python/flask/security/audit/hardcoded-config.yaml,avoid_hardcoded_config_TESTING,security,CWE-489,py.flask.hardcoded-config
+python/flask/security/audit/host-header-injection-python.yaml,host-header-injection-python,security,CWE-20,py.injection.host-header
+python/flask/security/audit/render-template-string.yaml,render-template-string,security,CWE-96,py.flask.render-template-string
+python/flask/security/audit/secure-set-cookie.yaml,secure-set-cookie,security,CWE-614,py.web.insecure-cookie
+python/flask/security/audit/wtf-csrf-disabled.yaml,flask-wtf-csrf-disabled,security,CWE-352,py.flask.csrf-disabled
+python/flask/security/audit/xss/make-response-with-unknown-content.yaml,make-response-with-unknown-content,security,CWE-79,py.xss.reflected
+python/flask/security/dangerous-template-string.yaml,dangerous-template-string,security,CWE-96,py.flask.render-template-string
+python/flask/security/flask-api-method-string-format.yaml,flask-api-method-string-format,security,CWE-134,py.ssrf
+python/flask/security/hashids-with-flask-secret.yaml,hashids-with-flask-secret,security,CWE-327,py.crypto.hardcoded-hmac-or-hashids-salt
+python/flask/security/injection/csv-writer-injection.yaml,csv-writer-injection,security,CWE-1236,py.injection.csv
+python/flask/security/injection/nan-injection.yaml,nan-injection,security,CWE-704,py.injection.nan
+python/flask/security/injection/os-system-injection.yaml,os-system-injection,security,CWE-78,py.injection.os-command
+python/flask/security/injection/path-traversal-open.yaml,path-traversal-open,security,CWE-22,py.path-traversal
+python/flask/security/injection/raw-html-concat.yaml,raw-html-format,security,CWE-79,py.xss.reflected
+python/flask/security/injection/ssrf-requests.yaml,ssrf-requests,security,CWE-918,py.ssrf
+python/flask/security/injection/subprocess-injection.yaml,subprocess-injection,security,CWE-78,py.injection.os-command
+python/flask/security/injection/tainted-sql-string.yaml,tainted-sql-string,security,CWE-704,py.injection.sql
+python/flask/security/injection/tainted-url-host.yaml,tainted-url-host,security,CWE-918,py.ssrf
+python/flask/security/injection/user-eval.yaml,eval-injection,security,CWE-95,py.injection.code
+python/flask/security/injection/user-exec.yaml,exec-injection,security,CWE-95,py.injection.code
+python/flask/security/insecure-deserialization.yaml,insecure-deserialization,security,CWE-502,py.deserialization.untrusted
+python/flask/security/open-redirect.yaml,open-redirect,security,CWE-601,py.open-redirect
+python/flask/security/secure-static-file-serve.yaml,avoid_send_file_without_path_sanitization,security,CWE-73,py.flask.send-file-param
+python/flask/security/unescaped-template-extension.yaml,unescaped-template-extension,security,CWE-79,py.jinja.autoescape-off
+python/flask/security/unsanitized-input.yaml,response-contains-unsanitized-input,security,CWE-79,py.xss.reflected
+python/flask/security/xss/audit/direct-use-of-jinja2.yaml,direct-use-of-jinja2,security,CWE-79,py.jinja.autoescape-off
+python/flask/security/xss/audit/explicit-unescape-with-markup.yaml,explicit-unescape-with-markup,security,CWE-79,py.web.markup-unescape
+python/flask/security/xss/audit/template-autoescape-off.yaml,template-autoescape-off,security,CWE-79,tpl.autoescape-off
+python/flask/security/xss/audit/template-unescaped-with-safe.yaml,template-unescaped-with-safe,security,CWE-79,tpl.safe-filter
+python/flask/security/xss/audit/template-unquoted-attribute-var.yaml,template-unquoted-attribute-var,security,CWE-79,tpl.unquoted-attribute
+python/jinja2/security/audit/autoescape-disabled-false.yaml,incorrect-autoescape-disabled,security,CWE-116,py.jinja.autoescape-off
+python/jinja2/security/audit/missing-autoescape-disabled.yaml,missing-autoescape-disabled,security,CWE-116,py.jinja.autoescape-off
+python/jwt/security/audit/jwt-exposed-data.yaml,jwt-python-exposed-data,security,CWE-522,py.jwt.sensitive-payload
+python/jwt/security/jwt-exposed-credentials.yaml,jwt-python-exposed-credentials,security,CWE-522,py.jwt.sensitive-payload
+python/jwt/security/jwt-hardcode.yaml,jwt-python-hardcoded-secret,security,CWE-522,py.jwt.hardcoded-secret
+python/jwt/security/jwt-none-alg.yaml,jwt-python-none-alg,security,CWE-327,py.jwt.none-algorithm
+python/jwt/security/unverified-jwt-decode.yaml,unverified-jwt-decode,security,CWE-287,py.jwt.unverified
+python/lang/best-practice/hardcoded-tmp-path.yaml,hardcoded-tmp-path,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/logging-error-without-handling.yaml,logging-error-without-handling,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/manual-collections-create.yaml,manual-counter-create,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/manual-collections-create.yaml,manual-defaultdict-dict-create,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/manual-collections-create.yaml,manual-defaultdict-list-create,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/manual-collections-create.yaml,manual-defaultdict-set-create,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/missing-hash-with-eq.yaml,missing-hash-with-eq,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/open-never-closed.yaml,open-never-closed,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/pass-body.yaml,pass-body-fn,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/pass-body.yaml,pass-body-range,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/pdb.yaml,python-debugger-found,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/sleep.yaml,arbitrary-sleep,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/best-practice/unspecified-open-encoding.yaml,unspecified-open-encoding,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python36.yaml,python36-compatibility-Popen1,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python36.yaml,python36-compatibility-Popen2,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python36.yaml,python36-compatibility-ssl,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-httpconn,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-httpsconn,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-importlib,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-importlib2,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-importlib3,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-ipv4network1,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-ipv4network2,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-ipv6network1,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-ipv6network2,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-locale1,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-math1,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-multiprocess1,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-multiprocess2,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-os1,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-os2-ok2,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-pdb,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/compatibility/python37.yaml,python37-compatibility-textiowrapper,compatibility,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/baseclass-attribute-override.yaml,baseclass-attribute-override,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/cannot-cache-generators.yaml,cannot-cache-generators,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/common-mistakes/default-mutable-dict.yaml,default-mutable-dict,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/common-mistakes/default-mutable-list.yaml,default-mutable-list,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/common-mistakes/is-comparison-string.yaml,identical-is-comparison,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/common-mistakes/is-comparison-string.yaml,string-is-comparison,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/common-mistakes/is-not-is-not.yaml,is-not-is-not,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/common-mistakes/string-concat-in-list.yaml,string-concat-in-list,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/concurrent.yaml,uncaught-executor-exceptions,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/dict-modify-iterating.yaml,dict-del-while-iterate,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/exceptions/exceptions.yaml,raise-not-base-exception,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/exit.yaml,use-sys-exit,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/file-object-redefined-before-close.yaml,file-object-redefined-before-close,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/list-modify-iterating.yaml,list-modify-while-iterate,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/pdb.yaml,pdb-remove,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/pytest-assert_match-after-path-patch.yaml,pytest-assert_match-after-path-patch,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/return-in-init.yaml,return-in-init,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/return-in-init.yaml,yield-in-init,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/sync-sleep-in-async-code.yaml,sync-sleep-in-async-code,best-practice,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/tempfile/flush.yaml,tempfile-without-flush,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/tempfile/mktemp.yaml,tempfile-insecure,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/test-is-missing-assert.yaml,test-is-missing-assert,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/unchecked-returns.yaml,unchecked-subprocess-call,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/useless-comparison.yaml,no-strings-as-booleans,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/useless-eqeq.yaml,useless-eqeq,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/correctness/writing-to-file-in-read-mode.yaml,writing-to-file-in-read-mode,correctness,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/improper-list-concat.yaml,improper-list-concat,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/is-function-without-parentheses.yaml,is-function-without-parentheses,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/return.yaml,code-after-unconditional-return,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/return.yaml,return-not-in-function,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/useless-assign-keyed.yaml,useless-assignment-keyed,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/useless-ifelse.yaml,useless-if-body,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/useless-ifelse.yaml,useless-if-conditional,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/useless-innerfunction.yaml,useless-inner-function,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/useless-literal-set.yaml,useless-literal-set,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/maintainability/useless-literal.yaml,useless-literal,maintainability,,"skip: code-quality rule, not a security finding"
+python/lang/security/audit/conn_recv.yaml,multiprocessing-recv,security,CWE-502,py.deserialization.any
+python/lang/security/audit/dangerous-annotations-usage.yaml,dangerous-annotations-usage,security,CWE-95,py.exec.dynamic
+python/lang/security/audit/dangerous-asyncio-create-exec-audit.yaml,dangerous-asyncio-create-exec-audit,security,CWE-78,py.process.shell-true
+python/lang/security/audit/dangerous-asyncio-create-exec-tainted-env-args.yaml,dangerous-asyncio-create-exec-tainted-env-args,security,CWE-78,py.injection.os-command-env
+python/lang/security/audit/dangerous-asyncio-exec-audit.yaml,dangerous-asyncio-exec-audit,security,CWE-78,py.process.shell-true
+python/lang/security/audit/dangerous-asyncio-exec-tainted-env-args.yaml,dangerous-asyncio-exec-tainted-env-args,security,CWE-78,py.injection.os-command-env
+python/lang/security/audit/dangerous-asyncio-shell-audit.yaml,dangerous-asyncio-shell-audit,security,CWE-78,py.process.shell-true
+python/lang/security/audit/dangerous-asyncio-shell-tainted-env-args.yaml,dangerous-asyncio-shell-tainted-env-args,security,CWE-78,py.injection.os-command-env
+python/lang/security/audit/dangerous-code-run-audit.yaml,dangerous-interactive-code-run-audit,security,CWE-95,py.exec.dynamic
+python/lang/security/audit/dangerous-code-run-tainted-env-args.yaml,dangerous-interactive-code-run-tainted-env-args,security,CWE-95,py.injection.os-command-env
+python/lang/security/audit/dangerous-os-exec-audit.yaml,dangerous-os-exec-audit,security,CWE-78,py.process.shell-true
+python/lang/security/audit/dangerous-os-exec-tainted-env-args.yaml,dangerous-os-exec-tainted-env-args,security,CWE-78,py.injection.os-command-env
+python/lang/security/audit/dangerous-spawn-process-audit.yaml,dangerous-spawn-process-audit,security,CWE-78,py.process.shell-true
+python/lang/security/audit/dangerous-spawn-process-tainted-env-args.yaml,dangerous-spawn-process-tainted-env-args,security,CWE-78,py.injection.os-command-env
+python/lang/security/audit/dangerous-subinterpreters-run-string-audit.yaml,dangerous-subinterpreters-run-string-audit,security,CWE-95,py.exec.dynamic
+python/lang/security/audit/dangerous-subinterpreters-run-string-tainted-env-args.yaml,dangerous-subinterpreters-run-string-tainted-env-args,security,CWE-95,py.injection.os-command-env
+python/lang/security/audit/dangerous-subprocess-use-audit.yaml,dangerous-subprocess-use-audit,security,CWE-78,py.process.shell-true
+python/lang/security/audit/dangerous-subprocess-use-tainted-env-args.yaml,dangerous-subprocess-use-tainted-env-args,security,CWE-78,py.injection.os-command-env
+python/lang/security/audit/dangerous-system-call-audit.yaml,dangerous-system-call-audit,security,CWE-78,py.process.shell-true
+python/lang/security/audit/dangerous-system-call-tainted-env-args.yaml,dangerous-system-call-tainted-env-args,security,CWE-78,py.injection.os-command-env
+python/lang/security/audit/dangerous-testcapi-run-in-subinterp-audit.yaml,dangerous-testcapi-run-in-subinterp-audit,security,CWE-95,py.exec.dynamic
+python/lang/security/audit/dangerous-testcapi-run-in-subinterp-tainted-env-args.yaml,dangerous-testcapi-run-in-subinterp-tainted-env-args,security,CWE-95,py.injection.os-command-env
+python/lang/security/audit/dynamic-urllib-use-detected.yaml,dynamic-urllib-use-detected,security,CWE-939,py.network.http-in-dynamic-urllib
+python/lang/security/audit/eval-detected.yaml,eval-detected,security,CWE-95,py.exec.dynamic
+python/lang/security/audit/exec-detected.yaml,exec-detected,security,CWE-95,py.exec.dynamic
+python/lang/security/audit/formatted-sql-query.yaml,formatted-sql-query,security,CWE-89,py.injection.sql-string-format
+python/lang/security/audit/hardcoded-password-default-argument.yaml,hardcoded-password-default-argument,security,CWE-798,py.hardcoded.password-default
+python/lang/security/audit/httpsconnection-detected.yaml,httpsconnection-detected,security,CWE-295,skip: obsolete; HTTPSConnection checks certificates since Python 3.4.3 (disabled checks are py.tls.verify-disabled)
+python/lang/security/audit/insecure-file-permissions.yaml,insecure-file-permissions,security,CWE-276,py.file.world-writable
+python/lang/security/audit/insecure-transport/ftplib/use-ftp-tls.yaml,use-ftp-tls,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/insecure-transport/requests/request-session-http-in-with-context.yaml,request-session-http-in-with-context,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/requests/request-session-with-http.yaml,request-session-with-http,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/requests/request-with-http.yaml,request-with-http,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/ssl/no-set-ciphers.yaml,no-set-ciphers,security,CWE-326,py.tls.custom-ciphers
+python/lang/security/audit/insecure-transport/urllib/insecure-openerdirector-open-ftp.yaml,insecure-openerdirector-open-ftp,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/insecure-transport/urllib/insecure-openerdirector-open.yaml,insecure-openerdirector-open,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/urllib/insecure-request-object-ftp.yaml,insecure-request-object-ftp,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/insecure-transport/urllib/insecure-request-object.yaml,insecure-request-object,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/urllib/insecure-urlopen-ftp.yaml,insecure-urlopen-ftp,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/insecure-transport/urllib/insecure-urlopen.yaml,insecure-urlopen,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/urllib/insecure-urlopener-open-ftp.yaml,insecure-urlopener-open-ftp,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/insecure-transport/urllib/insecure-urlopener-open.yaml,insecure-urlopener-open,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/urllib/insecure-urlopener-retrieve-ftp.yaml,insecure-urlopener-retrieve-ftp,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/insecure-transport/urllib/insecure-urlopener-retrieve.yaml,insecure-urlopener-retrieve,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/insecure-transport/urllib/insecure-urlretrieve-ftp.yaml,insecure-urlretrieve-ftp,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/insecure-transport/urllib/insecure-urlretrieve.yaml,insecure-urlretrieve,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/logging/listeneval.yaml,listen-eval,security,CWE-95,py.logging.listen
+python/lang/security/audit/logging/logger-credential-leak.yaml,python-logger-credential-disclosure,security,CWE-532,py.logging.secret
+python/lang/security/audit/mako-templates-detected.yaml,mako-templates-detected,security,CWE-79,py.jinja.autoescape-off
+python/lang/security/audit/marshal.yaml,marshal-usage,security,CWE-502,py.deserialization.any
+python/lang/security/audit/md5-used-as-password.yaml,md5-used-as-password,security,CWE-327,py.crypto.md5-password
+python/lang/security/audit/network/bind.yaml,avoid-bind-to-all-interfaces,security,CWE-200,py.network.bind-all-interfaces
+python/lang/security/audit/network/disabled-cert-validation.yaml,disabled-cert-validation,security,CWE-295,py.tls.verify-disabled
+python/lang/security/audit/network/http-not-https-connection.yaml,http-not-https-connection,security,CWE-319,py.transport.cleartext-http
+python/lang/security/audit/non-literal-import.yaml,non-literal-import,security,CWE-706,py.import.non-literal
+python/lang/security/audit/paramiko-implicit-trust-host-key.yaml,paramiko-implicit-trust-host-key,security,CWE-322,py.ssh.auto-add-host-key
+python/lang/security/audit/paramiko/paramiko-exec-command.yaml,paramiko-exec-command,security,CWE-78,py.process.shell-true
+python/lang/security/audit/python-reverse-shell.yaml,python-reverse-shell,security,CWE-553,py.process.reverse-shell
+python/lang/security/audit/regex-dos.yaml,regex_dos,security,CWE-1333,py.redos
+python/lang/security/audit/sha224-hash.yaml,sha224-hash,security,CWE-327,py.crypto.weak-hash
+python/lang/security/audit/sqli/aiopg-sqli.yaml,aiopg-sqli,security,CWE-89,py.injection.sql-string-format
+python/lang/security/audit/sqli/asyncpg-sqli.yaml,asyncpg-sqli,security,CWE-89,py.injection.sql-string-format
+python/lang/security/audit/sqli/pg8000-sqli.yaml,pg8000-sqli,security,CWE-89,py.injection.sql-string-format
+python/lang/security/audit/sqli/psycopg-sqli.yaml,psycopg-sqli,security,CWE-89,py.injection.sql-string-format
+python/lang/security/audit/ssl-wrap-socket-is-deprecated.yaml,ssl-wrap-socket-is-deprecated,security,CWE-326,py.tls.weak-version
+python/lang/security/audit/subprocess-list-passed-as-string.yaml,subprocess-list-passed-as-string,security,CWE-78,py.process.joined-args
+python/lang/security/audit/subprocess-shell-true.yaml,subprocess-shell-true,security,CWE-78,py.process.shell-true
+python/lang/security/audit/system-wildcard-detected.yaml,system-wildcard-detected,security,CWE-155,py.process.wildcard
+python/lang/security/audit/telnetlib.yaml,telnetlib,security,CWE-319,py.transport.cleartext-protocol
+python/lang/security/audit/weak-ssl-version.yaml,weak-ssl-version,security,CWE-326,py.tls.weak-version
+python/lang/security/dangerous-code-run.yaml,dangerous-interactive-code-run,security,CWE-95,py.injection.code
+python/lang/security/dangerous-globals-use.yaml,dangerous-globals-use,security,CWE-96,py.exec.dangerous-globals
+python/lang/security/dangerous-os-exec.yaml,dangerous-os-exec,security,CWE-78,py.injection.os-command
+python/lang/security/dangerous-spawn-process.yaml,dangerous-spawn-process,security,CWE-78,py.injection.os-command
+python/lang/security/dangerous-subinterpreters-run-string.yaml,dangerous-subinterpreters-run-string,security,CWE-95,py.injection.code
+python/lang/security/dangerous-subprocess-use.yaml,dangerous-subprocess-use,security,CWE-78,py.injection.os-command
+python/lang/security/dangerous-system-call.yaml,dangerous-system-call,security,CWE-78,py.injection.os-command
+python/lang/security/dangerous-testcapi-run-in-subinterp.yaml,dangerous-testcapi-run-in-subinterp,security,CWE-95,py.injection.code
+python/lang/security/deserialization/avoid-jsonpickle.yaml,avoid-jsonpickle,security,CWE-502,py.deserialization.any
+python/lang/security/deserialization/avoid-pyyaml-load.yaml,avoid-pyyaml-load,security,CWE-502,py.deserialization.yaml-load
+python/lang/security/deserialization/avoid-unsafe-ruamel.yaml,avoid-unsafe-ruamel,security,CWE-502,py.deserialization.yaml-load
+python/lang/security/deserialization/pickle.yaml,avoid-cPickle,security,CWE-502,py.deserialization.any
+python/lang/security/deserialization/pickle.yaml,avoid-dill,security,CWE-502,py.deserialization.any
+python/lang/security/deserialization/pickle.yaml,avoid-pickle,security,CWE-502,py.deserialization.any
+python/lang/security/deserialization/pickle.yaml,avoid-shelve,security,CWE-502,py.deserialization.any
+python/lang/security/insecure-hash-algorithms-md5.yaml,insecure-hash-algorithm-md5,security,CWE-327,py.crypto.weak-hash
+python/lang/security/insecure-hash-algorithms.yaml,insecure-hash-algorithm-sha1,security,CWE-327,py.crypto.weak-hash
+python/lang/security/insecure-hash-function.yaml,insecure-hash-function,security,CWE-327,py.crypto.weak-hash
+python/lang/security/insecure-uuid-version.yaml,insecure-uuid-version,security,CWE-330,py.crypto.uuid1
+python/lang/security/unverified-ssl-context.yaml,unverified-ssl-context,security,CWE-295,py.tls.verify-disabled
+python/lang/security/use-defused-xml-parse.yaml,use-defused-xml-parse,security,CWE-611,py.xml.unsafe-parser
+python/lang/security/use-defused-xml.yaml,use-defused-xml,security,CWE-611,py.xml.unsafe-parser
+python/lang/security/use-defused-xmlrpc.yaml,use-defused-xmlrpc,security,CWE-776,py.xml.unsafe-parser
+python/lang/security/use-defusedcsv.yaml,use-defusedcsv,security,CWE-1236,py.injection.csv
+python/pycryptodome/security/insecure-cipher-algorithm-blowfish.yaml,insecure-cipher-algorithm-blowfish,security,CWE-327,py.crypto.weak-cipher
+python/pycryptodome/security/insecure-cipher-algorithm-des.yaml,insecure-cipher-algorithm-des,security,CWE-327,py.crypto.weak-cipher
+python/pycryptodome/security/insecure-cipher-algorithm-rc2.yaml,insecure-cipher-algorithm-rc2,security,CWE-327,py.crypto.weak-cipher
+python/pycryptodome/security/insecure-cipher-algorithm-rc4.yaml,insecure-cipher-algorithm-rc4,security,CWE-327,py.crypto.weak-cipher
+python/pycryptodome/security/insecure-cipher-algorithm.yaml,insecure-cipher-algorithm-xor,security,CWE-327,py.crypto.weak-cipher
+python/pycryptodome/security/insecure-hash-algorithm-md2.yaml,insecure-hash-algorithm-md2,security,CWE-327,py.crypto.weak-hash
+python/pycryptodome/security/insecure-hash-algorithm-md4.yaml,insecure-hash-algorithm-md4,security,CWE-327,py.crypto.weak-hash
+python/pycryptodome/security/insecure-hash-algorithm-md5.yaml,insecure-hash-algorithm-md5,security,CWE-327,py.crypto.weak-hash
+python/pycryptodome/security/insecure-hash-algorithm.yaml,insecure-hash-algorithm-sha1,security,CWE-327,py.crypto.weak-hash
+python/pycryptodome/security/insufficient-dsa-key-size.yaml,insufficient-dsa-key-size,security,CWE-326,py.crypto.weak-key-size
+python/pycryptodome/security/insufficient-rsa-key-size.yaml,insufficient-rsa-key-size,security,CWE-326,py.crypto.weak-key-size
+python/pycryptodome/security/mode-without-authentication.yaml,crypto-mode-without-authentication,security,CWE-327,py.crypto.unauthenticated-mode
+python/pymongo/security/mongodb.yaml,mongo-client-bad-auth,security,CWE-477,py.network.unencrypted-cluster
+python/pyramid/audit/authtkt-cookie-httponly-unsafe-default.yaml,pyramid-authtkt-cookie-httponly-unsafe-default,security,CWE-1004,py.pyramid.insecure-auth-cookie
+python/pyramid/audit/authtkt-cookie-httponly-unsafe-value.yaml,pyramid-authtkt-cookie-httponly-unsafe-value,security,CWE-1004,py.pyramid.insecure-auth-cookie
+python/pyramid/audit/authtkt-cookie-samesite.yaml,pyramid-authtkt-cookie-samesite,security,CWE-1275,py.pyramid.insecure-auth-cookie
+python/pyramid/audit/authtkt-cookie-secure-unsafe-default.yaml,pyramid-authtkt-cookie-secure-unsafe-default,security,CWE-614,py.pyramid.insecure-auth-cookie
+python/pyramid/audit/authtkt-cookie-secure-unsafe-value.yaml,pyramid-authtkt-cookie-secure-unsafe-value,security,CWE-614,py.pyramid.insecure-auth-cookie
+python/pyramid/audit/csrf-check-disabled.yaml,pyramid-csrf-check-disabled,security,CWE-352,py.pyramid.csrf-disabled
+python/pyramid/audit/csrf-origin-check-disabled-globally.yaml,pyramid-csrf-origin-check-disabled-globally,security,CWE-352,py.pyramid.csrf-disabled
+python/pyramid/audit/csrf-origin-check-disabled.yaml,pyramid-csrf-origin-check-disabled,security,CWE-352,py.pyramid.csrf-disabled
+python/pyramid/audit/set-cookie-httponly-unsafe-default.yaml,pyramid-set-cookie-httponly-unsafe-default,security,CWE-1004,py.web.insecure-cookie
+python/pyramid/audit/set-cookie-httponly-unsafe-value.yaml,pyramid-set-cookie-httponly-unsafe-value,security,CWE-1004,py.web.insecure-cookie
+python/pyramid/audit/set-cookie-samesite-unsafe-default.yaml,pyramid-set-cookie-samesite-unsafe-default,security,CWE-1275,py.web.insecure-cookie
+python/pyramid/audit/set-cookie-samesite-unsafe-value.yaml,pyramid-set-cookie-samesite-unsafe-value,security,CWE-1275,py.web.insecure-cookie
+python/pyramid/audit/set-cookie-secure-unsafe-default.yaml,pyramid-set-cookie-secure-unsafe-default,security,CWE-614,py.web.insecure-cookie
+python/pyramid/audit/set-cookie-secure-unsafe-value.yaml,pyramid-set-cookie-secure-unsafe-value,security,CWE-614,py.web.insecure-cookie
+python/pyramid/security/csrf-check-disabled-globally.yaml,pyramid-csrf-check-disabled-globally,security,CWE-352,py.pyramid.csrf-disabled
+python/pyramid/security/direct-use-of-response.yaml,pyramid-direct-use-of-response,security,CWE-79,py.xss.reflected
+python/pyramid/security/sqlalchemy-sql-injection.yaml,pyramid-sqlalchemy-sql-injection,security,CWE-89,py.injection.sql
+python/requests/best-practice/use-raise-for-status.yaml,use-raise-for-status,best-practice,,"skip: code-quality rule, not a security finding"
+python/requests/best-practice/use-request-json-shortcut.yaml,python.requests.best-practice.use-request-json-shortcut,best-practice,,"skip: code-quality rule, not a security finding"
+python/requests/best-practice/use-response-json-shortcut.yaml,python.requests.best-practice.use-response-json-shortcut,best-practice,,"skip: code-quality rule, not a security finding"
+python/requests/best-practice/use-timeout.yaml,use-timeout,best-practice,,"skip: code-quality rule, not a security finding"
+python/requests/security/disabled-cert-validation.yaml,disabled-cert-validation,security,CWE-295,py.tls.verify-disabled
+python/requests/security/no-auth-over-http.yaml,no-auth-over-http,security,CWE-523,py.transport.cleartext-auth
+python/sh/security/string-concat.yaml,string-concat,security,CWE-78,py.process.shell-true
+python/sqlalchemy/correctness/bad-operator-in-filter.yaml,bad-operator-in-filter,correctness,,"skip: code-quality rule, not a security finding"
+python/sqlalchemy/correctness/delete-where.yaml,delete-where-no-execute,correctness,,"skip: code-quality rule, not a security finding"
+python/sqlalchemy/performance/performance-improvements.yaml,batch-import,performance,,"skip: code-quality rule, not a security finding"
+python/sqlalchemy/performance/performance-improvements.yaml,len-all-count,performance,,"skip: code-quality rule, not a security finding"
+python/sqlalchemy/security/audit/avoid-sqlalchemy-text.yaml,avoid-sqlalchemy-text,security,CWE-89,py.injection.sql
+python/sqlalchemy/security/sqlalchemy-execute-raw-query.yaml,sqlalchemy-execute-raw-query,security,CWE-89,py.injection.sql-string-format
+python/sqlalchemy/security/sqlalchemy-sql-injection.yaml,sqlalchemy-sql-injection,security,CWE-89,py.injection.sql
+python/twilio/security/twiml-injection.yaml,twiml-injection,security,CWE-91,py.injection.xml-string

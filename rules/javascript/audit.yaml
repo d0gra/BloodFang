@@ -1,0 +1,626 @@
+# Risky APIs and settings in browser and Node code, found without tracing data.
+rules:
+  - id: js.postmessage.wildcard-target
+    title: postMessage sends to any origin
+    severity: medium
+    confidence: high
+    languages: [javascript]
+    cwe: [345, 201]
+    match:
+      patterns:
+        - '$W.postMessage($MSG, "*", ...)'
+    message: $SINK lets whatever page is in that window read the message.
+    fix: Pass the exact origin of the receiving page.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.postmessage.no-origin-check
+    title: A message listener does not check the sender
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [345, 940]
+    match:
+      patterns:
+        - '$W.addEventListener("message", ...)'
+        - 'window.onmessage = $F'
+      not_in_function:
+        - $E.origin
+    message: $SINK handles messages from any site, which can then drive this page.
+    fix: Compare event.origin with the expected origin first.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.exec.dynamic-code
+    title: Code is built and run at runtime
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [95, 94]
+    match:
+      patterns:
+        - eval($X)
+        - new Function(...)
+        - Function(...)
+        - setTimeout($X, ...)
+        - setInterval($X, ...)
+        - $VM.runInNewContext($X, ...)
+        - $VM.runInThisContext($X, ...)
+        - $VM.runInContext($X, ...)
+        - new $VM.Script($X, ...)
+        - new VMScript($X, ...)
+        - new VM(...).run($X, ...)
+        - new NodeVM(...).run($X, ...)
+        - $SB.run($X, ...)
+        - notevil($X)
+      not:
+        - eval("...")
+        - new Function("...", ...)
+        - setTimeout("...", ...)
+        - setTimeout(function (...) {...}, ...)
+        - setTimeout((...) => $B, ...)
+        - setTimeout($F, ...)
+        - setInterval($F, ...)
+        - $VM.runInNewContext("...", ...)
+        - new $VM.Script("...", ...)
+    message: $SINK runs code that is not a fixed string; check where every part of it comes from.
+    fix: Use JSON.parse for data and a dispatch table for actions.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.process.non-literal-command
+    title: A process is started from a built command
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [78]
+    match:
+      patterns:
+        - '$CP.exec($CMD + $X, ...)'
+        - '$CP.exec(`...`, ...)'
+        - '$CP.execSync($CMD + $X, ...)'
+        - '$CP.execSync(`...`, ...)'
+        - 'exec($CMD + $X, ...)'
+        - 'execSync($CMD + $X, ...)'
+        - 'exec(`...`, ...)'
+        - '$CP.spawn($C, ..., {..., shell: true, ...})'
+        - 'spawn($C, ..., {..., shell: true, ...})'
+        - '$SH.exec($CMD + $X, ...)'
+        - 'spawn("git", ["clone", ..., $URL])'
+        - 'Deno.run({..., cmd: ["=~sh|bash", "-c", $X], ...})'
+      not:
+        - '$CP.exec("...", ...)'
+        - '$CP.exec(`...${"..."}...`, ...)'
+    message: $SINK starts a shell with a command built at runtime; any outside part can add commands.
+    fix: Use execFile or spawn with an argument list and no shell.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.buffer.no-assert
+    title: Buffer reads skip bounds checks
+    severity: medium
+    confidence: high
+    languages: [javascript]
+    cwe: [119, 125]
+    regex:
+      regex: '\.(read|write)(U?Int8|U?Int16(LE|BE)|U?Int32(LE|BE)|Float(LE|BE)|Double(LE|BE))\([^)\n]*,\s*true\s*\)'
+    message: $SINK passes noAssert, so it can read or write outside the buffer on old Node versions.
+    fix: Drop the noAssert argument.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.prototype-pollution
+    title: Keys from data are walked into an object
+    severity: high
+    confidence: low
+    languages: [javascript]
+    cwe: [915, 1321]
+    match:
+      patterns:
+        - '$OBJ[$A][$B] = $V'
+        - '$OBJ = $OBJ[$K] = $OBJ[$K] || {}'
+        - '$OBJ = $OBJ[$K] || ($OBJ[$K] = {})'
+        - '$CUR = $CUR[$K]'
+      not_in_function:
+        - '"__proto__"'
+        - '"constructor"'
+        - hasOwnProperty
+        - Object.create(null)
+        - Map()
+    message: $SINK walks keys into an object without blocking __proto__ or constructor, which can change every object.
+    fix: Skip __proto__, constructor and prototype keys, or build into Object.create(null) or a Map.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.dynamic-method-call
+    title: A method is called by a computed name
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [94]
+    match:
+      patterns:
+        - '$OBJ[req.$P.$K](...)'
+        - '$OBJ[req.$P[$K]](...)'
+        - '$OBJ[$Q.action](...)'
+        - '$OBJ[$Q.method](...)'
+    message: $SINK calls whatever method name the request gives, including constructor.
+    fix: Check the name against a list of allowed actions first.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.non-literal-regexp
+    title: A regular expression is built from a variable
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [1333]
+    match:
+      patterns:
+        - new RegExp($X, ...)
+        - RegExp($X, ...)
+      not:
+        - new RegExp("...", ...)
+        - new RegExp(/.../, ...)
+        - RegExp("...", ...)
+    message: $SINK compiles a pattern at runtime; a crafted pattern can take very long to match.
+    fix: Escape the text before building the pattern, or match with includes().
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.redos
+    title: A regular expression may take exponential time
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [1333]
+    regex:
+      regex: '/\^?[^/\n]*\((?:[^()\n]*[+*])\)[+*][^/\n]*/[gimsuy]*'
+      allow:
+        - regex: '^//'
+    message: The pattern at $SINK nests repeats, so some inputs make matching very slow.
+    fix: Remove the nested repeat, or limit input length first.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.non-literal-require
+    title: A module is loaded by a computed name
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [95, 706]
+    match:
+      patterns:
+        - require($M)
+      not:
+        - require("...")
+        - require(`...`)
+        - require(path.join(__dirname, "..."))
+        - require.resolve(...)
+    message: $SINK loads whatever module path it gets.
+    fix: Map allowed names to modules in an object.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.incomplete-sanitization
+    title: Only the first special character is replaced
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [116, 79]
+    match:
+      patterns:
+        - '$S.replace("<", ...)'
+        - '$S.replace(">", ...)'
+        - '$S.replace("''", ...)'
+        - '$S.replace("\"", ...)'
+        - '$S.replace("&", ...)'
+        - '$S.replace("/", ...)'
+        - '$S.replace("\\", ...)'
+    message: $SINK replaces only the first match, so the rest stay unescaped.
+    fix: Use replaceAll, a /g regex, or a real escaping library.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.manual-html-escaping
+    title: HTML is escaped by hand
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [79, 116]
+    match:
+      patterns:
+        - '$S.$F("<", "&lt;")'
+        - '$S.$F(/</g, "&lt;")'
+        - '$S.$F(">", "&gt;")'
+        - '$S.$F(/"/g, "&quot;")'
+    message: $SINK escapes HTML by hand, which is easy to get wrong for attributes and scripts.
+    fix: Use the template engine's escaping or a library such as he or escape-html.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.html-in-template-string
+    title: HTML is built with a template string
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [79, 116]
+    regex:
+      regex: '`[^`\n]*<\/?[a-zA-Z][^`\n]*\$\{[^}]+\}[^`\n]*`'
+    message: $SINK builds HTML with ${} values that are not escaped.
+    fix: Build DOM nodes with textContent, or escape each value.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.html-join
+    title: HTML is built by joining strings
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [79]
+    match:
+      patterns:
+        - '["=~<", ..., $X, ...].join(...)'
+        - '[..., $X, ..., "=~</"].join(...)'
+    message: $SINK joins values into HTML without escaping them.
+    fix: Escape each value, or build the markup with DOM APIs.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.template.escape-disabled
+    title: Template escaping is switched off
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [79, 116]
+    match:
+      patterns:
+        - Mustache.escape = $F
+        - $M.escape = function (...) {...}
+        - '$OBJ.escapeMarkup = false'
+        - 'Handlebars.compile($T, {..., noEscape: true, ...})'
+        - '$ENV.opts.autoescape = false'
+        - 'nunjucks.configure(..., {..., autoescape: false, ...})'
+        - 'new nunjucks.Environment(..., {..., autoescape: false, ...})'
+        - '$S(..., {..., unsafe: true, ...})'
+    message: $SINK turns template or serializer escaping off, so values become live HTML or script.
+    fix: Leave escaping on and mark only checked values as safe.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.react.dangerous-html
+    title: React renders raw HTML
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [79]
+    match:
+      patterns:
+        - 'dangerouslySetInnerHTML={{__html: $X}}'
+        - '{dangerouslySetInnerHTML: {__html: $X}}'
+        - '<ReactMarkdown ... escapeHtml={false} ...>'
+        - '<ReactMarkdown ... allowDangerousHtml ...>'
+        - '<Markdown ... rehypePlugins={[..., rehypeRaw, ...]} ...>'
+        - '{..., supportHtml: true, ...}'
+        - createNodesFromMarkup($X, ...)
+      not:
+        - 'dangerouslySetInnerHTML={{__html: "..."}}'
+        - 'dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(...)}}'
+        - 'dangerouslySetInnerHTML={{__html: sanitize(...)}}'
+    message: $SINK puts raw HTML into the page.
+    fix: Render text normally, or clean the HTML with DOMPurify first.
+    tests:
+      bad: tests/bad_audit.jsx
+      good: tests/good_audit.jsx
+
+  - id: js.react.href-variable
+    title: A link target comes from a variable
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [79]
+    match:
+      patterns:
+        - '<a ... href={$X} ...>'
+        - '<$C ... href={$X} ...>'
+        - 'React.createElement("a", {..., href: $X, ...}, ...)'
+      not:
+        - '<a ... href={"..."} ...>'
+        - '<a ... href={`...`} ...>'
+        - '<a ... href={"..." + $X} ...>'
+    message: $SINK lets data choose the link, so a javascript URL runs script on click.
+    fix: Check the URL starts with http, https or / before rendering it.
+    tests:
+      bad: tests/bad_audit.jsx
+      good: tests/good_audit.jsx
+
+  - id: js.react.token-in-localstorage
+    title: A token is kept in localStorage
+    severity: low
+    confidence: medium
+    languages: [javascript]
+    cwe: [922]
+    regex:
+      regex: '(?i)(localStorage|sessionStorage)\.setItem\(\s*["''][^"'']*(token|jwt|auth|session)[^"'']*["'']'
+    message: $SINK stores a token where any script on the page, including injected script, can read it.
+    fix: Keep session tokens in an httpOnly cookie.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.angular.sce-disabled
+    title: Angular strict contextual escaping is off
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [79]
+    match:
+      patterns:
+        - $sceProvider.enabled(false)
+        - '$sceDelegateProvider.resourceUrlWhitelist([..., "**", ...])'
+        - '$sceDelegateProvider.trustedResourceUrlList([..., "**", ...])'
+    message: $SINK turns off or widens Angular's protection against injected content.
+    fix: Keep $sce on and list only the domains you load resources from.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.angular.bypass-security
+    title: Angular's sanitizer is bypassed
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [79]
+    match:
+      patterns:
+        - $S.bypassSecurityTrustHtml($X)
+        - $S.bypassSecurityTrustScript($X)
+        - $S.bypassSecurityTrustStyle($X)
+        - $S.bypassSecurityTrustUrl($X)
+        - $S.bypassSecurityTrustResourceUrl($X)
+        - $sce.trustAsHtml($X)
+        - $sce.trustAsJs($X)
+        - $sce.trustAsUrl($X)
+        - $sce.trustAsResourceUrl($X)
+        - $sce.trustAsCss($X)
+      not:
+        - $S.bypassSecurityTrustHtml("...")
+        - $sce.trustAsHtml("...")
+    message: $SINK marks a value as trusted, so Angular stops cleaning it.
+    fix: Bypass only for values your code built, never for data from users.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.express.directory-listing
+    title: Directory listing is turned on
+    severity: medium
+    confidence: high
+    languages: [javascript]
+    cwe: [548]
+    match:
+      patterns:
+        - $APP.use(serveIndex(...))
+        - $APP.use($P, serveIndex(...))
+        - $APP.use(require("serve-index")(...))
+    message: $SINK lists every file in the folder to anyone.
+    fix: Remove serve-index, or protect the route with authentication.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.express.method-override-before-csrf
+    title: Method override runs before CSRF checks
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [352]
+    regex:
+      regex: '(?s)methodOverride\(\)[\s\S]{0,400}?\b(csrf|csurf)\('
+    message: The middleware order at $SINK lets a form change its method before the CSRF check sees it.
+    fix: Register the CSRF middleware before methodOverride.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.cors.permissive
+    title: CORS allows any origin or a loose pattern
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [942, 183, 346]
+    match:
+      patterns:
+        - '$APP.use(cors())'
+        - 'cors({..., origin: "*", ..., credentials: true, ...})'
+        - 'cors({..., origin: true, ..., credentials: true, ...})'
+        - '$RES.setHeader("Access-Control-Allow-Origin", "*")'
+        - '$RES.header("Access-Control-Allow-Origin", "*")'
+        - '@Header("Access-Control-Allow-Origin", "*")'
+        - 'app.enableCors()'
+    message: $SINK lets any website call this server from a browser.
+    fix: List allowed origins explicitly and avoid "*" together with credentials.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.cors.regex-unescaped-dot
+    title: A CORS origin pattern has an unescaped dot
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [183, 942]
+    regex:
+      regex: '(?i)(cors|origin)[^\n]*/\^?https?:\\/\\/[a-z0-9-]*\.[a-z0-9-]+\.[a-z]+'
+    message: The origin pattern at $SINK uses . which matches any character, so lookalike domains pass.
+    fix: Escape dots (\.) and anchor the pattern with ^ and $.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.headers.xss-protection-off
+    title: A protective header is turned off
+    severity: low
+    confidence: medium
+    languages: [javascript]
+    cwe: [79, 1021]
+    match:
+      patterns:
+        - '@Header("X-XSS-Protection", "0")'
+        - '$RES.setHeader("X-XSS-Protection", "0")'
+        - 'helmet({..., frameguard: false, ...})'
+        - 'helmet({..., contentSecurityPolicy: false, ...})'
+    message: $SINK turns off a browser protection for this response.
+    fix: Leave the protections on, or replace them with a strict Content-Security-Policy.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.nestjs.open-redirect
+    title: A NestJS redirect takes its URL from the handler
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [601]
+    match:
+      patterns:
+        - 'return {url: $URL}'
+        - 'return {url: $URL, ...}'
+      in_function:
+        - '@Redirect(...)'
+      not:
+        - 'return {url: "..."}'
+    message: $SINK redirects to a URL the handler computed; check it cannot come from the request.
+    fix: Redirect only to paths on your own site, or to a list of allowed hosts.
+    tests:
+      bad: tests/bad_audit.ts
+      good: tests/good_audit.ts
+
+  - id: js.headless.devtools-exposed
+    title: A headless browser exposes its debugging port
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [94, 668]
+    regex:
+      regex: '--remote-debugging-(address|port)'
+    message: $SINK opens the browser's debugging port, which gives full control of it to anyone who connects.
+    fix: Remove the flag, or bind it to localhost inside a sandbox.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.headless.non-literal-input
+    title: A headless browser loads a page or script that is not fixed
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [918, 94]
+    match:
+      patterns:
+        - $PAGE.goto($URL, ...)
+        - $PAGE.setContent($HTML, ...)
+        - $PAGE.evaluate($CODE, ...)
+        - $PAGE.addInitScript($CODE, ...)
+        - $PAGE.open($URL, ...)
+        - wkhtmltopdf($INPUT, ...)
+        - $WK.generate($INPUT, ...)
+        - $CDP.Runtime.compileScript({..., expression: $E, ...})
+      not:
+        - $PAGE.goto("...", ...)
+        - $PAGE.setContent("...", ...)
+        - $PAGE.evaluate(() => $B, ...)
+        - $PAGE.evaluate(function (...) {...}, ...)
+        - $PAGE.evaluate(async () => $B, ...)
+        - $PAGE.evaluate($F, ...)
+        - $PAGE.open("...", ...)
+      inside:
+        - '$X + $Y'
+        - '`...`'
+    message: $SINK loads content built at runtime; if any part comes from a user it can read internal pages or run script.
+    fix: Load only fixed or allow-listed URLs and pass data as evaluate() arguments.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.xml.entity-expansion
+    title: An XML parser expands entities
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [611]
+    match:
+      patterns:
+        - '$L.parseXml($X, {..., noent: true, ...})'
+        - '$L.parseXmlString($X, {..., noent: true, ...})'
+        - '$P.ondoctype = $F'
+        - '$P.on("doctype", ...)'
+        - 'new expat.Parser(...)'
+        - 'new $E.Parser("UTF-8")'
+        - 'xml2json.toJson($X, ...)'
+        - '$X2J.toJson($X, ...)'
+    message: $SINK may resolve entities or doctype declarations, which crafted XML can use to read files.
+    fix: Keep noent off, ignore doctype events and prefer parsers that never resolve external entities.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.misc.risky-options
+    title: An option opens a known risk
+    severity: low
+    confidence: medium
+    languages: [javascript]
+    cwe: [400, 94, 287]
+    match:
+      patterns:
+        - 'new Ajv({..., allErrors: true, ...})'
+        - '$THENIFY($FN, {..., multiArgs: $M, ...})'
+        - 'window.intercomSettings = {..., email: $E, ...}'
+        - 'window.intercomSettings = {..., user_id: $U, ...}'
+      not:
+        - 'window.intercomSettings = {..., user_hash: $H, ...}'
+        - '$THENIFY($FN, {..., multiArgs: false, ...})'
+    message: $SINK turns on an option with a known risk (slow validation on hostile input, argument-name code execution, or identity without a signed hash).
+    fix: Turn the option off in production, or add the signed user_hash for Intercom.
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
+  - id: js.cdk.insecure-resource
+    title: An AWS CDK resource is public or unencrypted
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [311, 319, 306]
+    match:
+      patterns:
+        - $B.grantPublicAccess(...)
+        - 'new Bucket($S, $ID, {..., publicReadAccess: true, ...})'
+        - 'new s3.Bucket($S, $ID, {..., publicReadAccess: true, ...})'
+        - 'new Bucket($S, $ID, {..., encryption: BucketEncryption.UNENCRYPTED, ...})'
+        - 'new Project($S, $ID, {..., badge: true, ...})'
+        - 'new Queue($S, $ID, {..., encryption: QueueEncryption.UNENCRYPTED, ...})'
+        - 'new s3.Bucket($S, $ID)'
+        - 'new Bucket($S, $ID)'
+        - 'new Queue($S, $ID)'
+        - 'new sqs.Queue($S, $ID)'
+    message: $SINK makes a bucket, queue or project public, unencrypted, or without enforced TLS.
+    fix: Keep buckets private with encryption and enforceSSL true, and encrypt queues.
+    tests:
+      bad: tests/bad_audit.ts
+      good: tests/good_audit.ts

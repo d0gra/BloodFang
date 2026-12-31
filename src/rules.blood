@@ -37,6 +37,12 @@ pub struct MatchSpec {
     pub pats: Vec<bloodfang.pat.Pattern>
     pub nots: Vec<bloodfang.pat.Pattern>
     pub insides: Vec<bloodfang.pat.Pattern>
+    /// Drop a match when its statement also matches one of these.
+    pub not_insides: Vec<bloodfang.pat.Pattern>
+    /// Keep a match only when its enclosing function matches one of these somewhere.
+    pub in_fns: Vec<bloodfang.pat.Pattern> = []
+    /// Drop a match when its enclosing function matches one of these somewhere.
+    pub not_in_fns: Vec<bloodfang.pat.Pattern> = []
 }
 
 @derive(std.Show)
@@ -44,14 +50,24 @@ pub struct TaintSpec {
     pub sources: Vec<bloodfang.pat.Pattern>
     pub sinks: Vec<bloodfang.pat.Pattern>
     pub sanitizers: Vec<bloodfang.pat.Pattern>
+    /// A function's parameters are tainted when a decorator or annotation matches one of these
+    /// (route handlers), or, inside the parameter list, the parameter right after a match.
+    pub param_decos: Vec<bloodfang.pat.Pattern>
+    /// Parameters with these names are tainted (for example `event` in a cloud function).
+    pub param_names: Vec<str>
+    /// Audit mode: every function parameter is tainted.
+    pub all_params: bool = false
 }
 
 @derive(std.Show)
 pub struct SecretSpec {
     pub keywords: Vec<str>
-    pub regex: str
+    pub regexes: Vec<str>
     pub allow_regex: Vec<str>
     pub allow_path: Vec<str>
+    /// Skip matches whose longest run of token characters has fewer distinct characters than
+    /// this, a cheap stand-in for an entropy check; 0 turns the check off.
+    pub min_distinct: u64 = 0
 }
 
 @derive(std.Show)
@@ -59,6 +75,8 @@ pub enum Body {
     Match(MatchSpec)
     Taint(TaintSpec)
     Secret(SecretSpec)
+    /// Regex matches on the raw text, shown unmasked: config files, templates, any text.
+    Regex(SecretSpec)
 }
 
 @derive(std.Show)
@@ -77,6 +95,9 @@ pub struct Rule {
     pub file: str
     pub test_bad: str
     pub test_good: str
+    /// Regexes on the file path: the rule runs only on matching files, and never on excluded ones.
+    pub path_inc: Vec<str> = []
+    pub path_exc: Vec<str> = []
 }
 
 @derive(std.Show)
@@ -84,6 +105,8 @@ pub struct Model {
     pub id: str
     pub lang: bloodfang.lex.Lang
     pub patterns: Vec<str>
+    pub param_decos: Vec<str> = []
+    pub param_names: Vec<str> = []
 }
 
 @derive(std.Show)
@@ -136,11 +159,7 @@ priv fn maps_of(d: yaml.Doc, map: yaml.NodeId, key: str) -> Vec<yaml.NodeId> {
 }
 
 priv fn lang_from(text: str) -> Option<bloodfang.lex.Lang> {
-    match std.text.ascii_lower_str(text) {
-        "python" | "py" => .Some(.Python),
-        "javascript" | "js" | "typescript" | "ts" => .Some(.JavaScript),
-        _ => .None,
-    }
+    bloodfang.lex.lang_named(text)
 }
 
 /// Compiles each entry of a list of `{ pattern: ... }` or `{ model: ... }` maps.
@@ -172,7 +191,7 @@ priv fn parse_model(d: yaml.Doc, root: yaml.NodeId) -> Option<Model> {
     let id = str_of(d, root, "model") ?? return .None
     let langs = strs_of(d, root, "languages")
     let lang: bloodfang.lex.Lang = if langs.len() > 0 && lang_from(langs[0]) is .Some(l) { l } else { .Python }
-    .Some(Model { id, lang, patterns: strs_of(d, root, "patterns") })
+    .Some(Model { id, lang, patterns: strs_of(d, root, "patterns"), param_decos: strs_of(d, root, "param_decorators"), param_names: strs_of(d, root, "param_names") })
 }
 
 priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], mut warn: Vec<str>) -> Option<Rule> {
@@ -189,24 +208,34 @@ priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], m
         if n > 0 { cwe.push(n) }
     }
     let body: Body = if d.get(root, "taint") is .Some(t) {
+        let decos: Vec<bloodfang.pat.Pattern> = []
+        let names: Vec<str> = []
+        let all_params = false
+        for e in maps_of(d, t, "sources") {
+            if str_of(d, e, "any_param") is .Some(x) { all_params = x == "true" }
+            if str_of(d, e, "params_of") is .Some(x) { decos.push(bloodfang.pat.compile(x, lang)) }
+            if str_of(d, e, "param") is .Some(x) { names.push(x) }
+            if str_of(d, e, "model") is .Some(mid) {
+                for m in models {
+                    if m.id == mid {
+                        for x in m.param_decos { decos.push(bloodfang.pat.compile(x, m.lang)) }
+                        for x in m.param_names { names.push(x.clone()) }
+                    }
+                }
+            }
+        }
         .Taint(TaintSpec {
             sources: pats_of(d, t, "sources", lang, models, mut warn, id),
             sinks: pats_of(d, t, "sinks", lang, models, mut warn, id),
             sanitizers: pats_of(d, t, "sanitizers", lang, models, mut warn, id),
+            param_decos: decos,
+            param_names: names,
+            all_params,
         })
     } else if d.get(root, "secret") is .Some(s) {
-        let allow_regex: Vec<str> = []
-        let allow_path: Vec<str> = []
-        for a in maps_of(d, s, "allow") {
-            if str_of(d, a, "regex") is .Some(x) { allow_regex.push(x) }
-            if str_of(d, a, "path") is .Some(x) { allow_path.push(x) }
-        }
-        .Secret(SecretSpec {
-            keywords: strs_of(d, s, "keywords"),
-            regex: str_of(d, s, "regex") ?? "",
-            allow_regex,
-            allow_path,
-        })
+        .Secret(regex_spec(d, s))
+    } else if d.get(root, "regex") is .Some(s) {
+        .Regex(regex_spec(d, s))
     } else if d.get(root, "match") is .Some(m) {
         let pats: Vec<bloodfang.pat.Pattern> = []
         for p in strs_of(d, m, "pattern") { pats.push(bloodfang.pat.compile(p, lang)) }
@@ -215,10 +244,22 @@ priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], m
         for p in strs_of(d, m, "not") { nots.push(bloodfang.pat.compile(p, lang)) }
         let insides: Vec<bloodfang.pat.Pattern> = []
         for p in strs_of(d, m, "inside") { insides.push(bloodfang.pat.compile(p, lang)) }
-        .Match(MatchSpec { pats, nots, insides })
+        let not_insides: Vec<bloodfang.pat.Pattern> = []
+        for p in strs_of(d, m, "not_inside") { not_insides.push(bloodfang.pat.compile(p, lang)) }
+        let in_fns: Vec<bloodfang.pat.Pattern> = []
+        for p in strs_of(d, m, "in_function") { in_fns.push(bloodfang.pat.compile(p, lang)) }
+        let not_in_fns: Vec<bloodfang.pat.Pattern> = []
+        for p in strs_of(d, m, "not_in_function") { not_in_fns.push(bloodfang.pat.compile(p, lang)) }
+        .Match(MatchSpec { pats, nots, insides, not_insides, in_fns, not_in_fns })
     } else {
-        warn.push("$file: rule $id has no match, taint or secret section")
+        warn.push("$file: rule $id has no match, taint, regex or secret section")
         return .None
+    }
+    let path_inc: Vec<str> = []
+    let path_exc: Vec<str> = []
+    if d.get(root, "paths") is .Some(pm) {
+        path_inc = strs_of(d, pm, "include")
+        path_exc = strs_of(d, pm, "exclude")
     }
     let test_bad = ""
     let test_good = ""
@@ -239,7 +280,23 @@ priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], m
         file: file.clone(),
         test_bad,
         test_good,
+        path_inc,
+        path_exc,
     })
+}
+
+/// The `secret:` or `regex:` section: keywords, one regex or a list, and allow entries.
+priv fn regex_spec(d: yaml.Doc, s: yaml.NodeId) -> SecretSpec {
+    let allow_regex: Vec<str> = []
+    let allow_path: Vec<str> = []
+    for a in maps_of(d, s, "allow") {
+        if str_of(d, a, "regex") is .Some(x) { allow_regex.push(x) }
+        if str_of(d, a, "path") is .Some(x) { allow_path.push(x) }
+    }
+    let regexes = strs_of(d, s, "regex")
+    for x in strs_of(d, s, "regexes") { regexes.push(x.clone()) }
+    let md: u64 = if str_of(d, s, "min_distinct") is .Some(x) { std.num.parse_u64(x) ?? 0 } else { 0 }
+    SecretSpec { keywords: strs_of(d, s, "keywords"), regexes, allow_regex, allow_path, min_distinct: md }
 }
 
 /// Every `.yaml`/`.yml` file under `dir`, skipping test folders, sorted.
@@ -269,6 +326,12 @@ pub fn from_texts(files: [(str, str)]) -> RuleSet {
         } }
         if d.root_id() is .Some(root) && d.kind(root) is .Map {
             if parse_model(d, root) is .Some(m) { models.push(m); continue }
+            if d.get(root, "models") is .Some(_) {
+                for mn in maps_of(d, root, "models") {
+                    if parse_model(d, mn) is .Some(m) { models.push(m) }
+                }
+                continue
+            }
         }
         docs.push((path.clone(), d))
     }
@@ -277,6 +340,12 @@ pub fn from_texts(files: [(str, str)]) -> RuleSet {
         let (path, d) = pd
         let root = d.root_id() ?? continue
         if !(d.kind(root) is .Map) { warnings.push("$path: expected a mapping"); continue }
+        if d.get(root, "rules") is .Some(_) {
+            for rn in maps_of(d, root, "rules") {
+                if parse_rule(d, rn, path, models, mut warnings) is .Some(r) { rules.push(r) }
+            }
+            continue
+        }
         if parse_rule(d, root, path, models, mut warnings) is .Some(r) { rules.push(r) }
     }
     rules.sort_by { a, b => a.id.cmp(b.id) }
@@ -319,4 +388,15 @@ test "secret rules" {
     let rs = from_texts([("s.yaml", rule)])
     assert rs.rules.len() == 1
     assert rs.rules[0].langs.len() == 0
+}
+
+test "rule lists, regex rules, paths and route params" {
+    let text = "rules:\n  - id: a\n    severity: low\n    languages: [any]\n    paths:\n      include: ['\\.html$$']\n    regex:\n      regex: '\\|\\s*safe'\n    message: m\n  - id: b\n    severity: high\n    languages: [python]\n    taint:\n      sources:\n        - params_of: '@$$APP.route(...)'\n        - param: event\n      sinks:\n        - pattern: os.system($$X)\n    message: m\n"
+    let rs = from_texts([("x.yaml", text)])
+    assert rs.warnings.len() == 0
+    assert rs.rules.len() == 2
+    assert rs.rules[0].path_inc.len() == 1
+    if rs.rules[1].body is .Taint(t) {
+        assert t.param_decos.len() == 1 && t.param_names == ["event"]
+    } else { assert false }
 }

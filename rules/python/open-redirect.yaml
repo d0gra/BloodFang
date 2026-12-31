@@ -7,7 +7,13 @@ cwe: [601]
 taint:
   sources:
     - model: python.web.request-input
+    - model: python.lambda-event
   sinks:
+    - pattern: 'flask.redirect(...)'
+    - pattern: 'django.shortcuts.redirect(...)'
+    - pattern: 'HttpResponsePermanentRedirect(...)'
+    - pattern: 'web.seeother(...)'
+    - pattern: '$SELF.redirect(...)'
     - pattern: redirect(...)
     - pattern: HttpResponseRedirect(...)
     - pattern: RedirectResponse(...)

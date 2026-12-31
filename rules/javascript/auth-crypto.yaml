@@ -1,0 +1,295 @@
+# Tokens, sessions, ciphers and keys in Node.
+rules:
+  - id: js.jwt.none-algorithm
+    title: JWT accepts the none algorithm
+    severity: critical
+    confidence: high
+    languages: [javascript]
+    cwe: [327, 347]
+    match:
+      patterns:
+        - '$JWT.verify($T, $K, {..., algorithms: [..., "none", ...], ...}, ...)'
+        - '$JWT.sign($P, $K, {..., algorithm: "none", ...}, ...)'
+        - JWT.verify($T, JWK.None, ...)
+        - jose.JWT.verify($T, jose.JWK.None, ...)
+    message: $SINK allows unsigned tokens, so anyone can forge one.
+    fix: Pin algorithms to the one you sign with.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.jwt.hardcoded-secret
+    title: A JWT or session secret is written in the code
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [798, 522]
+    match:
+      patterns:
+        - $JWT.sign($P, "...", ...)
+        - $JWT.verify($T, "...", ...)
+        - '$EJWT({..., secret: "...", ...})'
+        - 'session({..., secret: "...", ...})'
+        - 'cookieSession({..., secret: "...", ...})'
+        - 'cookieSession({..., keys: ["...", ...], ...})'
+        - '{..., secretOrKey: "...", ...}'
+        - '{..., clientSecret: "...", ...}'
+        - '{..., consumerSecret: "...", ...}'
+        - JWT.sign($P, "...", ...)
+        - jwt.encode($P, "...", ...)
+        - jwt.decode($T, "...", ...)
+        - $CRYPTO.createHmac($ALG, "...")
+    message: $SINK uses a secret written into the code; anyone with the code can mint tokens or sessions.
+    fix: Load the secret from the environment or a secret store.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.jwt.decode-without-verify
+    title: A JWT is read without checking its signature
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [345, 347]
+    match:
+      patterns:
+        - $JWT.decode($T, ...)
+        - jwt_decode($T, ...)
+        - jwtDecode($T, ...)
+        - jwt.decode($T, $K, true, ...)
+        - jwt.decode($T, $K, "...", ...)
+      not_in_function:
+        - $JWT.verify(...)
+    message: $SINK trusts the token's contents without verifying them, so they can be forged.
+    fix: Call verify() with the key and pinned algorithms, and use its result.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.jwt.sensitive-payload
+    title: Sensitive data is put inside a JWT
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [522, 312]
+    match:
+      patterns:
+        - '$JWT.sign({..., password: $P, ...}, ...)'
+        - '$JWT.sign($USER, ...)'
+        - '$JWT.sign(req.body, ...)'
+      not:
+        - '$JWT.sign({...}, ...)'
+        - '$JWT.sign("...", ...)'
+    message: $SINK may put a whole object, password included, in a token anyone holding it can read.
+    fix: Sign only the user ID and roles.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.jwt.not-revoked
+    title: express-jwt has no revocation check
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [522, 613]
+    match:
+      patterns:
+        - 'expressjwt({...})'
+        - 'jwt({..., secret: $S, ...})'
+      not:
+        - 'expressjwt({..., isRevoked: $F, ...})'
+        - 'jwt({..., isRevoked: $F, ...})'
+    message: $SINK accepts tokens until they expire, even after logout or a password change.
+    fix: Pass an isRevoked function that checks a deny list.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.session.insecure-cookie
+    title: The session cookie lacks security flags
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [614, 1004, 522]
+    match:
+      patterns:
+        - 'session({...})'
+        - 'cookieSession({...})'
+        - '$RES.cookie($N, $V)'
+        - '$RES.cookie($N, $V, {...})'
+      not:
+        - 'session({..., cookie: {..., secure: true, ..., httpOnly: true, ...}, ...})'
+        - 'session({..., cookie: {..., httpOnly: true, ..., secure: true, ...}, ...})'
+        - 'session({..., cookie: $C, ...})'
+        - 'cookieSession({..., secure: true, ..., httpOnly: true, ...})'
+        - '$RES.cookie($N, $V, {..., secure: true, ..., httpOnly: true, ...})'
+        - '$RES.cookie($N, $V, {..., httpOnly: true, ..., secure: true, ...})'
+        - '$RES.cookie($N, $V, $OPTS)'
+    message: $SINK sets a cookie that may travel over HTTP or be read by page scripts.
+    fix: Set secure, httpOnly and sameSite on the cookie.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.crypto.weak-cipher
+    title: A broken cipher or mode is used
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [327]
+    match:
+      patterns:
+        - '$C.createCipheriv("=~des|rc4|rc2|blowfish|bf-|-ecb|idea|cast", ...)'
+        - '$C.createDecipheriv("=~des|rc4|rc2|blowfish|bf-|-ecb|idea|cast", ...)'
+        - 'CryptoJS.DES.encrypt(...)'
+        - 'CryptoJS.TripleDES.encrypt(...)'
+        - 'CryptoJS.RC4.encrypt(...)'
+        - 'CryptoJS.mode.ECB'
+        - 'forge.cipher.createCipher("=~des|rc2|ecb", ...)'
+    message: $SINK uses a broken cipher or ECB mode.
+    fix: Use aes-256-gcm with a random IV.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.crypto.cipher-without-iv
+    title: A cipher is made without an IV
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [1204, 329]
+    match:
+      patterns:
+        - $C.createCipher(...)
+        - $C.createDecipher(...)
+    message: $SINK derives the key and IV from a password with MD5, so the same input always encrypts the same way.
+    fix: Use createCipheriv with a random IV and a key from scrypt or a key store.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.crypto.gcm-no-tag-length
+    title: GCM decryption does not fix the tag length
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [310]
+    match:
+      patterns:
+        - '$C.createDecipheriv("=~-gcm", $K, $IV)'
+    message: $SINK accepts short authentication tags, which makes forgery easier.
+    fix: 'Pass { authTagLength: 16 } and check the tag length before decrypting.'
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.crypto.insecure-random
+    title: A security value comes from Math.random or pseudoRandomBytes
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [330, 338]
+    regex:
+      regexes:
+        - '\bcrypto\.pseudoRandomBytes\('
+        - '(?i)\b\w*(token|secret|passw|otp|nonce|salt|session|apikey|api_key)\w*\s*[:=]\s*[^\n;]*Math\.random\('
+    message: $SINK uses a predictable random source for a value that should be secret.
+    fix: Use crypto.randomBytes or crypto.randomUUID.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.crypto.md5-password
+    title: A password is hashed with a fast hash
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [916, 327]
+    regex:
+      regex: '(?i)createHash\(\s*["''](md5|sha1|sha256|sha512)["'']\s*\)\s*\.update\([^)\n]*pass(word|wd)?'
+    message: $SINK hashes a password with a fast hash, so stolen hashes can be cracked quickly.
+    fix: Use bcrypt, scrypt or Argon2id.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.crypto.argon2-weak-type
+    title: Argon2 is used without the id variant
+    severity: low
+    confidence: medium
+    languages: [javascript]
+    cwe: [916]
+    match:
+      patterns:
+        - '$A.hash($P, {..., type: argon2.argon2i, ...})'
+        - '$A.hash($P, {..., type: argon2.argon2d, ...})'
+        - '$A.hash($P, {..., type: 0, ...})'
+        - '$A.hash($P, {..., type: 1, ...})'
+    message: $SINK picks an Argon2 variant that resists fewer attacks than argon2id.
+    fix: Use type argon2.argon2id.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.tls.insecure
+    title: TLS checks are off or an old version is allowed
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [295, 319, 326]
+    match:
+      patterns:
+        - 'strictSSL: false'
+        - 'insecure: true'
+        - 'minVersion: "TLSv1"'
+        - 'minVersion: "TLSv1.1"'
+        - 'secureProtocol: "=~SSLv|TLSv1_method|TLSv1_1_method"'
+        - '$G.credentials.createInsecure()'
+        - 'grpc.credentials.createInsecure()'
+        - 'process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"'
+        - 'checkServerIdentity: () => undefined'
+    message: $SINK turns off certificate checks or allows an outdated protocol.
+    fix: Keep certificate checks on and set minVersion to TLSv1.2.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.transport.cleartext
+    title: A connection uses an unencrypted protocol
+    severity: low
+    confidence: medium
+    languages: [javascript]
+    cwe: [319]
+    match:
+      patterns:
+        - 'new WebSocket("=~ws://", ...)'
+        - 'axios.$M("=~http://", ...)'
+        - 'fetch("=~http://", ...)'
+        - 'io("=~ws://|http://", ...)'
+      not:
+        - 'new WebSocket("=~ws://localhost|ws://127.0.0.1", ...)'
+        - 'axios.$M("=~http://localhost|http://127.0.0.1", ...)'
+        - 'fetch("=~http://localhost|http://127.0.0.1", ...)'
+    message: $SINK sends data without encryption.
+    fix: Use wss:// and https://.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js
+
+  - id: js.db.unencrypted-connection
+    title: A database connection does not use TLS
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [319, 295]
+    match:
+      patterns:
+        - 'new Sequelize($D, $U, $P, {..., dialectOptions: {..., ssl: {..., rejectUnauthorized: false, ...}, ...}, ...})'
+        - 'new Sequelize({..., dialectOptions: {..., ssl: false, ...}, ...})'
+        - 'mysql.createConnection({..., ssl: false, ...})'
+        - 'new Pool({..., ssl: false, ...})'
+    message: $SINK connects to the database without verified TLS.
+    fix: Turn ssl on with certificate checks.
+    tests:
+      bad: tests/bad_auth.js
+      good: tests/good_auth.js

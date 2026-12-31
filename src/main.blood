@@ -117,7 +117,7 @@ priv fn cmd_rules(a: Args) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio 
     let e = load(rules_dir(a.rules))
     let out = ""
     for r in e.rules {
-        let kind = match r.body { .Match(_) => "match", .Taint(_) => "taint", .Secret(_) => "secret" }
+        let kind = match r.body { .Match(_) => "match", .Taint(_) => "taint", .Secret(_) => "secret", .Regex(_) => "regex" }
         out.push("${r.severity.short()}\t$kind\t${r.id}\t${r.title}\n")
     }
     out.push("${e.rules.len()} rules\n")
@@ -126,13 +126,35 @@ priv fn cmd_rules(a: Args) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio 
 }
 
 /// An `expect: <rule id>` comment marks the next line that is not a comment.
+/// True when `line` holds an `expect:` marker naming `id` (several ids may be listed).
+priv fn names_rule(line: str, id: str) -> bool {
+    let at = line.find("expect:") ?? return false
+    let rest = line[at + 7..line.len()].clone()
+    for part in rest.split(",") {
+        let w = part.trim()
+        // drop a comment closer such as `-->` or `*)`
+        let words = w.split(" ")
+        if words.len() > 0 && words[0] == id { return true }
+    }
+    false
+}
+
+priv fn is_comment_line(t: str) -> bool {
+    for pre in ["#", "//", "--", "<!--", ";", "(*", "{#", "<%#", "/*", "*", "%"] {
+        if t.starts_with(pre) { return true }
+    }
+    false
+}
+
+/// Lines a test file marks with `expect: <rule id>`: the first line after the marker that is
+/// not a comment.
 priv fn expected_lines(text: str, id: str) -> Vec<u64> {
     let out: Vec<u64> = []
     let lines = text.lines()
     for i in 0..lines.len() {
-        if !lines[i].contains("expect: $id") { continue }
+        if !names_rule(lines[i], id) { continue }
         let j: u64 = i + 1
-        while j < lines.len() && (lines[j].trim().starts_with("#") || lines[j].trim().starts_with("//")) { j += 1 }
+        while j < lines.len() && (is_comment_line(lines[j].trim()) || lines[j].contains("expect:")) { j += 1 }
         out.push(j + 1)
     }
     out

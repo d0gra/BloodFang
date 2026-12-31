@@ -8,6 +8,21 @@ taint:
   sources:
     - model: js.web.request-input
   sinks:
+    - pattern: '$RES.redirect(...)'
+    - pattern: '$CTX.redirect(...)'
+    - pattern: '$H.redirect(...)'
+    - pattern: 'window.location.href = $X'
+    - pattern: 'location.assign(...)'
+    - pattern: 'location.replace(...)'
+    - pattern: 'window.location.assign(...)'
+    - pattern: 'window.location.replace(...)'
+    - pattern: 'window.open(...)'
+    - pattern: '$window.location.href = $X'
+    - pattern: 'document.location = $X'
+    - pattern: 'document.location.href = $X'
+    - pattern: 'router.push(...)'
+    - pattern: 'redirect(...)'
+    - pattern: 'NextResponse.redirect(...)'
     - pattern: res.redirect(...)
     - pattern: location.href = $X
       focus: $X

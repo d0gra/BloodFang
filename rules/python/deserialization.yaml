@@ -7,7 +7,19 @@ cwe: [502]
 taint:
   sources:
     - model: python.web.request-input
+    - model: python.lambda-event
   sinks:
+    - pattern: '_pickle.loads(...)'
+    - pattern: '_pickle.load(...)'
+    - pattern: 'cPickle.load(...)'
+    - pattern: 'dill.load(...)'
+    - pattern: 'marshal.load(...)'
+    - pattern: 'yaml.unsafe_load(...)'
+    - pattern: 'yaml.load(...)'
+    - pattern: 'pandas.read_pickle(...)'
+    - pattern: 'numpy.load(..., allow_pickle=True, ...)'
+    - pattern: 'torch.load(...)'
+    - pattern: 'joblib.load(...)'
     - pattern: pickle.loads(...)
     - pattern: pickle.load(...)
     - pattern: cPickle.loads(...)

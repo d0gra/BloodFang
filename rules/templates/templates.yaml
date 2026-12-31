@@ -1,0 +1,218 @@
+# Server-side template files: Jinja, Django, EJS, Mustache, Handlebars, Pug and Vue.
+rules:
+  - id: tpl.autoescape-off
+    title: Autoescaping is off in a template
+    severity: high
+    confidence: high
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(html|htm|jinja|jinja2|j2|djhtml|txt|xml)$']
+    regex:
+      regex: '\{%-?\s*autoescape\s+(false|off)\s*-?%\}'
+    message: The template turns autoescaping off at $SINK, so values become live HTML.
+    fix: Remove the autoescape block and mark only checked values safe.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.safe-filter
+    title: A template marks a value safe
+    severity: medium
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(html|htm|jinja|jinja2|j2|djhtml|xml)$']
+    regex:
+      regex: '\{\{[^}\n]*\|\s*(safe|safeseq)\b[^}\n]*\}\}'
+    message: $SINK prints a value without escaping.
+    fix: Drop |safe unless the value is HTML you built and checked yourself.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.debug-tag
+    title: The debug tag is left in a template
+    severity: medium
+    confidence: high
+    languages: [any]
+    cwe: [489, 200]
+    paths:
+      include: ['\.(html|htm|djhtml|jinja|jinja2|j2)$']
+    regex:
+      regex: '\{%\s*debug\s*%\}'
+    message: $SINK prints the whole template context, which can include settings and secrets.
+    fix: Remove the debug tag.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.form-without-csrf
+    title: A POST form has no CSRF token
+    severity: medium
+    confidence: low
+    languages: [any]
+    cwe: [352]
+    paths:
+      include: ['\.(html|htm|djhtml|jinja|jinja2|j2)$']
+    regex:
+      regex: '(?i)<form[^>]*method\s*=\s*["'']?post["'']?[^>]*>[\s\S]{0,3000}?</form>'
+      allow:
+        - regex: '(?i)csrf'
+    message: The form at $SINK posts without a CSRF token.
+    fix: Add {% csrf_token %} or {{ csrf_token() }} inside the form.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.unquoted-attribute
+    title: A template value sits in an unquoted attribute
+    severity: medium
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(html|htm|djhtml|jinja|jinja2|j2|ejs|hbs|handlebars|mustache)$']
+    regex:
+      regex: '<[a-zA-Z][^>\n]*\s[a-zA-Z-]+\s*=\s*(\{\{|<%)'
+    message: $SINK puts a value into an attribute without quotes, so a space in it starts a new attribute such as onload.
+    fix: Quote the attribute, for example class="{{ value }}".
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.var-in-href
+    title: A template value is the whole link target
+    severity: medium
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(html|htm|djhtml|jinja|jinja2|j2|ejs|hbs|handlebars|mustache)$']
+    regex:
+      regex: '<a\b[^>\n]*\bhref\s*=\s*["'']?\s*(\{\{|<%=)[^}%\n]*'
+      allow:
+        - regex: '(\{\{|<%=)\s*(url_for|url\b|static\b)'
+    message: "$SINK lets the value choose the whole link, so a javascript URL runs script on click."
+    fix: Start the link with a fixed path or check the scheme is http or https.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.var-in-script
+    title: A template value is printed inside a script tag
+    severity: high
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(html|htm|djhtml|jinja|jinja2|j2|ejs|hbs|handlebars|mustache)$']
+    regex:
+      regex: '(?i)<script\b[^>]*>[^<]*(\{\{[^}]*\}\}|<%=[^%]*%>)'
+    message: $SINK prints a value inside script, where HTML escaping does not stop injection.
+    fix: Pass data with json_script or a data- attribute and read it from script.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.var-in-script-src
+    title: A template value picks a script's source
+    severity: high
+    confidence: medium
+    languages: [any]
+    cwe: [79, 829]
+    paths:
+      include: ['\.(html|htm|djhtml|jinja|jinja2|j2|ejs|hbs|handlebars|mustache)$']
+    regex:
+      regex: '(?i)<script\b[^>]*\bsrc\s*=\s*["'']?\s*(\{\{|<%)'
+    message: $SINK lets a value choose which script loads.
+    fix: Load scripts from fixed paths.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.translate-unescaped
+    title: A translated string is printed without escaping
+    severity: low
+    confidence: low
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(html|htm|djhtml)$']
+    regex:
+      regex: '\{%\s*(trans|translate|blocktrans|blocktranslate)\s[^%]*\b(as|asvar)\s+\w+\s*%\}'
+    message: $SINK may print a translated string with variables that are not escaped.
+    fix: Wrap the block in {% filter force_escape %} or escape the variables inside it.
+    tests:
+      bad: tests/bad.html
+      good: tests/good.html
+
+  - id: tpl.ejs-unescaped
+    title: EJS prints a value without escaping
+    severity: medium
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.ejs$']
+    regex:
+      regex: '<%-[^%]*%>'
+      allow:
+        - regex: '^<%-\s*include'
+    message: $SINK prints raw HTML with <%- %>.
+    fix: Use <%= %>, which escapes.
+    tests:
+      bad: tests/bad.ejs
+      good: tests/good.ejs
+
+  - id: tpl.mustache-unescaped
+    title: Mustache or Handlebars prints a value without escaping
+    severity: medium
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(mustache|hbs|handlebars|html)$']
+    regex:
+      regex: '\{\{\{[^}]+\}\}\}|\{\{\s*&[^}]+\}\}'
+    message: $SINK prints raw HTML with triple braces.
+    fix: Use double braces, which escape.
+    tests:
+      bad: tests/bad.hbs
+      good: tests/good.hbs
+
+  - id: tpl.pug-unescaped
+    title: Pug prints a value without escaping
+    severity: medium
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(pug|jade)$']
+    regex:
+      regexes:
+        - '!\{[^}]+\}'
+        - '(?m)^[ \t]*[\w.#-]+(\([^)]*\))?[ \t]*!=[ \t]*\S'
+        - '&attributes\('
+    message: $SINK prints raw HTML or spreads attributes from data.
+    fix: 'Use #{} and = instead of !{} and !=, and list attributes by name.'
+    tests:
+      bad: tests/bad.pug
+      good: tests/good.pug
+
+  - id: tpl.vue-v-html
+    title: Vue renders a value as HTML
+    severity: medium
+    confidence: medium
+    languages: [any]
+    cwe: [79]
+    paths:
+      include: ['\.(vue|html)$']
+    regex:
+      regex: '<[^<>]*\sv-html\s*='
+    message: $SINK inserts raw HTML into the page.
+    fix: Use text interpolation, or clean the HTML with DOMPurify first.
+    tests:
+      bad: tests/bad.vue
+      good: tests/good.vue
