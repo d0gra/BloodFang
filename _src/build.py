@@ -171,6 +171,20 @@ _B = {k: round(sum(r[k] for r in BENCH_DATA), 1) for k in
 BENCH_APPS = len(BENCH_DATA)
 BENCH_SPEEDUP = round(_B["sg_seconds"] / _B["bf_seconds"], 1)
 
+
+def wilson(k, n, z=1.96):
+    """95% Wilson score interval, in whole percent."""
+    import math
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return f"{round((c - h) * 100)}–{round((c + h) * 100)}%"
+
+
+BF_CI = wilson(_B["bf_tp"], _B["bf_sample"])
+SG_CI = wilson(_B["sg_tp"], _B["sg_sample"])
+
 # ---------------------------------------------------------------- FAQ (used on home and /faq/)
 
 FAQ = [
@@ -981,8 +995,8 @@ REPORT = f"""
 <h2>What this shows</h2>
 <ul>
 <li><b>About equally precise.</b> About half of each tool's findings, picked at random, were real problems: BloodFang
-{_B['bf_tp']:.0f} of {_B['bf_sample']:.0f} (48–61% at 95% confidence), Semgrep {_B['sg_tp']:.0f} of
-{_B['sg_sample']:.0f} (49–63%). The difference is within the noise.</li>
+{_B['bf_tp']:.0f} of {_B['bf_sample']:.0f} ({BF_CI} at 95% confidence), Semgrep {_B['sg_tp']:.0f} of
+{_B['sg_sample']:.0f} ({SG_CI}). The difference is within the noise.</li>
 <li><b>BloodFang is much faster here.</b> {_B['bf_seconds']:.0f} seconds for all {BENCH_APPS} apps against
 {_B['sg_seconds']:.0f} seconds for Semgrep. Semgrep spent about 50 seconds of each run loading its rules, so on one large
 repository the gap would be smaller.</li>
@@ -1011,15 +1025,15 @@ similar libraries checked into an app (DVGA, DVPWA, WebGoat). That is the cleare
 
 <section><div class="wrap">
 <div class="sec-head"><span class="kicker">Results by app</span><h2>All {BENCH_APPS} apps</h2>
-<p>"Real (sample)" is how many of up to 10 randomly picked findings were real problems when read by hand. Small samples:
-read per-app numbers as rough.</p></div>
+<p>"Real (sample)" is how many of 10 randomly picked findings were real problems when read by hand (fewer where a tool
+reported fewer). Small samples: read per-app numbers as rough.</p></div>
 <div class="table-wrap"><table class="stack bench">
 <thead><tr><th scope="col">App</th><th scope="col">Language</th><th scope="col">BloodFang findings</th><th scope="col">Semgrep security findings</th><th scope="col">Issues both find</th><th scope="col">Only BloodFang</th><th scope="col">Only Semgrep</th><th scope="col">BloodFang real (sample)</th><th scope="col">Semgrep real (sample)</th><th scope="col">BloodFang seconds</th><th scope="col">Semgrep seconds</th></tr></thead>
 <tbody>
 {''.join(BENCH_ROWS)}
 <tr class="total"><td>Total</td><td></td><td>{_B['bf_findings']:.0f}</td><td>{_B['sg_security']:.0f}</td><td>{_B['shared']:.0f}</td><td>{_B['bf_only']:.0f}</td><td>{_B['sg_only']:.0f}</td><td>{_B['bf_tp']:.0f}/{_B['bf_sample']:.0f}</td><td>{_B['sg_tp']:.0f}/{_B['sg_sample']:.0f}</td><td>{_B['bf_seconds']:.0f}</td><td>{_B['sg_seconds']:.0f}</td></tr>
 </tbody></table></div>
-<p class="caption" style="text-align:left">The per-app numbers are also available as <a href="benchmark.json">benchmark.json</a>.</p>
+<p class="caption" style="text-align:left">Download the per-app numbers as <a href="benchmark.json">benchmark.json</a> and every hand-checked finding with its verdict as <a href="sampled-verdicts.csv">sampled-verdicts.csv</a>.</p>
 </div></section>
 
 <section><div class="wrap prose">
@@ -1050,8 +1064,9 @@ could not be reached from the test machine. Pro-only rules did not run. Semgrep 
 performance rules are left out.</li>
 <li>An issue is one location after merging a tool's findings within 3 lines and in the same vulnerability class. "Both
 find" means both tools have an issue there.</li>
-<li>Precision: for each app and tool, up to 10 findings were picked at random with a fixed seed, and the code around each
-was read to decide whether the weakness is real. Low-severity hygiene, such as a container running as root or a script
+<li>Precision: for each app and tool, 10 findings (fewer where a tool reported fewer) were picked at random with a fixed
+seed, and the code around each was read to decide whether the weakness is real. All {_B['bf_sample'] + _B['sg_sample']:.0f}
+verdicts are in <a href="sampled-verdicts.csv">sampled-verdicts.csv</a>. Low-severity hygiene, such as a container running as root or a script
 from a CDN without an integrity hash, counts as real.</li>
 <li>Recall was measured only on the Flask demo, which has a list of its planted bugs.</li>
 </ul>
@@ -1191,7 +1206,9 @@ def jsonld(p):
             "datePublished": "2026-12-31",
             "license": "https://www.gnu.org/licenses/gpl-3.0.html",
             "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
-                              "contentUrl": url + "benchmark.json"}],
+                              "contentUrl": url + "benchmark.json"},
+                             {"@type": "DataDownload", "encodingFormat": "text/csv",
+                              "contentUrl": url + "sampled-verdicts.csv"}],
         })
     if "faq" in p["ld"]:
         blocks.append(faq_ld(FAQ))
@@ -1379,6 +1396,7 @@ def main():
                   {"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"}]}, indent=2) + "\n")
     write(".nojekyll", "")
     write("benchmark/benchmark.json", json.dumps(BENCH_DATA, indent=1, ensure_ascii=False) + "\n")
+    write("benchmark/sampled-verdicts.csv", (ROOT / "_src" / "data" / "sampled-verdicts.csv").read_text(encoding="utf-8"))
     print(f"built {len(PAGES)} pages + 404, sitemap, robots, manifest")
 
 

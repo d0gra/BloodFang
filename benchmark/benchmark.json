@@ -17,10 +17,10 @@
   "bf_only": 5,
   "sg_only": 11,
   "bandit": null,
-  "bf_sample": 9,
-  "bf_tp": 9,
-  "sg_sample": 9,
-  "sg_tp": 9
+  "bf_sample": 10,
+  "bf_tp": 10,
+  "sg_sample": 10,
+  "sg_tp": 10
  },
  {
   "id": "juice-shop",
@@ -109,8 +109,8 @@
   "bf_only": 255,
   "sg_only": 271,
   "bandit": null,
-  "bf_sample": 9,
-  "bf_tp": 3,
+  "bf_sample": 10,
+  "bf_tp": 4,
   "sg_sample": 10,
   "sg_tp": 1
  },
