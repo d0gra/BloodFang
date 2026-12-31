@@ -1,0 +1,21 @@
+id: py.injection.os-command
+title: User input reaches a shell command
+severity: critical
+confidence: high
+languages: [python]
+cwe: [78]
+owasp: [A03]
+taint:
+  sources:
+    - model: python.web.request-input
+  sinks:
+    - pattern: subprocess.$FN(..., shell=True, ...)
+    - pattern: os.system($CMD)
+    - pattern: os.popen($CMD, ...)
+  sanitizers:
+    - pattern: shlex.quote($X)
+message: Input from $SOURCE reaches a shell at $SINK.
+fix: Pass the command as a list of arguments and drop shell=True.
+tests:
+  bad: tests/os-command/bad.py
+  good: tests/os-command/good.py
