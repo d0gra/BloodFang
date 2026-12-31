@@ -71,6 +71,18 @@ pub struct SecretSpec {
     /// Where in the match to report the finding: the first match of these regexes inside it.
     /// Lets a regex look at the line before a declaration but report the declaration.
     pub anchor: Vec<str> = []
+    /// Block mode: headers such as `resource\s+"aws_s3_bucket"`. Each header's `{ ... }` block
+    /// is checked on its own: `regex` matches inside it are findings, and so is a block that
+    /// none of the `missing` regexes match (the setting is absent).
+    pub blocks: Vec<str> = []
+    pub missing: Vec<str> = []
+    /// Skip the whole file when any of these match it (a setting that makes it safe).
+    pub absent: Vec<str> = []
+    /// Run only on files that one of these matches, such as a workflow with `pull_request_target`.
+    pub required: Vec<str> = []
+    /// `report: block` puts block-mode findings on the block's header line, where other
+    /// tools report them, instead of on the matching line inside the block.
+    pub at_block: bool = false
 }
 
 @derive(std.Show)
@@ -301,7 +313,9 @@ priv fn regex_spec(d: yaml.Doc, s: yaml.NodeId) -> SecretSpec {
     let md: u64 = if str_of(d, s, "min_distinct") is .Some(x) { std.num.parse_u64(x) ?? 0 } else { 0 }
     let anchor: Vec<str> = []
     if str_of(d, s, "anchor") is .Some(x) { anchor.push(x) }
-    SecretSpec { keywords: strs_of(d, s, "keywords"), regexes, allow_regex, allow_path, min_distinct: md, anchor }
+    let blocks = strs_of(d, s, "block")
+    for x in strs_of(d, s, "blocks") { blocks.push(x.clone()) }
+    SecretSpec { keywords: strs_of(d, s, "keywords"), regexes, allow_regex, allow_path, min_distinct: md, anchor, blocks, missing: strs_of(d, s, "missing"), absent: strs_of(d, s, "unless_file"), required: strs_of(d, s, "if_file"), at_block: str_of(d, s, "report") is .Some("block") }
 }
 
 /// Every `.yaml`/`.yml` file under `dir`, skipping test folders, sorted.

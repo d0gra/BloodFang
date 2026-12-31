@@ -112,3 +112,12 @@ first matches inside the matched text, so a regex can look at the line before a 
 BloodFang's YAML reader does not resolve anchors and aliases (`&id001`, `*id001`). Scripts
 that write rule files must turn them off (for PyYAML, a dumper whose `ignore_aliases`
 returns `True`).
+
+### Block, file and location options for regex rules
+
+- `blocks: [header regex, ...]` checks each `{ ... }` block that follows a header on its own.
+  `regex`/`regexes` matches inside the block are findings; `missing: [...]` makes a block a
+  finding when none of the regexes match it (a required setting is absent).
+- `report: block` puts block findings on the header line.
+- `unless_file: [...]` skips a file that matches any of these (a setting that makes it safe).
+- `if_file: [...]` runs only on files that match one of these.

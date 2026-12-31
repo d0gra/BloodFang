@@ -1,0 +1,92 @@
+# HTML pages, shell scripts and npm manifests.
+rules:
+  - id: html.http-link
+    title: A link uses plain HTTP
+    severity: low
+    confidence: medium
+    cwe: [319]
+    paths:
+      include: ['\.html?$']
+    regex:
+      regex: '<a\b[^>]*\bhref\s*=\s*["'']?http://[^"''\s>]+'
+      allow:
+        - regex: 'http://(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])'
+    message: $SINK sends users over an unencrypted connection that can be read or changed in transit.
+    fix: Use https://.
+    tests:
+      bad: tests/bad/page.html
+      good: tests/good/page.html
+
+  - id: html.script-sinks
+    title: An inline script uses eval or writes HTML
+    severity: medium
+    confidence: low
+    cwe: [79, 95]
+    paths:
+      include: ['\.html?$']
+    regex:
+      regexes:
+        - '<script\b[^>]*>[^<]*\beval\s*\('
+        - '<script\b[^>]*>[^<]*\.(inner|outer)HTML\s*='
+        - '<script\b[^>]*>[^<]*document\.write(ln)?\s*\('
+      anchor: '\beval\b|\.(inner|outer)HTML|document\.write'
+    message: $SINK runs a string as code or writes it as HTML, which is unsafe if any of it comes from the URL or user data.
+    fix: Use JSON.parse, textContent or DOM methods instead.
+    tests:
+      bad: tests/bad/page.html
+      good: tests/good/page.html
+
+  - id: html.missing-integrity
+    title: A script or stylesheet from another site has no integrity check
+    severity: low
+    confidence: medium
+    cwe: [353, 829]
+    paths:
+      include: ['\.html?$', '\.(erb|ejs|hbs|jinja2?|twig|cshtml|vue)$']
+    regex:
+      regexes:
+        - '<script\b[^>]*\bsrc\s*=\s*["''](https?:)?//[^"'']+["''][^>]*>'
+        - '<link\b[^>]*\bhref\s*=\s*["''](https?:)?//[^"'']+\.css[^"'']*["''][^>]*>'
+      allow:
+        - regex: '\bintegrity\s*='
+        - regex: '//(localhost|127\.0\.0\.1)'
+    message: $SINK loads code from another server without integrity, so a change there runs in your page.
+    fix: Add integrity="sha384-..." and crossorigin="anonymous", or host the file yourself.
+    tests:
+      bad: tests/bad/page.html
+      good: tests/good/page.html
+
+  - id: shell.ifs-tampering
+    title: A script changes IFS
+    severity: low
+    confidence: medium
+    cwe: [20]
+    paths:
+      include: ['\.(sh|bash|ksh|zsh)$']
+    regex:
+      regex: '(?m)^\s*(export\s+)?IFS='
+    message: $SINK changes how the shell splits words, which can turn data into extra arguments.
+    fix: Set IFS only for one command (IFS=, read -r ...) or restore it right after.
+    tests:
+      bad: tests/bad/install.sh
+      good: tests/good/install.sh
+
+  - id: npm.unpinned-dependency
+    title: A dependency is not pinned to a version
+    severity: low
+    confidence: low
+    cwe: [427, 1104]
+    paths:
+      include: ['(^|/)package\.json$']
+    regex:
+      regexes:
+        - '"[A-Za-z0-9@/._-]+"\s*:\s*"(latest|\*|x|next)"'
+        - '"[A-Za-z0-9@/._-]+"\s*:\s*"(\^|~|>|<|>=|<=)\s*[0-9]'
+      if_file: ['"(dependencies|devDependencies|optionalDependencies|peerDependencies)"']
+      allow:
+        - regex: '"(node|npm|engines|version)"'
+    message: $SINK accepts new versions on every install, so a compromised release can slip in.
+    fix: Pin exact versions and commit the lockfile.
+    tests:
+      bad: tests/bad/package.json
+      good: tests/good/package.json

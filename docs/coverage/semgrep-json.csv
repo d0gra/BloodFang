@@ -1,0 +1,5 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+json/aws/security/public-s3-bucket.yaml,public-s3-bucket,security,CWE-264,tf.aws.s3-public
+json/aws/security/public-s3-policy-statement.yaml,public-s3-policy-statement,security,CWE-264,tf.aws.policy-any-principal
+json/aws/security/wildcard-assume-role.yaml,wildcard-assume-role,security,CWE-250,tf.aws.policy-any-principal
+json/npm/security/package-dependencies-check.yml,package-dependencies-check,security,CWE-427,npm.unpinned-dependency

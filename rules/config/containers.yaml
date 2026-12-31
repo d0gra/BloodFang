@@ -1,0 +1,283 @@
+# Kubernetes manifests, docker-compose files and Dockerfiles.
+rules:
+  - id: k8s.privileged
+    title: A container runs privileged
+    severity: high
+    confidence: high
+    cwe: [250]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regex: '(?m)^\s*privileged:\s*true\b'
+    message: $SINK gives the container full access to the host's devices and kernel.
+    fix: Remove privileged and add only the capabilities the container needs.
+    tests:
+      bad: tests/bad/pod.yaml
+      good: tests/good/pod.yaml
+
+  - id: k8s.privilege-escalation
+    title: A container can gain more privileges
+    severity: medium
+    confidence: medium
+    cwe: [732, 269]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^\s*allowPrivilegeEscalation:\s*true\b'
+        - '(?m)^\s*containers:'
+      unless_file: ['allowPrivilegeEscalation:\s*false']
+    message: $SINK lets processes gain more privileges than their parent, for example through setuid files.
+    fix: Set securityContext.allowPrivilegeEscalation to false for every container.
+    tests:
+      bad: tests/bad/pod.yaml
+      good: tests/good/pod.yaml
+
+  - id: k8s.host-namespaces
+    title: A pod shares the host's process, IPC or network namespace
+    severity: high
+    confidence: high
+    cwe: [269, 693, 406]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regex: '(?m)^\s*(hostPID|hostIPC|hostNetwork):\s*true\b'
+    message: $SINK lets the pod see or join host processes, shared memory or network traffic.
+    fix: Remove hostPID, hostIPC and hostNetwork.
+    tests:
+      bad: tests/bad/pod.yaml
+      good: tests/good/pod.yaml
+
+  - id: container.docker-socket
+    title: The Docker socket is mounted into a container
+    severity: high
+    confidence: high
+    cwe: [250, 269]
+    paths:
+      include: ['\.ya?ml$', '(^|/)Dockerfile[^/]*$', '\.dockerfile$']
+    regex:
+      regex: '/var/run/docker\.sock'
+    message: $SINK gives the container control of the Docker daemon, which is root on the host.
+    fix: Do not mount the socket; use a rootless builder or a remote API with limited rights.
+    tests:
+      bad: tests/bad/pod.yaml
+      good: tests/good/pod.yaml
+
+  - id: k8s.run-as-root
+    title: A container may run as root
+    severity: medium
+    confidence: low
+    cwe: [250]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^\s*runAsNonRoot:\s*false\b'
+        - '(?m)^\s*runAsUser:\s*0\b'
+        - '(?m)^\s*containers:'
+      unless_file: ['runAsNonRoot:\s*true']
+    message: $SINK does not require a non-root user, so a container escape starts as root.
+    fix: Set securityContext.runAsNonRoot to true and a non-zero runAsUser.
+    tests:
+      bad: tests/bad/pod.yaml
+      good: tests/good/pod.yaml
+
+  - id: container.confinement-disabled
+    title: Seccomp or SELinux confinement is turned off
+    severity: high
+    confidence: high
+    cwe: [284]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^\s*type:\s*Unconfined\b'
+        - 'seccomp\.security\.alpha\.kubernetes\.io/[a-z]+:\s*["'']?unconfined'
+        - 'seccomp[:=]unconfined'
+        - 'label[:=]disable'
+    message: $SINK removes the kernel filter or SELinux label that limits what the container can do.
+    fix: Use the RuntimeDefault seccomp profile and keep SELinux separation.
+    tests:
+      bad: tests/bad/docker-compose.yml
+      good: tests/good/docker-compose.yml
+
+  - id: k8s.writable-root-fs
+    title: A container's root filesystem is writable
+    severity: low
+    confidence: low
+    cwe: [732]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^\s*readOnlyRootFilesystem:\s*false\b'
+        - '(?m)^\s*containers:'
+      unless_file: ['readOnlyRootFilesystem:\s*true']
+    message: $SINK lets an attacker change the container's files and keep tools there.
+    fix: Set securityContext.readOnlyRootFilesystem to true and mount writable volumes where needed.
+    tests:
+      bad: tests/bad/pod.yaml
+      good: tests/good/pod.yaml
+
+  - id: compose.hardening-missing
+    title: A compose service lacks no-new-privileges or a read-only filesystem
+    severity: low
+    confidence: low
+    cwe: [732]
+    paths:
+      include: ['(^|/)(docker-)?compose[^/]*\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^\s+image:'
+        - '(?m)^\s*read_only:\s*false\b'
+      unless_file: ['no-new-privileges(:true)?[\s\S]*read_only:\s*true|read_only:\s*true[\s\S]*no-new-privileges']
+    message: $SINK runs without security_opt no-new-privileges or read_only, so a compromise can escalate or persist.
+    fix: Add security_opt [no-new-privileges:true] and read_only true.
+    tests:
+      bad: tests/bad/docker-compose.yml
+      good: tests/good/docker-compose.yml
+
+  - id: k8s.secret-in-manifest
+    title: A Secret manifest with values is in the repository
+    severity: high
+    confidence: medium
+    cwe: [798]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regex: '(?m)^\s*(data|stringData):\s*\n\s+[A-Za-z0-9_.-]+:\s*["'']?[A-Za-z0-9+/=_-]{8,}'
+    message: $SINK stores secret values in the manifest, where anyone with the repository can decode them.
+    fix: Use Sealed Secrets, External Secrets or your platform's secret manager.
+    tests:
+      bad: tests/bad/secret.yaml
+      good: tests/good/secret.yaml
+
+  - id: k8s.skip-tls-verify
+    title: A kubeconfig or API service skips TLS verification
+    severity: high
+    confidence: high
+    cwe: [319, 295]
+    paths:
+      include: ['\.ya?ml$', 'kubeconfig', '(^|/)config$']
+    regex:
+      regex: '(insecure-skip-tls-verify|insecureSkipTLSVerify):\s*true'
+    message: $SINK talks to the cluster without checking its certificate.
+    fix: Set certificate-authority-data (caBundle) and remove the skip flag.
+    tests:
+      bad: tests/bad/kubeconfig.yaml
+      good: tests/good/kubeconfig.yaml
+
+  - id: k8s.rbac-wildcard
+    title: A Kubernetes role grants every verb or resource
+    severity: high
+    confidence: medium
+    cwe: [269]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^\s*-?\s*(resources|verbs|apiGroups):\s*\[\s*["'']\*["'']\s*\]'
+        - '(?m)^\s*-?\s*(resources|verbs):\s*\n\s*-\s*["'']\*["'']'
+      if_file: ['kind:\s*(Cluster)?Role\b']
+    message: $SINK allows every action on every resource, which is cluster admin in all but name.
+    fix: List the verbs and resources the subject needs.
+    tests:
+      bad: tests/bad/role.yaml
+      good: tests/good/role.yaml
+
+  - id: k8s.flask-debug-env
+    title: A container sets Flask to development mode
+    severity: medium
+    confidence: high
+    cwe: [489]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regexes:
+        - 'name:\s*["'']?FLASK_(ENV|DEBUG)["'']?\s*\n\s*value:\s*["'']?(development|1|true)'
+        - 'name:\s*["'']?FLASK_(ENV|DEBUG)["'']?\s*,\s*value:\s*["'']?(development|1|true)'
+    message: $SINK turns on Flask's debugger, which runs code for anyone who reaches an error page.
+    fix: Set FLASK_ENV to production and FLASK_DEBUG to 0.
+    tests:
+      bad: tests/bad/pod.yaml
+      good: tests/good/pod.yaml
+
+  - id: docker.pip-extra-index-url
+    title: pip installs with an extra package index
+    severity: medium
+    confidence: high
+    cwe: [427]
+    paths:
+      include: ['(^|/)Dockerfile[^/]*$', '\.dockerfile$', '\.sh$', 'requirements[^/]*\.txt$', 'pip\.conf$']
+    regex:
+      regex: '--extra-index-url\b|extra-index-url\s*='
+    message: $SINK lets pip take a package from either index, so a public package with your internal name can replace it.
+    fix: Use --index-url with one index that mirrors public packages.
+    tests:
+      bad: tests/bad/Dockerfile
+      good: tests/good/Dockerfile
+
+  - id: docker.runs-as-root
+    title: The image runs as root
+    severity: medium
+    confidence: medium
+    cwe: [250, 269]
+    paths:
+      include: ['(^|/)Dockerfile[^/]*$', '\.dockerfile$']
+    regex:
+      regexes:
+        - 'USER\s+(root|0)\b[^\n]*\n([^U]|U[^S]|US[^E])*$'
+        - '(?m)^\s*(CMD|ENTRYPOINT)\b'
+      unless_file: ['(?m)^\s*USER\s+[a-zA-Z1-9_][^\n]*\n([^U]|U[^S]|US[^E])*$']
+    message: $SINK leaves the container running as root, so a compromise of the app is root in the container.
+    fix: Add a USER instruction with a non-root user before CMD or ENTRYPOINT.
+    tests:
+      bad: tests/bad/Dockerfile
+      good: tests/good/Dockerfile
+
+  - id: docker.sudo
+    title: A Dockerfile uses sudo
+    severity: low
+    confidence: high
+    cwe: [250]
+    paths:
+      include: ['(^|/)Dockerfile[^/]*$', '\.dockerfile$']
+    regex:
+      regex: '(?m)^\s*RUN\b[^\n]*\bsudo\b'
+    message: $SINK installs or uses sudo, which lets the runtime user become root again.
+    fix: Run build steps as root before USER, and do not install sudo.
+    tests:
+      bad: tests/bad/Dockerfile
+      good: tests/good/Dockerfile
+
+  - id: docker.eol-php
+    title: The image is based on an unsupported PHP version
+    severity: medium
+    confidence: medium
+    cwe: [1104]
+    paths:
+      include: ['(^|/)Dockerfile[^/]*$', '\.dockerfile$']
+    regex:
+      regex: 'FROM\s+(docker\.io/)?(library/)?php:(5|7|8\.0|8\.1)(\.|-|\s|$)'
+    message: $SINK uses a PHP release that no longer gets security fixes.
+    fix: Move to a supported PHP version.
+    tests:
+      bad: tests/bad/Dockerfile
+      good: tests/good/Dockerfile
+
+  - id: docker.secret-build-arg
+    title: A secret is passed as a build argument
+    severity: medium
+    confidence: medium
+    cwe: [538, 798]
+    paths:
+      include: ['(^|/)Dockerfile[^/]*$', '\.dockerfile$']
+    regex:
+      regexes:
+        - '(?m)^\s*ARG\s+[A-Za-z0-9_]*([Pp][Aa][Ss][Ss]|[Ss][Ee][Cc][Rr][Ee][Tt])'
+        - '(?m)^\s*ARG\s+[A-Za-z0-9_]*([Tt][Oo][Kk][Ee][Nn]|_[Kk][Ee][Yy]\b|[Aa][Pp][Ii]_?[Kk][Ee][Yy]|[Cc][Ee][Rr][Tt]|[Aa][Uu][Tt][Hh])'
+    message: $SINK puts a secret in a build argument, which is stored in the image history.
+    fix: Use BuildKit secrets (RUN --mount=type=secret).
+    tests:
+      bad: tests/bad/Dockerfile
+      good: tests/good/Dockerfile

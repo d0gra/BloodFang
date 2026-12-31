@@ -1,0 +1,39 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+dockerfile/audit/dockerfile-pip-extra-index-url.yaml,dockerfile-pip-extra-index-url,security,CWE-427,docker.pip-extra-index-url
+dockerfile/audit/dockerfile-source-not-pinned.yaml,dockerfile-source-not-pinned,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/avoid-apk-upgrade.yaml,avoid-apk-upgrade,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/avoid-apt-get-upgrade.yaml,avoid-apt-get-upgrade,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/avoid-dnf-update.yaml,avoid-dnf-update,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/avoid-latest-version.yaml,avoid-latest-version,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/avoid-platform-with-from.yaml,avoid-platform-with-from,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/avoid-yum-update.yaml,avoid-yum-update,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/avoid-zypper-update.yaml,avoid-zypper-update,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/maintainer-is-deprecated.yaml,maintainer-is-deprecated,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-apk-no-cache.yaml,missing-apk-no-cache,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-dnf-assume-yes-switch.yaml,missing-dnf-assume-yes-switch,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-dnf-clean-all.yaml,missing-dnf-clean-all,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-image-version.yaml,missing-image-version,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-no-install-recommends.yaml,missing-no-install-recommends,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-pip-no-cache-dir.yaml,missing-pip-no-cache-dir,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-yum-assume-yes-switch.yaml,missing-yum-assume-yes-switch,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/missing-zypper-clean.yaml,missing-zypper-clean,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/nonsensical-command.yaml,nonsensical-command,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/prefer-apt-get.yaml,prefer-apt-get,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/prefer-copy-over-add.yaml,prefer-copy-over-add,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/prefer-json-notation.yaml,prefer-json-notation,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/remove-package-cache.yaml,remove-package-cache,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/remove-package-lists.yaml,remove-package-lists,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/set-pipefail.yaml,set-pipefail,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/use-either-wget-or-curl.yaml,use-either-wget-or-curl,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/use-shell-instruction.yaml,use-shell-instruction,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/best-practice/use-workdir.yaml,use-workdir,best-practice,,"skip: code-quality rule, not a security finding"
+dockerfile/correctness/invalid-port.yaml,invalid-port,correctness,,"skip: code-quality rule, not a security finding"
+dockerfile/correctness/missing-assume-yes-switch.yaml,missing-assume-yes-switch,correctness,,"skip: code-quality rule, not a security finding"
+dockerfile/correctness/multiple-entrypoint-instructions.yaml,multiple-entrypoint-instructions,correctness,,"skip: code-quality rule, not a security finding"
+dockerfile/security/dockerd-socket-mount.yaml,dockerfile-dockerd-socket-mount,security,CWE-862 CWE-269,container.docker-socket
+dockerfile/security/last-user-is-root.yaml,last-user-is-root,security,CWE-269,docker.runs-as-root
+dockerfile/security/missing-user-entrypoint.yaml,missing-user-entrypoint,security,CWE-269,docker.runs-as-root
+dockerfile/security/missing-user.yaml,missing-user,security,CWE-250,docker.runs-as-root
+dockerfile/security/no-sudo-in-dockerfile.yaml,no-sudo-in-dockerfile,security,CWE-250,docker.sudo
+dockerfile/security/php-version-usage.yaml,php-version-usage,security,CWE-1104,docker.eol-php
+dockerfile/security/secret-in-build-arg.yaml,secret-in-build-arg,security,CWE-538,docker.secret-build-arg

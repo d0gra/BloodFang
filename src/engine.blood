@@ -30,6 +30,10 @@ pub struct Engine {
     pub body_res: Vec<Vec<regex.Matcher>>
     pub allow_res: Vec<Vec<regex.Matcher>>
     pub anchor_res: Vec<Vec<regex.Matcher>>
+    pub block_res: Vec<Vec<regex.Matcher>>
+    pub missing_res: Vec<Vec<regex.Matcher>>
+    pub absent_res: Vec<Vec<regex.Matcher>>
+    pub required_res: Vec<Vec<regex.Matcher>>
     pub path_res: Vec<Vec<regex.Matcher>>
     /// Per rule: `paths.include` and `paths.exclude`.
     pub inc_res: Vec<Vec<regex.Matcher>>
@@ -54,6 +58,10 @@ pub fn Engine.new(move rs: bloodfang.rules.RuleSet) -> Engine {
     let body_res: Vec<Vec<regex.Matcher>> = []
     let allow_res: Vec<Vec<regex.Matcher>> = []
     let anchor_res: Vec<Vec<regex.Matcher>> = []
+    let block_res: Vec<Vec<regex.Matcher>> = []
+    let missing_res: Vec<Vec<regex.Matcher>> = []
+    let absent_res: Vec<Vec<regex.Matcher>> = []
+    let required_res: Vec<Vec<regex.Matcher>> = []
     let path_res: Vec<Vec<regex.Matcher>> = []
     let inc_res: Vec<Vec<regex.Matcher>> = []
     let exc_res: Vec<Vec<regex.Matcher>> = []
@@ -67,17 +75,25 @@ pub fn Engine.new(move rs: bloodfang.rules.RuleSet) -> Engine {
             body_res.push(compile_all(x.regexes, mut warnings, r.id))
             allow_res.push(compile_all(x.allow_regex, mut warnings, r.id))
             anchor_res.push(compile_all(x.anchor, mut warnings, r.id))
+            block_res.push(compile_all(x.blocks, mut warnings, r.id))
+            missing_res.push(compile_all(x.missing, mut warnings, r.id))
+            absent_res.push(compile_all(x.absent, mut warnings, r.id))
+            required_res.push(compile_all(x.required, mut warnings, r.id))
             path_res.push(compile_all(x.allow_path, mut warnings, r.id))
         } else {
             body_res.push([])
             allow_res.push([])
             anchor_res.push([])
+            block_res.push([])
+            missing_res.push([])
+            absent_res.push([])
+            required_res.push([])
             path_res.push([])
         }
         inc_res.push(compile_all(r.path_inc, mut warnings, r.id))
         exc_res.push(compile_all(r.path_exc, mut warnings, r.id))
     }
-    Engine { rules: rs.rules, body_res, allow_res, anchor_res, path_res, inc_res, exc_res, warnings }
+    Engine { rules: rs.rules, body_res, allow_res, anchor_res, block_res, missing_res, absent_res, required_res, path_res, inc_res, exc_res, warnings }
 }
 
 // ---- helpers --------------------------------------------------------------
@@ -600,6 +616,20 @@ priv fn run_regex(e: Engine, ri: u64, file: str, text: str, lines: [str], secret
     for pm in e.path_res[ri] {
         if regex.is_match(pm, file) { return }
     }
+    for am in e.absent_res[ri] {
+        if regex.is_match(am, text) { return }
+    }
+    if e.required_res[ri].len() > 0 {
+        let any_req = false
+        for rm in e.required_res[ri] {
+            if regex.is_match(rm, text) { any_req = true }
+        }
+        if !any_req { return }
+    }
+    if e.block_res[ri].len() > 0 {
+        run_blocks(e, ri, file, text, lines, mut out)
+        return
+    }
     if s.keywords.len() > 0 {
         let any = false
         for k in s.keywords {
@@ -633,6 +663,83 @@ priv fn run_regex(e: Engine, ri: u64, file: str, text: str, lines: [str], secret
                 f.message = fill(r.message, [], "", clip(found.trim(), 60), "$file:$line")
             }
             out.push(f)
+        }
+    }
+}
+
+/// End (exclusive) of the `{ ... }` block whose `{` is the first one at or after `from`, or 0.
+priv fn block_end(text: str, from: u64) -> (u64, u64) {
+    let n = text.len()
+    let i: u64 = from
+    while i < n && text.byte(i) != '{' {
+        if text.byte(i) == '\n' && i > from + 200 { return (0, 0) }
+        i += 1
+    }
+    if i >= n { return (0, 0) }
+    let open = i
+    let depth: u64 = 0
+    let quote: u8 = 0
+    while i < n {
+        let c = text.byte(i)
+        if quote != 0 {
+            if c == '\\' { i += 2; continue }
+            if c == quote { quote = 0 }
+        } else if c == '"' {
+            quote = c
+        } else if c == '#' || (c == '/' && i + 1 < n && text.byte(i + 1) == '/') {
+            while i < n && text.byte(i) != '\n' { i += 1 }
+            continue
+        } else if c == '{' {
+            depth += 1
+        } else if c == '}' {
+            depth -= 1
+            if depth == 0 { return (open, i + 1) }
+        }
+        i += 1
+    }
+    (open, n)
+}
+
+/// Block mode of a regex rule: each header's block is checked on its own.
+priv fn run_blocks(e: Engine, ri: u64, file: str, text: str, lines: [str], mut out: Vec<Finding>) {
+    let r = e.rules[ri]
+    for hm in e.block_res[ri] {
+        let heads = regex.find_all(hm, text)
+        for hi in 0..heads.len() {
+            let h = heads.get(hi)
+            let (bo, bc) = block_end(text, h.hi)
+            if bc == 0 { continue }
+            let body = text[bo..bc].clone()
+            let head = text[h.lo..h.hi].clone()
+            for re in e.body_res[ri] {
+                let spans = regex.find_all(re, body)
+                for si in 0..spans.len() {
+                    let sp = spans.get(si)
+                    let found = body[sp.lo..sp.hi].clone()
+                    let allowed = false
+                    for am in e.allow_res[ri] {
+                        if regex.is_match(am, found) { allowed = true }
+                    }
+                    if allowed { continue }
+                    let at_block = match r.body { .Regex(x) => x.at_block, _ => false }
+                    let (line, col) = if at_block { line_of(text, h.lo) } else { line_of(text, bo + sp.lo) }
+                    let f = base(r, file, line, col, lines)
+                    f.message = fill(r.message, [], "", clip(found.trim(), 60), "$file:$line")
+                    out.push(f)
+                }
+            }
+            if e.missing_res[ri].len() > 0 {
+                let present = false
+                for mm in e.missing_res[ri] {
+                    if regex.is_match(mm, body) { present = true }
+                }
+                if !present {
+                    let (line, col) = line_of(text, h.lo)
+                    let f = base(r, file, line, col, lines)
+                    f.message = fill(r.message, [], "", clip(head.trim(), 60), "$file:$line")
+                    out.push(f)
+                }
+            }
         }
     }
 }
@@ -792,4 +899,12 @@ test "a source written inside an interpolated string is tainted" {
     let src = "def get\n  send_file \"/srv/#{params[:f]}\"\nend\n"
     let fs = scan_text(e, "a.rb", src)
     assert fs.len() == 1 && fs[0].line == 2
+}
+
+test "block rules check each resource on its own" {
+    let rule = "id: tf.ebs\nseverity: high\nlanguages: [any]\npaths:\n  include: ['\\.tf$$']\nregex:\n  block: 'resource\\s+\"aws_ebs_volume\"'\n  regex: 'encrypted\\s*=\\s*false'\n  missing: 'encrypted\\s*='\nmessage: m\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("r.yaml", rule)]))
+    let src = "resource \"aws_ebs_volume\" \"a\" {\n  size = 1\n}\nresource \"aws_ebs_volume\" \"b\" {\n  encrypted = false\n}\nresource \"aws_ebs_volume\" \"c\" {\n  encrypted = true\n}\n"
+    let fs = scan_text(e, "main.tf", src)
+    assert fs.len() == 2 && fs[0].line == 1 && fs[1].line == 5
 }

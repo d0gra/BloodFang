@@ -1,0 +1,7 @@
+services:
+  web:
+    # expect: compose.hardening-missing
+    image: nginx:1.27
+    security_opt:
+      # expect: container.confinement-disabled
+      - seccomp:unconfined

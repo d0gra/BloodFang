@@ -1,0 +1,956 @@
+# Terraform checks for AWS resources.
+rules:
+- id: tf.aws.cmk-missing
+  title: A resource is not encrypted with a customer-managed KMS key
+  severity: low
+  confidence: low
+  cwe:
+  - 311
+  - 320
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_backup_vault"
+    - resource\s+"aws_cloudtrail"
+    - resource\s+"aws_cloudwatch_log_group"
+    - resource\s+"aws_codebuild_project"
+    - resource\s+"aws_docdb_cluster"
+    - resource\s+"aws_ebs_snapshot_copy"
+    - resource\s+"aws_ebs_volume"
+    - resource\s+"aws_efs_file_system"
+    - resource\s+"aws_emr_security_configuration"
+    - resource\s+"aws_fsx_lustre_file_system"
+    - resource\s+"aws_fsx_ontap_file_system"
+    - resource\s+"aws_fsx_windows_file_system"
+    - resource\s+"aws_imagebuilder_component"
+    - resource\s+"aws_kinesis_stream"
+    - resource\s+"aws_kinesis_video_stream"
+    - resource\s+"aws_opensearchserverless_security_policy"
+    - resource\s+"aws_redshift_cluster"
+    - resource\s+"aws_s3_object"
+    - resource\s+"aws_s3_bucket_object"
+    - resource\s+"aws_s3_object_copy"
+    - resource\s+"aws_sagemaker_domain"
+    - resource\s+"aws_timestreamwrite_database"
+    - resource\s+"aws_secretsmanager_secret"
+    - resource\s+"aws_sns_topic"
+    report: block
+    missing:
+    - \bkms_(master_)?key(_id|_arn|_name)?\s*=|\bencryption_key\s*=|\bkey_arn\s*=|\bkms_key\s*=
+    - \bconfiguration\s*=\s*jsonencode\([^)]*KMS
+  message: $SINK is encrypted with an AWS-managed key or not at all, so you cannot control, audit or revoke access to the key.
+  fix: Set kms_key_id (or the resource's KMS setting) to a customer-managed key.
+  tests:
+    bad: tests/bad/tf.aws.cmk-missing.tf
+    good: tests/good/tf.aws.cmk-missing.tf
+- id: tf.aws.athena-encryption
+  title: An Athena workgroup or database is unencrypted or lets clients turn encryption off
+  severity: medium
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_athena_workgroup"
+    - resource\s+"aws_athena_database"
+    report: block
+    regexes:
+    - enforce_workgroup_configuration\s*=\s*false
+    missing:
+    - encryption_configuration
+  message: $SINK stores query results without encryption, or lets clients override the workgroup's encryption.
+  fix: Add encryption_configuration and set enforce_workgroup_configuration = true.
+  tests:
+    bad: tests/bad/tf.aws.athena-encryption.tf
+    good: tests/good/tf.aws.athena-encryption.tf
+- id: tf.aws.old-tls
+  title: A CloudFront, API Gateway, load balancer or search domain allows old TLS
+  severity: high
+  confidence: high
+  cwe:
+  - 326
+  - 327
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_cloudfront_distribution"
+    - resource\s+"aws_api_gateway_domain_name"
+    - resource\s+"aws_lb_listener"
+    - resource\s+"aws_alb_listener"
+    - resource\s+"aws_elasticsearch_domain"
+    - resource\s+"aws_opensearch_domain"
+    report: block
+    regexes:
+    - minimum_protocol_version\s*=\s*"(SSLv3|TLSv1|TLSv1_2016|TLSv1\.1_2016)"
+    - security_policy\s*=\s*"TLS_1_0"
+    - ssl_policy\s*=\s*"ELBSecurityPolicy-(2015-05|2016-08|TLS-1-0-2015-04|TLS-1-1-2017-01)"
+    - tls_security_policy\s*=\s*"Policy-Min-TLS-1-0-2019-07"
+  message: $SINK allows TLS 1.0 or 1.1, which have known weaknesses.
+  fix: Use a TLS 1.2+ policy, such as TLSv1.2_2021, TLS_1_2 or ELBSecurityPolicy-TLS13-1-2-2021-06.
+  tests:
+    bad: tests/bad/tf.aws.old-tls.tf
+    good: tests/good/tf.aws.old-tls.tf
+- id: tf.aws.log-retention-missing
+  title: A CloudWatch log group keeps logs with no retention set
+  severity: low
+  confidence: medium
+  cwe:
+  - 400
+  - 779
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_cloudwatch_log_group"
+    report: block
+    missing:
+    - retention_in_days\s*=
+  message: $SINK has no retention_in_days, so logs are kept forever and costs grow.
+  fix: Set retention_in_days.
+  tests:
+    bad: tests/bad/tf.aws.log-retention-missing.tf
+    good: tests/good/tf.aws.log-retention-missing.tf
+- id: tf.aws.codebuild-artifacts-unencrypted
+  title: CodeBuild artifacts are not encrypted
+  severity: medium
+  confidence: high
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_codebuild_project"
+    report: block
+    regexes:
+    - encryption_disabled\s*=\s*true
+  message: $SINK turns artifact encryption off.
+  fix: Remove encryption_disabled = true.
+  tests:
+    bad: tests/bad/tf.aws.codebuild-artifacts-unencrypted.tf
+    good: tests/good/tf.aws.codebuild-artifacts-unencrypted.tf
+- id: tf.aws.config-aggregator-regions
+  title: An AWS Config aggregator does not cover all regions
+  severity: low
+  confidence: medium
+  cwe:
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_config_configuration_aggregator"
+    report: block
+    missing:
+    - all_regions\s*=\s*true
+  message: $SINK misses changes made in regions it does not watch.
+  fix: Set all_regions = true.
+  tests:
+    bad: tests/bad/tf.aws.config-aggregator-regions.tf
+    good: tests/good/tf.aws.config-aggregator-regions.tf
+- id: tf.aws.rds-logging
+  title: A database does not export logs
+  severity: low
+  confidence: medium
+  cwe:
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_db_instance"
+    report: block
+    missing:
+    - enabled_cloudwatch_logs_exports\s*=
+  message: $SINK sends no logs to CloudWatch, so attacks on the database leave no trace.
+  fix: Set enabled_cloudwatch_logs_exports.
+  tests:
+    bad: tests/bad/tf.aws.rds-logging.tf
+    good: tests/good/tf.aws.rds-logging.tf
+- id: tf.aws.docdb-audit-logs
+  title: DocumentDB audit logging is off
+  severity: low
+  confidence: medium
+  cwe:
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_docdb_cluster_parameter_group"
+    report: block
+    missing:
+    - '"audit_logs"'
+  message: $SINK does not turn on audit_logs.
+  fix: Add a parameter named audit_logs with value enabled.
+  tests:
+    bad: tests/bad/tf.aws.docdb-audit-logs.tf
+    good: tests/good/tf.aws.docdb-audit-logs.tf
+- id: tf.aws.storage-unencrypted
+  title: Storage is created without encryption at rest
+  severity: high
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_docdb_cluster"
+    - resource\s+"aws_ebs_volume"
+    - resource\s+"aws_rds_cluster"
+    - resource\s+"aws_neptune_cluster"
+    report: block
+    missing:
+    - (storage_encrypted|encrypted)\s*=\s*true
+  message: $SINK stores data unencrypted on disk.
+  fix: Set storage_encrypted = true (encrypted = true for EBS).
+  tests:
+    bad: tests/bad/tf.aws.storage-unencrypted.tf
+    good: tests/good/tf.aws.storage-unencrypted.tf
+- id: tf.aws.ebs-default-encryption-off
+  title: Default EBS encryption is turned off
+  severity: high
+  confidence: high
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_ebs_encryption_by_default"
+    report: block
+    regexes:
+    - enabled\s*=\s*false
+  message: $SINK turns off encryption for new EBS volumes in the account.
+  fix: Set enabled = true.
+  tests:
+    bad: tests/bad/tf.aws.ebs-default-encryption-off.tf
+    good: tests/good/tf.aws.ebs-default-encryption-off.tf
+- id: tf.aws.dynamodb-protection
+  title: A DynamoDB table lacks point-in-time recovery or encryption settings
+  severity: low
+  confidence: medium
+  cwe:
+  - 311
+  - 693
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_dynamodb_table"
+    report: block
+    missing:
+    - point_in_time_recovery\s*\{[^}]*enabled\s*=\s*true[\s\S]*server_side_encryption|server_side_encryption[\s\S]*point_in_time_recovery\s*\{[^}]*enabled\s*=\s*true
+  message: $SINK has no point-in-time recovery or no server-side encryption block.
+  fix: Add point_in_time_recovery { enabled = true } and server_side_encryption { enabled = true }.
+  tests:
+    bad: tests/bad/tf.aws.dynamodb-protection.tf
+    good: tests/good/tf.aws.dynamodb-protection.tf
+- id: tf.aws.public-ip
+  title: An instance or subnet gets a public IP address
+  severity: medium
+  confidence: high
+  cwe:
+  - 284
+  - 200
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_instance"
+    - resource\s+"aws_launch_template"
+    - resource\s+"aws_subnet"
+    - resource\s+"aws_default_subnet"
+    report: block
+    regexes:
+    - associate_public_ip_address\s*=\s*true
+    - map_public_ip_on_launch\s*=\s*true
+  message: $SINK gives machines public IP addresses, which exposes them to the internet.
+  fix: Leave public IPs off and reach instances through a load balancer or bastion.
+  tests:
+    bad: tests/bad/tf.aws.public-ip.tf
+    good: tests/good/tf.aws.public-ip.tf
+- id: tf.aws.launch-config-unencrypted
+  title: A launch configuration's disks are not encrypted
+  severity: medium
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_launch_configuration"
+    report: block
+    missing:
+    - encrypted\s*=\s*true
+  message: $SINK creates instances whose block devices are unencrypted.
+  fix: Set encrypted = true in root_block_device and ebs_block_device.
+  tests:
+    bad: tests/bad/tf.aws.launch-config-unencrypted.tf
+    good: tests/good/tf.aws.launch-config-unencrypted.tf
+- id: tf.aws.imdsv1
+  title: Instances allow the old metadata service (IMDSv1)
+  severity: high
+  confidence: medium
+  cwe:
+  - 918
+  - 1390
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_instance"
+    - resource\s+"aws_launch_template"
+    - resource\s+"aws_launch_configuration"
+    report: block
+    missing:
+    - http_tokens\s*=\s*"required"
+  message: $SINK does not require session tokens for instance metadata, so SSRF bugs can steal its credentials.
+  fix: Add metadata_options { http_tokens = "required" }.
+  tests:
+    bad: tests/bad/tf.aws.imdsv1.tf
+    good: tests/good/tf.aws.imdsv1.tf
+- id: tf.aws.sg-open-ingress
+  title: A security group or network ACL allows traffic from the whole internet
+  severity: high
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_security_group_rule"
+    - resource\s+"aws_vpc_security_group_ingress_rule"
+    - resource\s+"aws_network_acl_rule"
+    report: block
+    regexes:
+    - (cidr_blocks|ipv6_cidr_blocks)\s*=\s*\[[^\]]*"([0-9.]+/0|::/0)"
+    - (cidr_ipv4|cidr_block)\s*=\s*"[0-9.]+/0"
+    - (cidr_ipv6|ipv6_cidr_block)\s*=\s*"::/0"
+  message: $SINK opens a port to 0.0.0.0/0 or ::/0.
+  fix: Allow only the addresses that need access.
+  tests:
+    bad: tests/bad/tf.aws.sg-open-ingress.tf
+    good: tests/good/tf.aws.sg-open-ingress.tf
+- id: tf.aws.sg-inline-open-ingress
+  title: An inline ingress block allows traffic from the whole internet
+  severity: high
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - ingress\s*
+    report: block
+    regexes:
+    - (cidr_blocks|ipv6_cidr_blocks)\s*=\s*\[[^\]]*"([0-9.]+/0|::/0)"
+    - cidr_block\s*=\s*"0\.0\.0\.0/0"
+  message: $SINK opens a port to 0.0.0.0/0 or ::/0.
+  fix: Allow only the addresses that need access.
+  tests:
+    bad: tests/bad/tf.aws.sg-inline-open-ingress.tf
+    good: tests/good/tf.aws.sg-inline-open-ingress.tf
+- id: tf.aws.nacl-all-ports
+  title: A network ACL rule allows every protocol and port
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_network_acl_rule"
+    report: block
+    regexes:
+    - protocol\s*=\s*"(-1|all)"
+  message: $SINK allows all protocols and ports.
+  fix: Allow only the protocols and ports you need.
+  tests:
+    bad: tests/bad/tf.aws.nacl-all-ports.tf
+    good: tests/good/tf.aws.nacl-all-ports.tf
+- id: tf.aws.sg-rule-description
+  title: A security group rule has no description
+  severity: low
+  confidence: medium
+  cwe:
+  - 710
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_security_group_rule"
+    report: block
+    missing:
+    - description\s*=
+  message: $SINK has no description, so reviewers cannot tell why the port is open.
+  fix: Add a description.
+  tests:
+    bad: tests/bad/tf.aws.sg-rule-description.tf
+    good: tests/good/tf.aws.sg-rule-description.tf
+- id: tf.aws.ecr-settings
+  title: An ECR repository does not scan images or allows tag overwrites
+  severity: low
+  confidence: medium
+  cwe:
+  - 1104
+  - 345
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_ecr_repository"
+    report: block
+    missing:
+    - scan_on_push\s*=\s*true[\s\S]*IMMUTABLE|IMMUTABLE[\s\S]*scan_on_push\s*=\s*true
+  message: $SINK lacks scan_on_push or IMMUTABLE tags, so vulnerable or replaced images go unnoticed.
+  fix: Add image_scanning_configuration { scan_on_push = true } and image_tag_mutability = "IMMUTABLE".
+  tests:
+    bad: tests/bad/tf.aws.ecr-settings.tf
+    good: tests/good/tf.aws.ecr-settings.tf
+- id: tf.aws.policy-any-principal
+  title: A resource policy allows any principal
+  severity: high
+  confidence: medium
+  cwe:
+  - 284
+  - 732
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - '"Principal"\s*:\s*"\*"'
+    - Principal\s*=\s*"\*"
+    - Principal\s*=\s*\{\s*AWS\s*=\s*"\*"
+    - '"Principal"\s*:\s*\{\s*"AWS"\s*:\s*"\*"'
+    - identifiers\s*=\s*\["\*"\]
+  message: $SINK lets anyone, in any AWS account, use the resource.
+  fix: Name the accounts or roles that need access, or add a condition such as aws:SourceAccount.
+  tests:
+    bad: tests/bad/tf.aws.policy-any-principal.tf
+    good: tests/good/tf.aws.policy-any-principal.tf
+- id: tf.aws.policy-any-action
+  title: A policy allows every action
+  severity: high
+  confidence: medium
+  cwe:
+  - 732
+  - 269
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - '"Action"\s*:\s*"\*"'
+    - \bAction\s*=\s*"\*"
+    - \bAction\s*=\s*"[a-z0-9-]+:\*"
+    - '"Action"\s*:\s*"[a-z0-9-]+:\*"'
+    - actions\s*=\s*\["\*"\]
+    - '"Action"\s*:\s*\[\s*"\*"'
+  message: $SINK grants every action, far more than any workload needs.
+  fix: List the actions the role needs.
+  tests:
+    bad: tests/bad/tf.aws.policy-any-action.tf
+    good: tests/good/tf.aws.policy-any-action.tf
+- id: tf.aws.iam-risky-actions
+  title: A policy grants actions that expose credentials, data or privilege escalation
+  severity: high
+  confidence: low
+  cwe:
+  - 269
+  - 732
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - '"iam:(CreateAccessKey|CreateLoginProfile|UpdateLoginProfile|AttachUserPolicy|AttachRolePolicy|AttachGroupPolicy)"'
+    - '"iam:(PutUserPolicy|PutRolePolicy|PutGroupPolicy|CreatePolicyVersion|SetDefaultPolicyVersion|PassRole)"'
+    - '"iam:(UpdateAssumeRolePolicy|AddUserToGroup|CreateServiceLinkedRole|UpdateAccessKey)"'
+    - '"(sts:GetFederationToken|ecr:GetAuthorizationToken|redshift:GetClusterCredentials|sso:GetRoleCredentials)"'
+    - '"(s3:GetObject|ssm:GetParameters?|secretsmanager:GetSecretValue|kms:Decrypt|rds:CopyDBSnapshot)"'
+    - '"(s3:PutBucketPolicy|s3:PutBucketAcl|kms:PutKeyPolicy|ecr:SetRepositoryPolicy|lambda:AddPermission|sqs:SetQueueAttributes|sns:SetTopicAttributes|glacier:SetVaultAccessPolicy)"'
+    - '"(lambda:CreateFunction|lambda:UpdateFunctionCode|ec2:RunInstances|glue:CreateDevEndpoint|cloudformation:CreateStack|datapipeline:CreatePipeline)"'
+  message: $SINK grants an action that can leak credentials or data, or let the holder raise their own privileges; check it is scoped to specific resources.
+  fix: Scope the action to specific resource ARNs and add conditions.
+  tests:
+    bad: tests/bad/tf.aws.iam-risky-actions.tf
+    good: tests/good/tf.aws.iam-risky-actions.tf
+- id: tf.aws.encryption-at-rest
+  title: A search domain, Kinesis stream or SQS queue is not encrypted
+  severity: medium
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_elasticsearch_domain"
+    - resource\s+"aws_opensearch_domain"
+    - resource\s+"aws_kinesis_stream"
+    - resource\s+"aws_sqs_queue"
+    report: block
+    missing:
+    - encrypt_at_rest\s*\{[^}]*enabled\s*=\s*true
+    - encryption_type\s*=\s*"KMS"
+    - kms_master_key_id\s*=
+    - sqs_managed_sse_enabled\s*=\s*true
+  message: $SINK stores or passes data without encryption at rest.
+  fix: Turn on encrypt_at_rest, encryption_type = "KMS", or SQS server-side encryption.
+  tests:
+    bad: tests/bad/tf.aws.encryption-at-rest.tf
+    good: tests/good/tf.aws.encryption-at-rest.tf
+- id: tf.aws.search-node-encryption
+  title: Search cluster nodes talk to each other unencrypted
+  severity: medium
+  confidence: medium
+  cwe:
+  - 319
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_elasticsearch_domain"
+    - resource\s+"aws_opensearch_domain"
+    report: block
+    missing:
+    - node_to_node_encryption\s*\{[^}]*enabled\s*=\s*true
+  message: $SINK sends data between nodes in clear text.
+  fix: Add node_to_node_encryption { enabled = true }.
+  tests:
+    bad: tests/bad/tf.aws.search-node-encryption.tf
+    good: tests/good/tf.aws.search-node-encryption.tf
+- id: tf.aws.lb-access-logs
+  title: A load balancer does not keep access logs
+  severity: low
+  confidence: medium
+  cwe:
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_lb"
+    - resource\s+"aws_alb"
+    - resource\s+"aws_elb"
+    report: block
+    missing:
+    - access_logs\s*\{
+  message: $SINK keeps no access logs, so requests cannot be investigated.
+  fix: Add access_logs { bucket = ... enabled = true }.
+  tests:
+    bad: tests/bad/tf.aws.lb-access-logs.tf
+    good: tests/good/tf.aws.lb-access-logs.tf
+- id: tf.aws.redshift-ssl
+  title: Redshift does not require SSL
+  severity: medium
+  confidence: medium
+  cwe:
+  - 319
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_redshift_parameter_group"
+    report: block
+    missing:
+    - '"require_ssl"\s*\n?\s*value\s*=\s*"true"'
+  message: $SINK lets clients connect without TLS.
+  fix: Add a require_ssl parameter with value true.
+  tests:
+    bad: tests/bad/tf.aws.redshift-ssl.tf
+    good: tests/good/tf.aws.redshift-ssl.tf
+- id: tf.aws.kms-rotation
+  title: A KMS key is not rotated
+  severity: low
+  confidence: medium
+  cwe:
+  - 320
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_kms_key"
+    report: block
+    missing:
+    - enable_key_rotation\s*=\s*true
+  message: $SINK keeps the same key material forever.
+  fix: Set enable_key_rotation = true.
+  tests:
+    bad: tests/bad/tf.aws.kms-rotation.tf
+    good: tests/good/tf.aws.kms-rotation.tf
+- id: tf.aws.lambda-env-credentials
+  title: AWS keys are set in a Lambda environment
+  severity: high
+  confidence: medium
+  cwe:
+  - 798
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - AWS_(ACCESS_KEY_ID|SECRET_ACCESS_KEY|SESSION_TOKEN)\s*=\s*"
+  message: $SINK stores AWS credentials in plain environment variables.
+  fix: Give the function an execution role instead.
+  tests:
+    bad: tests/bad/tf.aws.lambda-env-credentials.tf
+    good: tests/good/tf.aws.lambda-env-credentials.tf
+- id: tf.aws.lambda-settings
+  title: A Lambda function lacks tracing or environment encryption
+  severity: low
+  confidence: low
+  cwe:
+  - 311
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_lambda_function"
+    report: block
+    missing:
+    - tracing_config\s*\{[^}]*mode\s*=\s*"Active"[\s\S]*kms_key_arn|kms_key_arn[\s\S]*tracing_config\s*\{[^}]*mode\s*=\s*"Active"
+  message: $SINK has no X-Ray tracing or no customer-managed key for its environment variables.
+  fix: Add tracing_config { mode = "Active" } and kms_key_arn.
+  tests:
+    bad: tests/bad/tf.aws.lambda-settings.tf
+    good: tests/good/tf.aws.lambda-settings.tf
+- id: tf.aws.lambda-permission-source
+  title: A Lambda permission has no source ARN
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_lambda_permission"
+    report: block
+    missing:
+    - source_arn\s*=
+  message: $SINK lets any resource of that service, in any account, call the function.
+  fix: Set source_arn (and source_account).
+  tests:
+    bad: tests/bad/tf.aws.lambda-permission-source.tf
+    good: tests/good/tf.aws.lambda-permission-source.tf
+- id: tf.aws.provider-static-credentials
+  title: AWS keys are written in the provider block
+  severity: high
+  confidence: high
+  cwe:
+  - 798
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - provider\s+"aws"
+    report: block
+    regexes:
+    - (access_key|secret_key)\s*=\s*"[^"$]
+  message: $SINK holds access keys in the code.
+  fix: Use environment variables, a profile or an assumed role.
+  tests:
+    bad: tests/bad/tf.aws.provider-static-credentials.tf
+    good: tests/good/tf.aws.provider-static-credentials.tf
+- id: tf.provisioner-exec
+  title: A provisioner runs commands
+  severity: low
+  confidence: medium
+  cwe:
+  - 78
+  - 1104
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - provisioner\s+"(local-exec|remote-exec)"
+  message: $SINK runs shell commands outside Terraform's plan, which reviewers often miss.
+  fix: Prefer provider resources or a configuration tool, and review the commands.
+  tests:
+    bad: tests/bad/tf.provisioner-exec.tf
+    good: tests/good/tf.provisioner-exec.tf
+- id: tf.aws.db-backups
+  title: Database backups are turned off
+  severity: medium
+  confidence: high
+  cwe:
+  - 693
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_db_instance"
+    - resource\s+"aws_rds_cluster"
+    report: block
+    regexes:
+    - backup_retention_period\s*=\s*0\b
+  message: $SINK keeps no automated backups.
+  fix: Set backup_retention_period to 7 or more.
+  tests:
+    bad: tests/bad/tf.aws.db-backups.tf
+    good: tests/good/tf.aws.db-backups.tf
+- id: tf.aws.db-password-in-code
+  title: A database password is written in the code
+  severity: high
+  confidence: high
+  cwe:
+  - 798
+  - 522
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_db_instance"
+    - resource\s+"aws_rds_cluster"
+    - resource\s+"aws_docdb_cluster"
+    - resource\s+"aws_redshift_cluster"
+    report: block
+    regexes:
+    - (?m)^\s*(password|master_password)\s*=\s*"[^"$]
+  message: $SINK stores the master password in the repository and in Terraform state.
+  fix: Use manage_master_user_password = true or read the password from a secret store.
+  tests:
+    bad: tests/bad/tf.aws.db-password-in-code.tf
+    good: tests/good/tf.aws.db-password-in-code.tf
+- id: tf.aws.db-public
+  title: A database is publicly accessible
+  severity: high
+  confidence: high
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_db_instance"
+    - resource\s+"aws_rds_cluster_instance"
+    report: block
+    regexes:
+    - publicly_accessible\s*=\s*true
+  message: $SINK can be reached from the internet.
+  fix: Set publicly_accessible = false.
+  tests:
+    bad: tests/bad/tf.aws.db-public.tf
+    good: tests/good/tf.aws.db-public.tf
+- id: tf.aws.ssm-document-logging
+  title: An SSM document turns off log encryption
+  severity: low
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - (s3EncryptionEnabled|cloudWatchEncryptionEnabled)\\?"?\s*[:=]\s*false
+  message: $SINK writes session logs without encryption.
+  fix: Set s3EncryptionEnabled and cloudWatchEncryptionEnabled to true.
+  tests:
+    bad: tests/bad/tf.aws.ssm-document-logging.tf
+    good: tests/good/tf.aws.ssm-document-logging.tf
+- id: tf.aws.transfer-public
+  title: A Transfer Family server has a public endpoint
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_transfer_server"
+    report: block
+    missing:
+    - endpoint_type\s*=\s*"VPC"
+  message: $SINK is reachable from the internet.
+  fix: Set endpoint_type = "VPC".
+  tests:
+    bad: tests/bad/tf.aws.transfer-public.tf
+    good: tests/good/tf.aws.transfer-public.tf
+- id: tf.aws.workspaces-unencrypted
+  title: WorkSpaces volumes are not encrypted
+  severity: medium
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_workspaces_workspace"
+    report: block
+    missing:
+    - root_volume_encryption_enabled\s*=\s*true[\s\S]*user_volume_encryption_enabled\s*=\s*true
+  message: $SINK stores user data on unencrypted volumes.
+  fix: Set root_volume_encryption_enabled and user_volume_encryption_enabled to true.
+  tests:
+    bad: tests/bad/tf.aws.workspaces-unencrypted.tf
+    good: tests/good/tf.aws.workspaces-unencrypted.tf
+- id: tf.aws.github-oidc-any-repo
+  title: A GitHub OIDC trust policy accepts any repository
+  severity: high
+  confidence: medium
+  cwe:
+  - 284
+  - 863
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - token\.actions\.githubusercontent\.com:sub[^\n]*"(repo:)?\*"
+    - '"repo:\*'
+  message: $SINK lets workflows from any GitHub repository assume the role.
+  fix: Restrict the sub claim to your repository and branch, such as repo:org/app:ref:refs/heads/main.
+  tests:
+    bad: tests/bad/tf.aws.github-oidc-any-repo.tf
+    good: tests/good/tf.aws.github-oidc-any-repo.tf
+- id: tf.aws.eks-control-plane
+  title: An EKS cluster's API is public or its audit logs are off
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_eks_cluster"
+    report: block
+    regexes:
+    - endpoint_public_access\s*=\s*true
+    missing:
+    - enabled_cluster_log_types\s*=\s*\[[^\]]*"audit"
+  message: $SINK exposes the Kubernetes API to the internet or keeps no audit log.
+  fix: Set endpoint_public_access = false and enabled_cluster_log_types to include api, audit and authenticator.
+  tests:
+    bad: tests/bad/tf.aws.eks-control-plane.tf
+    good: tests/good/tf.aws.eks-control-plane.tf
+- id: tf.aws.s3-public
+  title: An S3 bucket is public or allows any origin
+  severity: high
+  confidence: medium
+  cwe:
+  - 284
+  - 942
+  paths:
+    include:
+    - \.tf$
+    - \.tf\.json$
+    - \.json$
+  regex:
+    regexes:
+    - acl\s*=\s*"public-read(-write)?"
+    - allowed_origins\s*=\s*\["\*"\]
+    - '"AccessControl"\s*:\s*"PublicRead(Write)?"'
+  message: $SINK lets anyone read or write the bucket, or any website read it from a browser.
+  fix: Use private ACLs with a public access block, and list the allowed origins.
+  tests:
+    bad: tests/bad/tf.aws.s3-public.tf
+    good: tests/good/tf.aws.s3-public.tf
+- id: tf.aws.s3-encryption
+  title: An S3 bucket has no default encryption
+  severity: low
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_s3_bucket"
+    report: block
+    missing:
+    - server_side_encryption_configuration
+    unless_file:
+    - aws_s3_bucket_server_side_encryption_configuration
+  message: $SINK has no server-side encryption setting.
+  fix: Add aws_s3_bucket_server_side_encryption_configuration for the bucket.
+  tests:
+    bad: tests/bad/tf.aws.s3-encryption.tf
+    good: tests/good/tf.aws.s3-encryption.tf
+- id: tf.aws.ip-forwarding
+  title: An instance forwards network traffic
+  severity: low
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"aws_instance"
+    - resource\s+"aws_network_interface"
+    report: block
+    regexes:
+    - source_dest_check\s*=\s*false
+  message: $SINK can route traffic for other hosts.
+  fix: Keep source_dest_check = true unless the instance is a NAT or router.
+  tests:
+    bad: tests/bad/tf.aws.ip-forwarding.tf
+    good: tests/good/tf.aws.ip-forwarding.tf

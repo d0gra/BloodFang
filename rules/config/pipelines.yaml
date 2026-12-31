@@ -1,0 +1,179 @@
+# GitHub Actions, Argo Workflows and OpenAPI definitions.
+rules:
+  - id: gha.script-injection
+    title: Untrusted event data is written into a script
+    severity: high
+    confidence: high
+    cwe: [78, 94]
+    paths:
+      include: ['\.github/workflows/[^/]+\.ya?ml$', '(^|/)action\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^[^\n]*\$\{\{\s*github\.event\.(issue|pull_request|discussion)\.(title|body)\s*\}\}'
+        - '(?m)^[^\n]*\$\{\{\s*github\.event\.(comment|review|review_comment)\.body\s*\}\}'
+        - '(?m)^[^\n]*\$\{\{\s*github\.event\.pull_request\.head\.(ref|label|repo\.default_branch)\s*\}\}'
+        - '(?m)^[^\n]*\$\{\{\s*github\.event\.(head_commit\.message|head_commit\.author\.(email|name))\s*\}\}'
+        - '(?m)^[^\n]*\$\{\{\s*github\.event\.commits\.[^}]*\.(message|author\.(email|name))\s*\}\}'
+        - '(?m)^[^\n]*\$\{\{\s*github\.event\.pages\.[^}]*\.page_name\s*\}\}'
+        - '(?m)^[^\n]*\$\{\{\s*github\.event\.workflow_run\.(head_branch|head_commit\.message|display_title)\s*\}\}'
+        - '(?m)^[^\n]*\$\{\{\s*github\.head_ref\s*\}\}'
+      anchor: '\$\{\{'
+      allow:
+        - regex: '^\s*-?\s*[A-Za-z_][A-Za-z0-9_-]*:\s*["'']?\$\{\{[^}]*\}\}["'']?\s*$'
+    message: $SINK is pasted into the script before it runs, so text such as a pull request title can run commands with the workflow's token.
+    fix: Pass the value through an env variable and use "$VAR" in the script.
+    tests:
+      bad: tests/bad/.github/workflows/ci.yml
+      good: tests/good/.github/workflows/ci.yml
+
+  - id: shell.curl-pipe
+    title: A script downloads and runs code in one step
+    severity: medium
+    confidence: medium
+    cwe: [78, 95, 494]
+    paths:
+      include: ['\.ya?ml$', '\.(sh|bash|zsh)$', '(^|/)Dockerfile[^/]*$', '\.dockerfile$']
+    regex:
+      regexes:
+        - '\b(curl|wget)\b[^\n|;]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b'
+        - '\beval\s+["'']?(\$\(|`)\s*(curl|wget)\b'
+        - '\b(ba)?sh\s+(-c\s+)?["'']?<\(\s*(curl|wget)\b'
+    message: $SINK runs whatever the server returns, with no check of what it is.
+    fix: Download to a file, check its checksum or signature, then run it.
+    tests:
+      bad: tests/bad/install.sh
+      good: tests/good/install.sh
+
+  - id: gha.unsecure-commands
+    title: Deprecated set-env and add-path commands are allowed
+    severity: high
+    confidence: high
+    cwe: [749]
+    paths:
+      include: ['\.github/workflows/[^/]+\.ya?ml$']
+    regex:
+      regex: 'ACTIONS_ALLOW_UNSECURE_COMMANDS:\s*["'']?true'
+    message: $SINK lets any logged text set environment variables or PATH, which untrusted output can abuse.
+    fix: Remove it and write to $GITHUB_ENV and $GITHUB_PATH.
+    tests:
+      bad: tests/bad/.github/workflows/ci.yml
+      good: tests/good/.github/workflows/ci.yml
+
+  - id: gha.workflow-env-secret
+    title: A secret is exposed to every step of a workflow
+    severity: low
+    confidence: medium
+    cwe: [732]
+    paths:
+      include: ['\.github/workflows/[^/]+\.ya?ml$']
+    regex:
+      regex: '(?m)^env:\s*\n(  ([A-Za-z_][A-Za-z0-9_-]*:[^\n]*|#[^\n]*)\n)*  [A-Za-z_][A-Za-z0-9_-]*:\s*\$\{\{\s*secrets\.'
+      anchor: '\$\{\{\s*secrets\.'
+    message: $SINK puts a secret in the workflow-wide environment, so every step and action can read it.
+    fix: Set the secret only in the env of the step that needs it.
+    tests:
+      bad: tests/bad/.github/workflows/ci.yml
+      good: tests/good/.github/workflows/ci.yml
+
+  - id: gha.unpinned-action
+    title: A third-party action is used by tag instead of commit
+    severity: low
+    confidence: medium
+    cwe: [1357, 353]
+    paths:
+      include: ['\.github/workflows/[^/]+\.ya?ml$', '(^|/)action\.ya?ml$']
+    regex:
+      regex: 'uses:\s*["'']?[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[^\s"''#]+'
+      allow:
+        - regex: '@[0-9a-f]{40}'
+        - regex: 'uses:\s*["'']?(actions|github)/'
+    message: $SINK can change under you if the tag is moved, as happened in past supply-chain attacks.
+    fix: Pin the action to a full commit SHA and note the version in a comment.
+    tests:
+      bad: tests/bad/.github/workflows/ci.yml
+      good: tests/good/.github/workflows/ci.yml
+
+  - id: gha.untrusted-checkout
+    title: A privileged workflow checks out untrusted code
+    severity: critical
+    confidence: medium
+    cwe: [829, 913]
+    paths:
+      include: ['\.github/workflows/[^/]+\.ya?ml$']
+    regex:
+      regexes:
+        - 'ref:\s*["'']?\$\{\{\s*github\.event\.pull_request\.head\.(sha|ref)\s*\}\}'
+        - 'ref:\s*["'']?\$\{\{\s*github\.event\.workflow_run\.head_(sha|branch)\s*\}\}'
+        - 'ref:\s*["'']?refs/pull/\$\{\{'
+      if_file: ['pull_request_target', 'workflow_run']
+    message: $SINK runs a fork's code in a workflow that has secrets and a write token.
+    fix: Use pull_request instead, or keep the untrusted checkout away from secrets and never run it.
+    tests:
+      bad: tests/bad/.github/workflows/target.yml
+      good: tests/good/.github/workflows/target.yml
+
+  - id: gha.secrets-inherit
+    title: A reusable workflow gets every secret
+    severity: low
+    confidence: high
+    cwe: [250]
+    paths:
+      include: ['\.github/workflows/[^/]+\.ya?ml$']
+    regex:
+      regex: 'secrets:\s*inherit\b'
+    message: $SINK passes all of the caller's secrets, not just the ones the workflow needs.
+    fix: Pass the needed secrets by name.
+    tests:
+      bad: tests/bad/.github/workflows/ci.yml
+      good: tests/good/.github/workflows/ci.yml
+
+  - id: gha.add-mask-input
+    title: A value is masked after it may already be in the log
+    severity: low
+    confidence: low
+    cwe: [200, 532]
+    paths:
+      include: ['\.github/workflows/[^/]+\.ya?ml$', '(^|/)action\.ya?ml$']
+    regex:
+      regex: '::add-mask::\$\{\{'
+    message: $SINK expands the value into the command line, so it shows in the log before it is masked.
+    fix: Pass the value through an env variable and echo "::add-mask::$VALUE".
+    tests:
+      bad: tests/bad/.github/workflows/ci.yml
+      good: tests/good/.github/workflows/ci.yml
+
+  - id: argo.parameter-in-command
+    title: An Argo workflow puts a parameter into a command or script
+    severity: high
+    confidence: medium
+    cwe: [78, 94]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regex: '\{\{\s*inputs\.parameters\.[A-Za-z0-9_-]+\s*\}\}'
+      if_file: ['argoproj\.io']
+    message: $SINK is pasted into the command text, so a crafted parameter can run other commands.
+    fix: Pass parameters as environment variables or separate args, not inside shell text.
+    tests:
+      bad: tests/bad/argo.yaml
+      good: tests/good/argo.yaml
+
+  - id: openapi.weak-auth
+    title: An API takes keys in the query string, uses Basic auth, or marks writes as harmless
+    severity: medium
+    confidence: medium
+    cwe: [598, 287, 441]
+    paths:
+      include: ['\.ya?ml$', '\.json$']
+    regex:
+      regexes:
+        - 'type:\s*apiKey\s*\n(\s+[a-z]+:[^\n]*\n)*?\s+in:\s*query'
+        - 'in:\s*query\s*\n(\s+[a-z]+:[^\n]*\n)*?\s+type:\s*apiKey'
+        - 'scheme:\s*["'']?basic\b'
+        - 'x-openai-isConsequential:\s*false'
+      if_file: ['openapi:|swagger:|"openapi"|x-openai']
+    message: $SINK sends credentials where logs and caches keep them, uses passwords on every request, or lets an AI agent run a write action without asking.
+    fix: Send keys in a header, use OAuth or tokens, and mark write operations as consequential.
+    tests:
+      bad: tests/bad/openapi.yaml
+      good: tests/good/openapi.yaml

@@ -1,0 +1,20 @@
+on: issues
+env:
+  CI: true
+  # expect: gha.workflow-env-secret
+  TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    # expect: gha.secrets-inherit
+    secrets: inherit
+    steps:
+      # expect: gha.unpinned-action
+      - uses: some-org/labeler@v2
+      # expect: gha.script-injection
+      - run: echo "${{ github.event.issue.title }}"
+      - env:
+          # expect: gha.unsecure-commands
+          ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+        # expect: gha.add-mask-input
+        run: echo "::add-mask::${{ inputs.password }}"

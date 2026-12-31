@@ -33,7 +33,7 @@ In the interface: `j`/`k` or the arrow keys move, `1`/`2` (or Tab) switch betwee
 secrets, `g`/`G` jump to the top or end, `q` quits. The detail pane shows the taint path from
 source to sink, the fix and the CWE.
 
-## What it finds (525 rules)
+## What it finds (639 rules)
 
 | Pack | Rules | Covers |
 | --- | --- | --- |
@@ -45,13 +45,15 @@ source to sink, the fix and the CWE.
 | Ruby | 30 | Rails, Sinatra and Lambda: injection (SQL including find options, shell, eval/send/constantize, regex), XSS and ERB templates, SSRF, path traversal, redirects, deserialization, mass assignment, unscoped finds, CSRF, settings, secrets, routes, JWT, weak crypto and TLS |
 | C# | 33 | ASP.NET Core and MVC: injection (SQL, process, LDAP, XPath, Razor templates, regex), SSRF, path traversal, redirects, unsafe deserializers, weak crypto, XXE, token and lockout settings, antiforgery, authorization, error pages, web.config |
 | Kotlin, Scala, Swift, C | 19 | Kotlin and Scala reuse the JVM checks and add Gradle passwords, Play, Slick, Twirl, sys.process and sbt checks; Swift SQLite, random, UserDefaults and WebView; C unsafe string functions, format strings and secret wiping |
+| Terraform | 82 | AWS, Google Cloud and Azure: public exposure (security groups, firewalls, buckets, databases, clusters), missing encryption and customer-managed keys, old TLS, logging, IAM wildcards and privilege-escalation actions, metadata service v1, static credentials |
+| Config files | 32 | Kubernetes, docker-compose, Dockerfiles, GitHub Actions, Argo, OpenAPI, HTML pages, shell scripts and package.json |
 | Templates | 13 | Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, values in scripts and links, forms without CSRF tokens |
 | Secrets | 147 | Tokens with a known shape (cloud, Git hosting, payment, chat, CI and AI providers) and vendor keys found next to the vendor's name, with placeholder filtering |
 | Any file | 1 | Hidden text-direction characters (Trojan Source) |
 
 The tokenizer reads 18 languages (Python, JavaScript/TypeScript, PHP, Java, Go, Ruby, C#,
 Kotlin, Scala, Swift, C/C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure, Bash); rule packs
-for config formats and the remaining languages are being added in waves. PHP files are read
+for the remaining languages are being added in waves. Terraform rules check each resource block on its own, for a bad setting or a missing one. PHP files are read
 as HTML outside `<?php ... ?>`, and PHP, Ruby and shell heredocs are read as strings.
 
 `docs/coverage/semgrep-*.csv` maps every rule in Semgrep's open rules repository to the

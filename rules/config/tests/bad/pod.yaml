@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+spec:
+  # expect: k8s.host-namespaces
+  hostPID: true
+  # expect: k8s.privilege-escalation, k8s.run-as-root, k8s.writable-root-fs
+  containers:
+    - name: app
+      image: app:1.0
+      env:
+        # expect: k8s.flask-debug-env
+        - name: FLASK_ENV
+          value: development
+      securityContext:
+        # expect: k8s.privileged
+        privileged: true
+      volumeMounts:
+        - name: sock
+          mountPath: /var/run/docker.sock
+  volumes:
+    - name: sock
+      hostPath:
+        # expect: container.docker-socket
+        path: /var/run/docker.sock

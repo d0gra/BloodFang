@@ -1,3 +1,4 @@
+FALSE-POSITIVE bash/lang/security/ifs-tampering.yaml ifs-tampering line 5 -> shell.ifs-tampering
 FALSE-POSITIVE c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 15 -> c.format-string
 FALSE-POSITIVE c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 37 -> c.format-string
 FALSE-POSITIVE csharp/dotnet/security/audit/razor-use-of-htmlstring.yaml razor-use-of-htmlstring line 20 -> cs.xss.raw-html
@@ -8,6 +9,7 @@ FALSE-POSITIVE csharp/lang/security/open-redirect.yaml open-redirect line 39 -> 
 FALSE-POSITIVE csharp/lang/security/open-redirect.yaml open-redirect line 65 -> cs.param.open-redirect
 FALSE-POSITIVE csharp/lang/security/stacktrace-disclosure.yaml stacktrace-disclosure line 46 -> cs.aspnet.error-details
 FALSE-POSITIVE csharp/razor/security/html-raw-json.yaml html-raw-json line 17 -> cs.xss.raw-html
+FALSE-POSITIVE dockerfile/security/no-sudo-in-dockerfile.yaml no-sudo-in-dockerfile line 10 -> docker.sudo
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 11 -> secret.artifactory-token
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 118 -> secret.artifactory-token
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 123 -> secret.artifactory-token
@@ -75,6 +77,8 @@ FALSE-POSITIVE javascript/lang/security/audit/prototype-pollution/prototype-poll
 FALSE-POSITIVE javascript/lang/security/audit/sqli/node-mysql-sqli.yaml node-mysql-sqli line 10 -> js.audit.param-to-sql
 FALSE-POSITIVE javascript/lang/security/detect-no-csrf-before-method-override.yaml detect-no-csrf-before-method-override line 3 -> js.express.method-override-before-csrf
 FALSE-POSITIVE javascript/node-crypto/security/aead-no-final.yaml aead-no-final line 71 -> js.crypto.gcm-no-tag-length
+FALSE-POSITIVE json/aws/security/wildcard-assume-role.yaml wildcard-assume-role line 15 -> tf.aws.policy-any-principal
+FALSE-POSITIVE json/aws/security/wildcard-assume-role.yaml wildcard-assume-role line 23 -> tf.aws.policy-any-principal
 FALSE-POSITIVE kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 80 -> kt.jvm.risky-constructors
 FALSE-POSITIVE kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 89 -> kt.jvm.risky-constructors
 FALSE-POSITIVE php/lang/security/injection/echoed-request.yaml echoed-request line 82 -> php.xss.reflected
@@ -240,6 +244,62 @@ FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-heade
 FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 35 -> scala.play.insecure-conf
 FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 52 -> scala.play.insecure-conf
 FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 54 -> scala.play.insecure-conf
+FALSE-POSITIVE terraform/aws/security/aws-athena-client-can-disable-workgroup-encryption.yaml aws-athena-client-can-disable-workgroup-encryption line 21 -> tf.aws.athena-encryption
+FALSE-POSITIVE terraform/aws/security/aws-dynamodb-point-in-time-recovery-disabled.yaml aws-dynamodb-point-in-time-recovery-disabled line 2 -> tf.aws.dynamodb-protection
+FALSE-POSITIVE terraform/aws/security/aws-ec2-launch-configuration-ebs-block-device-unencrypted.yaml aws-ec2-launch-configuration-ebs-block-device-unencrypted line 68 -> tf.aws.launch-config-unencrypted
+FALSE-POSITIVE terraform/aws/security/aws-ec2-launch-template-metadata-service-v1-enabled.yaml aws-ec2-launch-template-metadata-service-v1-enabled line 47 -> tf.aws.imdsv1
+FALSE-POSITIVE terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 1862 -> tf.aws.sg-open-ingress
+FALSE-POSITIVE terraform/aws/security/aws-ecr-image-scanning-disabled.yaml aws-ecr-image-scanning-disabled line 16 -> tf.aws.ecr-settings
+FALSE-POSITIVE terraform/aws/security/aws-ecr-mutable-image-tags.yaml aws-ecr-mutable-image-tags line 13 -> tf.aws.ecr-settings
+FALSE-POSITIVE terraform/aws/security/aws-lambda-permission-unrestricted-source-arn.yaml aws-lambda-permission-unrestricted-source-arn line 56 -> tf.aws.lambda-permission-source
+FALSE-POSITIVE terraform/aws/security/aws-lambda-x-ray-tracing-not-active.yaml aws-lambda-x-ray-tracing-not-active line 19 -> tf.aws.lambda-settings
+FALSE-POSITIVE terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 1590 -> tf.aws.sg-open-ingress
+FALSE-POSITIVE terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 1630 -> tf.aws.sg-open-ingress
+FALSE-POSITIVE terraform/azure/security/appservice/appservice-account-identity-registered.yaml appservice-account-identity-registered line 16 -> tf.azure.app-service-hardening
+FALSE-POSITIVE terraform/azure/security/appservice/appservice-account-identity-registered.yaml appservice-account-identity-registered line 3 -> tf.azure.app-service-hardening
+FALSE-POSITIVE terraform/azure/security/keyvault/keyvault-ensure-secret-expires.yaml keyvault-ensure-secret-expires line 36 -> tf.azure.keyvault-items
+FALSE-POSITIVE terraform/azure/security/keyvault/keyvault-ensure-secret-expires.yaml keyvault-ensure-secret-expires line 54 -> tf.azure.keyvault-items
+FALSE-POSITIVE terraform/gcp/security/gcp-compute-boot-disk-encryption.yaml gcp-compute-boot-disk-encryption line 11 -> tf.gcp.cmk-missing
+FALSE-POSITIVE terraform/gcp/security/gcp-compute-project-os-login.yaml gcp-compute-project-os-login line 10 -> tf.gcp.project-oslogin
+FALSE-POSITIVE terraform/gcp/security/gcp-compute-project-os-login.yaml gcp-compute-project-os-login line 18 -> tf.gcp.project-oslogin
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-basic-auth.yaml gcp-gke-basic-auth line 43 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-basic-auth.yaml gcp-gke-basic-auth line 55 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-client-certificate-disabled.yaml gcp-gke-client-certificate-disabled line 2 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-cluster-logging.yaml gcp-gke-cluster-logging line 19 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-kubernetes-rbac-google-groups.yaml gcp-gke-kubernetes-rbac-google-groups line 21 -> tf.gcp.gke-missing-controls
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-legacy-auth-enabled.yaml gcp-gke-legacy-auth-enabled line 11 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-legacy-instance-metadata-disabled.yaml gcp-gke-legacy-instance-metadata-disabled line 47 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-legacy-instance-metadata-disabled.yaml gcp-gke-legacy-instance-metadata-disabled line 72 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-monitoring-enabled.yaml gcp-gke-monitoring-enabled line 10 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-network-policy-enabled.yaml gcp-gke-network-policy-enabled line 21 -> tf.gcp.gke-missing-controls
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-network-policy-enabled.yaml gcp-gke-network-policy-enabled line 29 -> tf.gcp.gke-missing-controls
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-pod-security-policy-enabled.yaml gcp-gke-pod-security-policy-enabled line 10 -> tf.gcp.gke-missing-controls
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-private-cluster-config.yaml gcp-gke-private-cluster-config line 10 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-gke-public-control-plane.yaml gcp-gke-public-control-plane line 10 -> tf.gcp.gke-hardening
+FALSE-POSITIVE terraform/gcp/security/gcp-memory-store-for-redis-auth-enabled.yaml gcp-memory-store-for-redis-auth-enabled line 2 -> tf.gcp.redis-security
+FALSE-POSITIVE terraform/gcp/security/gcp-memory-store-for-redis-intransit-encryption.yaml gcp-memory-store-for-redis-intransit-encryption line 2 -> tf.gcp.redis-security
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-require-ssl.yaml gcp-sql-database-require-ssl line 12 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 12 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 12 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 2 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 2 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-sqlserver.yaml gcp-sql-database-ssl-insecure-value-sqlserver line 12 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-sqlserver.yaml gcp-sql-database-ssl-insecure-value-sqlserver line 12 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-sqlserver.yaml gcp-sql-database-ssl-insecure-value-sqlserver line 2 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-database-ssl-insecure-value-sqlserver.yaml gcp-sql-database-ssl-insecure-value-sqlserver line 2 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-public-database.yaml gcp-sql-public-database line 115 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-public-database.yaml gcp-sql-public-database line 62 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sql-public-database.yaml gcp-sql-public-database line 83 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sqlserver-no-public-ip.yaml gcp-sqlserver-no-public-ip line 113 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sqlserver-no-public-ip.yaml gcp-sqlserver-no-public-ip line 168 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sqlserver-no-public-ip.yaml gcp-sqlserver-no-public-ip line 204 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-sqlserver-no-public-ip.yaml gcp-sqlserver-no-public-ip line 215 -> tf.gcp.cloudsql-exposure
+FALSE-POSITIVE terraform/gcp/security/gcp-storage-bucket-uniform-access.yaml gcp-storage-bucket-uniform-access line 2 -> tf.gcp.bucket-settings
+FALSE-POSITIVE terraform/gcp/security/gcp-sub-network-logging-enabled.yaml gcp-sub-network-logging-enabled line 2 -> tf.gcp.subnet-settings
+FALSE-POSITIVE terraform/lang/security/iam/no-iam-admin-privileges.yaml no-iam-admin-privileges line 25 -> tf.aws.policy-any-action
+FALSE-POSITIVE terraform/lang/security/iam/no-iam-priv-esc-roles.yaml no-iam-priv-esc-roles line 168 -> tf.aws.iam-risky-actions
+FALSE-POSITIVE terraform/lang/security/iam/no-iam-priv-esc-roles.yaml no-iam-priv-esc-roles line 47 -> tf.aws.iam-risky-actions
+FALSE-POSITIVE terraform/lang/security/s3-public-read-bucket.yaml s3-public-read-bucket line 26 -> tf.aws.s3-public
 FALSE-POSITIVE typescript/angular/security/audit/angular-domsanitizer.yaml angular-bypasssecuritytrust line 21 -> js.angular.bypass-security
 FALSE-POSITIVE typescript/angular/security/audit/angular-domsanitizer.yaml angular-bypasssecuritytrust line 25 -> js.angular.bypass-security
 FALSE-POSITIVE typescript/react/security/audit/react-dangerouslysetinnerhtml.yaml react-dangerouslysetinnerhtml line 24 -> js.react.dangerous-html
@@ -254,6 +314,10 @@ FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-va
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 62 -> js.react.href-variable
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 8 -> js.react.href-variable
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 8 -> js.react.href-variable
+bash/curl/security/curl-eval.yaml curl-eval line 10 -> shell.curl-pipe
+bash/curl/security/curl-eval.yaml curl-eval line 16 -> shell.curl-pipe
+bash/curl/security/curl-eval.yaml curl-eval line 5 -> shell.curl-pipe
+bash/curl/security/curl-pipe-bash.yaml curl-pipe-bash line 10 -> shell.curl-pipe
 c/lang/security/insecure-use-memset.yaml insecure-use-memset line 5 -> c.memset-dead-store
 c/lang/security/insecure-use-memset.yaml insecure-use-memset line 5 -> c.memset-dead-store
 c/lang/security/insecure-use-memset.yaml insecure-use-memset line 7 -> c.memset-dead-store
@@ -323,6 +387,17 @@ csharp/lang/security/stacktrace-disclosure.yaml stacktrace-disclosure line 6 -> 
 csharp/lang/security/xxe/xmltextreader-unsafe-defaults.yaml xmltextreader-unsafe-defaults line 13 -> cs.xxe.parser
 csharp/lang/security/xxe/xmltextreader-unsafe-defaults.yaml xmltextreader-unsafe-defaults line 29 -> cs.xxe.parser
 csharp/razor/security/html-raw-json.yaml html-raw-json line 3 -> cs.xss.raw-html
+dockerfile/audit/dockerfile-pip-extra-index-url.yaml dockerfile-pip-extra-index-url line 4 -> docker.pip-extra-index-url
+dockerfile/security/last-user-is-root.yaml last-user-is-root line 12 -> docker.runs-as-root
+dockerfile/security/missing-user-entrypoint.yaml missing-user-entrypoint line 10 -> docker.runs-as-root
+dockerfile/security/missing-user-entrypoint.yaml missing-user-entrypoint line 14 -> docker.runs-as-root
+dockerfile/security/missing-user.yaml missing-user line 10 -> docker.runs-as-root
+dockerfile/security/missing-user.yaml missing-user line 14 -> docker.runs-as-root
+dockerfile/security/missing-user.yaml missing-user line 18 -> docker.runs-as-root
+dockerfile/security/php-version-usage.yaml php-version-usage line 17 -> docker.eol-php
+dockerfile/security/php-version-usage.yaml php-version-usage line 22 -> docker.eol-php
+dockerfile/security/php-version-usage.yaml php-version-usage line 24 -> docker.eol-php
+dockerfile/security/php-version-usage.yaml php-version-usage line 4 -> docker.eol-php
 generic/secrets/gitleaks/asana-client-id.yaml asana-client-id line 2 -> secret.asana
 generic/secrets/gitleaks/generic-api-key.yaml generic-api-key line 16 -> secret.generic-api-key
 generic/secrets/gitleaks/generic-api-key.yaml generic-api-key line 18 -> secret.generic-api-key
@@ -796,6 +871,8 @@ javascript/thenify/security/audit/multiargs-code-execution.yaml multiargs-code-e
 javascript/vm2/security/audit/vm2-context-injection.yaml vm2-context-injection line 7 -> js.audit.param-to-code
 javascript/wkhtmltoimage/security/audit/wkhtmltoimage-injection.yaml wkhtmltoimage-injection line 8 -> js.audit.param-to-url
 javascript/wkhtmltopdf/security/audit/wkhtmltopdf-injection.yaml wkhtmltopdf-injection line 4 -> js.audit.param-to-url
+json/aws/security/public-s3-bucket.yaml public-s3-bucket line 18 -> tf.aws.s3-public
+json/aws/security/public-s3-policy-statement.yaml public-s3-policy-statement line 5 -> tf.aws.policy-any-principal
 kotlin/lang/security/bad-hexa-conversion.yaml bad-hexa-conversion line 28 -> java.crypto.bad-hex
 kotlin/lang/security/command-injection-formatted-runtime-call.yaml command-injection-formatted-runtime-call line 11 -> java.command.dynamic
 kotlin/lang/security/cookie-missing-httponly.yaml cookie-missing-httponly line 12 -> java.cookie.insecure
@@ -1422,6 +1499,343 @@ swift/lang/crypto/insecure-random.yaml insecure-random line 5 -> swift.random.in
 swift/lang/crypto/insecure-random.yaml insecure-random line 7 -> swift.random.insecure
 swift/lang/storage/sensitive-storage-userdefaults.yaml swift-user-defaults line 22 -> swift.userdefaults.secret
 swift/lang/storage/sensitive-storage-userdefaults.yaml swift-user-defaults line 32 -> swift.userdefaults.secret
+terraform/aws/security/aws-cloudfront-insecure-tls.yaml aws-insecure-cloudfront-distribution-tls-version line 2 -> tf.aws.old-tls
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 114 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 120 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 127 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 168 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 182 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 33 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 6 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 60 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml aws-codebuild-artifacts-unencrypted line 87 -> tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-db-instance-no-logging.yaml aws-db-instance-no-logging line 33 -> tf.aws.rds-logging
+terraform/aws/security/aws-documentdb-auditing-disabled.yaml aws-documentdb-auditing-disabled line 14 -> tf.aws.docdb-audit-logs
+terraform/aws/security/aws-documentdb-auditing-disabled.yaml aws-documentdb-auditing-disabled line 25 -> tf.aws.docdb-audit-logs
+terraform/aws/security/aws-ec2-launch-configuration-ebs-block-device-unencrypted.yaml aws-ec2-launch-configuration-ebs-block-device-unencrypted line 18 -> tf.aws.launch-config-unencrypted
+terraform/aws/security/aws-ec2-launch-configuration-ebs-block-device-unencrypted.yaml aws-ec2-launch-configuration-ebs-block-device-unencrypted line 39 -> tf.aws.launch-config-unencrypted
+terraform/aws/security/aws-ec2-launch-configuration-ebs-block-device-unencrypted.yaml aws-ec2-launch-configuration-ebs-block-device-unencrypted line 59 -> tf.aws.launch-config-unencrypted
+terraform/aws/security/aws-ec2-launch-configuration-ebs-block-device-unencrypted.yaml aws-ec2-launch-configuration-ebs-block-device-unencrypted line 6 -> tf.aws.launch-config-unencrypted
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 104 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 117 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 126 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 135 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 148 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 157 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 166 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 179 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 188 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 197 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 210 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 219 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 228 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 241 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 250 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 259 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 272 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 281 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 290 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 303 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 312 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 321 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 334 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 343 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 352 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 365 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 374 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 383 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 396 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 405 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 414 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 427 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 436 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 445 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 458 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 467 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 476 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 489 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 498 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 507 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 520 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 529 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 538 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 551 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 560 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 569 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 582 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 591 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 600 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 613 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 622 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 631 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 64 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 644 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 653 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 662 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 675 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 684 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 693 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 706 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 715 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 724 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 73 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 737 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 746 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 755 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 768 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 777 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 786 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 799 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 808 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 817 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 830 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 839 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 848 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 86 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 861 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 870 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 879 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 892 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 901 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 910 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 923 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 932 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 941 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 95 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml aws-ec2-security-group-allows-public-ingress line 954 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 110 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 120 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 15 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 169 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 184 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 2 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 43 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 57 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 67 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 79 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml aws-ec2-security-group-rule-missing-description line 96 -> tf.aws.sg-rule-description
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml aws-ecr-repository-wildcard-principal line 101 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml aws-ecr-repository-wildcard-principal line 125 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml aws-ecr-repository-wildcard-principal line 140 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml aws-ecr-repository-wildcard-principal line 189 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml aws-ecr-repository-wildcard-principal line 4 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml aws-ecr-repository-wildcard-principal line 61 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml aws-ecr-repository-wildcard-principal line 85 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-elb-access-logs-not-enabled.yaml aws-elb-access-logs-not-enabled line 39 -> tf.aws.lb-access-logs
+terraform/aws/security/aws-elb-access-logs-not-enabled.yaml aws-elb-access-logs-not-enabled line 49 -> tf.aws.lb-access-logs
+terraform/aws/security/aws-elb-access-logs-not-enabled.yaml aws-elb-access-logs-not-enabled line 59 -> tf.aws.lb-access-logs
+terraform/aws/security/aws-elb-access-logs-not-enabled.yaml aws-elb-access-logs-not-enabled line 70 -> tf.aws.lb-access-logs
+terraform/aws/security/aws-glacier-vault-any-principal.yaml aws-glacier-vault-any-principal line 114 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-glacier-vault-any-principal.yaml aws-glacier-vault-any-principal line 30 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-glacier-vault-any-principal.yaml aws-glacier-vault-any-principal line 60 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-glacier-vault-any-principal.yaml aws-glacier-vault-any-principal line 87 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-iam-admin-policy-ssoadmin.yaml aws-iam-admin-policy-ssoadmin line 38 -> tf.aws.policy-any-action
+terraform/aws/security/aws-iam-admin-policy.yaml aws-iam-admin-policy line 108 -> tf.aws.policy-any-action
+terraform/aws/security/aws-iam-admin-policy.yaml aws-iam-admin-policy line 39 -> tf.aws.policy-any-action
+terraform/aws/security/aws-iam-admin-policy.yaml aws-iam-admin-policy line 65 -> tf.aws.policy-any-action
+terraform/aws/security/aws-iam-admin-policy.yaml aws-iam-admin-policy line 88 -> tf.aws.policy-any-action
+terraform/aws/security/aws-insecure-api-gateway-tls-version.yaml aws-insecure-api-gateway-tls-version line 8 -> tf.aws.old-tls
+terraform/aws/security/aws-kms-key-wildcard-principal.yaml aws-kms-key-wildcard-principal line 32 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-kms-key-wildcard-principal.yaml aws-kms-key-wildcard-principal line 4 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-kms-key-wildcard-principal.yaml aws-kms-key-wildcard-principal line 50 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-kms-key-wildcard-principal.yaml aws-kms-key-wildcard-principal line 68 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-kms-key-wildcard-principal.yaml aws-kms-key-wildcard-principal line 86 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-lambda-environment-unencrypted.yaml aws-lambda-environment-unencrypted line 14 -> tf.aws.lambda-settings
+terraform/aws/security/aws-lambda-environment-unencrypted.yaml aws-lambda-environment-unencrypted line 30 -> tf.aws.lambda-settings
+terraform/aws/security/aws-lambda-environment-unencrypted.yaml aws-lambda-environment-unencrypted line 74 -> tf.aws.lambda-settings
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 102 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 116 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 130 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 144 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 158 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 172 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 186 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 20 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 200 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 223 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 246 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 278 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 301 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 32 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 324 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 338 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 361 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 384 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 416 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 439 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 46 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 462 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 60 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 74 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml aws-network-acl-allows-all-ports line 88 -> tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 109 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 120 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 135 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 146 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 161 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 172 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 187 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 198 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 213 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 224 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 239 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 250 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 265 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 276 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 291 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 302 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 317 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 328 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 343 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 354 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 369 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 380 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 395 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 406 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 421 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 432 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 447 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 458 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 473 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 484 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 499 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 510 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 525 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 536 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 551 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 562 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 57 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 577 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 588 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 603 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 614 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 629 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 640 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 655 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 666 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 68 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 681 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 692 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 707 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 718 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 733 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 744 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 759 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 770 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 785 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 796 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 811 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 83 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml aws-network-acl-allows-public-ingress line 94 -> tf.aws.sg-open-ingress
+terraform/aws/security/aws-opensearchserverless-encrypted-with-cmk.yaml aws-opensearchserverless-encrypted-with-cmk line 24 -> tf.aws.cmk-missing
+terraform/aws/security/aws-opensearchserverless-encrypted-with-cmk.yaml aws-opensearchserverless-encrypted-with-cmk line 6 -> tf.aws.cmk-missing
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 122 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 157 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 181 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 216 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 239 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 273 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 296 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 330 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 353 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 387 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 39 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 4 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 410 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 444 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 63 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml aws-sqs-queue-policy-wildcard-action line 98 -> tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 101 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 125 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 140 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 189 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 208 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 263 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 286 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 301 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 324 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 338 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 386 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 4 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 61 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml aws-sqs-queue-policy-wildcard-principal line 85 -> tf.aws.policy-any-principal
+terraform/aws/security/aws-ssm-document-logging-issues.yaml aws-ssm-document-logging-issues line 121 -> tf.aws.ssm-document-logging
+terraform/aws/security/aws-ssm-document-logging-issues.yaml aws-ssm-document-logging-issues line 152 -> tf.aws.ssm-document-logging
+terraform/aws/security/aws-ssm-document-logging-issues.yaml aws-ssm-document-logging-issues line 178 -> tf.aws.ssm-document-logging
+terraform/aws/security/aws-ssm-document-logging-issues.yaml aws-ssm-document-logging-issues line 210 -> tf.aws.ssm-document-logging
+terraform/aws/security/aws-ssm-document-logging-issues.yaml aws-ssm-document-logging-issues line 236 -> tf.aws.ssm-document-logging
+terraform/aws/security/aws-ssm-document-logging-issues.yaml aws-ssm-document-logging-issues line 268 -> tf.aws.ssm-document-logging
+terraform/aws/security/aws-subnet-has-public-ip-address.yaml aws-subnet-has-public-ip-address line 8 -> tf.aws.public-ip
+terraform/aws/security/insecure-load-balancer-tls-version.yaml insecure-load-balancer-tls-version line 201 -> tf.aws.old-tls
+terraform/aws/security/insecure-load-balancer-tls-version.yaml insecure-load-balancer-tls-version line 215 -> tf.aws.old-tls
+terraform/aws/security/insecure-load-balancer-tls-version.yaml insecure-load-balancer-tls-version line 229 -> tf.aws.old-tls
+terraform/aws/security/insecure-load-balancer-tls-version.yaml insecure-load-balancer-tls-version line 243 -> tf.aws.old-tls
+terraform/aws/security/insecure-load-balancer-tls-version.yaml insecure-load-balancer-tls-version line 257 -> tf.aws.old-tls
+terraform/aws/security/unrestricted-github-oidc-policy.yaml unrestricted-github-oidc-policy line 24 -> tf.aws.github-oidc-any-repo
+terraform/aws/security/wildcard-assume-role.yaml wildcard-assume-role line 4 -> tf.aws.policy-any-principal
+terraform/azure/best-practice/azure-appservice-dotnet-framework-version.yaml azure-appservice-dotnet-framework-version line 17 -> tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-dotnet-framework-version.yaml azure-appservice-dotnet-framework-version line 3 -> tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-ftps-state.yaml azure-appservice-ftps-state line 3 -> tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-java-version.yaml azure-appservice-java-version line 3 -> tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-php-version.yaml azure-appservice-php-version line 3 -> tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-python-version.yaml azure-appservice-python-version line 3 -> tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-used-azure-files.yaml azure-appservice-used-azure-files line 20 -> tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-used-azure-files.yaml azure-appservice-used-azure-files line 3 -> tf.azure.app-service-hardening
+terraform/azure/security/apiservice/azure-apiservices-use-virtualnetwork.yaml azure-apiservices-use-virtualnetwork line 3 -> tf.azure.private-network
+terraform/azure/security/appservice/appservice-use-secure-tls-policy.yaml appservice-use-secure-tls-policy line 31 -> tf.azure.app-service-hardening
+terraform/azure/security/appservice/appservice-use-secure-tls-policy.yaml appservice-use-secure-tls-policy line 43 -> tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-disallowed-cors.yaml azure-appservice-disallowed-cors line 13 -> tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-enabled-failed-request.yaml azure-appservice-enabled-failed-request line 17 -> tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-enabled-failed-request.yaml azure-appservice-enabled-failed-request line 31 -> tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-min-tls-version.yaml azure-appservice-min-tls-version line 9 -> tf.azure.app-service-hardening
+terraform/azure/security/azure-cognitiveservices-disables-public-network.yaml azure-cognitiveservices-disables-public-network line 14 -> tf.azure.private-network
+terraform/azure/security/azure-containergroup-deployed-into-virtualnetwork.yaml azure-containergroup-deployed-into-virtualnetwork line 3 -> tf.azure.private-network
+terraform/azure/security/azure-datafactory-no-public-network-access.yaml azure-datafactory-no-public-network-access line 11 -> tf.azure.private-network
+terraform/azure/security/azure-datafactory-no-public-network-access.yaml azure-datafactory-no-public-network-access line 3 -> tf.azure.private-network
+terraform/azure/security/azure-eventgrid-domain-network-access.yaml azure-eventgrid-domain-network-access line 3 -> tf.azure.private-network
+terraform/azure/security/azure-functionapp-disallow-cors.yaml azure-functionapp-disallow-cors line 12 -> tf.azure.app-service-hardening
+terraform/azure/security/azure-managed-disk-encryption.yaml azure-managed-disk-encryption line 3 -> tf.azure.cmk-missing
+terraform/azure/security/azure-mssql-service-mintls-version.yaml azure-mssql-service-mintls-version line 10 -> tf.azure.db-tls
+terraform/azure/security/azure-mysql-mintls-version.yaml azure-mysql-mintls-version line 21 -> tf.azure.db-tls
+terraform/azure/security/azure-mysql-public-access-disabled.yaml azure-mysql-public-access-disabled line 23 -> tf.azure.private-network
+terraform/azure/security/azure-postgresql-min-tls-version.yaml azure-postgresql-min-tls-version line 21 -> tf.azure.db-tls
+terraform/azure/security/azure-postgresql-server-public-access-disabled.yaml azure-postgresql-server-public-access-disabled line 26 -> tf.azure.private-network
+terraform/azure/security/azure-redis-cache-public-network-access-enabled.yaml azure-redis-cache-public-network-access-enabled line 19 -> tf.azure.private-network
+terraform/azure/security/azure-search-publicnetwork-access-disabled.yaml azure-search-publicnetwork-access-disabled line 13 -> tf.azure.private-network
+terraform/azure/security/azure-sqlserver-public-access-disabled.yaml azure-sqlserver-public-access-disabled line 20 -> tf.azure.private-network
+terraform/azure/security/azure-storage-sync-public-access-disabled.yaml azure-storage-sync-public-access-disabled line 3 -> tf.azure.private-network
+terraform/azure/security/storage/storage-allow-microsoft-service-bypass.yaml storage-allow-microsoft-service-bypass line 35 -> tf.azure.storage-hardening
+terraform/azure/security/storage/storage-use-secure-tls-policy.yaml storage-use-secure-tls-policy line 12 -> tf.azure.storage-hardening
+terraform/gcp/security/gcp-bigtable-instance-encrypted-with-cmk.yaml gcp-bigtable-instance-encrypted-with-cmk line 3 -> tf.gcp.cmk-missing
+terraform/gcp/security/gcp-compute-ssl-policy.yaml gcp-compute-ssl-policy line 10 -> tf.gcp.ssl-policy
+terraform/gcp/security/gcp-dataproc-cluster-public-ip.yaml gcp-dataproc-cluster-public-ip line 24 -> tf.gcp.instance-settings
+terraform/gcp/security/gcp-gke-enabled-vpc-flow-logs.yaml gcp-gke-enabled-vpc-flow-logs line 85 -> tf.gcp.gke-missing-controls
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 56 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 56 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 69 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 69 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 82 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 82 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 95 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml gcp-sql-database-ssl-insecure-value-postgres-mysql line 95 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-sqlserver.yaml gcp-sql-database-ssl-insecure-value-sqlserver line 108 -> tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-sqlserver.yaml gcp-sql-database-ssl-insecure-value-sqlserver line 108 -> tf.gcp.cloudsql-exposure
+terraform/lang/security/ec2-imdsv1-optional.yaml ec2-imdsv1-optional line 7 -> tf.aws.imdsv1
+terraform/lang/security/eks-insufficient-control-plane-logging.yaml eks-insufficient-control-plane-logging line 8 -> tf.aws.eks-control-plane
+terraform/lang/security/iam/no-iam-admin-privileges.yaml no-iam-admin-privileges line 66 -> tf.aws.policy-any-action
+terraform/lang/security/iam/no-iam-admin-privileges.yaml no-iam-admin-privileges line 96 -> tf.aws.policy-any-action
+terraform/lang/security/iam/no-iam-creds-exposure.yaml no-iam-creds-exposure line 42 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-creds-exposure.yaml no-iam-creds-exposure line 62 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-creds-exposure.yaml no-iam-creds-exposure line 93 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-data-exfiltration.yaml no-iam-data-exfiltration line 57 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-priv-esc-funcs.yaml no-iam-priv-esc-funcs line 98 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-priv-esc-other-users.yaml no-iam-priv-esc-other-users line 138 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-resource-exposure.yaml no-iam-resource-exposure line 34 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-resource-exposure.yaml no-iam-resource-exposure line 65 -> tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-star-actions.yaml no-iam-star-actions line 66 -> tf.aws.policy-any-action
+terraform/lang/security/rds-insecure-password-storage-in-source-code.yaml rds-insecure-password-storage-in-source-code line 81 -> tf.aws.db-password-in-code
+terraform/lang/security/rds-public-access.yaml rds-public-access line 29 -> tf.aws.db-public
+terraform/lang/security/s3-public-read-bucket.yaml s3-public-read-bucket line 15 -> tf.aws.s3-public
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 17 -> js.cors.regex-unescaped-dot
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 20 -> js.cors.regex-unescaped-dot
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 24 -> js.cors.regex-unescaped-dot
