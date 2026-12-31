@@ -1,0 +1,20 @@
+id: js.open-redirect
+title: User input chooses a redirect target
+severity: medium
+confidence: medium
+languages: [javascript]
+cwe: [601]
+taint:
+  sources:
+    - model: js.web.request-input
+  sinks:
+    - pattern: res.redirect(...)
+    - pattern: location.href = $X
+      focus: $X
+    - pattern: window.location = $X
+      focus: $X
+message: Input from $SOURCE sets the redirect at $SINK.
+fix: Redirect only to relative paths or to an allow-list of hosts.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

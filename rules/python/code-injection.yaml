@@ -1,0 +1,20 @@
+id: py.injection.code
+title: User input is run as Python code or a template
+severity: critical
+confidence: high
+languages: [python]
+cwe: [94, 1336]
+taint:
+  sources:
+    - model: python.web.request-input
+  sinks:
+    - pattern: eval(...)
+    - pattern: exec(...)
+    - pattern: compile(...)
+    - pattern: render_template_string(...)
+    - pattern: Template(...)
+message: Input from $SOURCE is executed at $SINK.
+fix: Never evaluate user input; parse it with a strict parser (json.loads, ast.literal_eval) or render a fixed template.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

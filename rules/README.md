@@ -1,7 +1,8 @@
 # BloodFang rules
 
-Rules are YAML files with tests beside them. Every rule must flag its `bad` file and stay
-silent on its `good` file before it ships.
+Rules are YAML files. Each code rule has tests: lines in `tests/bad.*` marked with an
+`expect: <rule id>` comment must be flagged (the comment applies to the next line that is not a
+comment), and nothing in `tests/good.*` may be flagged. `bloodfang test-rules` checks them all.
 
 ## Fields
 
@@ -10,23 +11,59 @@ silent on its `good` file before it ships.
 | `id` | yes | `<language>.<category>.<name>`, unique |
 | `title` | yes | One line, plain words |
 | `severity` | yes | `critical`, `high`, `medium`, `low`, `info` |
-| `confidence` | yes | `high`, `medium`, `low`: how often a hit is a real bug |
-| `languages` | yes | e.g. `[python]` |
+| `confidence` | yes | `high`, `medium`, `low` |
+| `languages` | yes | `[python]`, `[javascript]` or `[any]` |
 | `cwe` | yes | CWE numbers |
-| `match` or `taint` | one of them | A structural pattern with filters, or sources, sinks, sanitizers and propagators |
-| `message` | yes | Shown to the user; may use bound names like `$SINK` |
+| `match`, `taint` or `secret` | one of them | What to look for (below) |
+| `message` | yes | May use `$SOURCE`, `$SINK`, `$LOCATION` and bound placeholders |
 | `fix` | yes | One line on how to fix it |
-| `tests` | yes | Paths to `bad` and `good` example files |
+| `tests` | code rules | `bad` and `good` files |
 
 ## Pattern syntax
 
-- `$X` binds any expression; the same name must bind the same code everywhere in a rule.
-- `...` matches any sequence of arguments or statements.
-- `not:` drops matches that also match another pattern.
-- `inside:` keeps matches only inside another pattern (for example a request handler).
-- `where: { $X: { regex: "..." } }` filters what a placeholder bound.
+- `$X` binds an expression; the same name must bind the same code everywhere in one pattern.
+- `...` matches any run of arguments (or nothing, with the comma before it).
+- `"..."` matches any string literal; `f"..."` any f-string or template literal.
+
+## match
+
+```yaml
+match:
+  pattern: $APP.run(..., debug=True, ...)   # or patterns: [...]
+  not: [...]                                # drop matches that also match these
+  inside: [...]                             # keep only matches in a statement with these
+```
+
+## taint
+
+```yaml
+taint:
+  sources:
+    - model: python.web.request-input   # shared list in models/
+    - pattern: input(...)
+  sinks:
+    - pattern: $C.execute($Q, ...)
+      focus: $Q                         # only tainted data inside $Q counts
+  sanitizers:
+    - pattern: int($X)
+```
+
+Taint follows assignments inside one function and through f-strings and template literals.
+
+## secret
+
+```yaml
+secret:
+  keywords: [AKIA]            # cheap prefilter
+  regex: '...'
+  allow:
+    - regex: '(?i)example'    # skip matches like this
+    - path: 'tests?/'         # skip files like this
+```
+
+Secret rules have no committed test files so the repo holds no realistic keys.
 
 ## Models
 
-Sources such as `python.web.request-input` live in `models/` (coming with the engine) so many
-rules share one list of framework APIs.
+`models/*.yaml` list sources shared by many rules, such as `python.web.request-input` and
+`js.web.request-input`.

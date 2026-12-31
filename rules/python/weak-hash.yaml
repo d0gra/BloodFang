@@ -1,0 +1,20 @@
+id: py.crypto.weak-hash
+title: MD5 or SHA-1 used
+severity: medium
+confidence: medium
+languages: [python]
+cwe: [327, 328]
+match:
+  patterns:
+    - hashlib.md5(...)
+    - hashlib.sha1(...)
+    - 'hashlib.new("md5", ...)'
+    - 'hashlib.new("sha1", ...)'
+  not:
+    - hashlib.md5(..., usedforsecurity=False, ...)
+    - hashlib.sha1(..., usedforsecurity=False, ...)
+message: $SINK uses a broken hash; it must not protect passwords, tokens or signatures.
+fix: Use hashlib.sha256 for integrity, and argon2, scrypt or bcrypt for passwords.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

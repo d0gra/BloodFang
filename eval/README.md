@@ -34,7 +34,7 @@ and `raw/` (each scanner's own output).
 
 | Name | Needs | Notes |
 | --- | --- | --- |
-| `bloodfang` | `BLOOD_SAST_CMD`, or `bloodfang` on PATH | Command template with `{repo}` and `{out}`; must write SARIF 2.1.0 to `{out}`. Example: `export BLOOD_SAST_CMD='bloodfang scan --sarif {out} {repo}'` |
+| `bloodfang` | `BLOOD_SAST_CMD`, or `bloodfang` on PATH | Rules come from `BLOODFANG_RULES` or the repo's `rules/`. A custom template may use `{repo}`, `{out}` and `{rules}`, e.g. `bloodfang scan {repo} --rules {rules} --format sarif -o {out}` |
 | `semgrep` | `semgrep` | Rules from `SEMGREP_CONFIG` (default `p/default`, downloaded from the registry). |
 | `opengrep` | `opengrep` | Set `OPENGREP_CONFIG` to a rules path. |
 | `codeql` | `codeql` CLI | Python, JS/TS, Go and Ruby (no build step). Free only for open-source code. |

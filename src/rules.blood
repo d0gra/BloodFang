@@ -1,0 +1,322 @@
+/// BloodFang rules: YAML files loaded from a rules directory into compiled rules.
+namespace bloodfang.rules
+
+@derive(Copy, std.Eq, std.Show)
+pub enum Severity {
+    Critical
+    High
+    Medium
+    Low
+    Info
+}
+
+pub fn Severity.rank(s: Severity) -> u64 {
+    match s { .Critical => 0, .High => 1, .Medium => 2, .Low => 3, .Info => 4 }
+}
+
+pub fn Severity.name(s: Severity) -> str {
+    match s { .Critical => "critical", .High => "high", .Medium => "medium", .Low => "low", .Info => "info" }
+}
+
+pub fn Severity.short(s: Severity) -> str {
+    match s { .Critical => "CRIT", .High => "HIGH", .Medium => "MED", .Low => "LOW", .Info => "INFO" }
+}
+
+pub fn severity_from(text: str) -> Severity {
+    match std.text.ascii_lower_str(text) {
+        "critical" => .Critical,
+        "high" => .High,
+        "medium" => .Medium,
+        "low" => .Low,
+        _ => .Info,
+    }
+}
+
+@derive(std.Show)
+pub struct MatchSpec {
+    pub pats: Vec<bloodfang.pat.Pattern>
+    pub nots: Vec<bloodfang.pat.Pattern>
+    pub insides: Vec<bloodfang.pat.Pattern>
+}
+
+@derive(std.Show)
+pub struct TaintSpec {
+    pub sources: Vec<bloodfang.pat.Pattern>
+    pub sinks: Vec<bloodfang.pat.Pattern>
+    pub sanitizers: Vec<bloodfang.pat.Pattern>
+}
+
+@derive(std.Show)
+pub struct SecretSpec {
+    pub keywords: Vec<str>
+    pub regex: str
+    pub allow_regex: Vec<str>
+    pub allow_path: Vec<str>
+}
+
+@derive(std.Show)
+pub enum Body {
+    Match(MatchSpec)
+    Taint(TaintSpec)
+    Secret(SecretSpec)
+}
+
+@derive(std.Show)
+pub struct Rule {
+    pub id: str
+    pub title: str
+    pub severity: Severity
+    pub confidence: str
+    /// Empty means every file.
+    pub langs: Vec<bloodfang.lex.Lang>
+    pub cwe: Vec<u64>
+    pub message: str
+    pub fix: str
+    pub body: Body
+    /// The YAML file the rule came from.
+    pub file: str
+    pub test_bad: str
+    pub test_good: str
+}
+
+@derive(std.Show)
+pub struct Model {
+    pub id: str
+    pub lang: bloodfang.lex.Lang
+    pub patterns: Vec<str>
+}
+
+@derive(std.Show)
+pub struct RuleSet {
+    pub rules: Vec<Rule>
+    pub warnings: Vec<str>
+}
+
+pub fn Rule.applies(r: Rule, lang: bloodfang.lex.Lang) -> bool {
+    if r.langs.len() == 0 { return true }
+    r.langs.contains(lang)
+}
+
+// ---- YAML helpers ---------------------------------------------------------
+
+priv fn str_of(d: yaml.Doc, map: yaml.NodeId, key: str) -> Option<str> {
+    let n = d.get(map, key) ?? return .None
+    if d.kind(n) is .Scalar { d.as_str(n) } else { .None }
+}
+
+/// A scalar or a list of scalars under `key`, as strings.
+priv fn strs_of(d: yaml.Doc, map: yaml.NodeId, key: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let n = d.get(map, key) ?? return out
+    if d.kind(n) is .Scalar {
+        if d.as_str(n) is .Some(s) { out.push(s) }
+        return out
+    }
+    if d.kind(n) is .Seq {
+        let i: u64 = 0
+        while d.at(n, i) is .Some(c) {
+            if d.kind(c) is .Scalar && d.as_str(c) is .Some(s) { out.push(s) }
+            i += 1
+        }
+    }
+    out
+}
+
+/// The map entries of the list under `key`.
+priv fn maps_of(d: yaml.Doc, map: yaml.NodeId, key: str) -> Vec<yaml.NodeId> {
+    let out: Vec<yaml.NodeId> = []
+    let n = d.get(map, key) ?? return out
+    if !(d.kind(n) is .Seq) { return out }
+    let i: u64 = 0
+    while d.at(n, i) is .Some(c) {
+        if d.kind(c) is .Map { out.push(c) }
+        i += 1
+    }
+    out
+}
+
+priv fn lang_from(text: str) -> Option<bloodfang.lex.Lang> {
+    match std.text.ascii_lower_str(text) {
+        "python" | "py" => .Some(.Python),
+        "javascript" | "js" | "typescript" | "ts" => .Some(.JavaScript),
+        _ => .None,
+    }
+}
+
+/// Compiles each entry of a list of `{ pattern: ... }` or `{ model: ... }` maps.
+priv fn pats_of(d: yaml.Doc, map: yaml.NodeId, key: str, lang: bloodfang.lex.Lang, models: [Model], mut warn: Vec<str>, where: str) -> Vec<bloodfang.pat.Pattern> {
+    let out: Vec<bloodfang.pat.Pattern> = []
+    for e in maps_of(d, map, key) {
+        if str_of(d, e, "pattern") is .Some(p) {
+            let cp = bloodfang.pat.compile(p, lang)
+            if str_of(d, e, "focus") is .Some(f) { cp.focus = f }
+            out.push(cp)
+        }
+        if str_of(d, e, "model") is .Some(mid) {
+            let found = false
+            for m in models {
+                if m.id == mid {
+                    found = true
+                    for p in m.patterns { out.push(bloodfang.pat.compile(p, m.lang)) }
+                }
+            }
+            if !found { warn.push("$where: unknown model $mid") }
+        }
+    }
+    // a bare list of strings works too
+    for p in strs_of(d, map, key) { out.push(bloodfang.pat.compile(p, lang)) }
+    out
+}
+
+priv fn parse_model(d: yaml.Doc, root: yaml.NodeId) -> Option<Model> {
+    let id = str_of(d, root, "model") ?? return .None
+    let langs = strs_of(d, root, "languages")
+    let lang: bloodfang.lex.Lang = if langs.len() > 0 && lang_from(langs[0]) is .Some(l) { l } else { .Python }
+    .Some(Model { id, lang, patterns: strs_of(d, root, "patterns") })
+}
+
+priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], mut warn: Vec<str>) -> Option<Rule> {
+    let id = str_of(d, root, "id") ?? return .None
+    let langs: Vec<bloodfang.lex.Lang> = []
+    for l in strs_of(d, root, "languages") {
+        if lang_from(l) is .Some(x) { langs.push(x) }
+    }
+    let lang: bloodfang.lex.Lang = if langs.len() > 0 { langs[0] } else { .Python }
+    let cwe: Vec<u64> = []
+    for c in strs_of(d, root, "cwe") {
+        let t = if c.starts_with("CWE-") { c[4..c.len()].clone() } else { c }
+        let n: u64 = std.num.parse_u64(t) ?? 0
+        if n > 0 { cwe.push(n) }
+    }
+    let body: Body = if d.get(root, "taint") is .Some(t) {
+        .Taint(TaintSpec {
+            sources: pats_of(d, t, "sources", lang, models, mut warn, id),
+            sinks: pats_of(d, t, "sinks", lang, models, mut warn, id),
+            sanitizers: pats_of(d, t, "sanitizers", lang, models, mut warn, id),
+        })
+    } else if d.get(root, "secret") is .Some(s) {
+        let allow_regex: Vec<str> = []
+        let allow_path: Vec<str> = []
+        for a in maps_of(d, s, "allow") {
+            if str_of(d, a, "regex") is .Some(x) { allow_regex.push(x) }
+            if str_of(d, a, "path") is .Some(x) { allow_path.push(x) }
+        }
+        .Secret(SecretSpec {
+            keywords: strs_of(d, s, "keywords"),
+            regex: str_of(d, s, "regex") ?? "",
+            allow_regex,
+            allow_path,
+        })
+    } else if d.get(root, "match") is .Some(m) {
+        let pats: Vec<bloodfang.pat.Pattern> = []
+        for p in strs_of(d, m, "pattern") { pats.push(bloodfang.pat.compile(p, lang)) }
+        for p in strs_of(d, m, "patterns") { pats.push(bloodfang.pat.compile(p, lang)) }
+        let nots: Vec<bloodfang.pat.Pattern> = []
+        for p in strs_of(d, m, "not") { nots.push(bloodfang.pat.compile(p, lang)) }
+        let insides: Vec<bloodfang.pat.Pattern> = []
+        for p in strs_of(d, m, "inside") { insides.push(bloodfang.pat.compile(p, lang)) }
+        .Match(MatchSpec { pats, nots, insides })
+    } else {
+        warn.push("$file: rule $id has no match, taint or secret section")
+        return .None
+    }
+    let test_bad = ""
+    let test_good = ""
+    if d.get(root, "tests") is .Some(t) {
+        test_bad = str_of(d, t, "bad") ?? ""
+        test_good = str_of(d, t, "good") ?? ""
+    }
+    .Some(Rule {
+        id: id.clone(),
+        title: str_of(d, root, "title") ?? id,
+        severity: severity_from(str_of(d, root, "severity") ?? "info"),
+        confidence: str_of(d, root, "confidence") ?? "medium",
+        langs,
+        cwe,
+        message: str_of(d, root, "message") ?? "",
+        fix: str_of(d, root, "fix") ?? "",
+        body,
+        file: file.clone(),
+        test_bad,
+        test_good,
+    })
+}
+
+/// Every `.yaml`/`.yml` file under `dir`, skipping test folders, sorted.
+pub fn yaml_files(dir: str) -> Vec<str> needs { std.sys.Fs } {
+    let out: Vec<str> = []
+    let w = walk.Walk.new(walk.Options.from_strs([dir.clone()]))
+    while w.next() is .Some(e) {
+        if !(e.kind is std.sys.FileKind.File) { continue }
+        let p = e.path.to_str_lossy()
+        if p.contains("/tests/") { continue }
+        if p.ends_with(".yaml") || p.ends_with(".yml") { out.push(p) }
+    }
+    out.sort()
+    out
+}
+
+/// Parses rule and model YAML texts. `files` pairs a path with its contents.
+pub fn from_texts(files: [(str, str)]) -> RuleSet {
+    let warnings: Vec<str> = []
+    let models: Vec<Model> = []
+    let docs: Vec<(str, yaml.Doc)> = []
+    for f in files {
+        let (path, text) = f
+        let d = yaml.Doc.parse(text) catch { _ => {
+            warnings.push("$path: not valid YAML")
+            continue
+        } }
+        if d.root_id() is .Some(root) && d.kind(root) is .Map {
+            if parse_model(d, root) is .Some(m) { models.push(m); continue }
+        }
+        docs.push((path.clone(), d))
+    }
+    let rules: Vec<Rule> = []
+    for pd in docs {
+        let (path, d) = pd
+        let root = d.root_id() ?? continue
+        if !(d.kind(root) is .Map) { warnings.push("$path: expected a mapping"); continue }
+        if parse_rule(d, root, path, models, mut warnings) is .Some(r) { rules.push(r) }
+    }
+    rules.sort_by { a, b => a.id.cmp(b.id) }
+    RuleSet { rules, warnings }
+}
+
+/// Loads every rule and model under `dir`.
+pub fn load_dir(dir: str) -> RuleSet needs { std.sys.Fs } {
+    let files: Vec<(str, str)> = []
+    let warnings: Vec<str> = []
+    for p in yaml_files(dir) {
+        let text = std.sys.Fs.read_text(p) catch { _ => {
+            warnings.push("$p: could not be read")
+            continue
+        } }
+        files.push((p.clone(), text))
+    }
+    let rs = from_texts(files)
+    for w in warnings { rs.warnings.push(w.clone()) }
+    rs
+}
+
+test "rules and models from yaml" {
+    let model = "model: python.web.request-input\nlanguages: [python]\npatterns:\n  - request.args\n  - request.form\n"
+    let rule = "id: py.injection.os-command\ntitle: Shell\nseverity: critical\nlanguages: [python]\ncwe: [78]\ntaint:\n  sources:\n    - model: python.web.request-input\n  sinks:\n    - pattern: os.system($$CMD)\nmessage: m\nfix: f\n"
+    let rs = from_texts([("m.yaml", model), ("r.yaml", rule)])
+    assert rs.warnings.len() == 0
+    assert rs.rules.len() == 1
+    let r = rs.rules[0]
+    assert r.severity is .Critical
+    assert r.cwe == [78]
+    if r.body is .Taint(t) {
+        assert t.sources.len() == 2
+        assert t.sinks.len() == 1
+    } else { assert false }
+}
+
+test "secret rules" {
+    let rule = "id: secret.x\nseverity: high\nlanguages: [any]\nsecret:\n  keywords: [AKIA]\n  regex: 'AKIA[A-Z0-9]{16}'\n  allow:\n    - path: '\\.md$$'\nmessage: m\n"
+    let rs = from_texts([("s.yaml", rule)])
+    assert rs.rules.len() == 1
+    assert rs.rules[0].langs.len() == 0
+}

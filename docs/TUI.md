@@ -31,24 +31,29 @@
 
 ## Tabs
 
+Built in 0.1:
+
 1. **code**: rule findings from the pattern matcher and taint engine.
-2. **secrets**: secret-rule hits, value masked except the first 4 characters.
+2. **secrets**: secret-rule hits, with the value masked.
+
+Planned:
+
 3. **deps**: vulnerable dependencies from cvefeed, sorted by reachable first, then exploited.
 4. **compare**: the evaluation runner's tables when other scanners' results are loaded.
 
 ## Keys
 
+Built in 0.1:
+
 | Key | Action |
 | --- | --- |
 | `j` / `k`, arrows | Move in the list |
-| `1`-`4`, `tab` | Switch tab |
-| `⏎` | Open the full code view around the finding |
-| `/` | Filter by rule, file or text |
-| `s` | Cycle the severity filter |
-| `i` | Ignore the finding (writes a suppression to `.bloodfang/ignore.yaml`) |
-| `e` | Export the current view to SARIF or JSON |
-| `?` | Help |
-| `q` | Quit |
+| `1` / `2`, `tab` | Switch tab |
+| `g` / `G` | Jump to the first or last finding |
+| `q`, `esc` | Quit |
+
+Planned: `⏎` full code view, `/` filter, `s` severity filter, `i` ignore (writes
+`.bloodfang/ignore.yaml`), `e` export, `?` help.
 
 ## Colours
 

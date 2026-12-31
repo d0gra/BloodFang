@@ -1,0 +1,20 @@
+id: py.ssrf
+title: User input chooses a URL the server fetches
+severity: high
+confidence: medium
+languages: [python]
+cwe: [918]
+owasp: [A10]
+taint:
+  sources:
+    - model: python.web.request-input
+  sinks:
+    - pattern: requests.$M(...)
+    - pattern: httpx.$M(...)
+    - pattern: urllib.request.urlopen(...)
+    - pattern: urlopen(...)
+message: Input from $SOURCE sets the URL fetched at $SINK, which can reach internal services.
+fix: Allow only known hosts, or resolve the host and reject private and link-local addresses.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

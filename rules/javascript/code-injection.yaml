@@ -1,0 +1,21 @@
+id: js.injection.code
+title: User input is run as JavaScript
+severity: critical
+confidence: high
+languages: [javascript]
+cwe: [94, 95]
+taint:
+  sources:
+    - model: js.web.request-input
+  sinks:
+    - pattern: eval(...)
+    - pattern: new Function(...)
+    - pattern: vm.runInNewContext(...)
+    - pattern: vm.runInThisContext(...)
+    - pattern: setTimeout($CODE, ...)
+      focus: $CODE
+message: Input from $SOURCE is executed at $SINK.
+fix: Never evaluate user input; parse data with JSON.parse and dispatch on known values.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

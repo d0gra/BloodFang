@@ -1,0 +1,13 @@
+id: py.tempfile.mktemp
+title: tempfile.mktemp creates a race
+severity: low
+confidence: high
+languages: [python]
+cwe: [377]
+match:
+  pattern: tempfile.mktemp(...)
+message: $SINK returns a name another process can claim first.
+fix: Use tempfile.mkstemp or tempfile.NamedTemporaryFile.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

@@ -1,0 +1,20 @@
+model: js.web.request-input
+languages: [javascript]
+patterns:
+  - req.query
+  - req.body
+  - req.params
+  - req.headers
+  - req.cookies
+  - request.query
+  - request.body
+  - request.params
+  - ctx.query
+  - ctx.request.body
+  - location.hash
+  - location.search
+  - location.href
+  - document.URL
+  - document.location
+  - window.name
+  - process.argv

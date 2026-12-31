@@ -12,10 +12,11 @@ taint:
     - pattern: subprocess.$FN(..., shell=True, ...)
     - pattern: os.system($CMD)
     - pattern: os.popen($CMD, ...)
+    - pattern: commands.getoutput($CMD)
   sanitizers:
     - pattern: shlex.quote($X)
 message: Input from $SOURCE reaches a shell at $SINK.
 fix: Pass the command as a list of arguments and drop shell=True.
 tests:
-  bad: tests/os-command/bad.py
-  good: tests/os-command/good.py
+  bad: tests/bad.py
+  good: tests/good.py

@@ -1,0 +1,13 @@
+id: py.flask.debug-enabled
+title: Flask runs with the debugger on
+severity: high
+confidence: high
+languages: [python]
+cwe: [489, 94]
+match:
+  pattern: $APP.run(..., debug=True, ...)
+message: $SINK turns on the Werkzeug debugger, which lets anyone who reaches it run code.
+fix: Read debug from the environment and keep it off outside local development.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

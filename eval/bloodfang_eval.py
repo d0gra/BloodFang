@@ -335,18 +335,19 @@ def run_codeql(repo, work, langs, args):
 
 
 def run_bloodfang(repo, work, langs, args):
-    """Slot for the Blood scanner. Set BLOOD_SAST_CMD to a command template
-    with {repo} and {out}, e.g.  'bloodfang scan --sarif {out} {repo}'.
-    It must write SARIF 2.1.0 to {out}."""
+    """BloodFang. Uses BLOOD_SAST_CMD if set (a template with {repo}, {out}
+    and {rules}), otherwise `bloodfang` on PATH. Rules come from
+    BLOODFANG_RULES, or the rules/ folder next to this script's repo."""
     t = ToolRun("bloodfang")
+    rules = os.environ.get("BLOODFANG_RULES") or str(Path(__file__).resolve().parent.parent / "rules")
     tmpl = os.environ.get("BLOOD_SAST_CMD")
     if not tmpl and shutil.which("bloodfang"):
-        tmpl = "bloodfang scan --sarif {out} {repo}"
+        tmpl = "bloodfang scan {repo} --rules {rules} --format sarif -o {out}"
     if not tmpl:
-        t.status, t.note = "not installed", "set BLOOD_SAST_CMD once the scanner exists"
+        t.status, t.note = "not installed", "build it with `blood build -o bloodfang` and put it on PATH"
         return t
     out = work / "bloodfang.sarif"
-    cmd = [part.format(repo=str(repo), out=str(out)) for part in shlex.split(tmpl)]
+    cmd = [part.format(repo=str(repo), out=str(out), rules=rules) for part in shlex.split(tmpl)]
     t0 = time.time()
     rc, log = sh(cmd, timeout=args.timeout)
     t.seconds = time.time() - t0

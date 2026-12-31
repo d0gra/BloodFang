@@ -1,0 +1,207 @@
+/// The red full-screen interface: tabs, severity bars, a findings list, the taint path of the
+/// selected finding, and a key bar.
+namespace bloodfang.ui
+
+@derive(Copy)
+pub enum Msg { Noop }
+
+pub struct State {
+    pub all: Vec<bloodfang.engine.Finding>
+    pub summary: bloodfang.out.Summary
+    /// 0 = code, 1 = secrets
+    pub tab: u64
+    pub sel: u64
+    pub rows: u64
+}
+
+priv fn red() -> ui.tokens.PackedColor { ui.tokens.PackedColor.rgb(220, 38, 38) }
+priv fn dark_red() -> ui.tokens.PackedColor { ui.tokens.PackedColor.rgb(127, 29, 29) }
+priv fn white() -> ui.tokens.PackedColor { ui.tokens.PackedColor.rgb(255, 255, 255) }
+priv fn grey() -> ui.tokens.PackedColor { ui.tokens.PackedColor.rgb(150, 150, 150) }
+
+/// Indexes of findings on the current tab.
+pub fn visible(s: State) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for i in 0..s.all.len() {
+        let secret = s.all[i].kind == "secret"
+        if (s.tab == 1) == secret { out.push(i) }
+    }
+    out
+}
+
+priv fn count_kind(s: State, secret: bool) -> u64 {
+    let n: u64 = 0
+    for f in s.all {
+        if (f.kind == "secret") == secret { n += 1 }
+    }
+    n
+}
+
+priv fn bar(n: u64, most: u64) -> str {
+    let width: u64 = 24
+    let fill: u64 = if most == 0 { 0 } else { std.num.max((n * width + most - 1) / most, if n > 0 { 1 } else { 0 }) }
+    "${"█".repeat(fill)}${"░".repeat(width - fill)}"
+}
+
+priv fn sev_color(sev: bloodfang.rules.Severity) -> ui.tokens.PackedColor {
+    match sev { .Critical | .High => red(), _ => grey() }
+}
+
+priv fn cut(s: str, n: u64) -> str {
+    if s.len() <= n { return s.clone() }
+    let k = s.floor_char_boundary(n)
+    "${s[0..k]}…"
+}
+
+pub fn draw(s: State, mut v: tui.View<Msg>) {
+    let (c, h, m, l) = bloodfang.out.counts(s.all)
+    let most = std.num.max(std.num.max(c, h), std.num.max(m, l))
+    let idx = visible(s)
+    v.col(tui.Box { width: .Fill, height: .Fill }) { mut v =>
+        // title bar
+        v.row(tui.Box { width: .Fill, background: red(), padding: tui.Insets.x(1) }) { mut v =>
+            v.text("☠ bloodfang ${bloodfang.out.VERSION}", .{ bold: true, foreground: white(), background: red() })
+            v.spacer(.Fill, .fixed(1))
+            v.text(cut(s.summary.target, 40), .{ foreground: white(), background: red() })
+        }
+        // tabs
+        v.row(tui.Box { width: .Fill }) { mut v =>
+            let t0 = " 1 code ${count_kind(s, false)} "
+            let t1 = " 2 secrets ${count_kind(s, true)} "
+            if s.tab == 0 {
+                v.text(t0, .{ bold: true, foreground: white(), background: dark_red() })
+                v.text(t1, .{ foreground: grey() })
+            } else {
+                v.text(t0, .{ foreground: grey() })
+                v.text(t1, .{ bold: true, foreground: white(), background: dark_red() })
+            }
+        }
+        // severity bars
+        v.col(tui.Box { width: .Fill, padding: tui.Insets { left: 1, top: 1 } }) { mut v =>
+            v.text("crit  ${bar(c, most)} $c", .{ foreground: red(), bold: true })
+            v.text("high  ${bar(h, most)} $h", .{ foreground: red() })
+            v.text("med   ${bar(m, most)} $m", .{ foreground: grey() })
+            v.text("low   ${bar(l, most)} $l", .{ foreground: grey(), dim: true })
+            v.text("${s.summary.files} files · ${s.summary.rules} rules · ${s.summary.millis} ms", .{ dim: true })
+        }
+        v.divider()
+        // findings list, a window around the selection
+        let rows = std.num.max(s.rows, 3)
+        let first: u64 = if s.sel >= rows { s.sel + 1 - rows } else { 0 }
+        v.col(tui.Box { width: .Fill }) { mut v =>
+            if idx.len() == 0 {
+                v.text(" nothing here", .{ dim: true })
+            }
+            for k in first..std.num.min(first + rows, idx.len()) {
+                let f = s.all[idx[k]]
+                let loc = "${f.file}:${f.line}"
+                if k == s.sel {
+                    v.row(tui.Box { width: .Fill, background: red() }) { mut v =>
+                        v.text("▸ ${f.severity.short()}  ", .{ bold: true, foreground: white(), background: red() })
+                        v.text(f.rule_id, .{ bold: true, foreground: white(), background: red() })
+                        v.spacer(.Fill, .fixed(1))
+                        v.text("$loc ", .{ foreground: white(), background: red() })
+                    }
+                } else {
+                    v.row(tui.Box { width: .Fill }) { mut v =>
+                        let tag = "  ${f.severity.short()}  "
+                        v.text(tag, .{ bold: true, foreground: sev_color(f.severity) })
+                        v.text(f.rule_id)
+                        v.spacer(.Fill, .fixed(1))
+                        v.text("$loc ", .{ foreground: grey() })
+                    }
+                }
+            }
+        }
+        v.divider()
+        // detail of the selected finding
+        v.col(tui.Box { width: .Fill, height: .Fill, padding: tui.Insets.x(1) }) { mut v =>
+            if s.sel < idx.len() {
+                let f = s.all[idx[s.sel]]
+                let cwes: Vec<str> = []
+                for x in f.cwe { cwes.push("CWE-$x") }
+                v.row(tui.Box { width: .Fill }) { mut v =>
+                    v.text(f.title, .{ bold: true, foreground: red() })
+                    v.spacer(.Fill, .fixed(1))
+                    v.text("${std.text.join(cwes, " ")} · conf ${f.confidence}", .{ foreground: grey() })
+                }
+                v.text(f.message, .{ wrap: true })
+                if f.source_line > 0 {
+                    v.text("taint path", .{ foreground: grey() })
+                    v.text("◉ source  line ${f.source_line}  ${f.source_text}", .{ foreground: red() })
+                    v.text("│", .{ foreground: red() })
+                    v.text("▶ sink    line ${f.line}  ${f.snippet}", .{ foreground: white(), background: dark_red() })
+                } else {
+                    v.text("${f.line} │ ${f.snippet}", .{ foreground: white(), background: dark_red() })
+                }
+                if !f.fix.is_empty() {
+                    v.row(tui.Box { width: .Fill }) { mut v =>
+                        v.text("fix  ", .{ bold: true, foreground: red() })
+                        v.text(f.fix, .{ wrap: true })
+                    }
+                }
+            }
+        }
+        // key bar
+        v.row(tui.Box { width: .Fill, padding: tui.Insets.x(1) }) { mut v =>
+            for kv in [("j k", "move"), ("1 2", "tabs"), ("g G", "top/end"), ("q", "quit")] {
+                let (key, what) = kv
+                v.text(" $key ", .{ bold: true, foreground: white(), background: red() })
+                v.text(" $what  ", .{ foreground: grey() })
+            }
+        }
+    }
+}
+
+/// Applies one key press; returns whether the screen changed or the app should quit.
+pub fn on_key(mut s: State, ev: terminal.Event) -> tui.Action {
+    let n = visible(s).len()
+    if tui.matches_chord(tui.chord('q', 0), ev) || tui.matches_chord(tui.chord(terminal.KEY_ESCAPE, 0), ev) { return .Quit }
+    if tui.matches_chord(tui.chord('j', 0), ev) || tui.matches_chord(tui.chord(terminal.KEY_DOWN, 0), ev) {
+        if s.sel + 1 < n { s.sel += 1 }
+        return .Redraw
+    }
+    if tui.matches_chord(tui.chord('k', 0), ev) || tui.matches_chord(tui.chord(terminal.KEY_UP, 0), ev) {
+        if s.sel > 0 { s.sel -= 1 }
+        return .Redraw
+    }
+    if tui.matches_chord(tui.chord('g', 0), ev) { s.sel = 0; return .Redraw }
+    if tui.matches_chord(tui.chord('G', 0), ev) { s.sel = if n > 0 { n - 1 } else { 0 }; return .Redraw }
+    if tui.matches_chord(tui.chord('1', 0), ev) { s.tab = 0; s.sel = 0; return .Redraw }
+    if tui.matches_chord(tui.chord('2', 0), ev) || tui.matches_chord(tui.chord(terminal.KEY_TAB, 0), ev) {
+        s.tab = if s.tab == 0 { 1 } else { 0 }
+        s.sel = 0
+        return .Redraw
+    }
+    .None
+}
+
+/// Runs the interface until the user quits.
+pub fn run(move fs: Vec<bloodfang.engine.Finding>, summary: bloodfang.out.Summary) needs { std.sys.Host, std.os.Libc, std.os.ExitCleanup, terminal.HostSys, terminal.TermWakeCtlSys } {
+    let config = tui.RunConfig { title: "bloodfang" }
+    let rt = tui.Runtime.new<Msg>(100, 32, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
+    let wake = terminal.WakeChannel.open()
+    defer terminal.WakeChannel.close(move wake)
+    let inbox = std.sync.Channel.new<Msg>(4)
+    defer std.sync.Channel.release(inbox)
+    let state = State { all: fs, summary: summary.clone(), tab: 0, sel: 0, rows: 10 }
+    let _ = tui.run(
+        mut rt, mut state, config, wake, inbox,
+        { mut s, mut v => draw(s, mut v) },
+        { _, move _ => .None },
+        { mut s, ev, _ => on_key(mut s, ev) },
+    )
+}
+
+test "the interface shows the selected finding and moves" {
+    let f1 = bloodfang.engine.Finding { rule_id: "py.injection.os-command", title: "User input reaches a shell command", severity: .Critical, confidence: "high", cwe: [78], file: "views.py", line: 13, col: 5, message: "Input reaches a shell.", fix: "Use a list.", snippet: "os.system(h)", source_line: 12, source_text: "request.args", kind: "code" }
+    let f2 = bloodfang.engine.Finding { rule_id: "py.flask.debug-enabled", title: "Flask debug", severity: .High, confidence: "high", cwe: [489], file: "views.py", line: 39, col: 5, message: "Debugger on.", fix: "", snippet: "app.run(debug=True)", source_line: 0, source_text: "", kind: "code" }
+    let s = State { all: [f1, f2], summary: bloodfang.out.Summary { files: 1, rules: 2, millis: 1, target: "demo" }, tab: 0, sel: 0, rows: 5 }
+    let app = tui.TestApp.new<Msg>(100, 32)
+    app.draw { mut v => draw(s, mut v) }
+    assert app.contains("bloodfang")
+    assert app.contains("source  line 12")
+    s.sel = 1
+    app.draw { mut v => draw(s, mut v) }
+    assert app.contains("Debugger on.")
+}

@@ -1,0 +1,18 @@
+id: py.open-redirect
+title: User input chooses a redirect target
+severity: medium
+confidence: medium
+languages: [python]
+cwe: [601]
+taint:
+  sources:
+    - model: python.web.request-input
+  sinks:
+    - pattern: redirect(...)
+    - pattern: HttpResponseRedirect(...)
+    - pattern: RedirectResponse(...)
+message: Input from $SOURCE sets the redirect at $SINK, which can send users to another site.
+fix: Redirect only to relative paths or to an allow-list of hosts.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

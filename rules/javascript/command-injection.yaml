@@ -1,0 +1,25 @@
+id: js.injection.os-command
+title: User input reaches a shell command
+severity: critical
+confidence: high
+languages: [javascript]
+cwe: [78]
+owasp: [A03]
+taint:
+  sources:
+    - model: js.web.request-input
+  sinks:
+    - pattern: exec($CMD, ...)
+      focus: $CMD
+    - pattern: execSync($CMD, ...)
+      focus: $CMD
+    - pattern: child_process.exec($CMD, ...)
+      focus: $CMD
+    - pattern: child_process.execSync($CMD, ...)
+      focus: $CMD
+    - pattern: 'spawn($CMD, ..., { shell: true }, ...)'
+message: Input from $SOURCE reaches a shell at $SINK.
+fix: Use execFile or spawn with an argument array and no shell.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

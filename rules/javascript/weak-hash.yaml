@@ -1,0 +1,17 @@
+id: js.crypto.weak-hash
+title: MD5 or SHA-1 used
+severity: medium
+confidence: medium
+languages: [javascript]
+cwe: [327, 328]
+match:
+  patterns:
+    - 'crypto.createHash("md5")'
+    - 'crypto.createHash("sha1")'
+    - 'createHash("md5")'
+    - 'createHash("sha1")'
+message: $SINK uses a broken hash; it must not protect passwords, tokens or signatures.
+fix: Use sha256 for integrity, and argon2, scrypt or bcrypt for passwords.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

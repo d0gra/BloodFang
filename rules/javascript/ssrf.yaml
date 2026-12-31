@@ -1,0 +1,21 @@
+id: js.ssrf
+title: User input chooses a URL the server fetches
+severity: high
+confidence: medium
+languages: [javascript]
+cwe: [918]
+taint:
+  sources:
+    - model: js.web.request-input
+  sinks:
+    - pattern: axios.$M(...)
+    - pattern: axios(...)
+    - pattern: fetch(...)
+    - pattern: http.get(...)
+    - pattern: https.get(...)
+    - pattern: got(...)
+message: Input from $SOURCE sets the URL fetched at $SINK.
+fix: Allow only known hosts, or resolve the host and reject private addresses.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

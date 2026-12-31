@@ -1,0 +1,20 @@
+model: python.web.request-input
+languages: [python]
+patterns:
+  - request.args
+  - request.form
+  - request.values
+  - request.json
+  - request.get_json(...)
+  - request.data
+  - request.get_data(...)
+  - request.cookies
+  - request.headers
+  - request.files
+  - request.GET
+  - request.POST
+  - request.body
+  - request.query_params
+  - request.path_params
+  - input(...)
+  - sys.argv

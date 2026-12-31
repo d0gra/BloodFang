@@ -1,0 +1,26 @@
+id: py.injection.sql
+title: User input reaches a SQL query
+severity: critical
+confidence: high
+languages: [python]
+cwe: [89]
+owasp: [A03]
+taint:
+  sources:
+    - model: python.web.request-input
+  sinks:
+    - pattern: $C.execute($Q, ...)
+      focus: $Q
+    - pattern: $C.executemany($Q, ...)
+      focus: $Q
+    - pattern: $C.executescript($Q)
+    - pattern: $M.objects.raw($Q, ...)
+      focus: $Q
+    - pattern: text($Q)
+  sanitizers:
+    - pattern: int($X)
+message: Input from $SOURCE is built into a SQL query at $SINK.
+fix: Use query parameters (cursor.execute(sql, params)) instead of building the SQL text.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

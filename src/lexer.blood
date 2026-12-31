@@ -1,0 +1,246 @@
+/// A small tokenizer for Python and JavaScript/TypeScript source, enough for structural
+/// pattern matching and statement-level taint tracking. Comments are dropped; logical line
+/// ends at bracket depth 0 become `Newline` tokens.
+namespace bloodfang.lex
+
+@derive(Copy, std.Eq, std.Show)
+pub enum Lang {
+    Python
+    JavaScript
+    Other
+}
+
+@derive(Copy, std.Eq, std.Show)
+pub enum Kind {
+    Ident
+    Str
+    FStr
+    Num
+    Op
+    Newline
+}
+
+@derive(std.Eq, std.Show)
+pub struct Token {
+    pub kind: Kind
+    pub text: str
+    pub line: u64
+    pub col: u64
+    pub start: u64
+    pub end: u64
+}
+
+/// Picks a language from a file name's extension.
+pub fn lang_for_path(path: str) -> Lang {
+    if path.ends_with(".py") || path.ends_with(".pyw") { return .Python }
+    for ext in [".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"] {
+        if path.ends_with(ext) { return .JavaScript }
+    }
+    .Other
+}
+
+priv fn is_ident_start(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '$' || c >= 128
+}
+
+priv fn is_ident_char(c: u8) -> bool {
+    is_ident_start(c) || (c >= '0' && c <= '9')
+}
+
+priv fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
+
+/// True when `text` is a string prefix such as `f`, `rb` or `F` that may sit before a quote.
+priv fn is_str_prefix(text: str, lang: Lang) -> bool {
+    if !(lang is .Python) { return false }
+    let t = std.text.ascii_lower_str(text)
+    match t {
+        "r" | "b" | "u" | "f" | "rb" | "br" | "fr" | "rf" => true,
+        _ => false,
+    }
+}
+
+priv fn three(s: str, i: u64, q: u8) -> bool {
+    i + 2 < s.len() && s.byte(i) == q && s.byte(i + 1) == q && s.byte(i + 2) == q
+}
+
+/// Index just past a quoted string starting at `i` (which holds the quote).
+priv fn skip_string(s: str, i: u64, triple: bool) -> u64 {
+    let q = s.byte(i)
+    let n = s.len()
+    if triple {
+        let j: u64 = i + 3
+        while j < n {
+            if s.byte(j) == '\\' { j += 2; continue }
+            if three(s, j, q) { return j + 3 }
+            j += 1
+        }
+        return n
+    }
+    let j: u64 = i + 1
+    while j < n {
+        let c = s.byte(j)
+        if c == '\\' { j += 2; continue }
+        if c == q { return j + 1 }
+        if c == '\n' && q != '`' { return j }
+        j += 1
+    }
+    n
+}
+
+priv fn op_len(s: str, i: u64) -> u64 {
+    let n = s.len()
+    for op in ["===", "!==", "**=", "//=", ">>=", "<<=", "...", "?.", "=>", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "->", "**", "//", "&&", "||", "??", "<<", ">>", ":="] {
+        let k = op.len()
+        if i + k <= n && s[i..i + k] == op { return k }
+    }
+    1
+}
+
+/// Tokenizes `src`. Never fails: unknown bytes become one-byte `Op` tokens.
+pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
+    let out: Vec<Token> = []
+    let n = src.len()
+    let i: u64 = 0
+    let line: u64 = 1
+    let line_start: u64 = 0
+    // open brackets; in JavaScript a line inside a `{` block still ends a statement
+    let stack: Vec<u8> = []
+    while i < n {
+        let c = src.byte(i)
+        if c == '\n' {
+            let top: u8 = if stack.len() > 0 { stack[stack.len() - 1] } else { 0 }
+            if stack.len() == 0 || (lang is .JavaScript && top == '{') {
+                let last_nl = out.len() == 0 || (out.get_view(out.len() - 1) is .Some(t) && t.kind is .Newline)
+                if !last_nl {
+                    out.push(Token { kind: .Newline, text: "\n", line, col: i - line_start + 1, start: i, end: i + 1 })
+                }
+            }
+            i += 1
+            line += 1
+            line_start = i
+            continue
+        }
+        if c == ' ' || c == '\t' || c == '\r' { i += 1; continue }
+        if c == '\\' && i + 1 < n && src.byte(i + 1) == '\n' { i += 1; continue }
+        // comments
+        if c == '#' && lang is .Python {
+            while i < n && src.byte(i) != '\n' { i += 1 }
+            continue
+        }
+        if c == '/' && i + 1 < n && !(lang is .Python) {
+            if src.byte(i + 1) == '/' {
+                while i < n && src.byte(i) != '\n' { i += 1 }
+                continue
+            }
+            if src.byte(i + 1) == '*' {
+                let j: u64 = i + 2
+                while j + 1 < n && !(src.byte(j) == '*' && src.byte(j + 1) == '/') {
+                    if src.byte(j) == '\n' { line += 1; line_start = j + 1 }
+                    j += 1
+                }
+                i = std.num.min(j + 2, n)
+                continue
+            }
+        }
+        let col = i - line_start + 1
+        if c == '"' || c == '\'' || c == '`' {
+            let triple = lang is .Python && three(src, i, c)
+            let end = skip_string(src, i, triple)
+            let start_line = line
+            for k in i..end {
+                if src.byte(k) == '\n' { line += 1; line_start = k + 1 }
+            }
+            let kind: Kind = if c == '`' && src[i..end].contains("$${") { .FStr } else { .Str }
+            out.push(Token { kind, text: src[i..end].clone(), line: start_line, col, start: i, end })
+            i = end
+            continue
+        }
+        if is_ident_start(c) {
+            let j: u64 = i + 1
+            while j < n && is_ident_char(src.byte(j)) { j += 1 }
+            let word = src[i..j].clone()
+            if j < n && (src.byte(j) == '"' || src.byte(j) == '\'') && is_str_prefix(word, lang) {
+                let q = src.byte(j)
+                let triple = three(src, j, q)
+                let end = skip_string(src, j, triple)
+                let start_line = line
+                for k in j..end {
+                    if src.byte(k) == '\n' { line += 1; line_start = k + 1 }
+                }
+                let lower = std.text.ascii_lower_str(word)
+                let kind: Kind = if lower.contains("f") { .FStr } else { .Str }
+                out.push(Token { kind, text: src[i..end].clone(), line: start_line, col, start: i, end })
+                i = end
+                continue
+            }
+            out.push(Token { kind: .Ident, text: word, line, col, start: i, end: j })
+            i = j
+            continue
+        }
+        if is_digit(c) || (c == '.' && i + 1 < n && is_digit(src.byte(i + 1))) {
+            let j: u64 = i + 1
+            while j < n && (is_ident_char(src.byte(j)) || src.byte(j) == '.') { j += 1 }
+            out.push(Token { kind: .Num, text: src[i..j].clone(), line, col, start: i, end: j })
+            i = j
+            continue
+        }
+        let k = op_len(src, i)
+        if c == '(' || c == '[' || c == '{' { stack.push(c) }
+        if (c == ')' || c == ']' || c == '}') && stack.len() > 0 { let _ = stack.pop() catch { _ => 0 } }
+        out.push(Token { kind: .Op, text: src[i..i + k].clone(), line, col, start: i, end: i + k })
+        let top: u8 = if stack.len() > 0 { stack[stack.len() - 1] } else { 0 }
+        if c == ';' && (stack.len() == 0 || top == '{') {
+            out.push(Token { kind: .Newline, text: ";", line, col, start: i, end: i + 1 })
+        }
+        i += k
+    }
+    if out.len() > 0 && !(out.get_view(out.len() - 1) is .Some(t) && t.kind is .Newline) {
+        out.push(Token { kind: .Newline, text: "\n", line, col: 1, start: n, end: n })
+    }
+    out
+}
+
+/// The text inside a string token's quotes, without any prefix.
+pub fn str_body(tok: str) -> str {
+    let n = tok.len()
+    let i: u64 = 0
+    while i < n && tok.byte(i) != '"' && tok.byte(i) != '\'' && tok.byte(i) != '`' { i += 1 }
+    if i >= n { return tok.clone() }
+    let q = tok.byte(i)
+    let w: u64 = if three(tok, i, q) { 3 } else { 1 }
+    if n < i + 2 * w { return "" }
+    tok[i + w..n - w].clone()
+}
+
+test "python tokens, strings and newlines" {
+    let toks = tokenize("x = f\"a{b}\"  # note\nos.system(x)\n", .Python)
+    assert toks[0].text == "x"
+    assert toks[2].kind is .FStr
+    assert toks[3].kind is .Newline
+    assert toks[4].text == "os" && toks[4].line == 2
+}
+
+test "multi-char operators and js comments" {
+    let toks = tokenize("a === b // c\n/* d */ e => f", .JavaScript)
+    assert toks[1].text == "==="
+    assert toks[4].text == "e" && toks[5].text == "=>"
+}
+
+test "string bodies" {
+    assert str_body("\"md5\"") == "md5"
+    assert str_body("'md5'") == "md5"
+    assert str_body("rb'''x'''") == "x"
+}
+
+test "language from path" {
+    assert lang_for_path("a/b.py") is .Python
+    assert lang_for_path("x.tsx") is .JavaScript
+    assert lang_for_path("Dockerfile") is .Other
+}
+
+test "javascript blocks split into statements" {
+    let toks = tokenize("app.get('/', (req, res) => {\n  const h = req.query.h\n  exec(h)\n})\n", .JavaScript)
+    let nl: u64 = 0
+    for t in toks { if t.kind is .Newline { nl += 1 } }
+    assert nl >= 3
+}

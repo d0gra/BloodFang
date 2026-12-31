@@ -1,0 +1,17 @@
+id: py.injection.sql-string-format
+title: SQL query built with string formatting
+severity: high
+confidence: medium
+languages: [python]
+cwe: [89]
+match:
+  patterns:
+    - '$C.execute("..." % ...)'
+    - '$C.execute("..." + ...)'
+    - '$C.execute(f"...", ...)'
+    - '$C.execute("...".format(...), ...)'
+message: The query at $SINK is built from formatted text.
+fix: Keep the SQL text constant and pass values as query parameters.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

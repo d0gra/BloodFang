@@ -1,0 +1,47 @@
+/// Walks a target and scans every readable text file.
+namespace bloodfang.scan
+
+priv const MAX_BYTES: u64 = 2_000_000
+
+priv fn skip_dir_part(p: str) -> bool {
+    for d in ["node_modules/", "/node_modules/", ".venv/", "/venv/", "venv/", "__pycache__/", "/dist/", "dist/", "/build/", ".git/"] {
+        if p.starts_with(d) || p.contains("/$d") { return true }
+    }
+    false
+}
+
+priv fn looks_binary(text: str) -> bool {
+    let n = std.num.min(text.len(), 8000)
+    for i in 0..n {
+        if text.byte(i) == 0 { return true }
+    }
+    false
+}
+
+@derive(std.Show)
+pub struct Result {
+    pub findings: Vec<bloodfang.engine.Finding>
+    pub files: u64
+}
+
+/// Scans `target` (a directory or one file). Paths in findings are relative to a directory target.
+pub fn run(e: bloodfang.engine.Engine, target: str) -> Result needs { std.sys.Fs } {
+    let findings: Vec<bloodfang.engine.Finding> = []
+    let files: u64 = 0
+    let w = walk.Walk.new(walk.Options.from_strs([target.clone()]))
+    while w.next() is .Some(ent) {
+        if !(ent.kind is std.sys.FileKind.File) { continue }
+        let rel = ent.rel.to_str_lossy()
+        let shown = if rel.is_empty() { ent.path.to_str_lossy() } else { rel }
+        if skip_dir_part(shown) { continue }
+        let path = ent.path.to_str_lossy()
+        let bytes = std.sys.Fs.read(path) catch { _ => continue }
+        if bytes.len() > MAX_BYTES { continue }
+        let text = std.text.from_utf8(bytes) catch { _ => continue }
+        if looks_binary(text) { continue }
+        files += 1
+        for f in move bloodfang.engine.scan_text(e, shown, text) { findings.push(f) }
+    }
+    bloodfang.engine.sort_findings(mut findings)
+    Result { findings, files }
+}
