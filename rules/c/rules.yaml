@@ -1,0 +1,65 @@
+# C and C++ memory and string-handling checks.
+rules:
+  - id: c.unsafe-string-function
+    title: A string function without a length limit is used
+    severity: medium
+    confidence: medium
+    languages: [c]
+    cwe: [676, 120]
+    match:
+      patterns:
+        - gets(...)
+        - strcpy(...)
+        - strcat(...)
+        - sprintf(...)
+        - vsprintf(...)
+        - scanf("=~%s", ...)
+        - sscanf($S, "=~%s", ...)
+        - fscanf($F, "=~%s", ...)
+        - strtok(...)
+        - strncpy(...)
+        - strncat(...)
+    message: $SINK can write past the end of a buffer or is not safe across threads.
+    fix: Use fgets, snprintf, strlcpy or strlcat with the buffer size, and strtok_r.
+    tests:
+      bad: tests/bad.c
+      good: tests/good.c
+
+  - id: c.format-string
+    title: A format string comes from outside the program
+    severity: high
+    confidence: high
+    languages: [c]
+    cwe: [134, 532]
+    match:
+      patterns:
+        - printf(argv[$N])
+        - printf($X)
+        - fprintf($F, $X)
+        - sprintf($B, argv[$N], ...)
+        - snprintf($B, $L, argv[$N], ...)
+        - vsprintf($B, argv[$N], ...)
+        - syslog($P, $X)
+      not:
+        - printf("...")
+        - fprintf($F, "...")
+        - syslog($P, "...")
+    message: $SINK uses data as the format, so %s and %n in it can read or write memory.
+    fix: Pass a fixed format, such as printf("%s", value).
+    tests:
+      bad: tests/bad.c
+      good: tests/good.c
+
+  - id: c.memset-dead-store
+    title: memset is used to clear a secret
+    severity: low
+    confidence: low
+    languages: [c]
+    cwe: [14]
+    regex:
+      regex: '(?i)\bmemset\s*\(\s*[^,]*(pass|pwd|secret|key|token)[^,]*,\s*0\s*,'
+    message: $SINK may be removed by the compiler because the buffer is not read afterwards, leaving the secret in memory.
+    fix: Use explicit_bzero, memset_s or SecureZeroMemory.
+    tests:
+      bad: tests/bad.c
+      good: tests/good.c

@@ -1,3 +1,13 @@
+FALSE-POSITIVE c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 15 -> c.format-string
+FALSE-POSITIVE c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 37 -> c.format-string
+FALSE-POSITIVE csharp/dotnet/security/audit/razor-use-of-htmlstring.yaml razor-use-of-htmlstring line 20 -> cs.xss.raw-html
+FALSE-POSITIVE csharp/dotnet/security/use_deprecated_cipher_algorithm.yaml use_deprecated_cipher_algorithm line 38 -> cs.crypto.weak
+FALSE-POSITIVE csharp/dotnet/security/use_deprecated_cipher_algorithm.yaml use_deprecated_cipher_algorithm line 43 -> cs.crypto.weak
+FALSE-POSITIVE csharp/lang/security/filesystem/unsafe-path-combine.yaml unsafe-path-combine line 34 -> cs.param.path-traversal
+FALSE-POSITIVE csharp/lang/security/open-redirect.yaml open-redirect line 39 -> cs.param.open-redirect
+FALSE-POSITIVE csharp/lang/security/open-redirect.yaml open-redirect line 65 -> cs.param.open-redirect
+FALSE-POSITIVE csharp/lang/security/stacktrace-disclosure.yaml stacktrace-disclosure line 46 -> cs.aspnet.error-details
+FALSE-POSITIVE csharp/razor/security/html-raw-json.yaml html-raw-json line 17 -> cs.xss.raw-html
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 11 -> secret.artifactory-token
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 118 -> secret.artifactory-token
 FALSE-POSITIVE generic/secrets/security/detected-artifactory-password.yaml detected-artifactory-password line 123 -> secret.artifactory-token
@@ -29,11 +39,13 @@ FALSE-POSITIVE javascript/express/security/audit/express-open-redirect.yaml expr
 FALSE-POSITIVE javascript/express/security/audit/express-open-redirect.yaml express-open-redirect line 31 -> js.open-redirect
 FALSE-POSITIVE javascript/express/security/audit/express-open-redirect.yaml express-open-redirect line 33 -> js.open-redirect
 FALSE-POSITIVE javascript/express/security/audit/express-open-redirect.yaml express-open-redirect line 35 -> js.open-redirect
+FALSE-POSITIVE javascript/express/security/audit/express-open-redirect.yaml express-open-redirect line 4 -> js.open-redirect
 FALSE-POSITIVE javascript/express/security/audit/express-open-redirect.yaml express-open-redirect line 6 -> js.open-redirect
 FALSE-POSITIVE javascript/express/security/audit/express-open-redirect.yaml express-open-redirect line 8 -> js.open-redirect
 FALSE-POSITIVE javascript/express/security/audit/express-path-join-resolve-traversal.yaml express-path-join-resolve-traversal line 78 -> js.path-traversal
 FALSE-POSITIVE javascript/express/security/audit/express-path-join-resolve-traversal.yaml express-path-join-resolve-traversal line 84 -> js.path-traversal
 FALSE-POSITIVE javascript/express/security/audit/express-path-join-resolve-traversal.yaml express-path-join-resolve-traversal line 90 -> js.path-traversal
+FALSE-POSITIVE javascript/express/security/audit/express-ssrf.yaml express-ssrf line 14 -> js.ssrf
 FALSE-POSITIVE javascript/express/security/audit/express-ssrf.yaml express-ssrf line 16 -> js.ssrf
 FALSE-POSITIVE javascript/express/security/audit/express-ssrf.yaml express-ssrf line 18 -> js.ssrf
 FALSE-POSITIVE javascript/express/security/audit/express-ssrf.yaml express-ssrf line 20 -> js.ssrf
@@ -47,6 +59,7 @@ FALSE-POSITIVE javascript/express/security/audit/xss/direct-response-write.yaml 
 FALSE-POSITIVE javascript/express/security/audit/xss/direct-response-write.yaml direct-response-write line 29 -> js.xss.reflected
 FALSE-POSITIVE javascript/express/security/injection/raw-html-format.yaml raw-html-format line 34 -> js.xss.reflected
 FALSE-POSITIVE javascript/express/security/injection/raw-html-format.yaml raw-html-format line 39 -> js.xss.reflected
+FALSE-POSITIVE javascript/express/security/injection/raw-html-format.yaml raw-html-format line 44 -> js.xss.reflected
 FALSE-POSITIVE javascript/fbjs/security/audit/insecure-createnodesfrommarkup.yaml insecure-createnodesfrommarkup line 4 -> js.react.dangerous-html
 FALSE-POSITIVE javascript/jwt-simple/security/jwt-simple-noverify.yaml jwt-simple-noverify line 117 -> js.jwt.decode-without-verify
 FALSE-POSITIVE javascript/jwt-simple/security/jwt-simple-noverify.yaml jwt-simple-noverify line 134 -> js.jwt.decode-without-verify
@@ -62,6 +75,8 @@ FALSE-POSITIVE javascript/lang/security/audit/prototype-pollution/prototype-poll
 FALSE-POSITIVE javascript/lang/security/audit/sqli/node-mysql-sqli.yaml node-mysql-sqli line 10 -> js.audit.param-to-sql
 FALSE-POSITIVE javascript/lang/security/detect-no-csrf-before-method-override.yaml detect-no-csrf-before-method-override line 3 -> js.express.method-override-before-csrf
 FALSE-POSITIVE javascript/node-crypto/security/aead-no-final.yaml aead-no-final line 71 -> js.crypto.gcm-no-tag-length
+FALSE-POSITIVE kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 80 -> kt.jvm.risky-constructors
+FALSE-POSITIVE kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 89 -> kt.jvm.risky-constructors
 FALSE-POSITIVE php/lang/security/injection/echoed-request.yaml echoed-request line 82 -> php.xss.reflected
 FALSE-POSITIVE php/lang/security/injection/printed-request.yaml printed-request line 82 -> php.xss.reflected
 FALSE-POSITIVE php/lang/security/injection/tainted-exec.yaml tainted-exec line 20 -> php.injection.os-command
@@ -175,6 +190,56 @@ FALSE-POSITIVE python/pyramid/audit/authtkt-cookie-secure-unsafe-value.yaml pyra
 FALSE-POSITIVE python/pyramid/audit/authtkt-cookie-secure-unsafe-value.yaml pyramid-authtkt-cookie-secure-unsafe-value line 22 -> py.pyramid.insecure-auth-cookie
 FALSE-POSITIVE python/pyramid/audit/authtkt-cookie-secure-unsafe-value.yaml pyramid-authtkt-cookie-secure-unsafe-value line 32 -> py.pyramid.insecure-auth-cookie
 FALSE-POSITIVE python/pyramid/audit/authtkt-cookie-secure-unsafe-value.yaml pyramid-authtkt-cookie-secure-unsafe-value line 32 -> py.pyramid.insecure-auth-cookie
+FALSE-POSITIVE ruby/aws-lambda/security/mysql2-sqli.yaml mysql2-sqli line 23 -> ruby.injection.sql
+FALSE-POSITIVE ruby/lang/security/bad-deserialization-env.yaml bad-deserialization-env line 18 -> ruby.deserialization
+FALSE-POSITIVE ruby/lang/security/bad-deserialization-yaml.yaml bad-deserialization-yaml line 18 -> ruby.deserialization.unsafe-load
+FALSE-POSITIVE ruby/lang/security/bad-deserialization-yaml.yaml bad-deserialization-yaml line 18 -> ruby.deserialization.unsafe-load
+FALSE-POSITIVE ruby/lang/security/bad-deserialization.yaml bad-deserialization line 24 -> ruby.deserialization
+FALSE-POSITIVE ruby/lang/security/create-with.yaml create-with line 10 -> ruby.rails.mass-assignment
+FALSE-POSITIVE ruby/lang/security/create-with.yaml create-with line 8 -> ruby.rails.mass-assignment
+FALSE-POSITIVE ruby/lang/security/dangerous-open.yaml dangerous-open line 2 -> ruby.exec.dynamic
+FALSE-POSITIVE ruby/lang/security/dangerous-open3-pipeline.yaml dangerous-open3-pipeline line 12 -> ruby.exec.dynamic
+FALSE-POSITIVE ruby/lang/security/dangerous-open3-pipeline.yaml dangerous-open3-pipeline line 17 -> ruby.exec.dynamic
+FALSE-POSITIVE ruby/lang/security/dangerous-open3-pipeline.yaml dangerous-open3-pipeline line 5 -> ruby.exec.dynamic
+FALSE-POSITIVE ruby/lang/security/dangerous-open3-pipeline.yaml dangerous-open3-pipeline line 9 -> ruby.exec.dynamic
+FALSE-POSITIVE ruby/lang/security/divide-by-zero.yaml divide-by-zero line 15 -> ruby.divide-by-zero
+FALSE-POSITIVE ruby/lang/security/mass-assignment-protection-disabled.yaml mass-assignment-protection-disabled line 5 -> ruby.rails.mass-assignment
+FALSE-POSITIVE ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 45 -> ruby.logging.params
+FALSE-POSITIVE ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 48 -> ruby.logging.params
+FALSE-POSITIVE ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 51 -> ruby.logging.params
+FALSE-POSITIVE ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 67 -> ruby.logging.params
+FALSE-POSITIVE ruby/rails/security/audit/xss/avoid-redirect.yaml avoid-redirect line 11 -> ruby.open-redirect
+FALSE-POSITIVE ruby/rails/security/audit/xss/avoid-redirect.yaml avoid-redirect line 14 -> ruby.open-redirect
+FALSE-POSITIVE ruby/rails/security/audit/xss/avoid-render-dynamic-path.yaml avoid-render-dynamic-path line 14 -> ruby.path-traversal
+FALSE-POSITIVE ruby/rails/security/brakeman/check-http-verb-confusion.yaml check-http-verb-confusion line 15 -> ruby.rails.filter-gaps
+FALSE-POSITIVE ruby/rails/security/brakeman/check-redirect-to.yaml check-redirect-to line 12 -> ruby.open-redirect
+FALSE-POSITIVE ruby/rails/security/brakeman/check-redirect-to.yaml check-redirect-to line 14 -> ruby.open-redirect
+FALSE-POSITIVE ruby/rails/security/brakeman/check-redirect-to.yaml check-redirect-to line 24 -> ruby.open-redirect
+FALSE-POSITIVE ruby/rails/security/brakeman/check-redirect-to.yaml check-redirect-to line 34 -> ruby.open-redirect
+FALSE-POSITIVE ruby/rails/security/brakeman/check-redirect-to.yaml check-redirect-to line 39 -> ruby.open-redirect
+FALSE-POSITIVE ruby/rails/security/brakeman/check-render-local-file-include.yaml check-render-local-file-include line 53 -> ruby.path-traversal
+FALSE-POSITIVE ruby/rails/security/brakeman/check-reverse-tabnabbing.yaml check-reverse-tabnabbing line 12 -> ruby.rails.reverse-tabnabbing
+FALSE-POSITIVE ruby/rails/security/brakeman/check-reverse-tabnabbing.yaml check-reverse-tabnabbing line 36 -> ruby.rails.reverse-tabnabbing
+FALSE-POSITIVE ruby/rails/security/brakeman/check-send-file.yaml check-send-file line 23 -> ruby.path-traversal
+FALSE-POSITIVE ruby/rails/security/brakeman/check-send-file.yaml check-send-file line 35 -> ruby.path-traversal
+FALSE-POSITIVE ruby/rails/security/brakeman/check-sql.yaml check-sql line 185 -> ruby.injection.sql
+FALSE-POSITIVE ruby/rails/security/brakeman/check-sql.yaml check-sql line 21 -> ruby.injection.sql
+FALSE-POSITIVE ruby/rails/security/brakeman/check-sql.yaml check-sql line 24 -> ruby.injection.sql
+FALSE-POSITIVE ruby/rails/security/brakeman/check-sql.yaml check-sql line 84 -> ruby.injection.sql
+FALSE-POSITIVE ruby/rails/security/brakeman/check-sql.yaml check-sql line 86 -> ruby.injection.sql
+FALSE-POSITIVE ruby/rails/security/injection/raw-html-format.yaml raw-html-format line 22 -> ruby.xss
+FALSE-POSITIVE ruby/rails/security/injection/raw-html-format.yaml raw-html-format line 49 -> ruby.xss
+FALSE-POSITIVE ruby/rails/security/injection/tainted-sql-string.yaml tainted-sql-string line 99 -> ruby.injection.sql
+FALSE-POSITIVE scala/lang/security/audit/dangerous-seq-run.yaml dangerous-seq-run line 24 -> scala.process.shell
+FALSE-POSITIVE scala/lang/security/audit/dangerous-seq-run.yaml dangerous-seq-run line 35 -> scala.process.shell
+FALSE-POSITIVE scala/lang/security/audit/dangerous-shell-run.yaml dangerous-shell-run line 24 -> scala.process.shell
+FALSE-POSITIVE scala/lang/security/audit/dangerous-shell-run.yaml dangerous-shell-run line 30 -> scala.process.shell
+FALSE-POSITIVE scala/lang/security/audit/dangerous-shell-run.yaml dangerous-shell-run line 35 -> scala.process.shell
+FALSE-POSITIVE scala/lang/security/audit/xmlinputfactory-dtd-enabled.yaml xmlinputfactory-dtd-enabled line 35 -> java.xxe.parser
+FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 33 -> scala.play.insecure-conf
+FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 35 -> scala.play.insecure-conf
+FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 52 -> scala.play.insecure-conf
+FALSE-POSITIVE scala/play/security/conf-csrf-headers-bypass.yaml conf-csrf-headers-bypass line 54 -> scala.play.insecure-conf
 FALSE-POSITIVE typescript/angular/security/audit/angular-domsanitizer.yaml angular-bypasssecuritytrust line 21 -> js.angular.bypass-security
 FALSE-POSITIVE typescript/angular/security/audit/angular-domsanitizer.yaml angular-bypasssecuritytrust line 25 -> js.angular.bypass-security
 FALSE-POSITIVE typescript/react/security/audit/react-dangerouslysetinnerhtml.yaml react-dangerouslysetinnerhtml line 24 -> js.react.dangerous-html
@@ -189,6 +254,75 @@ FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-va
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 62 -> js.react.href-variable
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 8 -> js.react.href-variable
 FALSE-POSITIVE typescript/react/security/audit/react-href-var.yaml react-href-var line 8 -> js.react.href-variable
+c/lang/security/insecure-use-memset.yaml insecure-use-memset line 5 -> c.memset-dead-store
+c/lang/security/insecure-use-memset.yaml insecure-use-memset line 5 -> c.memset-dead-store
+c/lang/security/insecure-use-memset.yaml insecure-use-memset line 7 -> c.memset-dead-store
+c/lang/security/insecure-use-memset.yaml insecure-use-memset line 7 -> c.memset-dead-store
+c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 26 -> c.format-string
+c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 45 -> c.format-string
+c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 49 -> c.format-string
+c/lang/security/insecure-use-printf-fn.yaml insecure-use-printf-fn line 7 -> c.format-string
+csharp/dotnet/security/audit/xpath-injection.yaml xpath-injection line 12 -> cs.param.injection.xpath
+csharp/lang/security/cryptography/X509-subject-name-validation.yaml X509-subject-name-validation line 13 -> cs.x509.weak-checks
+csharp/lang/security/cryptography/X509-subject-name-validation.yaml X509-subject-name-validation line 19 -> cs.x509.weak-checks
+csharp/lang/security/cryptography/X509-subject-name-validation.yaml X509-subject-name-validation line 35 -> cs.x509.weak-checks
+csharp/lang/security/cryptography/X509-subject-name-validation.yaml X509-subject-name-validation line 48 -> cs.x509.weak-checks
+csharp/lang/security/cryptography/X509-subject-name-validation.yaml X509-subject-name-validation line 73 -> cs.x509.weak-checks
+csharp/lang/security/injections/os-command.yaml os-command-injection line 105 -> cs.param.injection.os-command
+csharp/lang/security/injections/os-command.yaml os-command-injection line 132 -> cs.param.injection.os-command
+csharp/lang/security/injections/os-command.yaml os-command-injection line 147 -> cs.param.injection.os-command
+csharp/lang/security/injections/os-command.yaml os-command-injection line 162 -> cs.param.injection.os-command
+csharp/lang/security/injections/os-command.yaml os-command-injection line 81 -> cs.param.injection.os-command
+csharp/lang/security/insecure-deserialization/data-contract-resolver.yaml data-contract-resolver line 4 -> cs.deserialization.unsafe-formatter
+csharp/lang/security/insecure-deserialization/insecure-typefilterlevel-full.yaml insecure-typefilterlevel-full line 10 -> cs.deserialization.unsafe-formatter
+csharp/lang/security/insecure-deserialization/insecure-typefilterlevel-full.yaml insecure-typefilterlevel-full line 18 -> cs.deserialization.unsafe-formatter
+csharp/lang/security/insecure-deserialization/javascript-serializer.yaml insecure-javascriptserializer-deserialization line 17 -> cs.deserialization.unsafe-formatter
+csharp/lang/security/missing-hsts-header.yaml missing-hsts-header line 11 -> cs.aspnet.no-hsts
+csharp/lang/security/missing-hsts-header.yaml missing-hsts-header line 20 -> cs.aspnet.no-hsts
+csharp/lang/security/missing-hsts-header.yaml missing-hsts-header line 22 -> cs.aspnet.no-hsts
+csharp/lang/security/missing-hsts-header.yaml missing-hsts-header line 24 -> cs.aspnet.no-hsts
+csharp/lang/security/missing-hsts-header.yaml missing-hsts-header line 26 -> cs.aspnet.no-hsts
+csharp/lang/security/missing-hsts-header.yaml missing-hsts-header line 6 -> cs.aspnet.no-hsts
+csharp/lang/security/missing-hsts-header.yaml missing-hsts-header line 68 -> cs.aspnet.no-hsts
+csharp/lang/security/regular-expression-dos/regular-expression-dos-infinite-timeout.yaml regular-expression-dos-infinite-timeout line 11 -> cs.regex.no-timeout
+csharp/lang/security/regular-expression-dos/regular-expression-dos-infinite-timeout.yaml regular-expression-dos-infinite-timeout line 20 -> cs.regex.no-timeout
+csharp/lang/security/regular-expression-dos/regular-expression-dos.yaml regular-expression-dos line 16 -> cs.param.regex.dos
+csharp/lang/security/regular-expression-dos/regular-expression-dos.yaml regular-expression-dos line 32 -> cs.param.regex.dos
+csharp/lang/security/regular-expression-dos/regular-expression-dos.yaml regular-expression-dos line 39 -> cs.param.regex.dos
+csharp/lang/security/regular-expression-dos/regular-expression-dos.yaml regular-expression-dos line 8 -> cs.param.regex.dos
+csharp/lang/security/sqli/csharp-sqli.yaml csharp-sqli line 112 -> cs.sql.string-built
+csharp/lang/security/sqli/csharp-sqli.yaml csharp-sqli line 42 -> cs.sql.string-built
+csharp/lang/security/sqli/csharp-sqli.yaml csharp-sqli line 69 -> cs.sql.string-built
+csharp/lang/security/ssrf/http-client.yaml ssrf line 128 -> cs.param.ssrf
+csharp/lang/security/ssrf/http-client.yaml ssrf line 161 -> cs.param.ssrf
+csharp/lang/security/ssrf/http-client.yaml ssrf line 195 -> cs.param.ssrf
+csharp/lang/security/ssrf/http-client.yaml ssrf line 24 -> cs.param.ssrf
+csharp/lang/security/ssrf/http-client.yaml ssrf line 57 -> cs.param.ssrf
+csharp/lang/security/ssrf/http-client.yaml ssrf line 9 -> cs.param.ssrf
+csharp/lang/security/ssrf/http-client.yaml ssrf line 91 -> cs.param.ssrf
+csharp/lang/security/ssrf/rest-client.yaml ssrf line 50 -> cs.param.ssrf
+csharp/lang/security/ssrf/rest-client.yaml ssrf line 9 -> cs.param.ssrf
+csharp/lang/security/ssrf/rest-client.yaml ssrf line 92 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 120 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 143 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 193 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 214 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 259 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 30 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 308 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 329 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 374 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 419 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 75 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-client.yaml ssrf line 9 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-request.yaml ssrf line 10 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-request.yaml ssrf line 40 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-request.yaml ssrf line 56 -> cs.param.ssrf
+csharp/lang/security/ssrf/web-request.yaml ssrf line 74 -> cs.param.ssrf
+csharp/lang/security/stacktrace-disclosure.yaml stacktrace-disclosure line 6 -> cs.aspnet.error-details
+csharp/lang/security/xxe/xmltextreader-unsafe-defaults.yaml xmltextreader-unsafe-defaults line 13 -> cs.xxe.parser
+csharp/lang/security/xxe/xmltextreader-unsafe-defaults.yaml xmltextreader-unsafe-defaults line 29 -> cs.xxe.parser
+csharp/razor/security/html-raw-json.yaml html-raw-json line 3 -> cs.xss.raw-html
 generic/secrets/gitleaks/asana-client-id.yaml asana-client-id line 2 -> secret.asana
 generic/secrets/gitleaks/generic-api-key.yaml generic-api-key line 16 -> secret.generic-api-key
 generic/secrets/gitleaks/generic-api-key.yaml generic-api-key line 18 -> secret.generic-api-key
@@ -315,7 +449,6 @@ go/template/security/insecure-types.yaml go-insecure-templates line 21 -> go.tem
 go/template/security/insecure-types.yaml go-insecure-templates line 24 -> go.template.unescaped
 go/template/security/ssti.yaml go-ssti line 20 -> go.template.ssti
 go/template/security/ssti.yaml go-ssti line 47 -> go.template.ssti
-java/java-jwt/security/audit/jwt-decode-without-verify.yaml java-jwt-decode-without-verify line 54 -> java.jwt.unverified
 java/java-jwt/security/jwt-hardcode.yaml java-jwt-hardcoded-secret line 46 -> java.jwt.hardcoded-secret
 java/java-jwt/security/jwt-none-alg.yaml java-jwt-none-alg line 25 -> java.jwt.unverified
 java/jax-rs/security/insecure-resteasy.yaml default-resteasy-provider-abuse line 22 -> java.deserialization
@@ -553,7 +686,6 @@ javascript/express/security/express-puppeteer-injection.yaml express-puppeteer-i
 javascript/express/security/express-puppeteer-injection.yaml express-puppeteer-injection line 61 -> js.ssrf
 javascript/express/security/express-vm-injection.yaml express-vm-injection line 41 -> js.injection.code
 javascript/express/security/express-vm-injection.yaml express-vm-injection line 52 -> js.injection.code
-javascript/express/security/express-vm-injection.yaml express-vm-injection line 87 -> js.injection.code
 javascript/express/security/express-vm2-injection.yaml express-vm2-injection line 133 -> js.injection.code
 javascript/express/security/injection/raw-html-format.yaml raw-html-format line 24 -> js.xss.reflected
 javascript/express/security/injection/tainted-sql-string.yaml tainted-sql-string line 31 -> js.injection.sql
@@ -664,6 +796,15 @@ javascript/thenify/security/audit/multiargs-code-execution.yaml multiargs-code-e
 javascript/vm2/security/audit/vm2-context-injection.yaml vm2-context-injection line 7 -> js.audit.param-to-code
 javascript/wkhtmltoimage/security/audit/wkhtmltoimage-injection.yaml wkhtmltoimage-injection line 8 -> js.audit.param-to-url
 javascript/wkhtmltopdf/security/audit/wkhtmltopdf-injection.yaml wkhtmltopdf-injection line 4 -> js.audit.param-to-url
+kotlin/lang/security/bad-hexa-conversion.yaml bad-hexa-conversion line 28 -> java.crypto.bad-hex
+kotlin/lang/security/command-injection-formatted-runtime-call.yaml command-injection-formatted-runtime-call line 11 -> java.command.dynamic
+kotlin/lang/security/cookie-missing-httponly.yaml cookie-missing-httponly line 12 -> java.cookie.insecure
+kotlin/lang/security/cookie-missing-httponly.yaml cookie-missing-httponly line 5 -> java.cookie.insecure
+kotlin/lang/security/cookie-missing-secure-flag.yaml cookie-missing-secure-flag line 5 -> java.cookie.insecure
+kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 27 -> kt.jvm.risky-constructors
+kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 31 -> kt.jvm.risky-constructors
+kotlin/lang/security/unencrypted-socket.yaml unencrypted-socket line 63 -> kt.jvm.risky-constructors
+kotlin/lang/security/weak-rsa.yaml use-of-weak-rsa-key line 13 -> java.crypto.weak-key-size
 php/doctrine/security/audit/doctrine-orm-dangerous-query.yaml doctrine-orm-dangerous-query line 11 -> php.sql.string-built
 php/doctrine/security/audit/doctrine-orm-dangerous-query.yaml doctrine-orm-dangerous-query line 25 -> php.sql.string-built
 php/lang/security/audit/openssl-decrypt-validate.yaml openssl-decrypt-validate line 18 -> php.crypto.decrypt-unchecked
@@ -782,7 +923,6 @@ python/django/security/globals-as-template-context.yaml globals-as-template-cont
 python/django/security/injection/code/user-eval-format-string.yaml user-eval-format-string line 29 -> py.injection.code
 python/django/security/injection/code/user-eval-format-string.yaml user-eval-format-string line 5 -> py.injection.code
 python/django/security/injection/code/user-eval-format-string.yaml user-eval-format-string line 53 -> py.injection.code
-python/django/security/injection/code/user-eval-format-string.yaml user-eval-format-string line 66 -> py.injection.code
 python/django/security/injection/code/user-eval.yaml user-eval line 5 -> py.injection.code
 python/django/security/injection/code/user-exec-format-string.yaml user-exec-format-string line 29 -> py.injection.code
 python/django/security/injection/code/user-exec-format-string.yaml user-exec-format-string line 5 -> py.injection.code
@@ -1130,6 +1270,158 @@ python/twilio/security/twiml-injection.yaml twiml-injection line 22 -> py.inject
 python/twilio/security/twiml-injection.yaml twiml-injection line 31 -> py.injection.xml-string
 python/twilio/security/twiml-injection.yaml twiml-injection line 40 -> py.injection.xml-string
 python/twilio/security/twiml-injection.yaml twiml-injection line 49 -> py.injection.xml-string
+ruby/jwt/security/audit/jwt-decode-without-verify.yaml ruby-jwt-decode-without-verify line 5 -> ruby.jwt.insecure
+ruby/jwt/security/jwt-exposed-credentials.yaml ruby-jwt-exposed-credentials line 5 -> ruby.jwt.payload-secret
+ruby/jwt/security/jwt-hardcode.yaml ruby-jwt-hardcoded-secret line 10 -> ruby.jwt.insecure
+ruby/jwt/security/jwt-hardcode.yaml ruby-jwt-hardcoded-secret line 16 -> ruby.jwt.insecure
+ruby/jwt/security/jwt-hardcode.yaml ruby-jwt-hardcoded-secret line 22 -> ruby.jwt.insecure
+ruby/jwt/security/jwt-hardcode.yaml ruby-jwt-hardcoded-secret line 28 -> ruby.jwt.insecure
+ruby/jwt/security/jwt-hardcode.yaml ruby-jwt-hardcoded-secret line 4 -> ruby.jwt.insecure
+ruby/jwt/security/jwt-hardcode.yaml ruby-jwt-hardcoded-secret line 8 -> ruby.jwt.insecure
+ruby/jwt/security/jwt-none-alg.yaml ruby-jwt-none-alg line 6 -> ruby.jwt.insecure
+ruby/lang/security/audit/sha224-hash.yaml sha224-hash line 33 -> ruby.crypto.weak-hash
+ruby/lang/security/audit/sha224-hash.yaml sha224-hash line 36 -> ruby.crypto.weak-hash
+ruby/lang/security/audit/sha224-hash.yaml sha224-hash line 39 -> ruby.crypto.weak-hash
+ruby/lang/security/audit/sha224-hash.yaml sha224-hash line 42 -> ruby.crypto.weak-hash
+ruby/lang/security/audit/sha224-hash.yaml sha224-hash line 45 -> ruby.crypto.weak-hash
+ruby/lang/security/bad-deserialization-yaml.yaml bad-deserialization-yaml line 6 -> ruby.deserialization.unsafe-load
+ruby/lang/security/dangerous-exec.yaml dangerous-exec line 40 -> ruby.exec.dynamic
+ruby/lang/security/dangerous-exec.yaml dangerous-exec line 43 -> ruby.exec.dynamic
+ruby/lang/security/dangerous-open.yaml dangerous-open line 18 -> ruby.exec.dynamic
+ruby/lang/security/dangerous-syscall.yaml dangerous-syscall line 3 -> ruby.exec.dynamic
+ruby/lang/security/filter-skipping.yaml filter-skipping line 4 -> ruby.rails.routes
+ruby/lang/security/hardcoded-secret-rsa-passphrase.yaml hardcoded-secret-rsa-passphrase line 47 -> ruby.crypto.rsa-key
+ruby/lang/security/hardcoded-secret-rsa-passphrase.yaml hardcoded-secret-rsa-passphrase line 50 -> ruby.crypto.rsa-key
+ruby/lang/security/hardcoded-secret-rsa-passphrase.yaml hardcoded-secret-rsa-passphrase line 52 -> ruby.crypto.rsa-key
+ruby/lang/security/hardcoded-secret-rsa-passphrase.yaml hardcoded-secret-rsa-passphrase line 54 -> ruby.crypto.rsa-key
+ruby/lang/security/insufficient-rsa-key-size.yaml insufficient-rsa-key-size line 21 -> ruby.crypto.rsa-key
+ruby/lang/security/insufficient-rsa-key-size.yaml insufficient-rsa-key-size line 26 -> ruby.crypto.rsa-key
+ruby/lang/security/insufficient-rsa-key-size.yaml insufficient-rsa-key-size line 9 -> ruby.crypto.rsa-key
+ruby/lang/security/md5-used-as-password.yaml md5-used-as-password line 15 -> ruby.crypto.md5-password
+ruby/lang/security/missing-csrf-protection.yaml missing-csrf-protection line 2 -> ruby.rails.csrf-off
+ruby/lang/security/model-attributes-attr-accessible.yaml model-attributes-attr-accessible line 25 -> ruby.rails.mass-assignment
+ruby/lang/security/no-eval.yaml ruby-eval line 56 -> ruby.injection.code
+ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 11 -> ruby.logging.params
+ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 14 -> ruby.logging.params
+ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 19 -> ruby.logging.params
+ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 24 -> ruby.logging.params
+ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 29 -> ruby.logging.params
+ruby/rails/security/audit/avoid-logging-everything.yaml avoid-logging-everything line 34 -> ruby.logging.params
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 123 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 128 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 156 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 161 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 222 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 227 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 57 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 62 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 90 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-file-access.yaml avoid-tainted-file-access line 95 -> ruby.path-traversal
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 20 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 23 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 26 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 29 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 32 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 35 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 38 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 41 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 44 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 47 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-ftp-call.yaml avoid-tainted-ftp-call line 50 -> ruby.ssrf
+ruby/rails/security/audit/avoid-tainted-shell-call.yaml avoid-tainted-shell-call line 4 -> ruby.injection.os-command
+ruby/rails/security/audit/detailed-exceptions.yaml detailed-exceptions line 27 -> ruby.rails.insecure-config
+ruby/rails/security/audit/sqli/ruby-pg-sqli.yaml ruby-pg-sqli line 16 -> ruby.injection.sql
+ruby/rails/security/audit/sqli/ruby-pg-sqli.yaml ruby-pg-sqli line 24 -> ruby.injection.sql
+ruby/rails/security/audit/sqli/ruby-pg-sqli.yaml ruby-pg-sqli line 33 -> ruby.injection.sql
+ruby/rails/security/audit/sqli/ruby-pg-sqli.yaml ruby-pg-sqli line 7 -> ruby.injection.sql
+ruby/rails/security/audit/xss/avoid-content-tag.yaml avoid-content-tag line 23 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-html-safe.yaml avoid-html-safe line 10 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-html-safe.yaml avoid-html-safe line 13 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-html-safe.yaml avoid-html-safe line 19 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-html-safe.yaml avoid-html-safe line 7 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-link-to.yaml avoid-link-to line 12 -> ruby.xss
+ruby/rails/security/audit/xss/avoid-link-to.yaml avoid-link-to line 2 -> ruby.xss
+ruby/rails/security/audit/xss/avoid-link-to.yaml avoid-link-to line 5 -> ruby.xss
+ruby/rails/security/audit/xss/avoid-link-to.yaml avoid-link-to line 9 -> ruby.xss
+ruby/rails/security/audit/xss/avoid-raw.yaml avoid-raw line 28 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-raw.yaml avoid-raw line 32 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-render-inline.yaml avoid-render-inline line 18 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/avoid-render-text.yaml avoid-render-text line 38 -> ruby.xss.unescaped
+ruby/rails/security/audit/xss/manual-template-creation.yaml manual-template-creation line 17 -> ruby.xss.unescaped
+ruby/rails/security/brakeman/check-cookie-store-session-security-attributes.yaml check-cookie-store-session-security-attributes line 6 -> ruby.rails.insecure-config
+ruby/rails/security/brakeman/check-permit-attributes-medium.yaml check-permit-attributes-medium line 10 -> ruby.rails.mass-assignment
+ruby/rails/security/brakeman/check-rails-session-secret-handling.yaml check-rails-session-secret-handling line 5 -> ruby.rails.hardcoded-secret
+ruby/rails/security/brakeman/check-regex-dos.yaml check-regex-dos line 10 -> ruby.regex.dos
+ruby/rails/security/brakeman/check-regex-dos.yaml check-regex-dos line 16 -> ruby.regex.dos
+ruby/rails/security/brakeman/check-regex-dos.yaml check-regex-dos line 25 -> ruby.regex.dos
+ruby/rails/security/brakeman/check-render-local-file-include.yaml check-render-local-file-include line 28 -> ruby.path-traversal
+ruby/rails/security/brakeman/check-render-local-file-include.yaml check-render-local-file-include line 34 -> ruby.path-traversal
+ruby/rails/security/brakeman/check-reverse-tabnabbing.yaml check-reverse-tabnabbing line 26 -> ruby.rails.reverse-tabnabbing
+ruby/rails/security/brakeman/check-reverse-tabnabbing.yaml check-reverse-tabnabbing line 28 -> ruby.rails.reverse-tabnabbing
+ruby/rails/security/brakeman/check-sql.yaml check-sql line 113 -> ruby.injection.sql
+ruby/rails/security/brakeman/check-sql.yaml check-sql line 119 -> ruby.injection.sql
+ruby/rails/security/brakeman/check-sql.yaml check-sql line 122 -> ruby.injection.sql
+ruby/rails/security/brakeman/check-sql.yaml check-sql line 127 -> ruby.injection.sql
+ruby/rails/security/brakeman/check-sql.yaml check-sql line 177 -> ruby.injection.sql
+ruby/rails/security/brakeman/check-unsafe-reflection-methods.yaml check-unsafe-reflection-methods line 13 -> ruby.injection.code
+ruby/rails/security/brakeman/check-unsafe-reflection-methods.yaml check-unsafe-reflection-methods line 15 -> ruby.injection.code
+ruby/rails/security/brakeman/check-unsafe-reflection-methods.yaml check-unsafe-reflection-methods line 5 -> ruby.injection.code
+ruby/rails/security/brakeman/check-unscoped-find.yaml check-unscoped-find line 37 -> ruby.rails.unscoped-find
+ruby/rails/security/brakeman/check-validation-regex.yaml check-validation-regex line 3 -> ruby.rails.filter-gaps
+ruby/rails/security/brakeman/check-validation-regex.yaml check-validation-regex line 5 -> ruby.rails.filter-gaps
+ruby/rails/security/brakeman/check-validation-regex.yaml check-validation-regex line 7 -> ruby.rails.filter-gaps
+ruby/rails/security/injection/raw-html-format.yaml raw-html-format line 44 -> ruby.xss
+ruby/rails/security/injection/tainted-sql-string.yaml tainted-sql-string line 56 -> ruby.injection.sql
+ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 28 -> ruby.ssrf
+ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 33 -> ruby.ssrf
+ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 39 -> ruby.ssrf
+ruby/rails/security/injection/tainted-url-host.yaml tainted-url-host line 45 -> ruby.ssrf
+scala/jwt-scala/security/jwt-scala-hardcode.yaml jwt-scala-hardcode line 11 -> scala.jwt.hardcoded-secret
+scala/jwt-scala/security/jwt-scala-hardcode.yaml jwt-scala-hardcode line 29 -> scala.jwt.hardcoded-secret
+scala/jwt-scala/security/jwt-scala-hardcode.yaml jwt-scala-hardcode line 39 -> scala.jwt.hardcoded-secret
+scala/jwt-scala/security/jwt-scala-hardcode.yaml jwt-scala-hardcode line 41 -> scala.jwt.hardcoded-secret
+scala/lang/security/audit/dispatch-ssrf.yaml dispatch-ssrf line 12 -> scala.injection.play-request
+scala/lang/security/audit/dispatch-ssrf.yaml dispatch-ssrf line 28 -> scala.injection.play-request
+scala/lang/security/audit/dispatch-ssrf.yaml dispatch-ssrf line 49 -> scala.injection.play-request
+scala/lang/security/audit/io-source-ssrf.yaml io-source-ssrf line 11 -> scala.injection.play-request
+scala/lang/security/audit/io-source-ssrf.yaml io-source-ssrf line 27 -> scala.injection.play-request
+scala/lang/security/audit/io-source-ssrf.yaml io-source-ssrf line 47 -> scala.injection.play-request
+scala/lang/security/audit/path-traversal-fromfile.yaml path-traversal-fromfile line 19 -> scala.injection.play-request
+scala/lang/security/audit/path-traversal-fromfile.yaml path-traversal-fromfile line 29 -> scala.injection.play-request
+scala/lang/security/audit/path-traversal-fromfile.yaml path-traversal-fromfile line 41 -> scala.injection.play-request
+scala/lang/security/audit/path-traversal-fromfile.yaml path-traversal-fromfile line 7 -> scala.injection.play-request
+scala/lang/security/audit/scala-dangerous-process-run.yaml scala-dangerous-process-run line 11 -> scala.process.shell
+scala/lang/security/audit/scala-dangerous-process-run.yaml scala-dangerous-process-run line 19 -> scala.process.shell
+scala/lang/security/audit/scalac-debug.yaml scalac-debug line 20 -> scala.sbt.debug-flags
+scala/lang/security/audit/scalaj-http-ssrf.yaml scalaj-http-ssrf line 11 -> scala.injection.play-request
+scala/lang/security/audit/scalaj-http-ssrf.yaml scalaj-http-ssrf line 25 -> scala.injection.play-request
+scala/lang/security/audit/scalaj-http-ssrf.yaml scalaj-http-ssrf line 45 -> scala.injection.play-request
+scala/lang/security/audit/scalajs-eval.yaml scalajs-eval line 18 -> scala.scalajs.eval
+scala/lang/security/audit/tainted-sql-string.yaml tainted-sql-string line 10 -> scala.injection.play-request
+scala/lang/security/audit/tainted-sql-string.yaml tainted-sql-string line 21 -> scala.injection.play-request
+scala/lang/security/audit/tainted-sql-string.yaml tainted-sql-string line 27 -> scala.injection.play-request
+scala/lang/security/audit/tainted-sql-string.yaml tainted-sql-string line 36 -> scala.injection.play-request
+scala/lang/security/audit/tainted-sql-string.yaml tainted-sql-string line 45 -> scala.injection.play-request
+scala/play/security/tainted-html-response.yaml tainted-html-response line 11 -> scala.injection.play-request
+scala/play/security/tainted-html-response.yaml tainted-html-response line 16 -> scala.injection.play-request
+scala/play/security/tainted-html-response.yaml tainted-html-response line 28 -> scala.injection.play-request
+scala/play/security/tainted-html-response.yaml tainted-html-response line 33 -> scala.injection.play-request
+scala/play/security/tainted-html-response.yaml tainted-html-response line 38 -> scala.injection.play-request
+scala/play/security/tainted-html-response.yaml tainted-html-response line 43 -> scala.injection.play-request
+scala/play/security/tainted-sql-from-http-request.yaml tainted-sql-from-http-request line 14 -> scala.injection.play-request
+scala/play/security/tainted-sql-from-http-request.yaml tainted-sql-from-http-request line 25 -> scala.injection.play-request
+scala/play/security/webservice-ssrf.yaml webservice-ssrf line 15 -> scala.injection.play-request
+scala/play/security/webservice-ssrf.yaml webservice-ssrf line 34 -> scala.injection.play-request
+scala/play/security/webservice-ssrf.yaml webservice-ssrf line 59 -> scala.injection.play-request
+swift/lang/crypto/insecure-random.yaml insecure-random line 29 -> swift.random.insecure
+swift/lang/crypto/insecure-random.yaml insecure-random line 31 -> swift.random.insecure
+swift/lang/crypto/insecure-random.yaml insecure-random line 33 -> swift.random.insecure
+swift/lang/crypto/insecure-random.yaml insecure-random line 36 -> swift.random.insecure
+swift/lang/crypto/insecure-random.yaml insecure-random line 42 -> swift.random.insecure
+swift/lang/crypto/insecure-random.yaml insecure-random line 5 -> swift.random.insecure
+swift/lang/crypto/insecure-random.yaml insecure-random line 7 -> swift.random.insecure
+swift/lang/storage/sensitive-storage-userdefaults.yaml swift-user-defaults line 22 -> swift.userdefaults.secret
+swift/lang/storage/sensitive-storage-userdefaults.yaml swift-user-defaults line 32 -> swift.userdefaults.secret
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 17 -> js.cors.regex-unescaped-dot
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 20 -> js.cors.regex-unescaped-dot
 typescript/lang/security/audit/cors-regex-wildcard.yaml cors-regex-wildcard line 24 -> js.cors.regex-unescaped-dot

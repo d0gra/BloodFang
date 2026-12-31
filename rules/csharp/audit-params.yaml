@@ -1,0 +1,315 @@
+# Audit mode: any method parameter is treated as outside input.
+rules:
+- id: cs.param.injection.sql
+  title: A method parameter is built into a SQL query
+  severity: medium
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 89
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: new SqlCommand($Q, ...)
+      focus: $Q
+    - pattern: new SqliteCommand($Q, ...)
+      focus: $Q
+    - pattern: new NpgsqlCommand($Q, ...)
+      focus: $Q
+    - pattern: new MySqlCommand($Q, ...)
+      focus: $Q
+    - pattern: new OleDbCommand($Q, ...)
+      focus: $Q
+    - pattern: new OracleCommand($Q, ...)
+      focus: $Q
+    - pattern: $C.CommandText = $Q
+      focus: $Q
+    - pattern: $DB.ExecuteSqlRaw($Q, ...)
+      focus: $Q
+    - pattern: $DB.FromSqlRaw($Q, ...)
+      focus: $Q
+    - pattern: $DB.SqlQuery($Q, ...)
+      focus: $Q
+    - pattern: $DB.ExecuteSqlCommand($Q, ...)
+      focus: $Q
+    - pattern: $CONN.Query($Q, ...)
+      focus: $Q
+    - pattern: $CONN.Execute($Q, ...)
+      focus: $Q
+    - pattern: $CONN.QueryFirst($Q, ...)
+      focus: $Q
+    - pattern: $CONN.QueryFirstOrDefault($Q, ...)
+      focus: $Q
+    - pattern: $CONN.ExecuteScalar($Q, ...)
+      focus: $Q
+    - pattern: new SqlDataAdapter($Q, ...)
+      focus: $Q
+    sanitizers:
+    - pattern: int.Parse($X)
+    - pattern: Int32.Parse($X)
+    - pattern: long.Parse($X)
+    - pattern: Guid.Parse($X)
+    - pattern: Convert.ToInt32($X)
+    - pattern: $C.Parameters.AddWithValue(...)
+  message: Parameter $SOURCE is built into the query at $SINK, so a caller can read or change other data. Check whether callers pass user input.
+  fix: Use parameters (@name with Parameters.AddWithValue, or FromSqlInterpolated).
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.injection.os-command
+  title: A method parameter reaches a process start
+  severity: medium
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 78
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: Process.Start($X, ...)
+      focus: $X
+    - pattern: Process.Start($P, $A)
+      focus: $A
+    - pattern: new ProcessStartInfo($X, ...)
+      focus: $X
+    - pattern: $PSI.FileName = $X
+      focus: $X
+    - pattern: $PSI.Arguments = $X
+      focus: $X
+    sanitizers:
+    - pattern: int.Parse($X)
+    - pattern: Int32.Parse($X)
+    - pattern: long.Parse($X)
+    - pattern: Guid.Parse($X)
+    - pattern: Convert.ToInt32($X)
+  message: Parameter $SOURCE reaches the process started at $SINK, so a caller can run programs. Check whether callers pass user input.
+  fix: Run a fixed program and add checked arguments with ArgumentList.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.injection.ldap
+  title: A method parameter is built into an LDAP filter
+  severity: medium
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 90
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $S.Filter = $X
+      focus: $X
+    - pattern: new DirectorySearcher($E, $X, ...)
+      focus: $X
+    - pattern: new DirectorySearcher($X)
+      focus: $X
+    - pattern: new SearchRequest($D, $X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Encoder.LdapFilterEncode($X)
+  message: Parameter $SOURCE is built into the filter at $SINK, so a caller can change who matches. Check whether callers pass user input.
+  fix: Escape special characters (*, (, ), \, NUL) before building the filter.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.injection.xpath
+  title: A method parameter is built into an XPath query
+  severity: medium
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 643
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $N.SelectNodes($X, ...)
+      focus: $X
+    - pattern: $N.SelectSingleNode($X, ...)
+      focus: $X
+    - pattern: XPathExpression.Compile($X, ...)
+      focus: $X
+    - pattern: $NAV.Evaluate($X, ...)
+      focus: $X
+    - pattern: $NAV.Select($X, ...)
+      focus: $X
+  message: Parameter $SOURCE is built into the XPath at $SINK, so a caller can read other parts of the document. Check whether callers pass user input.
+  fix: Use XPath variables with an XsltArgumentList or a custom context.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.path-traversal
+  title: A method parameter picks a file path
+  severity: medium
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 22
+  - 73
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: Path.Combine(...)
+    - pattern: File.ReadAllText($X, ...)
+      focus: $X
+    - pattern: File.ReadAllBytes($X)
+      focus: $X
+    - pattern: File.OpenRead($X)
+      focus: $X
+    - pattern: File.Open($X, ...)
+      focus: $X
+    - pattern: File.WriteAllText($X, ...)
+      focus: $X
+    - pattern: File.Delete($X)
+      focus: $X
+    - pattern: File.Exists($X)
+      focus: $X
+    - pattern: new FileStream($X, ...)
+      focus: $X
+    - pattern: new StreamReader($X, ...)
+      focus: $X
+    - pattern: PhysicalFile($X, ...)
+      focus: $X
+    - pattern: File($X, ...)
+      focus: $X
+    - pattern: Directory.GetFiles($X, ...)
+      focus: $X
+    - pattern: Directory.Delete($X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Path.GetFileName($X)
+    - pattern: int.Parse($X)
+    - pattern: Int32.Parse($X)
+    - pattern: long.Parse($X)
+    - pattern: Guid.Parse($X)
+    - pattern: Convert.ToInt32($X)
+  message: Parameter $SOURCE picks the file at $SINK, so ../ or an absolute path can reach other files. Check whether callers pass user input.
+  fix: Use Path.GetFileName and check the full path starts with the allowed folder.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.ssrf
+  title: A method parameter picks a URL the server fetches
+  severity: medium
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 918
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $H.GetAsync($X, ...)
+      focus: $X
+    - pattern: $H.GetStringAsync($X, ...)
+      focus: $X
+    - pattern: $H.PostAsync($X, ...)
+      focus: $X
+    - pattern: $H.SendAsync($X, ...)
+      focus: $X
+    - pattern: new HttpRequestMessage($M, $X)
+      focus: $X
+    - pattern: WebRequest.Create($X)
+      focus: $X
+    - pattern: $W.DownloadString($X)
+      focus: $X
+    - pattern: $W.DownloadData($X)
+      focus: $X
+    - pattern: new RestClient($X, ...)
+      focus: $X
+    - pattern: new RestRequest($X, ...)
+      focus: $X
+    - pattern: new Uri($X)
+      focus: $X
+  message: Parameter $SOURCE sets the URL fetched at $SINK, which can reach internal services. Check whether callers pass user input.
+  fix: Check the URL scheme and host against an allow list before fetching.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.open-redirect
+  title: A method parameter sets a redirect
+  severity: low
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 601
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: Redirect($X)
+      focus: $X
+    - pattern: RedirectPermanent($X)
+      focus: $X
+    - pattern: $R.Redirect($X, ...)
+      focus: $X
+    - pattern: new RedirectResult($X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Url.IsLocalUrl($X)
+  message: Parameter $SOURCE sets the redirect at $SINK, which can send users to another site. Check whether callers pass user input.
+  fix: Use LocalRedirect, or check Url.IsLocalUrl first.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.regex.dos
+  title: A method parameter is compiled as a regular expression
+  severity: low
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 1333
+  - 400
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: new Regex($X, ...)
+      focus: $X
+    - pattern: Regex.IsMatch($S, $X, ...)
+      focus: $X
+    - pattern: Regex.Match($S, $X, ...)
+      focus: $X
+    - pattern: Regex.Replace($S, $X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Regex.Escape($X)
+  message: Parameter $SOURCE is used as a pattern at $SINK; a crafted one can hang the request. Check whether callers pass user input.
+  fix: Use Regex.Escape on input, and set a match timeout.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs
+- id: cs.param.injection.razor-template
+  title: A method parameter is compiled as a Razor template
+  severity: medium
+  confidence: low
+  languages:
+  - csharp
+  cwe:
+  - 94
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: Razor.Parse($X, ...)
+    - pattern: Engine.Razor.RunCompile($X, ...)
+      focus: $X
+    - pattern: $E.Compile($X, ...)
+      focus: $X
+  message: Parameter $SOURCE is compiled as a template at $SINK, which runs C# code on the server. Check whether callers pass user input.
+  fix: Keep templates fixed and pass input as the model.
+  tests:
+    bad: tests/BadParams.cs
+    good: tests/GoodParams.cs

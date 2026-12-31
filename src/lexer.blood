@@ -299,7 +299,11 @@ pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
         }
         if c == '\n' {
             let top: u8 = if stack.len() > 0 { stack[stack.len() - 1] } else { 0 }
-            if stack.len() == 0 || (braces(lang) && top == '{') {
+            // a `{` alone on the next line (Allman style) still belongs to this header
+            let j: u64 = i + 1
+            while j < n && (src.byte(j) == ' ' || src.byte(j) == '\t' || src.byte(j) == '\r' || src.byte(j) == '\n') { j += 1 }
+            let brace_next = braces(lang) && j < n && src.byte(j) == '{' && !(out.len() > 0 && out.get_view(out.len() - 1) is .Some(pt) && pt.kind is .Op && (pt.text == "{" || pt.text == ";" || pt.text == "}"))
+            if (stack.len() == 0 || (braces(lang) && top == '{')) && !brace_next {
                 let last_nl = out.len() == 0 || (out.get_view(out.len() - 1) is .Some(t) && t.kind is .Newline)
                 if !last_nl {
                     out.push(Token { kind: .Newline, text: "\n", line, col: i - line_start + 1, start: i, end: i + 1 })
@@ -517,4 +521,12 @@ test "PHP outside the open tag is HTML, not code" {
     let html_words: u64 = 0
     for w in words { if w == "such" || w == "shutdown" || w == "done" || w == "run" { html_words += 1 } }
     assert html_words == 0 && words[0] == "system"
+}
+
+test "an Allman-style brace joins the function header" {
+    let src = "public void Run(string a)\n{\n    Go(a);\n}\n"
+    let toks = tokenize(src, .CSharp)
+    let k: u64 = 0
+    while !(toks[k].kind is .Newline) { k += 1 }
+    assert toks[k - 1].text == "{"
 }

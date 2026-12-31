@@ -29,6 +29,7 @@ pub struct Engine {
     /// Per rule: the regexes of a secret or regex rule.
     pub body_res: Vec<Vec<regex.Matcher>>
     pub allow_res: Vec<Vec<regex.Matcher>>
+    pub anchor_res: Vec<Vec<regex.Matcher>>
     pub path_res: Vec<Vec<regex.Matcher>>
     /// Per rule: `paths.include` and `paths.exclude`.
     pub inc_res: Vec<Vec<regex.Matcher>>
@@ -52,6 +53,7 @@ pub fn Engine.new(move rs: bloodfang.rules.RuleSet) -> Engine {
     let warnings = rs.warnings
     let body_res: Vec<Vec<regex.Matcher>> = []
     let allow_res: Vec<Vec<regex.Matcher>> = []
+    let anchor_res: Vec<Vec<regex.Matcher>> = []
     let path_res: Vec<Vec<regex.Matcher>> = []
     let inc_res: Vec<Vec<regex.Matcher>> = []
     let exc_res: Vec<Vec<regex.Matcher>> = []
@@ -64,16 +66,18 @@ pub fn Engine.new(move rs: bloodfang.rules.RuleSet) -> Engine {
         if spec is .Some(x) {
             body_res.push(compile_all(x.regexes, mut warnings, r.id))
             allow_res.push(compile_all(x.allow_regex, mut warnings, r.id))
+            anchor_res.push(compile_all(x.anchor, mut warnings, r.id))
             path_res.push(compile_all(x.allow_path, mut warnings, r.id))
         } else {
             body_res.push([])
             allow_res.push([])
+            anchor_res.push([])
             path_res.push([])
         }
         inc_res.push(compile_all(r.path_inc, mut warnings, r.id))
         exc_res.push(compile_all(r.path_exc, mut warnings, r.id))
     }
-    Engine { rules: rs.rules, body_res, allow_res, path_res, inc_res, exc_res, warnings }
+    Engine { rules: rs.rules, body_res, allow_res, anchor_res, path_res, inc_res, exc_res, warnings }
 }
 
 // ---- helpers --------------------------------------------------------------
@@ -406,8 +410,30 @@ priv fn param_taint(ts: bloodfang.rules.TaintSpec, toks: [bloodfang.lex.Token], 
     }
 }
 
+/// The fixed text a source pattern starts with, such as `params[` or `request.args`, so a
+/// source written inside an interpolated string (`"#{params[:x]}"`) is seen too.
+priv fn source_head(p: bloodfang.pat.Pattern) -> str {
+    let head = ""
+    let lits: u64 = 0
+    for t in p.toks {
+        if t is .Lit { kind, text } {
+            if kind is .Str || kind is .FStr { break }
+            head = "$head$text"
+            lits += 1
+        } else { break }
+    }
+    // one bare word such as `params` is too loose; `params[` or `request.args` is enough
+    if lits < 2 || head.len() < 6 { return "" }
+    head
+}
+
 priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: bloodfang.lex.Lang, file: str, toks: [bloodfang.lex.Token], stmts: [(u64, u64)], lines: [str], mut out: Vec<Finding>) {
     let tainted: Vec<Taint> = []
+    let heads: Vec<str> = []
+    for sp in ts.sources {
+        let h = source_head(sp)
+        if !h.is_empty() { heads.push(h) }
+    }
     for si in 0..stmts.len() {
         let (lo, hi) = stmts[si]
         // a new function starts a new scope
@@ -433,6 +459,9 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             if t.kind is .FStr && !inside(clean, i) {
                 for k in 0..tainted.len() {
                     if fstr_uses(t.text, tainted[k].name) { hot.push((i, tainted[k].line, tainted[k].origin.clone())) }
+                }
+                for h in heads {
+                    if t.text.contains(h) { hot.push((i, t.line, h.clone())) }
                 }
                 continue
             }
@@ -589,7 +618,12 @@ priv fn run_regex(e: Engine, ri: u64, file: str, text: str, lines: [str], secret
             }
             if allowed { continue }
             if s.min_distinct > 0 && value_variety(found) < s.min_distinct { continue }
-            let (line, col) = line_of(text, sp.lo)
+            let at: u64 = sp.lo
+            for am in e.anchor_res[ri] {
+                let inner = regex.find_all(am, found)
+                if inner.len() > 0 { at = sp.lo + inner.get(0).lo; break }
+            }
+            let (line, col) = line_of(text, at)
             let f = base(r, file, line, col, lines)
             if secret {
                 f.kind = "secret"
@@ -749,4 +783,13 @@ test "closure parameters of a framework route are tainted" {
     let src = "<?php\nRoute::get('/ping/{host}', function ($$host) {\n    system(\"ping \" . $$host);\n});\n"
     let fs = scan_text(e, "r.php", src)
     assert fs.len() == 1 && fs[0].line == 3
+}
+
+test "a source written inside an interpolated string is tainted" {
+    let model = "model: ruby.web\nlanguages: [ruby]\npatterns:\n  - params[...]\n"
+    let rule = "id: rb.file\nseverity: high\nlanguages: [ruby]\ntaint:\n  sources:\n    - model: ruby.web\n  sinks:\n    - pattern: send_file $$X\nmessage: m\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("m.yaml", model), ("r.yaml", rule)]))
+    let src = "def get\n  send_file \"/srv/#{params[:f]}\"\nend\n"
+    let fs = scan_text(e, "a.rb", src)
+    assert fs.len() == 1 && fs[0].line == 2
 }

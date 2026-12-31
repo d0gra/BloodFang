@@ -100,3 +100,15 @@ A file can hold `rules: [...]` and `models: [...]` lists instead of one rule.
 
 `models/*.yaml` list sources shared by many rules, such as `python.web.request-input` and
 `js.web.request-input`.
+
+### Reporting a regex match at the right line
+
+A `regex:` section can take `anchor: '<regex>'`. The finding is reported where the anchor
+first matches inside the matched text, so a regex can look at the line before a declaration
+(for example, to see whether an attribute is there) and still report the declaration itself.
+
+### Generated rule files
+
+BloodFang's YAML reader does not resolve anchors and aliases (`&id001`, `*id001`). Scripts
+that write rule files must turn them off (for PyYAML, a dumper whose `ignore_aliases`
+returns `True`).

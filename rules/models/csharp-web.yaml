@@ -1,0 +1,27 @@
+model: csharp.web.request-input
+languages: [csharp]
+# Request data in ASP.NET Core, ASP.NET MVC and Web Forms.
+patterns:
+  - Request.Query[...]
+  - Request.Form[...]
+  - Request.QueryString[...]
+  - Request.Params[...]
+  - Request.Cookies[...]
+  - Request.Headers[...]
+  - Request[...]
+  - Request.Body
+  - Request.RawUrl
+  - Request.Path
+  - $CTX.Request.Query[...]
+  - $CTX.Request.Form[...]
+  - $CTX.Request.Headers[...]
+  - $CTX.Request.Cookies[...]
+  - HttpContext.Current.Request[...]
+param_decorators:
+  - '[FromQuery]'
+  - '[FromQuery(...)]'
+  - '[FromForm]'
+  - '[FromBody]'
+  - '[FromRoute]'
+  - '[FromHeader]'
+  - '[FromHeader(...)]'

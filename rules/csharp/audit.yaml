@@ -1,0 +1,305 @@
+# Risky .NET APIs and settings, found without tracing data.
+rules:
+  - id: cs.deserialization.unsafe-formatter
+    title: An unsafe .NET deserializer is used
+    severity: high
+    confidence: high
+    languages: [csharp]
+    cwe: [502]
+    match:
+      patterns:
+        - new BinaryFormatter(...)
+        - new SoapFormatter(...)
+        - new NetDataContractSerializer(...)
+        - new LosFormatter(...)
+        - new ObjectStateFormatter(...)
+        - new JavaScriptSerializer(new SimpleTypeResolver())
+        - FsPickler.CreateJsonSerializer(...)
+        - FsPickler.CreateBinarySerializer(...)
+        - 'BadListTypeChecking = false'
+        - 'TypeFilterLevel = TypeFilterLevel.Full'
+        - 'TypeNameHandling = TypeNameHandling.All'
+        - 'TypeNameHandling = TypeNameHandling.Auto'
+        - 'TypeNameHandling = TypeNameHandling.Objects'
+        - 'TypeNameHandling = TypeNameHandling.Arrays'
+        - class $C : DataContractResolver
+    message: $SINK lets the data choose which types to create, which known gadget chains turn into code execution.
+    fix: Use System.Text.Json or DataContractSerializer with known types, and TypeNameHandling.None.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.crypto.weak
+    title: A broken cipher, ECB mode, weak padding or a predictable key is used
+    severity: high
+    confidence: medium
+    languages: [csharp]
+    cwe: [327, 338, 780]
+    match:
+      patterns:
+        - DES.Create(...)
+        - RC2.Create(...)
+        - TripleDES.Create(...)
+        - new DESCryptoServiceProvider(...)
+        - new RC2CryptoServiceProvider(...)
+        - new TripleDESCryptoServiceProvider(...)
+        - MD5.Create(...)
+        - SHA1.Create(...)
+        - new MD5CryptoServiceProvider(...)
+        - new SHA1Managed(...)
+        - $K.Mode = CipherMode.ECB
+        - $K.EncryptEcb(...)
+        - $K.DecryptEcb(...)
+        - new RSAPKCS1KeyExchangeFormatter(...)
+        - new RSAPKCS1KeyExchangeDeformatter(...)
+        - $RSA.Encrypt($D, false)
+        - $RSA.Encrypt($D, RSAEncryptionPadding.Pkcs1)
+        - $RNG.NextBytes($KEY)
+    message: $SINK uses a broken algorithm or mode, old RSA padding, or System.Random for key bytes.
+    fix: Use Aes with GCM, RSA OAEP padding, and RandomNumberGenerator for keys.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.web-config.insecure
+    title: web.config turns on debugging, tracing or insecure cookies
+    severity: medium
+    confidence: high
+    cwe: [11, 1323, 614, 489]
+    paths:
+      include: ['\.config$']
+    regex:
+      regexes:
+        - '<compilation\b[^>]*debug\s*=\s*"true"'
+        - '<trace\b[^>]*enabled\s*=\s*"true"'
+        - '(requireSSL|cookieRequireSSL)\s*=\s*"false"'
+        - '<httpCookies\b[^>]*httpOnlyCookies\s*=\s*"false"'
+        - '<customErrors\b[^>]*mode\s*=\s*"Off"'
+    message: $SINK exposes debug details, request traces or cookies over HTTP.
+    fix: Set debug="false", turn tracing off, and require SSL for cookies.
+    tests:
+      bad: tests/web.config
+      good: tests/good/web.config
+
+  - id: cs.aspnet.error-details
+    title: Detailed errors or directory listings are turned on
+    severity: medium
+    confidence: medium
+    languages: [csharp]
+    cwe: [209, 548]
+    match:
+      patterns:
+        - $APP.UseDeveloperExceptionPage(...)
+        - $APP.UseDirectoryBrowser(...)
+        - $S.AddDirectoryBrowser(...)
+      not_in_function:
+        - $ENV.IsDevelopment()
+    message: $SINK shows stack traces or folder contents to anyone.
+    fix: Only call these when env.IsDevelopment() is true.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.aspnet.no-hsts
+    title: An app is configured without HSTS
+    severity: low
+    confidence: low
+    languages: [csharp]
+    cwe: [346, 319]
+    match:
+      patterns:
+        - $APP.UseHttpsRedirection()
+      not_in_function:
+        - $APP.UseHsts(...)
+    message: $SINK redirects to HTTPS but never tells browsers to stay on HTTPS, so the first request can be intercepted.
+    fix: Call app.UseHsts() outside development.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.aspnet.antiforgery-missing
+    title: A state-changing action has no antiforgery check
+    severity: medium
+    confidence: low
+    languages: [csharp]
+    cwe: [352]
+    regex:
+      regex: '(?m)^[^\n]*\n\s*\[Http(Post|Put|Delete|Patch)(\([^)\n]*\))?\]\s*\n\s*public\s[^\n]*'
+      anchor: '\[Http'
+      allow:
+        - regex: 'ValidateAntiForgeryToken|IgnoreAntiforgeryToken|AutoValidateAntiforgeryToken|ApiController'
+    message: $SINK accepts a cookie-authenticated POST with no CSRF token check.
+    fix: Add [ValidateAntiForgeryToken], or AutoValidateAntiforgeryTokenAttribute globally.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.aspnet.controller-no-authorize
+    title: A controller has no authorization attribute
+    severity: low
+    confidence: low
+    languages: [csharp]
+    cwe: [862]
+    regex:
+      regex: '(?m)^[^\n]*\n\s*public\s+(sealed\s+)?class\s+\w+\s*:\s*(Controller|ControllerBase)\b'
+      anchor: 'public'
+      allow:
+        - regex: '\[(Authorize|AllowAnonymous)'
+    message: $SINK has no [Authorize] or [AllowAnonymous], so check its actions are meant to be public.
+    fix: Add [Authorize], or a global authorization filter.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.auth.weak-settings
+    title: Token or sign-in checks are weakened
+    severity: high
+    confidence: high
+    languages: [csharp]
+    cwe: [347, 613, 307]
+    match:
+      patterns:
+        - 'RequireSignedTokens = false'
+        - 'ValidateLifetime = false'
+        - 'RequireExpirationTime = false'
+        - 'ValidateIssuerSigningKey = false'
+        - '$SIGNIN.PasswordSignInAsync(..., lockoutOnFailure: false, ...)'
+        - '$SIGNIN.CheckPasswordSignInAsync(..., lockoutOnFailure: false, ...)'
+        - '$SIGNIN.PasswordSignInAsync($U, $P, $R, false)'
+    message: $SINK accepts unsigned or expired tokens, or allows unlimited password guesses.
+    fix: Keep token signature and lifetime checks on, and pass lockoutOnFailure true.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.xss.raw-html
+    title: Output skips Razor HTML encoding
+    severity: medium
+    confidence: low
+    cwe: [79, 116]
+    paths:
+      include: ['\.cshtml$', '\.razor$', '\.cs$']
+    regex:
+      regexes:
+        - '@Html\.Raw\(\s*(Json\.Encode|JsonConvert\.SerializeObject|JsonSerializer\.Serialize)'
+        - 'new\s+(Microsoft\.AspNetCore\.Html\.)?HtmlString\(\s*[^")]'
+        - '@Html\.Raw\(\s*(Model|ViewBag|ViewData|@?[a-z])'
+    message: $SINK writes text into the page without HTML encoding; JSON in a script block can still break out with </script>.
+    fix: Let Razor encode output, and use JsonSerializer with JavaScriptEncoder.Default for script data.
+    tests:
+      bad: tests/bad.cshtml
+      good: tests/good.cshtml
+
+  - id: cs.xxe.parser
+    title: An XML parser resolves DTDs or external entities
+    severity: high
+    confidence: medium
+    languages: [csharp]
+    cwe: [611]
+    match:
+      patterns:
+        - 'DtdProcessing = DtdProcessing.Parse'
+        - '$S.DtdProcessing = DtdProcessing.Parse'
+        - '$D.XmlResolver = new XmlUrlResolver()'
+        - 'XmlResolver = new XmlUrlResolver()'
+        - 'ProhibitDtd = false'
+        - new XmlTextReader(...)
+      not_in_function:
+        - '$R.DtdProcessing = DtdProcessing.Prohibit'
+        - '$R.XmlResolver = null'
+    message: $SINK lets a document read local files or call other servers through entities.
+    fix: Keep DtdProcessing.Prohibit and XmlResolver null.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.regex.no-timeout
+    title: A regular expression has no match timeout
+    severity: low
+    confidence: medium
+    languages: [csharp]
+    cwe: [1333]
+    match:
+      patterns:
+        - new Regex($P, $O, TimeSpan.InfiniteMatchTimeout)
+        - Regex.Match($S, $P, $O, TimeSpan.InfiniteMatchTimeout)
+        - Regex.IsMatch($S, $P, $O, TimeSpan.InfiniteMatchTimeout)
+    message: $SINK can run forever on crafted input.
+    fix: Pass a finite TimeSpan, such as one second.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.http-listener.wildcard
+    title: HttpListener binds to every host name
+    severity: medium
+    confidence: high
+    languages: [csharp]
+    cwe: [706]
+    match:
+      patterns:
+        - '$L.Prefixes.Add("=~http://*|https://*|http://+|https://+")'
+    message: $SINK accepts any Host header, which can let another app on the machine take over the URL.
+    fix: Bind to the exact host name.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.x509.weak-checks
+    title: Certificates are checked by name or their private key is exported
+    severity: medium
+    confidence: low
+    languages: [csharp]
+    cwe: [295, 310]
+    match:
+      patterns:
+        - $CERT.SubjectName.Name == $X
+        - $CERT.Subject == $X
+        - $CERT.Issuer == $X
+        - $CERT.PrivateKey
+        - 'ServerCertificateCustomValidationCallback = ($A, $B, $C, $D) => true'
+        - 'ServicePointManager.ServerCertificateValidationCallback = ($A, $B, $C, $D) => true'
+    message: $SINK trusts a certificate by its name, accepts every certificate, or reads a private key directly.
+    fix: Validate the chain and thumbprint, and keep keys in the certificate store.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.memory.create-span
+    title: MemoryMarshal.CreateSpan skips bounds checks
+    severity: low
+    confidence: medium
+    languages: [csharp]
+    cwe: [125]
+    match:
+      patterns:
+        - MemoryMarshal.CreateSpan(...)
+        - MemoryMarshal.CreateReadOnlySpan(...)
+    message: $SINK makes a span with a length you supply, so a wrong length reads outside the data.
+    fix: Prefer AsSpan or Span constructors that check bounds.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs
+
+  - id: cs.sql.string-built
+    title: A SQL command is built from strings
+    severity: medium
+    confidence: low
+    languages: [csharp]
+    cwe: [89]
+    match:
+      patterns:
+        - new SqlCommand("..." + $X, ...)
+        - new SqlCommand(string.Format(...), ...)
+        - new SqlCommand(String.Format(...), ...)
+        - $C.CommandText = "..." + $X
+        - $C.CommandText = string.Format(...)
+        - $DB.ExecuteSqlRaw("..." + $X, ...)
+        - $DB.FromSqlRaw("..." + $X, ...)
+        - '$DB.ExecuteSqlRaw($"...", ...)'
+        - '$DB.FromSqlRaw($"...", ...)'
+    message: $SINK pastes values into SQL text; check each one is a constant or a number.
+    fix: Use parameters, or FromSqlInterpolated which parameterizes for you.
+    tests:
+      bad: tests/BadAudit.cs
+      good: tests/GoodAudit.cs

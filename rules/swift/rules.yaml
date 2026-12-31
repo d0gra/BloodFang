@@ -1,0 +1,75 @@
+# Swift and iOS checks.
+rules:
+  - id: swift.sqlite.string-built
+    title: A SQLite query is built from strings
+    severity: high
+    confidence: medium
+    languages: [swift]
+    cwe: [89]
+    regex:
+      regexes:
+        - 'sqlite3_(exec|prepare|prepare_v2|prepare_v3)\(\s*\w+\s*,\s*"[^"\n]*\\\('
+        - '(?i)"(select|insert|update|delete)\b[^"\n]*\\\([^)]*\)'
+        - '(?i)"(select|insert|update|delete)\b[^"\n]*"\s*\+\s*[a-z_]'
+    message: $SINK puts a value into SQL text, so a crafted value can change the query.
+    fix: Use ? placeholders with sqlite3_bind_* calls.
+    tests:
+      bad: tests/bad.swift
+      good: tests/good.swift
+
+  - id: swift.random.insecure
+    title: A non-cryptographic random generator is used
+    severity: low
+    confidence: low
+    languages: [swift]
+    cwe: [338]
+    match:
+      patterns:
+        - random()
+        - arc4random()
+        - arc4random_uniform(...)
+        - drand48()
+        - rand()
+    message: $SINK is not meant for secrets; do not use it for tokens or keys.
+    fix: Use SecRandomCopyBytes or SystemRandomNumberGenerator.
+    tests:
+      bad: tests/bad.swift
+      good: tests/good.swift
+
+  - id: swift.userdefaults.secret
+    title: A secret is stored in UserDefaults
+    severity: medium
+    confidence: medium
+    languages: [swift]
+    cwe: [311, 312]
+    regex:
+      regexes:
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*[Pp]ass'
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*PASS'
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*[Tt]oken'
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*TOKEN'
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*[Ss]ecret'
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*[Aa]pi[Kk]ey'
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*api_key'
+        - 'UserDefaults\.standard\.set\([^)\n]*forKey:\s*"[^"\n]*[Ss]ession'
+    message: $SINK keeps a secret in an unencrypted settings file that backups and other tools can read.
+    fix: Store secrets in the Keychain.
+    tests:
+      bad: tests/bad.swift
+      good: tests/good.swift
+
+  - id: swift.webview.js-open-windows
+    title: A web view lets JavaScript open windows
+    severity: low
+    confidence: medium
+    languages: [swift]
+    cwe: [272]
+    match:
+      patterns:
+        - $P.javaScriptCanOpenWindowsAutomatically = true
+        - $P.JavaScriptCanOpenWindowsAutomatically = true
+    message: $SINK lets page scripts open new windows without a tap, which phishing pages use.
+    fix: Leave javaScriptCanOpenWindowsAutomatically false.
+    tests:
+      bad: tests/bad.swift
+      good: tests/good.swift

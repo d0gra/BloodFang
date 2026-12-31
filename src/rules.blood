@@ -68,6 +68,9 @@ pub struct SecretSpec {
     /// Skip matches whose longest run of token characters has fewer distinct characters than
     /// this, a cheap stand-in for an entropy check; 0 turns the check off.
     pub min_distinct: u64 = 0
+    /// Where in the match to report the finding: the first match of these regexes inside it.
+    /// Lets a regex look at the line before a declaration but report the declaration.
+    pub anchor: Vec<str> = []
 }
 
 @derive(std.Show)
@@ -296,7 +299,9 @@ priv fn regex_spec(d: yaml.Doc, s: yaml.NodeId) -> SecretSpec {
     let regexes = strs_of(d, s, "regex")
     for x in strs_of(d, s, "regexes") { regexes.push(x.clone()) }
     let md: u64 = if str_of(d, s, "min_distinct") is .Some(x) { std.num.parse_u64(x) ?? 0 } else { 0 }
-    SecretSpec { keywords: strs_of(d, s, "keywords"), regexes, allow_regex, allow_path, min_distinct: md }
+    let anchor: Vec<str> = []
+    if str_of(d, s, "anchor") is .Some(x) { anchor.push(x) }
+    SecretSpec { keywords: strs_of(d, s, "keywords"), regexes, allow_regex, allow_path, min_distinct: md, anchor }
 }
 
 /// Every `.yaml`/`.yml` file under `dir`, skipping test folders, sorted.
