@@ -1,6 +1,6 @@
 {
  "generated": "2027-01-01",
- "bloodfang": "14a96b7",
+ "bloodfang": "85881fe",
  "semgrep": "1.190.0",
  "apps": [
   {
@@ -9,21 +9,21 @@
    "lang": "JavaScript",
    "url": "https://github.com/OWASP/NodeGoat",
    "commit": "c5cb68a",
-   "folder": "nodegoat-c5cb68a-20270101-074136",
+   "folder": "nodegoat-c5cb68a-20270101-111703",
    "known_source": "app/views/tutorial/a1-a10, redos and ssrf pages in the NodeGoat repository",
    "hand_checked": false,
    "known_bugs": 16,
    "known_detectable": 13,
    "bloodfang": {
-    "found_known": 7,
+    "found_known": 9,
     "verdicts": {
-     "fp": 4,
-     "known": 45,
+     "fp": 5,
+     "known": 48,
      "real": 9,
      "docs": 5,
      "hygiene": 1
     },
-    "seconds": 0.5
+    "seconds": 1.4
    },
    "semgrep": {
     "found_known": 5,
@@ -44,21 +44,22 @@
    "lang": "TypeScript",
    "url": "https://github.com/juice-shop/juice-shop",
    "commit": "2ce4a9b",
-   "folder": "juice-shop-2ce4a9b-20270101-074136",
+   "folder": "juice-shop-2ce4a9b-20270101-111704",
    "known_source": "Juice Shop data/static/challenges.yml (118 challenges) and its vuln-code-snippet vuln-line markers; unmarked server sinks located by hand",
    "hand_checked": false,
    "known_bugs": 41,
    "known_detectable": 33,
    "bloodfang": {
-    "found_known": 26,
+    "found_known": 27,
     "verdicts": {
+     "docs": 1,
+     "hygiene": 168,
      "fp": 33,
      "samples": 56,
-     "real": 46,
-     "hygiene": 164,
-     "known": 41
+     "real": 66,
+     "known": 43
     },
-    "seconds": 9.5
+    "seconds": 28.6
    },
    "semgrep": {
     "found_known": 15,
@@ -80,7 +81,7 @@
    "lang": "JavaScript",
    "url": "https://github.com/appsecco/dvna",
    "commit": "9ba473a",
-   "folder": "dvna-9ba473a-20270101-074146",
+   "folder": "dvna-9ba473a-20270101-111733",
    "known_source": "docs/solution/*.md in the DVNA repository",
    "hand_checked": false,
    "known_bugs": 15,
@@ -89,11 +90,11 @@
     "found_known": 10,
     "verdicts": {
      "hygiene": 23,
-     "known": 19,
+     "known": 21,
      "docs": 1,
      "fp": 2
     },
-    "seconds": 0.4
+    "seconds": 1.2
    },
    "semgrep": {
     "found_known": 8,
@@ -112,20 +113,20 @@
    "lang": "JavaScript",
    "url": "https://github.com/snoopysecurity/dvws-node",
    "commit": "4221c04",
-   "folder": "dvws-node-4221c04-20270101-074146",
+   "folder": "dvws-node-4221c04-20270101-111734",
    "known_source": "DVWS-Node README 'Security issues covered' (about 60 items); code sites located by hand in src/",
    "hand_checked": false,
    "known_bugs": 28,
    "known_detectable": 25,
    "bloodfang": {
-    "found_known": 11,
+    "found_known": 15,
     "verdicts": {
-     "hygiene": 52,
+     "fp": 27,
+     "hygiene": 53,
      "real": 16,
-     "fp": 26,
-     "known": 21
+     "known": 26
     },
-    "seconds": 1.6
+    "seconds": 5.0
    },
    "semgrep": {
     "found_known": 7,
@@ -145,7 +146,7 @@
    "lang": "Java",
    "url": "https://github.com/WebGoat/WebGoat",
    "commit": "c46537e",
-   "folder": "webgoat-c46537e-20270101-074148",
+   "folder": "webgoat-c46537e-20270101-111739",
    "known_source": "WebGoat lesson packages (src/main/java/org/owasp/webgoat/lessons/<lesson>); each lesson exists to show its vulnerability. Lesson code also holds secure examples, so hits there were read by hand",
    "hand_checked": false,
    "known_bugs": 39,
@@ -153,14 +154,14 @@
    "bloodfang": {
     "found_known": 10,
     "verdicts": {
+     "hygiene": 22,
      "fp": 36,
-     "hygiene": 9,
      "known": 23,
-     "real": 210,
+     "real": 211,
      "docs": 6,
      "vendored": 15
     },
-    "seconds": 42.5
+    "seconds": 102.2
    },
    "semgrep": {
     "found_known": 10,
@@ -182,7 +183,7 @@
    "lang": "C#",
    "url": "https://github.com/jerryhoff/WebGoat.NET",
    "commit": "1c6cab1",
-   "folder": "webgoat-net-1c6cab1-20270101-074230",
+   "folder": "webgoat-net-1c6cab1-20270101-111922",
    "known_source": "WebGoat.NET lesson pages (WebGoat/Content/*.aspx, one page per vulnerability) and its weak helpers in App_Code",
    "hand_checked": false,
    "known_bugs": 42,
@@ -191,11 +192,11 @@
     "found_known": 5,
     "verdicts": {
      "known": 13,
-     "fp": 12,
+     "fp": 11,
      "real": 3,
      "hygiene": 1
     },
-    "seconds": 1.5
+    "seconds": 3.6
    },
    "semgrep": {
     "found_known": 0,
@@ -214,21 +215,21 @@
    "lang": "Ruby",
    "url": "https://github.com/OWASP/railsgoat",
    "commit": "f5951f1",
-   "folder": "railsgoat-f5951f1-20270101-074232",
+   "folder": "railsgoat-f5951f1-20270101-111925",
    "known_source": "RailsGoat spec/vulnerabilities/*_spec.rb (OWASP Top 10 tutorials) plus VULNERABILITY comments in app/",
    "hand_checked": false,
    "known_bugs": 21,
    "known_detectable": 18,
    "bloodfang": {
-    "found_known": 15,
+    "found_known": 16,
     "verdicts": {
-     "hygiene": 12,
-     "vendored": 3,
-     "fp": 10,
-     "known": 27,
+     "hygiene": 13,
+     "vendored": 4,
+     "fp": 3,
+     "known": 29,
      "real": 17
     },
-    "seconds": 6.7
+    "seconds": 14.0
    },
    "semgrep": {
     "found_known": 13,
@@ -249,20 +250,20 @@
    "lang": "Go",
    "url": "https://github.com/0c34/govwa",
    "commit": "4058f79",
-   "folder": "govwa-4058f79-20270101-074239",
+   "folder": "govwa-4058f79-20270101-111939",
    "known_source": "GoVWA README and its vulnerability/ modules (sqli, xss, idor, csa, xxe placeholder)",
    "hand_checked": false,
    "known_bugs": 8,
    "known_detectable": 7,
    "bloodfang": {
-    "found_known": 6,
+    "found_known": 7,
     "verdicts": {
      "hygiene": 8,
-     "fp": 7,
-     "real": 4,
-     "known": 9
+     "known": 11,
+     "fp": 8,
+     "real": 4
     },
-    "seconds": 0.4
+    "seconds": 0.8
    },
    "semgrep": {
     "found_known": 6,
@@ -282,7 +283,7 @@
    "lang": "Python",
    "url": "https://github.com/stamparm/DSVW",
    "commit": "9ca3c9a",
-   "folder": "dsvw-9ca3c9a-20270101-074239",
+   "folder": "dsvw-9ca3c9a-20270101-111940",
    "known_source": "DSVW's built-in CASES list (26 attacks, all in dsvw.py)",
    "hand_checked": false,
    "known_bugs": 21,
@@ -294,7 +295,7 @@
      "known": 8,
      "real": 1
     },
-    "seconds": 0.3
+    "seconds": 0.5
    },
    "semgrep": {
     "found_known": 4,
@@ -313,20 +314,20 @@
    "lang": "Python",
    "url": "https://github.com/we45/Vulnerable-Flask-App",
    "commit": "b6a4f97",
-   "folder": "vulnerable-flask-app-b6a4f97-20270101-074240",
+   "folder": "vulnerable-flask-app-b6a4f97-20270101-111941",
    "known_source": "No published list (README only says it is a ZAP test app); hand-checked from app/app.py",
    "hand_checked": true,
    "known_bugs": 8,
    "known_detectable": 7,
    "bloodfang": {
-    "found_known": 6,
+    "found_known": 7,
     "verdicts": {
      "hygiene": 2,
-     "real": 2,
-     "known": 11,
+     "known": 14,
+     "real": 1,
      "fp": 1
     },
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "semgrep": {
     "found_known": 5,
@@ -347,20 +348,19 @@
    "lang": "Python",
    "url": "https://github.com/erev0s/VAmPI",
    "commit": "9d79f9d",
-   "folder": "vampi-9d79f9d-20270101-074240",
+   "folder": "vampi-9d79f9d-20270101-111941",
    "known_source": "VAmPI README 'List of Vulnerabilities' and the `if vuln:` branches in api_views/",
    "hand_checked": false,
    "known_bugs": 10,
    "known_detectable": 5,
    "bloodfang": {
-    "found_known": 2,
+    "found_known": 4,
     "verdicts": {
-     "hygiene": 2,
-     "known": 4,
-     "real": 1,
+     "hygiene": 6,
+     "known": 6,
      "fp": 1
     },
-    "seconds": 0.3
+    "seconds": 0.4
    },
    "semgrep": {
     "found_known": 0,
@@ -378,19 +378,19 @@
    "lang": "Python",
    "url": "https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application",
    "commit": "a961308",
-   "folder": "dvga-a961308-20270101-074240",
+   "folder": "dvga-a961308-20270101-111942",
    "known_source": "DVGA's solution pages (templates/partials/solutions/solution_1-22.html)",
    "hand_checked": false,
    "known_bugs": 14,
    "known_detectable": 9,
    "bloodfang": {
-    "found_known": 2,
+    "found_known": 3,
     "verdicts": {
-     "real": 3,
-     "known": 3,
+     "known": 5,
+     "real": 2,
      "fp": 4
     },
-    "seconds": 0.4
+    "seconds": 0.6
    },
    "semgrep": {
     "found_known": 2,
@@ -409,19 +409,19 @@
    "lang": "Python",
    "url": "https://github.com/anxolerd/dvpwa",
    "commit": "4a8f4a4",
-   "folder": "dvpwa-4a8f4a4-20270101-074241",
+   "folder": "dvpwa-4a8f4a4-20270101-111942",
    "known_source": "DVPWA README.rst 'Vulnerabilities' section (session fixation, SQL injection, stored XSS, password storage, CSRF)",
    "hand_checked": false,
    "known_bugs": 7,
    "known_detectable": 6,
    "bloodfang": {
-    "found_known": 2,
+    "found_known": 4,
     "verdicts": {
+     "known": 4,
      "hygiene": 2,
-     "known": 2,
-     "real": 1
+     "real": 2
     },
-    "seconds": 0.3
+    "seconds": 0.4
    },
    "semgrep": {
     "found_known": 2,
@@ -439,7 +439,7 @@
    "lang": "PHP",
    "url": "https://github.com/s4n7h0/xvwa",
    "commit": "fb30fa5",
-   "folder": "xvwa-fb30fa5-20270101-074241",
+   "folder": "xvwa-fb30fa5-20270101-111943",
    "known_source": "XVWA's vulnerabilities/ modules (one folder per documented vulnerability)",
    "hand_checked": false,
    "known_bugs": 19,
@@ -449,10 +449,10 @@
     "verdicts": {
      "hygiene": 1,
      "real": 12,
-     "fp": 4,
+     "fp": 2,
      "known": 20
     },
-    "seconds": 0.3
+    "seconds": 0.4
    },
    "semgrep": {
     "found_known": 8,
@@ -472,20 +472,20 @@
    "lang": "Terraform",
    "url": "https://github.com/bridgecrewio/terragoat",
    "commit": "729f8da",
-   "folder": "terragoat-729f8da-20270101-074241",
+   "folder": "terragoat-729f8da-20270101-111943",
    "known_source": "TerraGoat README: every resource is misconfigured by design; no per-resource list, so findings were hand-checked",
    "hand_checked": true,
    "known_bugs": 7,
    "known_detectable": 7,
    "bloodfang": {
-    "found_known": 6,
+    "found_known": 7,
     "verdicts": {
-     "hygiene": 80,
-     "known": 49,
+     "hygiene": 83,
+     "known": 52,
      "fp": 1,
      "real": 5
     },
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "semgrep": {
     "found_known": 6,
@@ -503,21 +503,20 @@
    "lang": "Kubernetes",
    "url": "https://github.com/madhuakula/kubernetes-goat",
    "commit": "723a0db",
-   "folder": "kubernetes-goat-723a0db-20270101-074242",
+   "folder": "kubernetes-goat-723a0db-20270101-111944",
    "known_source": "Kubernetes Goat guide (guide/docs/scenarios, 22 scenarios); manifests under scenarios/ and infrastructure/ are insecure by design",
    "hand_checked": true,
    "known_bugs": 18,
    "known_detectable": 14,
    "bloodfang": {
-    "found_known": 10,
+    "found_known": 11,
     "verdicts": {
      "docs": 16,
      "hygiene": 1,
-     "known": 101,
-     "real": 5,
-     "fp": 3
+     "known": 102,
+     "real": 7
     },
-    "seconds": 0.5
+    "seconds": 1.5
    },
    "semgrep": {
     "found_known": 10,
@@ -537,7 +536,7 @@
    "lang": "Solidity",
    "url": "https://github.com/crytic/not-so-smart-contracts",
    "commit": "020dbdb",
-   "folder": "not-so-smart-contracts-020dbdb-20270101-074242",
+   "folder": "not-so-smart-contracts-020dbdb-20270101-111945",
    "known_source": "not-so-smart-contracts: one folder per vulnerability class, each with a README describing the flaw",
    "hand_checked": false,
    "known_bugs": 12,
@@ -548,9 +547,9 @@
      "real": 15,
      "known": 41,
      "hygiene": 8,
-     "fp": 22
+     "fp": 5
     },
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "semgrep": {
     "found_known": 0,
@@ -566,20 +565,20 @@
    "lang": "JavaScript, Python",
    "url": "https://github.com/OWASP/DVSA",
    "commit": "c04e0a5",
-   "folder": "dvsa-c04e0a5-20270101-074242",
+   "folder": "dvsa-c04e0a5-20270101-111945",
    "known_source": "DVSA CONTENT/AWS/LESSONS (10 lessons, OWASP Serverless Top 10)",
    "hand_checked": false,
    "known_bugs": 15,
    "known_detectable": 8,
    "bloodfang": {
-    "found_known": 6,
+    "found_known": 7,
     "verdicts": {
      "fp": 8,
-     "known": 10,
-     "real": 6,
-     "hygiene": 21
+     "known": 12,
+     "real": 5,
+     "hygiene": 23
     },
-    "seconds": 7.1
+    "seconds": 22.1
    },
    "semgrep": {
     "found_known": 7,
@@ -599,20 +598,22 @@
    "lang": "Java, config",
    "url": "https://github.com/OWASP/wrongsecrets",
    "commit": "a551c23",
-   "folder": "wrongsecrets-a551c23-20270101-074250",
+   "folder": "wrongsecrets-a551c23-20270101-112008",
    "known_source": "OWASP WrongSecrets src/main/resources/wrong-secrets-configuration.yaml (about 60 challenges, each a secret hidden in one place); locations grouped by where the secret lives",
    "hand_checked": true,
    "known_bugs": 15,
    "known_detectable": 13,
    "bloodfang": {
-    "found_known": 8,
+    "found_known": 11,
     "verdicts": {
-     "known": 62,
-     "hygiene": 48,
-     "real": 30,
-     "fp": 14
+     "hygiene": 96,
+     "real": 33,
+     "known": 69,
+     "test": 9,
+     "fp": 14,
+     "docs": 1
     },
-    "seconds": 7.3
+    "seconds": 13.7
    },
    "semgrep": {
     "found_known": 5,
@@ -633,7 +634,7 @@
    "lang": "PHP",
    "url": "https://github.com/digininja/DVWA",
    "commit": "5c41a21",
-   "folder": "dvwa-5c41a21-20270101-074257",
+   "folder": "dvwa-5c41a21-20270101-112021",
    "known_source": "DVWA's vulnerabilities/ modules: low, medium and high levels are vulnerable by design, impossible is the safe reference",
    "hand_checked": false,
    "known_bugs": 59,
@@ -641,12 +642,12 @@
    "bloodfang": {
     "found_known": 18,
     "verdicts": {
-     "hygiene": 2,
-     "fp": 31,
-     "real": 44,
+     "hygiene": 6,
+     "fp": 25,
+     "real": 43,
      "known": 48
     },
-    "seconds": 1.7
+    "seconds": 4.3
    },
    "semgrep": {
     "found_known": 13,
@@ -665,20 +666,20 @@
    "lang": "Python",
    "url": "https://github.com/adeyosemanputra/pygoat",
    "commit": "2aa4cc1",
-   "folder": "pygoat-2aa4cc1-20270101-074259",
+   "folder": "pygoat-2aa4cc1-20270101-112026",
    "known_source": "PyGoat's lab list (dockerized_labs/ and challenge/labs/, one lab per OWASP category)",
    "hand_checked": false,
    "known_bugs": 28,
    "known_detectable": 20,
    "bloodfang": {
-    "found_known": 16,
+    "found_known": 17,
     "verdicts": {
-     "hygiene": 110,
-     "real": 83,
+     "hygiene": 111,
+     "real": 86,
      "fp": 28,
-     "known": 49
+     "known": 48
     },
-    "seconds": 1.5
+    "seconds": 3.0
    },
    "semgrep": {
     "found_known": 11,
@@ -697,7 +698,7 @@
    "lang": "Python",
    "url": "",
    "commit": "519e8ca",
-   "folder": "fdemo-519e8ca-20270101-074300",
+   "folder": "fdemo-519e8ca-20270101-112029",
    "known_source": "truth.csv written with the demo app",
    "hand_checked": false,
    "known_bugs": 5,
@@ -707,7 +708,7 @@
     "verdicts": {
      "known": 8
     },
-    "seconds": 0.2
+    "seconds": 0.3
    },
    "semgrep": {
     "found_known": 5,

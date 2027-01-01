@@ -1,5 +1,6 @@
 app,tool,rule,file,line,verdict,reason,known_bug
 nodegoat,bloodfang,js.process.non-literal-command,Gruntfile.js,165,fp,"build or setup script, fixed arguments",
+nodegoat,bloodfang,js.audit.param-to-shell,Gruntfile.js,165,fp,regex or code from a fixed source,
 nodegoat,bloodfang,js.injection.code,app/routes/contributions.js,32,known,A1 server-side JS injection via eval,A1 server-side JS injection via eval
 nodegoat,bloodfang,js.exec.dynamic-code,app/routes/contributions.js,32,known,A1 server-side JS injection via eval,A1 server-side JS injection via eval
 nodegoat,bloodfang,js.audit.param-to-code,app/routes/contributions.js,32,known,A1 server-side JS injection via eval,A1 server-side JS injection via eval
@@ -11,6 +12,7 @@ nodegoat,bloodfang,js.exec.dynamic-code,app/routes/contributions.js,34,known,A1 
 nodegoat,bloodfang,js.audit.param-to-code,app/routes/contributions.js,34,known,A1 server-side JS injection via eval,A1 server-side JS injection via eval
 nodegoat,bloodfang,js.open-redirect,app/routes/index.js,72,known,A10 unvalidated redirect,A10 unvalidated redirect
 nodegoat,bloodfang,js.redos,app/routes/profile.js,59,known,ReDoS in bank routing check,ReDoS in bank routing check
+nodegoat,bloodfang,js.ssrf,app/routes/research.js,16,known,SSRF in stock research,SSRF in stock research
 nodegoat,bloodfang,tpl.form-without-csrf,app/views/benefits.html,54,real,form without CSRF token,
 nodegoat,bloodfang,tpl.form-without-csrf,app/views/memos.html,15,real,form without CSRF token,
 nodegoat,bloodfang,tpl.var-in-href,app/views/profile.html,78,fp,server-side base URL,
@@ -28,6 +30,8 @@ nodegoat,bloodfang,secret.hardcoded-password,artifacts/db-reset.js,35,real,seede
 nodegoat,bloodfang,secret.bcrypt-hash,artifacts/db-reset.js,36,real,seeded user password,
 nodegoat,bloodfang,js.non-literal-require,config/config.js,7,fp,build script,
 nodegoat,bloodfang,js.non-literal-require,config/config.js,8,fp,build script,
+nodegoat,bloodfang,js.config.hardcoded-signing-secret,config/env/all.js,8,known,A2 hard-coded cookie secret,A2 hard-coded cookie secret
+nodegoat,bloodfang,js.config.hardcoded-signing-secret,config/env/all.js,9,known,A2 hard-coded cookie secret,A2 hard-coded cookie secret
 nodegoat,bloodfang,compose.hardening-missing,docker-compose.yml,14,hygiene,container hardening flag missing,
 nodegoat,bloodfang,npm.unpinned-dependency,package.json,9,known,A9 known-vulnerable packages (marked 0.3.5 and others),A9 known-vulnerable packages (marked 0.3.5 and others)
 nodegoat,bloodfang,npm.unpinned-dependency,package.json,10,known,A9 known-vulnerable packages (marked 0.3.5 and others),A9 known-vulnerable packages (marked 0.3.5 and others)
@@ -134,6 +138,11 @@ nodegoat,semgrep,javascript.express.security.audit.express-cookie-session-no-htt
 nodegoat,semgrep,javascript.express.security.audit.express-cookie-session-no-path,server.js,78,real,session cookie or CSRF middleware missing protection,
 nodegoat,semgrep,javascript.express.security.audit.express-cookie-session-no-secure,server.js,78,real,session cookie or CSRF middleware missing protection,
 nodegoat,semgrep,problem-based-packs.insecure-transport.js-node.using-http-server,server.js,145,known,A5/A6 plain HTTP server,A5/A6 plain HTTP server
+juice-shop,bloodfang,ai.config-hidden-unicode,.ai/skills/generate-release-notes/SKILL.md,61,docs,documentation,
+juice-shop,bloodfang,gha.unpinned-action,.github/workflows/ci.yml,198,hygiene,"GitHub Action pinned to a tag, not a commit",
+juice-shop,bloodfang,shell.curl-pipe,.github/workflows/ci.yml,352,hygiene,curl piped to shell in CI or image build,
+juice-shop,bloodfang,gha.unpinned-action,.github/workflows/image_actions.yml,33,hygiene,"GitHub Action pinned to a tag, not a commit",
+juice-shop,bloodfang,gha.unpinned-action,.github/workflows/image_actions.yml,42,hygiene,"GitHub Action pinned to a tag, not a commit",
 juice-shop,bloodfang,secret.google-oauth-client,config/default.yml,65,fp,OAuth client id is public,
 juice-shop,bloodfang,js.injection.sql,data/static/codefixes/dbSchemaChallenge_1.ts,5,samples,challenge answer snippets,
 juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/dbSchemaChallenge_1.ts,5,samples,challenge answer snippets,
@@ -191,20 +200,39 @@ juice-shop,bloodfang,sol.call-value-reentrancy,data/static/codefixes/web3WalletC
 juice-shop,bloodfang,sol.call-value-reentrancy,data/static/codefixes/web3WalletChallenge_3_correct.sol,30,samples,challenge answer snippets,
 juice-shop,bloodfang,sol.call-value-reentrancy,data/static/codefixes/web3WalletChallenge_4.sol,29,samples,challenge answer snippets,
 juice-shop,bloodfang,js.angular.bypass-security,data/static/codefixes/xssBonusChallenge_2.ts,6,samples,challenge answer snippets,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,3,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,3,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,31,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,31,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,63,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,63,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,88,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,88,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,107,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,107,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,115,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,115,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,123,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,123,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,141,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,141,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,150,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,150,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,151,real,password committed in a config file,
+juice-shop,bloodfang,secret.generic-api-key,data/static/users.yml,151,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,159,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,159,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,215,real,password committed in a config file,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,239,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,239,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,245,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,245,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,261,real,password committed in a config file,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,272,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,272,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,277,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,277,real,seeded user password or TOTP secret in the repo,
+juice-shop,bloodfang,secret.config-json-yaml-password,data/static/users.yml,296,real,password committed in a config file,
 juice-shop,bloodfang,secret.hardcoded-password,data/static/users.yml,296,real,seeded user password or TOTP secret in the repo,
 juice-shop,bloodfang,sol.call-value-reentrancy,data/static/web3-snippets/ETHWalletBank.sol,32,real,ether sent with call.value before state is settled,
 juice-shop,bloodfang,npm.unpinned-dependency,frontend/package.json,21,hygiene,version range in package.json,
@@ -273,6 +301,7 @@ juice-shop,bloodfang,js.angular.bypass-security,frontend/src/app/administration/
 juice-shop,bloodfang,js.html-in-template-string,frontend/src/app/administration/administration.component.ts,74,known,Stored XSS in admin views,Stored XSS in admin views
 juice-shop,bloodfang,js.angular.bypass-security,frontend/src/app/administration/administration.component.ts,92,known,Stored XSS in admin views,Stored XSS in admin views
 juice-shop,bloodfang,js.angular.bypass-security,frontend/src/app/data-export/data-export.component.ts,58,known,XSS via captcha image,XSS via captcha image
+juice-shop,bloodfang,secret.generic-api-key,frontend/src/app/faucet/faucet.component.ts,34,real,hard-coded credential,
 juice-shop,bloodfang,js.angular.bypass-security,frontend/src/app/last-login-ip/last-login-ip.component.ts,40,known,HTTP header XSS (last login IP),HTTP header XSS (last login IP)
 juice-shop,bloodfang,js.html-in-template-string,frontend/src/app/last-login-ip/last-login-ip.component.ts,40,known,HTTP header XSS (last login IP),HTTP header XSS (last login IP)
 juice-shop,bloodfang,secret.google-oauth-client,frontend/src/app/login/login.component.ts,69,fp,OAuth client id is public,
@@ -418,6 +447,8 @@ juice-shop,bloodfang,js.path-traversal,routes/dataErasure.ts,104,known,LFI via d
 juice-shop,bloodfang,js.injection.nosql,routes/dataExport.ts,33,fp,Sequelize or trusted value in the filter,
 juice-shop,bloodfang,js.injection.nosql,routes/dataExport.ts,40,fp,Sequelize or trusted value in the filter,
 juice-shop,bloodfang,js.express.sendfile-variable,routes/fileServer.ts,32,known,Poison null byte / forgotten backups in /ftp,Poison null byte / forgotten backups in /ftp
+juice-shop,bloodfang,js.path-traversal,routes/fileUpload.ts,31,known,Zip slip arbitrary file write,Zip slip arbitrary file write
+juice-shop,bloodfang,js.path-traversal,routes/fileUpload.ts,34,known,Zip slip arbitrary file write,Zip slip arbitrary file write
 juice-shop,bloodfang,js.exec.dynamic-code,routes/fileUpload.ts,114,known,YAML bomb upload,YAML bomb upload
 juice-shop,bloodfang,js.express.sendfile-variable,routes/keyServer.ts,14,known,Key server file access,Key server file access
 juice-shop,bloodfang,js.injection.nosql,routes/likeProductReviews.ts,25,real,NoSQL lookup with id from body,
@@ -732,7 +763,9 @@ dvna,bloodfang,docker.runs-as-root,Dockerfile,13,hygiene,container runs as root,
 dvna,bloodfang,docker.runs-as-root,Dockerfile-dev,11,hygiene,container runs as root,
 dvna,bloodfang,js.injection.sql,core/appHandler.js,11,known,A1 SQL injection in user search,A1 SQL injection in user search
 dvna,bloodfang,js.audit.param-to-sql,core/appHandler.js,11,known,A1 SQL injection in user search,A1 SQL injection in user search
+dvna,bloodfang,js.injection.os-command,core/appHandler.js,39,known,A1 command injection in ping,A1 command injection in ping
 dvna,bloodfang,js.process.non-literal-command,core/appHandler.js,39,known,A1 command injection in ping,A1 command injection in ping
+dvna,bloodfang,js.audit.param-to-shell,core/appHandler.js,39,known,A1 command injection in ping,A1 command injection in ping
 dvna,bloodfang,js.open-redirect,core/appHandler.js,188,known,X unvalidated redirect,X unvalidated redirect
 dvna,bloodfang,js.injection.code,core/appHandler.js,197,known,A9 mathjs eval (known-vulnerable component),A9 mathjs eval (known-vulnerable component)
 dvna,bloodfang,js.exec.dynamic-code,core/appHandler.js,197,known,A9 mathjs eval (known-vulnerable component),A9 mathjs eval (known-vulnerable component)
@@ -815,9 +848,12 @@ dvna,semgrep,javascript.express.security.audit.xss.ejs.template-explicit-unescap
 dvna,semgrep,javascript.express.security.audit.xss.ejs.template-explicit-unescape,views/app/products.ejs,51,known,A7 stored XSS in product list,A7 stored XSS in product list
 dvna,semgrep,javascript.express.security.audit.xss.ejs.template-explicit-unescape,views/app/products.ejs,52,known,A7 stored XSS in product list,A7 stored XSS in product list
 dvna,semgrep,javascript.express.security.audit.xss.ejs.template-explicit-unescape,views/app/products.ejs,53,known,A7 stored XSS in product list,A7 stored XSS in product list
+dvws-node,bloodfang,secret.config-file-password,.env,10,fp,"UI label, not a password",
 dvws-node,bloodfang,docker.runs-as-root,Dockerfile,30,hygiene,container runs as root,
 dvws-node,bloodfang,compose.hardening-missing,docker-compose.yml,4,hygiene,container hardening flag missing,
 dvws-node,bloodfang,compose.hardening-missing,docker-compose.yml,12,hygiene,container hardening flag missing,
+dvws-node,bloodfang,secret.config-json-yaml-password,docker-compose.yml,14,real,password committed in a config file,
+dvws-node,bloodfang,pkg.no-release-age-gate,frontend/.npmrc,1,hygiene,version range in package.json,
 dvws-node,bloodfang,npm.unpinned-dependency,frontend/package.json,15,hygiene,version range in package.json,
 dvws-node,bloodfang,npm.unpinned-dependency,frontend/package.json,16,hygiene,version range in package.json,
 dvws-node,bloodfang,npm.unpinned-dependency,frontend/package.json,17,hygiene,version range in package.json,
@@ -871,23 +907,25 @@ dvws-node,bloodfang,npm.unpinned-dependency,package.json,62,hygiene,version rang
 dvws-node,bloodfang,npm.unpinned-dependency,package.json,63,hygiene,version range in package.json,
 dvws-node,bloodfang,secret.hardcoded-password,scripts/seed-database.js,103,real,seeded user password,
 dvws-node,bloodfang,secret.hardcoded-password,scripts/seed-database.js,127,real,seeded user password,
+dvws-node,bloodfang,js.prototype-pollution.recursive-merge,src/controllers/files.js,29,known,Prototype pollution via recursive merge,Prototype pollution via recursive merge
 dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,67,fp,path built from fixed parts or the logged-in user,
 dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,68,fp,path built from fixed parts or the logged-in user,
 dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,93,fp,path built from fixed parts or the logged-in user,
-dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,94,fp,path built from fixed parts or the logged-in user,
+dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,108,fp,path built from fixed parts or the logged-in user,
 dvws-node,bloodfang,js.exec.dynamic-code,src/controllers/integrations.js,11,fp,fixed code string,
 dvws-node,bloodfang,js.audit.param-to-shell,src/controllers/integrations.js,29,fp,regex or code from a fixed source,
 dvws-node,bloodfang,js.deserialization,src/controllers/integrations.js,76,known,Unsafe YAML supplier import,Unsafe YAML supplier import
+dvws-node,bloodfang,js.injection.os-command,src/controllers/integrations.js,134,fp,impossible level validates the IP first,
 dvws-node,bloodfang,js.path-traversal,src/controllers/integrations.js,137,known,Monthly statement path traversal,Monthly statement path traversal
-dvws-node,bloodfang,js.path-traversal,src/controllers/integrations.js,139,known,Monthly statement path traversal,Monthly statement path traversal
 dvws-node,bloodfang,js.mass-assignment,src/controllers/integrations.js,185,known,Notification preference mass assignment,Notification preference mass assignment
 dvws-node,bloodfang,js.header-injection,src/controllers/notes.js,20,real,CORS header reflects the request origin,
 dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,48,fp,Sequelize or trusted value in the filter,
+dvws-node,bloodfang,js.injection.os-command,src/controllers/notes.js,69,known,OS command injection (sysinfo),OS command injection (sysinfo)
 dvws-node,bloodfang,js.process.non-literal-command,src/controllers/notes.js,69,known,OS command injection (sysinfo),OS command injection (sysinfo)
+dvws-node,bloodfang,js.audit.param-to-shell,src/controllers/notes.js,69,known,OS command injection (sysinfo),OS command injection (sysinfo)
 dvws-node,bloodfang,js.injection.code,src/controllers/notes.js,80,known,XPath injection,XPath injection
 dvws-node,bloodfang,js.audit.param-to-code,src/controllers/notes.js,80,known,XPath injection,XPath injection
 dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,164,real,second NoSQL $where injection,
-dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,166,real,second NoSQL $where injection,
 dvws-node,bloodfang,js.header-injection,src/controllers/passphrase.js,14,real,CORS header reflects the request origin,
 dvws-node,bloodfang,js.injection.sql,src/controllers/passphrase.js,45,known,SQL injection (passphrase save/list),SQL injection (passphrase save/list)
 dvws-node,bloodfang,js.injection.nosql,src/controllers/passphrase.js,45,known,SQL injection (passphrase save/list),SQL injection (passphrase save/list)
@@ -911,7 +949,6 @@ dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,424,fp,Sequelize
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,447,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,471,real,NoSQL operator injection,
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,490,fp,"JSON or rendered template, not raw input",
-dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,511,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,532,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,594,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,613,fp,"JSON or rendered template, not raw input",
@@ -920,6 +957,8 @@ dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,618,fp,"JSON or re
 dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,630,real,NoSQL operator injection from XML import,
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,631,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,667,fp,"JSON or rendered template, not raw input",
+dvws-node,bloodfang,js.injection.sql,src/graphql/schema.js,106,known,SQL injection (GraphQL user search),SQL injection (GraphQL user search)
+dvws-node,bloodfang,js.path-traversal,src/graphql/schema.js,124,known,GraphQL arbitrary file write,GraphQL arbitrary file write
 dvws-node,bloodfang,js.jwt.decode-without-verify,src/middleware/auth.js,7,real,read by hand in the sample: real,
 dvws-node,bloodfang,js.injection.code,src/routes/notes.js,25,known,Server-side template injection (new Function with name),Server-side template injection (new Function with name)
 dvws-node,bloodfang,js.exec.dynamic-code,src/routes/notes.js,25,known,Server-side template injection (new Function with name),Server-side template injection (new Function with name)
@@ -929,6 +968,7 @@ dvws-node,bloodfang,js.injection.nosql,src/routes/resource-store.js,75,fp,Sequel
 dvws-node,bloodfang,js.express.no-csrf-middleware,src/server.js,23,known,"CSRF (login cookie, method confusion)","CSRF (login cookie, method confusion)"
 dvws-node,bloodfang,js.non-literal-regexp,src/services/account-directory.js,78,real,regex built from user pattern (ReDoS),
 dvws-node,bloodfang,js.injection.nosql,src/services/soap/user-service.js,49,real,NoSQL operator injection,
+dvws-node,bloodfang,js.ssrf,src/services/xml-rpc/server.js,29,known,SSRF via XML-RPC CheckUptime,SSRF via XML-RPC CheckUptime
 dvws-node,bloodfang,js.manual-html-escaping,src/utils/vulnerable-xml.js,48,fp,sample code,
 dvws-node,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/ci.yml,31,hygiene,"GitHub Action pinned to a tag, not a commit",
 dvws-node,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/ci.yml,34,hygiene,"GitHub Action pinned to a tag, not a commit",
@@ -1022,6 +1062,19 @@ dvws-node,semgrep,javascript.lang.security.html-in-template-string,src/services/
 dvws-node,semgrep,javascript.express.security.injection.raw-html-format,src/services/soap/user-service.js,64,fp,"JSON or rendered template, not raw input",
 dvws-node,semgrep,javascript.lang.security.audit.unsafe-dynamic-method,src/services/xml-rpc/server.js,53,fp,obfuscated or minified library code,
 dvws-node,semgrep,javascript.lang.security.audit.detect-non-literal-fs-filename,src/utils/vulnerable-xml.js,64,fp,path built from fixed parts or the logged-in user,
+webgoat,bloodfang,pkg.no-release-age-gate,.github/dependabot.yml,3,hygiene,version range in package.json,
+webgoat,bloodfang,pkg.no-release-age-gate,.github/dependabot.yml,7,hygiene,version range in package.json,
+webgoat,bloodfang,pkg.no-release-age-gate,.github/dependabot.yml,11,hygiene,version range in package.json,
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/build.yml,29,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/build.yml,31,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,54,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,65,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,70,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,73,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,79,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,92,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,131,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,139,hygiene,"GitHub Action pinned to a tag, not a commit",
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/container/lessons/LessonConnectionInvocationHandler.java,31,fp,identifier from config or the user store,
 webgoat,bloodfang,java.spring.request-mapping-any-method,src/main/java/org/owasp/webgoat/container/users/AdminController.java,34,hygiene,Spring mapping accepts every HTTP method,
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/container/users/UserService.java,102,fp,"method name matched (parse, execute, search) with no injection",
@@ -1062,6 +1115,7 @@ webgoat,bloodfang,java.injection.regex,src/main/java/org/owasp/webgoat/lessons/h
 webgoat,bloodfang,secret.hardcoded-password,src/main/java/org/owasp/webgoat/lessons/jwt/JWTRefreshEndpoint.java,45,real,hard-coded password and JWT key,
 webgoat,bloodfang,java.crypto.weak-random,src/main/java/org/owasp/webgoat/lessons/jwt/JWTSecretKeyEndpoint.java,38,known,jwt,jwt
 webgoat,bloodfang,java.ssrf,src/main/java/org/owasp/webgoat/lessons/jwt/claimmisuse/JWTHeaderJKUEndpoint.java,57,real,JWT jku URL fetched (SSRF),
+webgoat,bloodfang,secret.generic-api-key,src/main/java/org/owasp/webgoat/lessons/jwt/claimmisuse/KeyFileSystem.java,24,real,hard-coded JWT key,
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/missingac/MissingAccessControlUserRepository.java,44,fp,identifier from config or the user store,
 webgoat,bloodfang,java.open-redirect,src/main/java/org/owasp/webgoat/lessons/openredirect/OpenRedirectRealRedirect.java,21,known,openredirect,openredirect
 webgoat,bloodfang,java.redirect.param,src/main/java/org/owasp/webgoat/lessons/openredirect/OpenRedirectRealRedirect.java,21,known,openredirect,openredirect
@@ -1076,6 +1130,7 @@ webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sql
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionAdvancedBlindArticle.java,35,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6a.java,54,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6a.java,72,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,44,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,49,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,56,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson2.java,49,fp,"method name matched (parse, execute, search) with no injection",
@@ -1301,7 +1356,6 @@ webgoat,bloodfang,tpl.form-without-csrf,src/main/resources/lessons/xxe/html/XXE.
 webgoat,bloodfang,tpl.form-without-csrf,src/main/resources/lessons/xxe/html/XXE.html,92,real,"CSRF is switched off for the whole app, so every form is exposed",
 webgoat,bloodfang,tpl.form-without-csrf,src/main/resources/lessons/xxe/html/XXE.html,164,real,"CSRF is switched off for the whole app, so every form is exposed",
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/goatApp/router.js,132,fp,regex or code from a fixed source,
-webgoat,bloodfang,js.injection.code,src/main/resources/webgoat/static/js/goatApp/views/path.js,91,fp,fixed code string,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/mode-html.js,573,vendored,bundled third-party library,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/mode-html.js,576,vendored,bundled third-party library,
 webgoat,bloodfang,js.audit.param-to-shell,src/main/resources/webgoat/static/js/libs/mode-html.js,686,vendored,bundled third-party library,
@@ -1943,7 +1997,6 @@ webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/Code/DatabaseUtilities.cs,7
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/Code/DatabaseUtilities.cs,93,fp,identifier from config or the user store,
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/Code/DatabaseUtilities.cs,146,fp,identifier from config or the user store,
 webgoat-net,bloodfang,cs.param.path-traversal,WebGoat/Code/IOHelper.cs,13,fp,path built from fixed parts or the logged-in user,
-webgoat-net,bloodfang,cs.param.path-traversal,WebGoat/Code/IOHelper.cs,14,fp,path built from fixed parts or the logged-in user,
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/Code/SQLiteProfileProvider.cs,769,fp,identifier from config or the user store,
 webgoat-net,bloodfang,cs.deserialization.unsafe-formatter,WebGoat/Code/SQLiteProfileProvider.cs,843,real,BinaryFormatter deserialization,
 webgoat-net,bloodfang,cs.deserialization.unsafe-formatter,WebGoat/Code/SQLiteProfileProvider.cs,987,hygiene,BinaryFormatter serialize,
@@ -2032,7 +2085,9 @@ webgoat-net,semgrep,javascript.jquery.security.audit.jquery-insecure-selector,We
 webgoat-net,semgrep,javascript.jquery.security.audit.jquery-insecure-method,WebGoat/Resources/client-scripts/jquery.autocomplete.js,79,vendored,bundled third-party library,
 webgoat-net,semgrep,javascript.browser.security.eval-detected,WebGoat/Resources/client-scripts/jquery.autocomplete.js,288,vendored,bundled third-party library,
 webgoat-net,semgrep,javascript.jquery.security.audit.jquery-insecure-selector,WebGoat/Resources/client-scripts/jquery.autocomplete.js,307,vendored,bundled third-party library,
+railsgoat,bloodfang,gha.unpinned-action,.github/workflows/ci.yml,21,hygiene,"GitHub Action pinned to a tag, not a commit",
 railsgoat,bloodfang,pkg.no-release-age-gate,Gemfile,2,hygiene,version range in package.json,
+railsgoat,bloodfang,js.redos,app/assets/javascripts/date-picker/date.js,25,vendored,bundled third-party library,
 railsgoat,bloodfang,js.incomplete-sanitization,app/assets/javascripts/date-picker/date.js,48,vendored,bundled third-party library,
 railsgoat,bloodfang,js.non-literal-regexp,app/assets/javascripts/date-picker/date.js,70,vendored,bundled third-party library,
 railsgoat,bloodfang,js.redos,app/assets/javascripts/date-picker/date.js,143,vendored,bundled third-party library,
@@ -2055,6 +2110,8 @@ railsgoat,bloodfang,ruby.crypto.weak-hash,app/controllers/password_resets_contro
 railsgoat,bloodfang,ruby.crypto.weak-hash,app/controllers/password_resets_controller.rb,57,known,Reset token is md5 of email,Reset token is md5 of email
 railsgoat,bloodfang,ruby.rails.unscoped-find,app/controllers/pay_controller.rb,29,known,"Insecure direct object references, URL access","Insecure direct object references, URL access"
 railsgoat,bloodfang,ruby.open-redirect,app/controllers/sessions_controller.rb,26,known,Unvalidated redirect after login,Unvalidated redirect after login
+railsgoat,bloodfang,ruby.redos,app/controllers/tutorials_controller.rb,23,known,ReDoS with nested quantifiers,ReDoS with nested quantifiers
+railsgoat,bloodfang,ruby.redos,app/controllers/tutorials_controller.rb,57,known,ReDoS with nested quantifiers,ReDoS with nested quantifiers
 railsgoat,bloodfang,ruby.injection.sql,app/controllers/users_controller.rb,29,known,SQL injection in user update,SQL injection in user update
 railsgoat,bloodfang,ruby.rails.mass-assignment,app/controllers/users_controller.rb,55,known,Mass assignment via permit!,Mass assignment via permit!
 railsgoat,bloodfang,ruby.rails.unscoped-find,app/controllers/work_info_controller.rb,4,known,"Insecure direct object references, URL access","Insecure direct object references, URL access"
@@ -2063,7 +2120,6 @@ railsgoat,bloodfang,ruby.crypto.md5-password,app/models/user.rb,45,known,md5 pas
 railsgoat,bloodfang,ruby.crypto.weak-hash,app/models/user.rb,45,known,md5 password hashing,md5 password hashing
 railsgoat,bloodfang,ruby.crypto.md5-password,app/models/user.rb,55,known,md5 password hashing,md5 password hashing
 railsgoat,bloodfang,ruby.crypto.weak-hash,app/models/user.rb,55,known,md5 password hashing,md5 password hashing
-railsgoat,bloodfang,ruby.xss.unescaped,app/views/admin/get_all_users.html.erb,37,fp,fixed or server-built value,
 railsgoat,bloodfang,html.missing-integrity,app/views/layouts/application.html.erb,19,hygiene,CDN script without subresource integrity,
 railsgoat,bloodfang,html.missing-integrity,app/views/layouts/application.html.erb,22,hygiene,CDN script without subresource integrity,
 railsgoat,bloodfang,html.missing-integrity,app/views/layouts/application.html.erb,23,hygiene,CDN script without subresource integrity,
@@ -2076,16 +2132,10 @@ railsgoat,bloodfang,ruby.erb.unescaped,app/views/layouts/application.html.erb,42
 railsgoat,bloodfang,ruby.rails.reverse-tabnabbing,app/views/layouts/shared/_footer.html.erb,11,hygiene,target=_blank without rel=noopener,
 railsgoat,bloodfang,ruby.rails.reverse-tabnabbing,app/views/layouts/shared/_footer.html.erb,14,hygiene,target=_blank without rel=noopener,
 railsgoat,bloodfang,ruby.rails.reverse-tabnabbing,app/views/layouts/shared/_footer.html.erb,17,hygiene,target=_blank without rel=noopener,
-railsgoat,bloodfang,ruby.erb.unescaped,app/views/layouts/shared/_header.html.erb,7,fp,fixed or server-built value,
 railsgoat,bloodfang,ruby.erb.unescaped,app/views/layouts/shared/_header.html.erb,47,known,Stored XSS via html_safe first name,Stored XSS via html_safe first name
 railsgoat,bloodfang,ruby.xss.unescaped,app/views/layouts/shared/_header.html.erb,47,known,Stored XSS via html_safe first name,Stored XSS via html_safe first name
-railsgoat,bloodfang,ruby.erb.unescaped,app/views/layouts/shared/_header.html.erb,75,fp,fixed or server-built value,
-railsgoat,bloodfang,ruby.xss.unescaped,app/views/messages/index.html.erb,167,fp,fixed or server-built value,
-railsgoat,bloodfang,ruby.erb.unescaped,app/views/messages/show.html.erb,26,fp,fixed or server-built value,
-railsgoat,bloodfang,ruby.xss.unescaped,app/views/paid_time_off/index.html.erb,210,fp,fixed or server-built value,
 railsgoat,bloodfang,ruby.rails.reverse-tabnabbing,app/views/sessions/new.html.erb,73,hygiene,target=_blank without rel=noopener,
 railsgoat,bloodfang,ruby.erb.unescaped,app/views/user_mailer/forgot_password.html.erb,16,fp,fixed or server-built value,
-railsgoat,bloodfang,ruby.xss.unescaped,app/views/users/account_settings.html.erb,81,fp,fixed or server-built value,
 railsgoat,bloodfang,ruby.rails.insecure-config,config/environments/development.rb,11,real,Rails shows detailed errors or escaping is off,
 railsgoat,bloodfang,ruby.rails.insecure-config,config/environments/mysql.rb,11,real,Rails shows detailed errors or escaping is off,
 railsgoat,bloodfang,ruby.rails.insecure-config,config/environments/openshift.rb,11,real,Rails shows detailed errors or escaping is off,
@@ -2327,6 +2377,8 @@ railsgoat,semgrep,ruby.rails.security.brakeman.check-secrets,spec/support/user_f
 railsgoat,semgrep,ruby.lang.security.weak-hashes-md5,spec/vulnerabilities/password_hashing_spec.rb,19,test,test code,
 railsgoat,semgrep,ruby.lang.security.weak-hashes-md5,spec/vulnerabilities/password_hashing_spec.rb,22,test,test code,
 govwa,bloodfang,docker.runs-as-root,Dockerfile,39,hygiene,container runs as root,
+govwa,bloodfang,secret.config-json-yaml-password,config/config.json,3,known,Database password and session key in config,Database password and session key in config
+govwa,bloodfang,secret.hardcoded-password,config/config.json,3,known,Database password and session key in config,Database password and session key in config
 govwa,bloodfang,compose.hardening-missing,docker-compose.yml,15,hygiene,container hardening flag missing,
 govwa,bloodfang,tpl.var-in-script,templates/template.csa.html,30,fp,server-side or fixed value,
 govwa,bloodfang,html.http-link,templates/template.idor1.html,56,hygiene,plain http link in a page,
@@ -2342,6 +2394,7 @@ govwa,bloodfang,html.http-link,templates/template.sqli2.html,18,hygiene,plain ht
 govwa,bloodfang,html.http-link,templates/template.sqli2.html,19,hygiene,plain http link in a page,
 govwa,bloodfang,go.cookie.insecure,user/session/session.go,31,known,Session cookies without HttpOnly,Session cookies without HttpOnly
 govwa,bloodfang,go.cookie.insecure,user/session/session.go,69,known,Session cookies without HttpOnly,Session cookies without HttpOnly
+govwa,bloodfang,go.injection.sql,user/user.go,90,fp,prepared statement inside checkUserQuery,
 govwa,bloodfang,go.crypto.weak,user/user.go,160,known,Passwords hashed with md5,Passwords hashed with md5
 govwa,bloodfang,go.sql.string-built,util/database/database.go,24,real,read by hand in the sample: real,
 govwa,bloodfang,go.template.unescaped,util/template.go,45,real,template.HTML helper turns escaping off,
@@ -2501,7 +2554,9 @@ dsvw,semgrep,python.lang.security.audit.exec-detected,dsvw.py,49,known,Remote fi
 dsvw,semgrep,python.sqlalchemy.security.sqlalchemy-execute-raw-query,dsvw.py,61,known,Login bypass / parameter pollution,Login bypass / parameter pollution
 vulnerable-flask-app,bloodfang,docker.runs-as-root,Dockerfile,13,hygiene,container runs as root,
 vulnerable-flask-app,bloodfang,docker.runs-as-root,Dockerfile,15,hygiene,container runs as root,
-vulnerable-flask-app,bloodfang,py.flask.hardcoded-config,app/app.py,28,real,hard-coded Flask secret key or config,
+vulnerable-flask-app,bloodfang,py.flask.hardcoded-secret-key,app/app.py,26,known,Hard-coded JWT HMAC keys,Hard-coded JWT HMAC keys
+vulnerable-flask-app,bloodfang,py.flask.hardcoded-secret-key,app/app.py,27,known,Hard-coded JWT HMAC keys,Hard-coded JWT HMAC keys
+vulnerable-flask-app,bloodfang,py.flask.hardcoded-secret-key,app/app.py,28,known,Hard-coded JWT HMAC keys,Hard-coded JWT HMAC keys
 vulnerable-flask-app,bloodfang,secret.hardcoded-password,app/app.py,63,real,default admin password,
 vulnerable-flask-app,bloodfang,py.jwt.unverified,app/app.py,97,known,JWT decoded without signature check,JWT decoded without signature check
 vulnerable-flask-app,bloodfang,py.xss.reflected,app/app.py,103,known,SSTI in 404 handler (render_template_string),SSTI in 404 handler (render_template_string)
@@ -2553,12 +2608,17 @@ vulnerable-flask-app,semgrep,generic.html-templates.security.var-in-href,app/tem
 vulnerable-flask-app,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,old-workflows/semgrep.yml,10,hygiene,"GitHub Action pinned to a tag, not a commit",
 vulnerable-flask-app,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,old-workflows/semgrep.yml,12,hygiene,"GitHub Action pinned to a tag, not a commit",
 vulnerable-flask-app,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,old-workflows/semgrep.yml,19,hygiene,"GitHub Action pinned to a tag, not a commit",
+vampi,bloodfang,gha.unpinned-action,.github/workflows/docker-image.yml,16,hygiene,"GitHub Action pinned to a tag, not a commit",
+vampi,bloodfang,gha.unpinned-action,.github/workflows/docker-image.yml,19,hygiene,"GitHub Action pinned to a tag, not a commit",
+vampi,bloodfang,gha.unpinned-action,.github/workflows/docker-image.yml,22,hygiene,"GitHub Action pinned to a tag, not a commit",
+vampi,bloodfang,gha.unpinned-action,.github/workflows/docker-image.yml,28,hygiene,"GitHub Action pinned to a tag, not a commit",
 vampi,bloodfang,docker.runs-as-root,Dockerfile,16,hygiene,container runs as root,
 vampi,bloodfang,docker.runs-as-root,Dockerfile,17,hygiene,container runs as root,
+vampi,bloodfang,py.redos,api_views/users.py,144,known,Regex denial of service on email,Regex denial of service on email
 vampi,bloodfang,py.flask.debug-enabled,app.py,19,known,Flask debug mode on,Flask debug mode on
 vampi,bloodfang,py.flask.run-exposed,app.py,19,known,Flask debug mode on,Flask debug mode on
 vampi,bloodfang,py.network.bind-all-interfaces,app.py,19,known,Flask debug mode on,Flask debug mode on
-vampi,bloodfang,py.flask.hardcoded-config,config.py,13,real,hard-coded Flask secret key or config,
+vampi,bloodfang,py.flask.hardcoded-secret-key,config.py,13,known,JWT signing key is weak and hard-coded,JWT signing key is weak and hard-coded
 vampi,bloodfang,py.injection.sql-string-format,models/user_model.py,73,known,SQL injection in user lookup,SQL injection in user lookup
 vampi,bloodfang,secret.jwt,openapi_specs/openapi3.yml,193,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 vampi,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/docker-image.yml,16,hygiene,"GitHub Action pinned to a tag, not a commit",
@@ -2570,7 +2630,8 @@ vampi,semgrep,dockerfile.security.missing-user-entrypoint,Dockerfile,16,hygiene,
 vampi,semgrep,python.flask.security.audit.avoid_hardcoded_config_SECRET_KEY,config.py,13,real,hard-coded Flask secret key or config,
 vampi,semgrep,generic.secrets.security.detected-jwt-token,openapi_specs/openapi3.yml,193,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 vampi,semgrep,generic.secrets.gitleaks.jwt,openapi_specs/openapi3.yml,193,fp,"not a secret (query text, doc, hash, placeholder or key name)",
-dvga,bloodfang,py.flask.hardcoded-config,app.py,14,real,hard-coded Flask secret key or config,
+dvga,bloodfang,py.flask.hardcoded-secret-key,app.py,14,known,Hard-coded Flask and JWT secret keys,Hard-coded Flask and JWT secret keys
+dvga,bloodfang,py.flask.hardcoded-secret-key,app.py,15,known,Hard-coded Flask and JWT secret keys,Hard-coded Flask and JWT secret keys
 dvga,bloodfang,py.process.shell-true,core/helpers.py,9,real,command sink of the documented injections,
 dvga,bloodfang,py.jwt.unverified,core/helpers.py,21,known,JWT decoded without signature check,JWT decoded without signature check
 dvga,bloodfang,secret.hardcoded-password,core/models.py,27,fp,"not a secret (query text, doc, hash, placeholder or key name)",
@@ -2682,9 +2743,12 @@ dvga,semgrep,javascript.jquery.security.audit.jquery-insecure-method,static/jque
 dvga,semgrep,javascript.jquery.security.audit.jquery-insecure-method,static/jquery/jquery.slim.js,8248,vendored,bundled third-party library,
 dvga,semgrep,javascript.jquery.security.audit.jquery-insecure-method,static/jquery/jquery.slim.js,8257,vendored,bundled third-party library,
 dvga,semgrep,javascript.lang.security.detect-insecure-websocket,templates/paste.html,46,hygiene,ws:// instead of wss://,
+dvpwa,bloodfang,secret.config-json-yaml-password,config/dev.yaml,3,known,Database password in config,Database password in config
 dvpwa,bloodfang,compose.hardening-missing,docker-compose.yml,5,hygiene,container hardening flag missing,
+dvpwa,bloodfang,secret.config-json-yaml-password,docker-compose.yml,7,real,password committed in a config file,
 dvpwa,bloodfang,compose.hardening-missing,docker-compose.yml,15,hygiene,container hardening flag missing,
 dvpwa,bloodfang,py.flask.debug-enabled,sqli/app.py,23,known,Debug mode on,Debug mode on
+dvpwa,bloodfang,py.injection.sql-string-format,sqli/dao/student.py,45,known,SQL injection when adding a student,SQL injection when adding a student
 dvpwa,bloodfang,py.crypto.weak-hash,sqli/dao/user.py,41,known,Passwords stored as unsalted md5,Passwords stored as unsalted md5
 dvpwa,bloodfang,tpl.form-without-csrf,sqli/templates/course.jinja2,45,real,form without CSRF token,
 dvpwa,semgrep,yaml.docker-compose.security.no-new-privileges,docker-compose.yml,4,hygiene,container hardening flag missing,
@@ -2848,10 +2912,8 @@ xvwa,bloodfang,php.crypto.weak-hash,login.php,4,real,md5 or sha1 used for a pass
 xvwa,bloodfang,php.file.non-literal,setup/home.php,34,fp,temporary file the code made,
 xvwa,bloodfang,php.injection.os-command,vulnerabilities/cmdi/home.php,38,known,OS command injection,OS command injection
 xvwa,bloodfang,php.exec.command,vulnerabilities/cmdi/home.php,38,known,OS command injection,OS command injection
-xvwa,bloodfang,php.xss.reflected,vulnerabilities/cmdi/home.php,39,fp,"prints command output, encoded text or database rows",
 xvwa,bloodfang,php.injection.os-command,vulnerabilities/cmdi/home.php,42,known,OS command injection,OS command injection
 xvwa,bloodfang,php.exec.command,vulnerabilities/cmdi/home.php,42,known,OS command injection,OS command injection
-xvwa,bloodfang,php.xss.reflected,vulnerabilities/cmdi/home.php,43,fp,"prints command output, encoded text or database rows",
 xvwa,bloodfang,php.crypto.mcrypt,vulnerabilities/crypto/PasswordHash.php,45,real,deprecated mcrypt cipher,
 xvwa,bloodfang,php.crypto.mcrypt,vulnerabilities/crypto/home.php,58,known,Insecure cryptographic storage,Insecure cryptographic storage
 xvwa,bloodfang,php.crypto.mcrypt,vulnerabilities/crypto/home.php,59,known,Insecure cryptographic storage,Insecure cryptographic storage
@@ -2995,6 +3057,9 @@ xvwa,semgrep,php.lang.security.injection.echoed-request,vulnerabilities/ssti/sst
 xvwa,semgrep,php.lang.security.injection.echoed-request,vulnerabilities/xpath/home.php,35,real,reflected XSS in search box value,
 xvwa,semgrep,php.lang.security.injection.echoed-request,vulnerabilities/xpath/home.php,49,fp,"prints command output, encoded text or database rows",
 xvwa,semgrep,php.lang.security.injection.echoed-request,vulnerabilities/xpath/home.php,50,fp,"prints command output, encoded text or database rows",
+terragoat,bloodfang,gha.unpinned-action,.github/workflows/build.yaml,15,hygiene,"GitHub Action pinned to a tag, not a commit",
+terragoat,bloodfang,gha.unpinned-action,.github/workflows/pull_request.yaml,14,hygiene,"GitHub Action pinned to a tag, not a commit",
+terragoat,bloodfang,gha.unpinned-action,.github/workflows/semgrep.yml,14,hygiene,"GitHub Action pinned to a tag, not a commit",
 terragoat,bloodfang,npm.unpinned-dependency,packages/node/base/package.json,12,hygiene,version range in package.json,
 terragoat,bloodfang,npm.unpinned-dependency,packages/node/base/package.json,68,hygiene,version range in package.json,
 terragoat,bloodfang,npm.unpinned-dependency,packages/node/base/package.json,69,hygiene,version range in package.json,
@@ -3130,6 +3195,9 @@ terragoat,bloodfang,tf.gcp.cmk-missing,terraform/gcp/instances.tf,3,known,GCP re
 terragoat,bloodfang,tf.gcp.cmk-missing,terraform/gcp/instances.tf,36,known,GCP resources insecure by design,GCP resources insecure by design
 terragoat,bloodfang,tf.gcp.subnet-settings,terraform/gcp/networks.tf,7,hygiene,cloud hardening setting missing,
 terragoat,bloodfang,tf.gcp.firewall-open,terraform/gcp/networks.tf,19,known,GCP resources insecure by design,GCP resources insecure by design
+terragoat,bloodfang,tf.oci.bucket-no-cmk,terraform/oracle/bucket.tf,1,known,Oracle Cloud resources insecure by design,Oracle Cloud resources insecure by design
+terragoat,bloodfang,tf.oci.bucket-no-versioning,terraform/oracle/bucket.tf,1,known,Oracle Cloud resources insecure by design,Oracle Cloud resources insecure by design
+terragoat,bloodfang,tf.oci.bucket-public,terraform/oracle/bucket.tf,10,known,Oracle Cloud resources insecure by design,Oracle Cloud resources insecure by design
 terragoat,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/build.yaml,10,hygiene,"GitHub Action pinned to a tag, not a commit",
 terragoat,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/build.yaml,15,hygiene,"GitHub Action pinned to a tag, not a commit",
 terragoat,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/build.yaml,17,hygiene,"GitHub Action pinned to a tag, not a commit",
@@ -3305,9 +3373,6 @@ kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/internal-api/Docker
 kubernetes-goat,bloodfang,html.missing-integrity,infrastructure/internal-api/code/index.html,8,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,npm.unpinned-dependency,infrastructure/internal-api/code/package.json,14,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,npm.unpinned-dependency,infrastructure/internal-api/code/package.json,15,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
-kubernetes-goat,bloodfang,js.xss.reflected,infrastructure/internal-api/code/server.js,25,fp,"JSON or rendered template, not raw input",
-kubernetes-goat,bloodfang,js.xss.reflected,infrastructure/internal-api/code/server.js,27,fp,"JSON or rendered template, not raw input",
-kubernetes-goat,bloodfang,js.xss.reflected,infrastructure/internal-api/code/server.js,29,fp,"JSON or rendered template, not raw input",
 kubernetes-goat,bloodfang,js.transport.cleartext-protocol,infrastructure/internal-api/code/server.js,42,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/metadata-db/Dockerfile,16,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,go.http.directory-listing,infrastructure/metadata-db/main.go,11,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
@@ -3361,10 +3426,13 @@ kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/hidden-in-layers/deployment.
 kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/hidden-in-layers/deployment.yaml,10,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
 kubernetes-goat,bloodfang,k8s.rbac-wildcard,scenarios/hunger-check/deployment.yaml,14,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
 kubernetes-goat,bloodfang,k8s.secret-in-manifest,scenarios/hunger-check/deployment.yaml,43,real,insecure cloud or cluster setting,
+kubernetes-goat,bloodfang,secret.config-json-yaml-password,scenarios/hunger-check/deployment.yaml,44,real,password committed in a config file,
 kubernetes-goat,bloodfang,k8s.secret-in-manifest,scenarios/hunger-check/deployment.yaml,52,real,insecure cloud or cluster setting,
+kubernetes-goat,bloodfang,secret.config-json-yaml-password,scenarios/hunger-check/deployment.yaml,53,real,password committed in a config file,
 kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/hunger-check/deployment.yaml,70,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
 kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/hunger-check/deployment.yaml,70,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
 kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/hunger-check/deployment.yaml,70,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
+kubernetes-goat,bloodfang,k8s.binding-cluster-admin,scenarios/insecure-rbac/setup.yaml,14,known,Scenario 16: RBAC wildcard / cluster-admin,Scenario 16: RBAC wildcard / cluster-admin
 kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/internal-proxy/deployment.yaml,17,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
 kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/internal-proxy/deployment.yaml,17,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
 kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/internal-proxy/deployment.yaml,17,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
@@ -3517,17 +3585,13 @@ not-so-smart-contracts,bloodfang,sol.unchecked-send,bad_randomness/theRun_source
 not-so-smart-contracts,bloodfang,sol.unchecked-send,bad_randomness/theRun_source_code/theRun.sol,133,real,send result ignored,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,denial_of_service/auction.sol,37,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,denial_of_service/auction.sol,51,real,send result ignored,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,forced_ether_reception/coin.sol,68,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,70,hygiene,unchecked += on an old compiler,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,forced_ether_reception/coin.sol,100,fp,guarded subtraction on a bit mask,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,forced_ether_reception/coin.sol,165,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,166,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,173,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,174,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.weak-randomness,honeypots/Lottery/Lottery.sol,85,real,non-cryptographic random used for a secret,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,honeypots/PrivateBank/PrivateBank.sol,22,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,honeypots/PrivateBank/PrivateBank.sol,32,real,ether sent with call.value before state is settled,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,honeypots/PrivateBank/PrivateBank.sol,34,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,integer_overflow/integer_overflow_1.sol,7,known,Integer overflow,Integer overflow
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,integer_overflow/integer_overflow_1.sol,15,known,Integer overflow,Integer overflow
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,reentrancy/DAO_source_code/DAO.sol,199,known,Reentrancy,Reentrancy
@@ -3542,18 +3606,11 @@ not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/Reentr
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,reentrancy/Reentrancy.sol,17,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,reentrancy/Reentrancy.sol,28,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,reentrancy/ReentrancyExploit.sol,15,known,Reentrancy,Reentrancy
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,reentrancy/SpankChain_source_code/SpankChain.sol,69,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain.sol,70,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain.sol,79,known,Reentrancy,Reentrancy
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,reentrancy/SpankChain_source_code/SpankChain.sol,80,fp,guarded subtraction on a bit mask,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,reentrancy/SpankChain_source_code/SpankChain.sol,81,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,76,known,Reentrancy,Reentrancy
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,149,fp,guarded subtraction on a bit mask,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,182,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,183,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,192,known,Reentrancy,Reentrancy
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,193,fp,guarded subtraction on a bit mask,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,194,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,445,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,446,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,466,known,Reentrancy,Reentrancy
@@ -3573,13 +3630,9 @@ not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankC
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,772,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,reentrancy/SpankChain_source_code/SpankChain_Payment.sol,773,known,Reentrancy,Reentrancy
 not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,101,known,Unchecked external call,Unchecked external call
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,107,fp,guarded subtraction on a bit mask,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,109,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,108,known,Unchecked external call,Unchecked external call
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,118,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,121,known,Unchecked external call,Unchecked external call
 not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,162,known,Unchecked external call,Unchecked external call
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,129,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,239,real,ether sent with call.value before state is settled,
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,273,real,ether sent with call.value before state is settled,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,348,hygiene,unchecked += on an old compiler,
@@ -3590,21 +3643,23 @@ not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubix
 not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,69,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,78,real,send result ignored,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,88,real,send result ignored,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,89,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,96,real,send result ignored,
-not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,97,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,146,fp,guarded subtraction on a bit mask,
 not-so-smart-contracts,semgrep,solidity.security.arbitrary-send-erc20,reentrancy/DAO_source_code/DAO.sol,1099,fp,standard transferFrom with allowance check,
 dvsa,bloodfang,py.ssrf,backend/deployment/dvsa_init.py,101,fp,fixed host or deploy script,
 dvsa,bloodfang,py.exec.dynamic,backend/functions/admin/admin_get_orders.py,37,known,eval of filter expression,eval of filter expression
 dvsa,bloodfang,py.exec.dynamic,backend/functions/admin/admin_get_orders.py,45,known,eval of filter expression,eval of filter expression
 dvsa,bloodfang,py.path-traversal,backend/functions/admin/admin_get_receipts.py,36,real,zip path from input,
+dvsa,bloodfang,js.log-or-format-injection,backend/functions/admin/admin_shell.js,25,hygiene,logs the raw event; low risk,
 dvsa,bloodfang,js.injection.code,backend/functions/admin/admin_shell.js,36,known,Admin shell eval,Admin shell eval
 dvsa,bloodfang,js.exec.dynamic-code,backend/functions/admin/admin_shell.js,36,known,Admin shell eval,Admin shell eval
 dvsa,bloodfang,js.audit.param-to-code,backend/functions/admin/admin_shell.js,36,known,Admin shell eval,Admin shell eval
 dvsa,bloodfang,js.path-traversal,backend/functions/admin/admin_shell.js,46,real,file read from admin input,
+dvsa,bloodfang,js.log-or-format-injection,backend/functions/admin/admin_shell.js,47,hygiene,logs the raw event; low risk,
 dvsa,bloodfang,py.ssrf,backend/functions/admin/admin_tweet.py,109,fp,fixed host or deploy script,
 dvsa,bloodfang,py.deserialization.any,backend/functions/admin/admin_update_orders.py,51,known,jsonpickle decode,jsonpickle decode
+dvsa,bloodfang,js.deserialization,backend/functions/order-manager/order-manager.js,10,known,Lesson 1: event injection via node-serialize,Lesson 1: event injection via node-serialize
+dvsa,bloodfang,js.deserialization,backend/functions/order-manager/order-manager.js,11,known,Lesson 1: event injection via node-serialize,Lesson 1: event injection via node-serialize
 dvsa,bloodfang,py.injection.sql-string-format,backend/functions/processing/create_receipt.py,108,real,SQL injection in receipt,
 dvsa,bloodfang,py.injection.os-command,backend/functions/processing/feedback_uploads.py,34,known,Lesson 1/4: command injection through S3 file name,Lesson 1/4: command injection through S3 file name
 dvsa,bloodfang,py.process.shell-true,backend/functions/processing/feedback_uploads.py,34,known,Lesson 1/4: command injection through S3 file name,Lesson 1/4: command injection through S3 file name
@@ -3612,7 +3667,6 @@ dvsa,bloodfang,py.injection.sql-string-format,backend/functions/processing/get_c
 dvsa,bloodfang,py.process.shell-true,backend/functions/processing/send_receipt_email.py,33,known,Command injection in receipt email,Command injection in receipt email
 dvsa,bloodfang,py.ssrf,backend/functions/user/user_inbox.py,111,fp,fixed host or deploy script,
 dvsa,bloodfang,py.ssrf,backend/functions/user/user_inbox.py,132,fp,fixed host or deploy script,
-dvsa,bloodfang,py.ssrf,backend/functions/user/user_inbox.py,153,real,fetches a link taken from an e-mail,
 dvsa,bloodfang,npm.unpinned-dependency,client/package.json,15,hygiene,version range in package.json,
 dvsa,bloodfang,npm.unpinned-dependency,client/package.json,16,hygiene,version range in package.json,
 dvsa,bloodfang,npm.unpinned-dependency,client/package.json,28,hygiene,version range in package.json,
@@ -3683,6 +3737,68 @@ dvsa,semgrep,json.npm.security.package-dependencies-check,package.json,38,hygien
 dvsa,semgrep,python.lang.security.audit.dangerous-system-call-audit,scripts/package_template.py,26,fp,"build or setup script, fixed arguments",
 dvsa,semgrep,python.lang.security.audit.dangerous-system-call-audit,scripts/package_template.py,32,fp,"build or setup script, fixed arguments",
 dvsa,semgrep,python.lang.security.audit.dangerous-system-call-audit,scripts/package_template.py,42,fp,"build or setup script, fixed arguments",
+wrongsecrets,bloodfang,shell.curl-pipe,.devcontainer/Dockerfile,35,hygiene,curl piped to shell in CI or image build,
+wrongsecrets,bloodfang,secret.config-json-yaml-password,.devcontainer/devcontainer.json,22,real,password committed in a config file,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/build-devcontainer.yml,55,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/build-devcontainer.yml,59,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/build-devcontainer.yml,67,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/build-devcontainer.yml,92,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/build-devcontainer.yml,112,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/build-devcontainer.yml,156,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/build-devcontainer.yml,159,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,secret.generic-hex-secret,.github/workflows/challenge79.yml,16,known,Secrets in CI/CD workflows,Secrets in CI/CD workflows
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/codeclimate_standalone.yml,20,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/codeql-analysis.yml,25,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/dast-zap-test.yml,12,test,test code,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/dast-zap-test.yml,31,test,test code,
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/desktop-container-publish.yml,14,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/desktop-container-publish.yml,73,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/desktop-container-publish.yml,76,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/desktop-container-publish.yml,84,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/desktop-container-publish.yml,98,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/github-pages-preview.yml,23,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,gha.script-injection,.github/workflows/github-pages-preview.yml,207,real,pull request title expanded into a shell command,
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/java_swagger_doc.yml,14,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/link_checker.yml,21,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-preview.yml,33,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-preview.yml,36,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-preview.yml,44,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-preview.yml,53,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-preview.yml,65,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-publish.yml,29,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-publish.yml,32,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-publish.yml,40,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/llama-container-publish.yml,50,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/main.yml,24,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/master-container-publish.yml,14,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/master-container-publish.yml,64,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/master-container-publish.yml,67,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/master-container-publish.yml,75,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/master-container-publish.yml,85,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/minikube-k8s-test.yml,25,test,test code,
+wrongsecrets,bloodfang,secret.hardcoded-password,.github/workflows/minikube-k8s-test.yml,263,known,Secrets in CI/CD workflows,Secrets in CI/CD workflows
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/minikube-vault-test.yml,25,test,test code,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/minikube-vault-test.yml,27,test,test code,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/minikube-vault-test.yml,33,test,test code,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/minikube-vault-test.yml,46,test,test code,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/minikube-vault-test.yml,48,test,test code,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/minikube-vault-test.yml,54,test,test code,
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/pr-preview.yml,18,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pr-preview.yml,72,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pr-preview.yml,75,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pr-preview.yml,83,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pr-preview.yml,92,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pre-commit.yml,26,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pre-commit.yml,44,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pre-commit.yml,48,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pre-commit.yml,66,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/pre-commit.yml,68,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/project-management.yml,14,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/scanners.yml,15,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,shell.curl-pipe,.github/workflows/sort-contributors-go.yml,50,hygiene,curl piped to shell in CI or image build,
+wrongsecrets,bloodfang,gha.unpinned-action,.github/workflows/terraform.yml,27,hygiene,"GitHub Action pinned to a tag, not a commit",
+wrongsecrets,bloodfang,gha.workflow-env-secret,.github/workflows/visual-diff.yml,10,hygiene,"secret in the workflow-wide env, visible to every step",
+wrongsecrets,bloodfang,secret.private-key,.ssh/wrongsecrets.keys,1,real,hard-coded credential,
 wrongsecrets,bloodfang,docker.secret-build-arg,Dockerfile,15,known,"Secrets in Docker ARG/ENV (challenges 3, 4, 59)","Secrets in Docker ARG/ENV (challenges 3, 4, 59)"
 wrongsecrets,bloodfang,docker.secret-build-arg,Dockerfile,25,known,"Secrets in Docker ARG/ENV (challenges 3, 4, 59)","Secrets in Docker ARG/ENV (challenges 3, 4, 59)"
 wrongsecrets,bloodfang,docker.runs-as-root,Dockerfile.vercel,30,hygiene,container runs as root,
@@ -3702,6 +3818,7 @@ wrongsecrets,bloodfang,tf.aws.cmk-missing,aws/canary-tokens/main.tf,157,hygiene,
 wrongsecrets,bloodfang,tf.aws.cmk-missing,aws/canary-tokens/main.tf,197,hygiene,cloud hardening setting missing,
 wrongsecrets,bloodfang,tf.aws.cmk-missing,aws/canary-tokens/main.tf,229,hygiene,cloud hardening setting missing,
 wrongsecrets,bloodfang,tf.aws.iam-risky-actions,aws/iam_policy.json,7,real,insecure cloud or cluster setting,
+wrongsecrets,bloodfang,secret.config-json-yaml-password,aws/k8s/secret-challenge-vault-deployment.yml,59,known,Cloud challenge secrets in Terraform (AWS),Cloud challenge secrets in Terraform (AWS)
 wrongsecrets,bloodfang,tf.aws.cmk-missing,aws/secrets.tf,5,hygiene,cloud hardening setting missing,
 wrongsecrets,bloodfang,tf.aws.policy-any-action,aws/secrets.tf,35,real,insecure cloud or cluster setting,
 wrongsecrets,bloodfang,tf.aws.cmk-missing,aws/secrets.tf,49,hygiene,cloud hardening setting missing,
@@ -3738,6 +3855,9 @@ wrongsecrets,bloodfang,docker.runs-as-root,k8s/challenge53/Dockerfile.debug,8,hy
 wrongsecrets,bloodfang,k8s.writable-root-fs,k8s/challenge53/debug-container.yml,10,hygiene,container hardening flag missing,
 wrongsecrets,bloodfang,k8s.writable-root-fs,k8s/challenge74/wrongsecrets-llama-deployment.yaml,22,hygiene,container hardening flag missing,
 wrongsecrets,bloodfang,k8s.secret-in-manifest,k8s/challenge74/wrongsecrets-llama-secret.yaml,6,known,Other Kubernetes secret material,Other Kubernetes secret material
+wrongsecrets,bloodfang,secret.config-json-yaml-password,k8s/challenge74/wrongsecrets-llama-secret.yaml,7,known,Other Kubernetes secret material,Other Kubernetes secret material
+wrongsecrets,bloodfang,secret.private-key,k8s/main.key,6,known,Sealed-secrets private key in repo,Sealed-secrets private key in repo
+wrongsecrets,bloodfang,secret.config-json-yaml-password,k8s/sealed-challenge48.json,18,known,Other Kubernetes secret material,Other Kubernetes secret material
 wrongsecrets,bloodfang,secret.hardcoded-password,k8s/sealed-challenge48.json,18,known,Other Kubernetes secret material,Other Kubernetes secret material
 wrongsecrets,bloodfang,k8s.privilege-escalation,k8s/sealed-secret-controller.yaml,27,hygiene,container hardening,
 wrongsecrets,bloodfang,k8s.secret-in-manifest,k8s/secrets-config.yml,2,known,Secret in a ConfigMap (challenge 5),Secret in a ConfigMap (challenge 5)
@@ -3756,6 +3876,7 @@ wrongsecrets,bloodfang,npm.unpinned-dependency,package.json,13,hygiene,version r
 wrongsecrets,bloodfang,npm.unpinned-dependency,package.json,14,hygiene,version range in package.json,
 wrongsecrets,bloodfang,pkg.no-release-age-gate,renovate.json,10,hygiene,version range in package.json,
 wrongsecrets,bloodfang,pkg.no-release-age-gate,renovate.json,106,hygiene,version range in package.json,
+wrongsecrets,bloodfang,secret.slack-webhook,scripts/do_translate/explanations_bundle.txt,2479,docs,documentation,
 wrongsecrets,bloodfang,secret.slack-webhook,scripts/generate-slack-webhook.sh,10,fp,placeholder webhook in a helper script,
 wrongsecrets,bloodfang,secret.slack-webhook,scripts/generate-slack-webhook.sh,17,fp,placeholder webhook in a helper script,
 wrongsecrets,bloodfang,js.non-literal-regexp,scripts/review_translate/app.js,25,fp,regex or code from a fixed source,
@@ -3827,6 +3948,7 @@ wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dump
 wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,19,known,Secrets in binaries,Secrets in binaries
 wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,20,known,Secrets in binaries,Secrets in binaries
 wrongsecrets,bloodfang,secret.generic-api-key,src/main/resources/executables/decrypt/lib/aes.c,18,known,Secrets in binaries,Secrets in binaries
+wrongsecrets,bloodfang,secret.config-json-yaml-password,src/main/resources/executables/secrchallenge.json,3,known,Secrets in binaries,Secrets in binaries
 wrongsecrets,bloodfang,secret.generic-api-key,src/main/resources/executables/secrchallenge.json,3,known,Secrets in binaries,Secrets in binaries
 wrongsecrets,bloodfang,secret.hardcoded-password,src/main/resources/executables/secrchallenge.json,3,known,Secrets in binaries,Secrets in binaries
 wrongsecrets,bloodfang,secret.slack-webhook,src/main/resources/explanations/challenge59_hint.adoc,22,fp,"not a secret (image tag, docs or placeholder)",
@@ -4186,6 +4308,10 @@ wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources
 wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/explanations/challenge60_fr.adoc,66,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/explanations/challenge60_nl.adoc,66,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/explanations/challenge60_uk.adoc,66,fp,"not a secret (image tag, docs or placeholder)",
+dvwa,bloodfang,gha.unpinned-action,.github/workflows/docker-image.yml,16,hygiene,"GitHub Action pinned to a tag, not a commit",
+dvwa,bloodfang,gha.unpinned-action,.github/workflows/docker-image.yml,19,hygiene,"GitHub Action pinned to a tag, not a commit",
+dvwa,bloodfang,gha.unpinned-action,.github/workflows/docker-image.yml,22,hygiene,"GitHub Action pinned to a tag, not a commit",
+dvwa,bloodfang,gha.unpinned-action,.github/workflows/shiftleft-analysis.yml,24,hygiene,"GitHub Action pinned to a tag, not a commit",
 dvwa,bloodfang,compose.hardening-missing,compose.yml,12,hygiene,container hardening flag missing,
 dvwa,bloodfang,compose.hardening-missing,compose.yml,33,hygiene,container hardening flag missing,
 dvwa,bloodfang,php.sql.string-built,dvwa/includes/DBMS/MySQL.php,37,fp,identifier from config or the user store,
@@ -4218,18 +4344,15 @@ dvwa,bloodfang,php.xss.reflected,vulnerabilities/bac/source/medium.php,43,real,S
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/high.php,16,known,Brute force (no lockout) (high),Brute force (no lockout) (high)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/high.php,16,known,Brute force (no lockout) (high),Brute force (no lockout) (high)
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/high.php,28,fp,"prints command output, encoded text or database rows",
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/high.php,29,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/impossible.php,16,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/impossible.php,16,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/low.php,9,known,Brute force (no lockout) (low),Brute force (no lockout) (low)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/low.php,9,known,Brute force (no lockout) (low),Brute force (no lockout) (low)
 dvwa,bloodfang,php.injection.sql,vulnerabilities/brute/source/low.php,13,real,SQL injection in login query,
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/low.php,21,real,SQL injection in login query,
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/low.php,22,real,SQL injection in login query,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/medium.php,11,known,Brute force (no lockout) (medium),Brute force (no lockout) (medium)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/medium.php,11,known,Brute force (no lockout) (medium),Brute force (no lockout) (medium)
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/medium.php,23,fp,"prints command output, encoded text or database rows",
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/medium.php,24,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/high.php,27,known,Insecure CAPTCHA (high),Insecure CAPTCHA (high)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/captcha/source/high.php,27,known,Insecure CAPTCHA (high),Insecure CAPTCHA (high)
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/impossible.php,14,real,md5 or sha1 used for a password or token,
@@ -4260,22 +4383,18 @@ dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/high.php,26,
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/high.php,26,known,Command injection (high),Command injection (high)
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/high.php,30,known,Command injection (high),Command injection (high)
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/high.php,30,known,Command injection (high),Command injection (high)
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/exec/source/high.php,34,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/impossible.php,22,fp,impossible level validates the IP first,
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/impossible.php,22,fp,impossible level validates the IP first,
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/impossible.php,26,fp,impossible level validates the IP first,
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/impossible.php,26,fp,impossible level validates the IP first,
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/exec/source/impossible.php,30,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/low.php,10,known,Command injection (low),Command injection (low)
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/low.php,10,known,Command injection (low),Command injection (low)
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/low.php,14,known,Command injection (low),Command injection (low)
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/low.php,14,known,Command injection (low),Command injection (low)
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/exec/source/low.php,18,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/medium.php,19,known,Command injection (medium),Command injection (medium)
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/medium.php,19,known,Command injection (medium),Command injection (medium)
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/medium.php,23,known,Command injection (medium),Command injection (medium)
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/medium.php,23,known,Command injection (medium),Command injection (medium)
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/exec/source/medium.php,27,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.file.non-literal,vulnerabilities/fi/index.php,36,real,file inclusion sink,
 dvwa,bloodfang,php.crypto.loose-hash-compare,vulnerabilities/javascript/index.php,43,real,"hash compared with ==, open to type juggling",
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/javascript/index.php,43,real,md5 or sha1 used for a password or token,
@@ -4438,6 +4557,7 @@ dvwa,semgrep,php.lang.security.injection.tainted-filename,vulnerabilities/view_s
 dvwa,semgrep,php.lang.security.injection.tainted-filename,vulnerabilities/view_source_all.php,22,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
 dvwa,semgrep,php.lang.security.injection.tainted-filename,vulnerabilities/view_source_all.php,26,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
 dvwa,semgrep,php.lang.security.weak-crypto,vulnerabilities/weak_id/source/high.php,10,known,Weak session IDs (high),Weak session IDs (high)
+pygoat,bloodfang,gha.unpinned-action,.github/workflows/hadolint.yml,35,hygiene,"GitHub Action pinned to a tag, not a commit",
 pygoat,bloodfang,docker.runs-as-root,Dockerfile,47,hygiene,container runs as root,
 pygoat,bloodfang,docker.runs-as-root,challenge/labs/bopla_lab/Dockerfile,12,hygiene,container runs as root,
 pygoat,bloodfang,secret.hardcoded-password,challenge/labs/bopla_lab/app.py,48,real,hard-coded user password,
@@ -4448,12 +4568,12 @@ pygoat,bloodfang,py.network.bind-all-interfaces,challenge/labs/bopla_lab/app.py,
 pygoat,bloodfang,html.script-sinks,challenge/labs/bopla_lab/templates/base.html,25,fp,fixed text in innerHTML,
 pygoat,bloodfang,tpl.form-without-csrf,challenge/labs/bopla_lab/templates/login.html,17,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,challenge/labs/business_logic_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,challenge/labs/business_logic_lab/app.py,5,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,challenge/labs/business_logic_lab/app.py,5,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.flask.debug-enabled,challenge/labs/business_logic_lab/app.py,200,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,challenge/labs/business_logic_lab/app.py,200,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,challenge/labs/business_logic_lab/app.py,200,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,docker.runs-as-root,challenge/labs/security_headers_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,challenge/labs/security_headers_lab/app.py,15,known,Missing security headers (clickjacking),Missing security headers (clickjacking)
+pygoat,bloodfang,py.flask.hardcoded-secret-key,challenge/labs/security_headers_lab/app.py,15,real,hard-coded Flask secret key,
 pygoat,bloodfang,secret.hardcoded-password,challenge/labs/security_headers_lab/app.py,20,real,hard-coded user password,
 pygoat,bloodfang,secret.hardcoded-password,challenge/labs/security_headers_lab/app.py,27,real,hard-coded user password,
 pygoat,bloodfang,py.injection.nan,challenge/labs/security_headers_lab/app.py,124,real,float() accepts NaN in a money field,
@@ -4485,7 +4605,7 @@ pygoat,bloodfang,html.script-sinks,dockerized_labs/a9_uckv_lab/templates/lab1.ht
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/a9_uckv_lab/templates/lab2.html,24,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,html.script-sinks,dockerized_labs/a9_uckv_lab/templates/lab2.html,69,hygiene,server data written with innerHTML,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/auth_failure_lab/Dockerfile,10,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/auth_failure_lab/app.py,12,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/auth_failure_lab/app.py,12,real,hard-coded Flask secret key,
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/auth_failure_lab/app.py,53,fp,"stored password hash, not a secret",
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/auth_failure_lab/app.py,59,fp,"stored password hash, not a secret",
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/auth_failure_lab/app.py,65,fp,"stored password hash, not a secret",
@@ -4511,7 +4631,7 @@ pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/broken_access_lab/main.py,
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/broken_access_lab/main.py,70,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/broken_access_lab/templates/lab.html,19,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/broken_auth_lab/Dockerfile,21,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/broken_auth_lab/app.py,16,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/broken_auth_lab/app.py,16,real,hard-coded Flask secret key,
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/broken_auth_lab/app.py,21,real,hard-coded user password,
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/broken_auth_lab/app.py,26,real,hard-coded user password,
 pygoat,bloodfang,py.web.insecure-cookie,dockerized_labs/broken_auth_lab/app.py,64,fp,"theme cookie, not a session cookie",
@@ -4525,7 +4645,7 @@ pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/broken_auth_lab/templates
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/broken_auth_lab/templates/lab.html,40,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/broken_auth_lab/templates/reset.html,13,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/command_injection_lab/Dockerfile,14,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/command_injection_lab/app.py,6,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/command_injection_lab/app.py,6,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.injection.os-command,dockerized_labs/command_injection_lab/app.py,29,known,Command injection,Command injection
 pygoat,bloodfang,py.process.shell-true,dockerized_labs/command_injection_lab/app.py,29,known,Command injection,Command injection
 pygoat,bloodfang,py.injection.code,dockerized_labs/command_injection_lab/app.py,49,known,Command injection,Command injection
@@ -4536,7 +4656,7 @@ pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/command_injectio
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/command_injection_lab/templates/lab1.html,10,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/command_injection_lab/templates/lab2.html,10,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/crypto_failure_lab/Dockerfile,11,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/crypto_failure_lab/app.py,7,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/crypto_failure_lab/app.py,7,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.crypto.md5-password,dockerized_labs/crypto_failure_lab/app.py,25,known,"Cryptographic failures (md5, sha1 passwords)","Cryptographic failures (md5, sha1 passwords)"
 pygoat,bloodfang,py.crypto.weak-hash,dockerized_labs/crypto_failure_lab/app.py,25,known,"Cryptographic failures (md5, sha1 passwords)","Cryptographic failures (md5, sha1 passwords)"
 pygoat,bloodfang,py.crypto.md5-password,dockerized_labs/crypto_failure_lab/app.py,38,known,"Cryptographic failures (md5, sha1 passwords)","Cryptographic failures (md5, sha1 passwords)"
@@ -4548,7 +4668,7 @@ pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/crypto_failure_lab/templa
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/crypto_failure_lab/templates/lab2.html,15,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/crypto_failure_lab/templates/lab3.html,21,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/dependency_attack_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/dependency_attack_lab/app.py,7,known,Dependency confusion attack,Dependency confusion attack
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/dependency_attack_lab/app.py,7,real,hard-coded Flask secret key,
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/dependency_attack_lab/app.py,11,real,hard-coded API key,
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/dependency_attack_lab/app.py,198,known,Dependency confusion attack,Dependency confusion attack
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/dependency_attack_lab/app.py,198,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4562,7 +4682,7 @@ pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/insec_des_lab/ma
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/insec_des_lab/templates/index.html,67,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/insec_des_lab/templates/index.html,75,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/insecure_design_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/insecure_design_lab/app.py,8,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/insecure_design_lab/app.py,8,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/insecure_design_lab/app.py,153,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/insecure_design_lab/app.py,153,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/insecure_design_lab/app.py,153,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4572,7 +4692,7 @@ pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/insecure_design_lab/templ
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/insecure_design_lab/templates/login.html,11,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/insecure_design_lab/templates/register.html,11,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/insufficient_logging_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/insufficient_logging_lab/app.py,7,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/insufficient_logging_lab/app.py,7,real,hard-coded Flask secret key,
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/insufficient_logging_lab/app.py,15,real,hard-coded admin password,
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/insufficient_logging_lab/app.py,96,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/insufficient_logging_lab/app.py,96,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4583,21 +4703,21 @@ pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/insufficient_logging_lab/
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/insufficient_logging_lab/templates/lab2.html,32,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/insufficient_logging_lab/templates/secure-fix.html,104,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/open_source_library_attack_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/open_source_library_attack_lab/app.py,5,known,Open-source library attack,Open-source library attack
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/open_source_library_attack_lab/app.py,5,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/open_source_library_attack_lab/app.py,259,known,Open-source library attack,Open-source library attack
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/open_source_library_attack_lab/app.py,259,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/open_source_library_attack_lab/app.py,259,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/package_injection_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/package_injection_lab/app.py,7,known,Malicious package injection,Malicious package injection
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/package_injection_lab/app.py,7,real,hard-coded Flask secret key,
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/package_injection_lab/app.py,11,real,hard-coded API key,
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/package_injection_lab/app.py,260,known,Malicious package injection,Malicious package injection
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/package_injection_lab/app.py,260,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/package_injection_lab/app.py,260,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,html.script-sinks,dockerized_labs/package_injection_lab/templates/lab.html,83,hygiene,server data written with innerHTML,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/sde/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/sde/app.py,6,real,hard-coded Flask secret key or config,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/sde/app.py,7,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/sde/app.py,6,known,Sensitive data exposure (credentials in code),Sensitive data exposure (credentials in code)
 pygoat,bloodfang,secret.url-credentials,dockerized_labs/sde/app.py,9,known,Sensitive data exposure (credentials in code),Sensitive data exposure (credentials in code)
+pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/sde/app.py,7,real,hard-coded Flask secret key or config,
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/sde/app.py,49,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/sde/app.py,49,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/sde/app.py,49,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4654,7 +4774,7 @@ pygoat,bloodfang,html.missing-integrity,dockerized_labs/sensitive_data_exposure/
 pygoat,bloodfang,html.missing-integrity,dockerized_labs/sensitive_data_exposure/templates/register.html,94,hygiene,CDN script without subresource integrity,
 pygoat,bloodfang,html.missing-integrity,dockerized_labs/sensitive_data_exposure/templates/register.html,95,hygiene,CDN script without subresource integrity,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/software_integrity_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/software_integrity_lab/app.py,9,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/software_integrity_lab/app.py,9,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.web.insecure-cookie,dockerized_labs/software_integrity_lab/app.py,40,fp,"theme cookie, not a session cookie",
 pygoat,bloodfang,py.deserialization.any,dockerized_labs/software_integrity_lab/app.py,44,known,Software and data integrity (pickled token),Software and data integrity (pickled token)
 pygoat,bloodfang,py.path-traversal,dockerized_labs/software_integrity_lab/app.py,70,fp,path built from fixed parts or the logged-in user,
@@ -4663,7 +4783,7 @@ pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/software_integrity_lab/app
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/software_integrity_lab/app.py,90,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,tpl.var-in-script,dockerized_labs/software_integrity_lab/templates/lab2.html,41,fp,server-side or fixed value,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/sql_injection_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/sql_injection_lab/app.py,7,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/sql_injection_lab/app.py,7,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.injection.sql,dockerized_labs/sql_injection_lab/app.py,57,known,SQL injection,SQL injection
 pygoat,bloodfang,py.injection.sql-string-format,dockerized_labs/sql_injection_lab/app.py,57,known,SQL injection,SQL injection
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/sql_injection_lab/app.py,78,real,Flask debug mode on,
@@ -4672,7 +4792,7 @@ pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/sql_injection_la
 pygoat,bloodfang,secret.hardcoded-password,dockerized_labs/sql_injection_lab/templates/index.html,57,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/sql_injection_lab/templates/lab.html,12,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/ssrf_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/ssrf_lab/app.py,6,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/ssrf_lab/app.py,6,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.path-traversal,dockerized_labs/ssrf_lab/app.py,22,known,Directory traversal in blog reader,Directory traversal in blog reader
 pygoat,bloodfang,py.ssrf,dockerized_labs/ssrf_lab/app.py,37,known,SSRF,SSRF
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/ssrf_lab/app.py,65,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4699,7 +4819,9 @@ pygoat,bloodfang,tpl.safe-filter,dockerized_labs/xss_lab/templates/lab2.html,24,
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/xss_lab/templates/lab3.html,12,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,tpl.var-in-script,dockerized_labs/xss_lab/templates/lab3.html,26,known,Cross-site scripting,Cross-site scripting
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/xxe_lab/Dockerfile,12,hygiene,container runs as root,
-pygoat,bloodfang,py.flask.hardcoded-config,dockerized_labs/xxe_lab/app.py,8,real,hard-coded Flask secret key or config,
+pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/xxe_lab/app.py,8,real,hard-coded Flask secret key,
+pygoat,bloodfang,py.xml.unsafe-parser,dockerized_labs/xxe_lab/app.py,58,known,XML external entities,XML external entities
+pygoat,bloodfang,py.xml.unsafe-parser,dockerized_labs/xxe_lab/app.py,61,known,XML external entities,XML external entities
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/xxe_lab/app.py,95,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/xxe_lab/app.py,95,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/xxe_lab/app.py,95,hygiene,server bound to 0.0.0.0 (normal inside a container),
