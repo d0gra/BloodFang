@@ -38,11 +38,11 @@ In the interface: `j`/`k` or the arrow keys move, `1`/`2` (or Tab) switch betwee
 secrets, `g`/`G` jump to the top or end, `q` quits. The detail pane shows the taint path from
 source to sink, the fix and the CWE.
 
-## What it finds (804 rules)
+## What it finds (807 rules)
 
 | Pack | Rules | Covers |
 | --- | --- | --- |
-| Python | 92 | Injection (SQL, NoSQL, shell, code, templates, XML, XPath, CSV, email), XSS, header injection, stack traces in responses, SSRF, path traversal, open redirect, deserialization, weak crypto and TLS, cleartext protocols, JWT, Flask, Django, Pyramid and aiohttp settings, the standard library's http.server, files, logging, processes |
+| Python | 95 | Injection (SQL, NoSQL, shell, code, templates, XML, XPath, LDAP, CSV, email), XSS including strings a route returns, header injection, stack traces in responses, request data kept in the session, random-module values used as session or cookie values, SSRF, path traversal, open redirect, deserialization, weak crypto and TLS, cleartext protocols, JWT, Flask, Django, Pyramid and aiohttp settings, the standard library's http.server, files, logging, processes |
 | JavaScript and TypeScript | 84 | The same injection families (plus LDAP filters, `$where` queries and libxml entity expansion) for Express, Koa, NestJS, Next.js, GraphQL resolvers, RPC handlers, Lambda and the browser (DOM and jQuery XSS, postMessage, prototype pollution including recursive merges), zip slip, React, Angular, Vue, headless browsers, Node crypto, JWT and sessions, session and signing secrets, cookie flags, JWT options that accept `none`, tokens derived from public data, substring allow-lists for redirects, log injection, X-Powered-By, missing CSRF middleware, files served from variable paths, templates compiled from variables, CORS, AWS CDK |
 | PHP | 49 | Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection (SQL including escaped values left unquoted, shell, code, file inclusion, object creation, extract, XPath, Twig templates, CSV formulas), XSS including stored values printed from the database, SSRF, path traversal, redirects, unrestricted uploads, unserialize, predictable session ids, ECB mode and fixed keys, weak crypto, cURL TLS, CORS, Blade CSRF, Laravel session cookies and debug mode |
 | Java | 57 | Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, SpEL/EL/OGNL/scripts, LDAP, XPath, NoSQL, regex, reflection), XSS, SSRF, redirects, header and log splitting, XXE, deserialization, weak ciphers, hashes, keys and IVs, trust-all TLS, cookies, CORS, CSRF, Actuator, JSP, web.xml, Android manifest, JWT, CSRF turned off in chained Spring config, secrets in log lines, fast hashes used for passwords |

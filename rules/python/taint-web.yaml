@@ -70,6 +70,10 @@ rules:
         - pattern: '"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img".format(...)'
         - pattern: 'f"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img"'
         - pattern: '{..., "body": $X, ...}'
+        # a Flask or Bottle view that returns a string sends it as text/html
+        - pattern: return $X
+          focus: $X
+          route_only: true
       sanitizers:
         - pattern: '$R($X, ..., content_type="application/json", ...)'
         - pattern: '$R($X, ..., mimetype="application/json", ...)'
@@ -84,6 +88,13 @@ rules:
         - pattern: jsonify(...)
         - pattern: json.dumps(...)
         - pattern: int($X)
+        - pattern: float($X)
+        - pattern: len($X)
+        - pattern: redirect(...)
+        - pattern: url_for(...)
+        - pattern: send_file(...)
+        - pattern: send_from_directory(...)
+        - pattern: abort(...)
     message: Input from $SOURCE is written into a page at $SINK without escaping.
     fix: Render a template with autoescaping, or escape the value with html.escape first.
     tests:

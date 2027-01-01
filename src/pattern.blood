@@ -28,6 +28,8 @@ pub struct Pattern {
     /// A name every match must contain (the pattern's first literal identifier), so a range
     /// without it is skipped before trying the pattern at each token.
     pub need: str = ""
+    /// For taint sinks: only inside a request handler (a function decorated as a route).
+    pub route_only: bool = false
 }
 
 @derive(std.Eq, std.Show)
@@ -150,6 +152,21 @@ priv fn is_binop(op: str) -> bool {
     }
 }
 
+/// An f-string (`f"..."`, `rf'...'`) whose text has no `{` except doubled `{{`.
+priv fn py_fstr_plain(low: str) -> bool {
+    if !(low.starts_with("f") || low.starts_with("rf") || low.starts_with("fr")) { return false }
+    let n = low.len()
+    let i: u64 = 0
+    while i < n {
+        if low.byte(i) == '{' {
+            if i + 1 < n && low.byte(i + 1) == '{' { i += 2; continue }
+            return false
+        }
+        i += 1
+    }
+    true
+}
+
 priv fn lit_ok(kind: bloodfang.lex.Kind, text: str, t: bloodfang.lex.Token) -> bool {
     if kind is .Str || kind is .FStr {
         return t.kind == kind && bloodfang.lex.str_body(text) == bloodfang.lex.str_body(t.text)
@@ -186,6 +203,8 @@ priv fn go(p: [PTok], pi: u64, toks: [bloodfang.lex.Token], ti: u64, hi: u64, mo
         .StrHas { words, fonly } => {
             if ti >= hi || !(toks[ti].kind is .FStr || (!fonly && toks[ti].kind is .Str)) { return .None }
             let low = std.text.ascii_lower_str(toks[ti].text)
+            // a Python f-string with no `{...}` in it is plain text: nothing is formatted in
+            if fonly && toks[ti].kind is .FStr && py_fstr_plain(low) { return .None }
             let hit = false
             for w in words {
                 if low.contains(w) { hit = true }

@@ -130,3 +130,8 @@ returns `True`).
   (GraphQL resolvers).
 - `follow_calls: true` on a rule lets its sinks be followed into calls even when its
   confidence is not high. High-confidence rules are followed by default.
+- `guards: [...]` on a taint rule lists checks that end a value's taint when they reject it
+  with an early return: a text tested with `in` (`if "'" in x: return`, `if '..' in name:
+  return`), or `startswith` for `if not str(p).startswith(base): return`.
+- A sink can take `route_only: true` (Python): it counts only inside a function decorated as a
+  web route, such as `return page` in a Flask view.

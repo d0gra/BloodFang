@@ -121,6 +121,10 @@ pub struct Rule {
     pub path_exc: Vec<str> = []
     /// Follow this rule's sinks into called functions even though its confidence is not high.
     pub follow_calls: bool = false
+    /// Checks that end the taint of a value when they reject it with an early return:
+    /// each entry is a text tested with `in` (`if "'" in x: return`), or `startswith` for
+    /// `if not str(p).startswith(base): return`.
+    pub guards: Vec<str> = []
 }
 
 @derive(std.Show)
@@ -192,6 +196,7 @@ priv fn pats_of(d: yaml.Doc, map: yaml.NodeId, key: str, lang: bloodfang.lex.Lan
         if str_of(d, e, "pattern") is .Some(p) {
             let cp = bloodfang.pat.compile(p, lang)
             if str_of(d, e, "focus") is .Some(f) { cp.focus = f }
+            cp.route_only = str_of(d, e, "route_only") is .Some("true")
             out.push(cp)
         }
         if str_of(d, e, "model") is .Some(mid) {
@@ -308,6 +313,7 @@ priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], m
         path_inc,
         path_exc,
         follow_calls: str_of(d, root, "follow_calls") is .Some("true"),
+        guards: strs_of(d, root, "guards"),
     })
 }
 

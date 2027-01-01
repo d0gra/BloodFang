@@ -27,8 +27,10 @@ claims2 = jwt.decode(token, options={"verify_signature": False})
 tok = jwt.encode({"sub": uid}, "super-secret", algorithm="HS256")
 # expect: py.jwt.sensitive-payload
 tok2 = jwt.encode({"user": u, "password": pw}, key)
-# expect: py.xml.unsafe-parser
 tree = ET.fromstring(body)
+sax_parser = xml.sax.make_parser()
+# expect: py.xml.unsafe-parser
+sax_parser.setFeature(xml.sax.handler.feature_external_ges, True)
 # expect: py.file.world-writable
 os.chmod("/srv/app/data.db", 0o777)
 # expect: py.logging.listen

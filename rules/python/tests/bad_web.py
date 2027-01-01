@@ -93,3 +93,12 @@ def reset_link(request):
 def signup(request):
     # expect: py.mass-assignment
     User.objects.create(**request.POST)
+
+
+@app.route("/greet2", methods=["POST"])
+def greet2():
+    name = request.form.get("name", "")
+    page = ""
+    page += f"<p>Hello {name}</p>"
+    # expect: py.xss.reflected
+    return page

@@ -108,38 +108,22 @@ rules:
       good: tests/good_misc.py
 
   - id: py.xml.unsafe-parser
-    title: The standard XML parsers are open to entity attacks
+    title: An XML parser resolves external entities
     severity: medium
     confidence: medium
     languages: [python]
     cwe: [611, 776]
     match:
       patterns:
-        - xml.etree.ElementTree.parse($F, ...)
-        - xml.etree.ElementTree.fromstring($X, ...)
-        - ElementTree.fromstring($X, ...)
-        - ET.parse($F, ...)
-        - ET.fromstring($X, ...)
-        - xml.dom.minidom.parse(...)
-        - xml.dom.minidom.parseString(...)
-        - minidom.parseString(...)
-        - xml.sax.parse(...)
-        - xml.sax.parseString(...)
         - $P.setFeature(feature_external_ges, True)
         - $P.setFeature(xml.sax.handler.feature_external_ges, True)
         - $P.setFeature(handler.feature_external_ges, True)
         - $P.setFeature(feature_external_pes, True)
-        - parseString($X, ...)
-        - xmlrpc.client.ServerProxy(...)
-        - SimpleXMLRPCServer(...)
         - lxml.etree.XMLParser(..., resolve_entities=True, ...)
         - etree.XMLParser(..., resolve_entities=True, ...)
         - lxml.etree.parse($F)
         - etree.parse($F)
-      not:
-        - ET.parse("...")
-        - xml.etree.ElementTree.parse("...")
-    message: $SINK parses XML with a library that can expand entities, so crafted XML can exhaust memory or read files.
+    message: $SINK turns on external entities or uses lxml's old default of resolving them, so crafted XML can read local files or reach internal hosts.
     fix: Parse with defusedxml (defusedxml.ElementTree and friends).
     tests:
       bad: tests/bad_misc.py

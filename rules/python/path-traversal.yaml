@@ -4,6 +4,8 @@ severity: high
 confidence: medium
 # a helper that opens the path it is given is worth following into
 follow_calls: true
+# `if '..' in name: return` and `if not p.startswith(base): return` reject escaping paths
+guards: ['..', '../', '..\', '/', 'startswith']
 languages: [python]
 cwe: [22]
 owasp: [A01]
@@ -12,6 +14,19 @@ taint:
     - model: python.web.request-input
     - model: python.lambda-event
   sinks:
+    # checking whether a file exists already tells the caller about files outside the folder
+    - pattern: os.path.exists($X)
+    - pattern: os.path.isfile($X)
+    - pattern: $P.read_text(...)
+      focus: $P
+    - pattern: $P.read_bytes(...)
+      focus: $P
+    - pattern: $P.write_text(...)
+      focus: $P
+    - pattern: $P.write_bytes(...)
+      focus: $P
+    - pattern: $P.unlink(...)
+      focus: $P
     - pattern: 'io.open(...)'
     - pattern: 'codecs.open(...)'
     - pattern: 'os.open(...)'

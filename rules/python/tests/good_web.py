@@ -56,3 +56,18 @@ def reset_link(settings):
 
 def signup(request):
     User.objects.create(email=request.POST.get("email"))
+
+
+def format_name(first):
+    return first.title()
+
+
+@app.route("/greet2", methods=["POST"])
+def greet2():
+    name = request.form.get("name", "")
+    return f"<p>Hello {html.escape(name)}</p>"
+
+
+@app.route("/api/name")
+def api_name():
+    return jsonify(name=request.args.get("name"))

@@ -31,6 +31,7 @@ rules:
     title: User input is built into an XPath query
     severity: high
     confidence: high
+    guards: ["'", '"']
     languages: [python]
     cwe: [643]
     taint:
@@ -42,6 +43,10 @@ rules:
         - pattern: etree.XPath($Q, ...)
           focus: $Q
         - pattern: lxml.etree.XPath($Q, ...)
+          focus: $Q
+        - pattern: elementpath.select($R, $Q, ...)
+          focus: $Q
+        - pattern: elementpath.iter_select($R, $Q, ...)
           focus: $Q
         - pattern: $T.findall($Q, ...)
           focus: $Q
@@ -85,3 +90,99 @@ rules:
     tests:
       bad: tests/bad_aiohttp.py
       good: tests/good_more2.py
+
+  - id: py.injection.ldap
+    title: User input is built into an LDAP filter
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [90]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: $C.search($B, $F, ...)
+          focus: $F
+        - pattern: $C.search(search_base=$B, search_filter=$F, ...)
+          focus: $F
+        - pattern: $C.search_s($B, $S, $F, ...)
+          focus: $F
+        - pattern: $C.search_st($B, $S, $F, ...)
+          focus: $F
+        - pattern: $C.search_ext_s($B, $S, $F, ...)
+          focus: $F
+        - pattern: $C.paged_search($B, $F, ...)
+          focus: $F
+      sanitizers:
+        - pattern: escape_filter_chars($X, ...)
+        - pattern: ldap3.utils.conv.escape_filter_chars($X, ...)
+        - pattern: ldap.filter.escape_filter_chars($X, ...)
+        - pattern: filter_format($F, ...)
+        - pattern: ldap.filter.filter_format($F, ...)
+      if_file: ['ldap']
+    message: Input from $SOURCE is put into the LDAP filter at $SINK; characters such as * ) ( | change the query.
+    fix: Escape the value with escape_filter_chars, or build the filter with ldap.filter.filter_format.
+    tests:
+      bad: tests/bad_more3.py
+      good: tests/good_more3.py
+
+  - id: py.session.trust-boundary
+    title: User input is stored in the session
+    severity: low
+    confidence: medium
+    languages: [python]
+    cwe: [501]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: session[$K] = $V
+        - pattern: flask.session[$K] = $V
+        - pattern: $R.session[$K] = $V
+        - pattern: session.update(...)
+        - pattern: flask.session.update(...)
+    message: Input from $SOURCE is stored in the session at $SINK, where later code may trust it as if the server had set it.
+    fix: Validate the value before storing it, and keep trusted and untrusted session data apart.
+    tests:
+      bad: tests/bad_more3.py
+      good: tests/good_more3.py
+
+  - id: py.crypto.weak-random-stored
+    title: A value from the random module is stored as a session or cookie value
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [330, 338]
+    taint:
+      sources:
+        - pattern: random.random()
+        - pattern: random.getrandbits(...)
+        - pattern: random.randint(...)
+        - pattern: random.randrange(...)
+        - pattern: random.randbytes(...)
+        - pattern: random.choice(...)
+        - pattern: random.choices(...)
+        - pattern: random.sample(...)
+        - pattern: random.uniform(...)
+        - pattern: random.normalvariate(...)
+        - pattern: random.gauss(...)
+        - pattern: random.triangular(...)
+      sinks:
+        - pattern: session[$K] = $V
+          focus: $V
+        - pattern: flask.session[$K] = $V
+          focus: $V
+        - pattern: $R.session[$K] = $V
+          focus: $V
+        - pattern: $R.set_cookie($K, $V, ...)
+          focus: $V
+        - pattern: $R.set_cookie(..., value=$V, ...)
+          focus: $V
+        - pattern: $S[$K] = $V
+          focus: $V
+      if_file: ['(?i)session|cookie|token|nonce|reset']
+    message: $SINK stores a value made with the random module, which is predictable; anyone who sees a few values can work out the next ones.
+    fix: Use the secrets module (secrets.token_urlsafe, secrets.token_hex) or random.SystemRandom.
+    tests:
+      bad: tests/bad_more3.py
+      good: tests/good_more3.py

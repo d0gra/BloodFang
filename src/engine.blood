@@ -213,11 +213,32 @@ priv fn fstr_uses(text: str, name: str) -> bool {
             while b2 > 0 && (text.byte(b2 - 1) == ' ' || text.byte(b2 - 1) == '\t') { b2 -= 1 }
             let open_ch: u8 = if b2 > 0 { text.byte(b2 - 1) } else { ' ' }
             let opens = before == '{' || before == '$' || before == '(' || name.byte(0) == '$' || (open_ch == '{' && b2 < i)
-            if opens && !word_char(after) && !(i > 0 && word_char(before)) { return true }
+            if opens && !word_char(after) && !(i > 0 && word_char(before)) && !(before == '(' && escaping_call(text, i - 1)) { return true }
         }
         i += 1
     }
     false
+}
+
+/// True when the `(` at `at` in an f-string belongs to an escaping or converting call
+/// (`{html.escape(name)}`, `{int(n)}`), so the name inside it is not used raw.
+priv fn escaping_call(text: str, at: u64) -> bool {
+    let j: u64 = at
+    while j > 0 && (word_char(text.byte(j - 1)) || text.byte(j - 1) == '.') { j -= 1 }
+    if j == at { return false }
+    let callee = std.text.ascii_lower_str(text[j..at].clone())
+    callee.ends_with("escape") || callee.ends_with("escape_for_html") || callee.ends_with("quote") || callee.ends_with("quote_plus") || callee == "int" || callee == "float" || callee == "len" || callee == "bool"
+}
+
+/// `name['key']` (a string key) at token `i`, as the name `name['key']`, so a value stored
+/// under one key taints only reads of that key.
+priv fn elem_key(toks: [bloodfang.lex.Token], i: u64, hi: u64) -> Option<str> {
+    if i + 3 >= hi { return .None }
+    if !(toks[i].kind is .Ident) || !(toks[i + 1].kind is .Op) || toks[i + 1].text != "[" { return .None }
+    if !(toks[i + 2].kind is .Str) || !(toks[i + 3].kind is .Op) || toks[i + 3].text != "]" { return .None }
+    let n = toks[i].text
+    let k = bloodfang.lex.str_body(toks[i + 2].text)
+    .Some("$n[$k]")
 }
 
 priv fn is_decl_kw(t: str) -> bool { t == "const" || t == "let" || t == "var" }
@@ -234,6 +255,277 @@ priv fn assign_at(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Option<u64> 
         if depth == 0 && (x == "=" || x == "+=" || x == ":=" || x == "|=") { return .Some(i) }
     }
     .None
+}
+
+// ---- constant conditions (Python) -------------------------------------------
+// A tiny evaluator for `if` and `match` conditions built only from literals and names that
+// hold a literal, so a branch that can never run (`if 7 * 42 - num > 200` with `num = 86`)
+// neither adds nor removes taint.
+
+priv struct CVal {
+    k: u8
+    s: str
+    i: i64
+}
+
+priv fn cv_unknown() -> CVal { CVal { k: 0, s: "", i: 0 } }
+priv fn cv_str(s: str) -> CVal { CVal { k: 1, s: s.clone(), i: 0 } }
+priv fn cv_int(i: i64) -> CVal { CVal { k: 2, s: "", i } }
+priv fn cv_bool(b: bool) -> CVal { CVal { k: 3, s: "", i: if b { 1 } else { 0 } } }
+
+priv fn cv_truth(v: CVal) -> u8 {
+    // 0 unknown, 1 false, 2 true
+    if v.k == 0 { return 0 }
+    if v.k == 1 { return if v.s.is_empty() { 1 } else { 2 } }
+    if v.i == 0 { 1 } else { 2 }
+}
+
+priv fn const_of(consts: [(str, CVal)], name: str) -> CVal {
+    let i = consts.len()
+    while i > 0 {
+        let (n, v) = consts[i - 1]
+        if n == name { return v.clone() }
+        i -= 1
+    }
+    cv_unknown()
+}
+
+priv fn tok_is(toks: [bloodfang.lex.Token], i: u64, hi: u64, t: str) -> bool { i < hi && toks[i].text == t }
+
+priv fn ce_atom(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    if i >= hi { return (cv_unknown(), hi) }
+    let t = toks[i]
+    let v = cv_unknown()
+    let j: u64 = i + 1
+    if t.kind is .Str {
+        let pre = std.text.ascii_lower_str(t.text)
+        if pre.starts_with("f") || pre.starts_with("b") || t.text.contains("\\\\") { v = cv_unknown() } else { v = cv_str(bloodfang.lex.str_body(t.text)) }
+    } else if t.kind is .Num {
+        let n = std.text.parse_u64(t.text) catch { _ => 18446744073709551615 }
+        if n < 1000000000 { v = cv_int(n.to_i64()) }
+    } else if t.kind is .Ident {
+        if t.text == "True" { v = cv_bool(true) } else if t.text == "False" { v = cv_bool(false) } else { v = const_of(consts, t.text) }
+    } else if t.text == "(" {
+        let (iv, k) = ce_or(toks, i + 1, hi, consts)
+        if tok_is(toks, k, hi, ")") { v = iv; j = k + 1 } else { return (cv_unknown(), hi) }
+    } else {
+        return (cv_unknown(), hi)
+    }
+    // `s[0]` on a known string
+    if tok_is(toks, j, hi, "[") && j + 2 < hi && toks[j + 1].kind is .Num && toks[j + 2].text == "]" {
+        let n = std.text.parse_u64(toks[j + 1].text) catch { _ => 18446744073709551615 }
+        if v.k == 1 && n < v.s.len() { v = cv_str(v.s[n..n + 1].clone()) } else { v = cv_unknown() }
+        j = j + 3
+    }
+    (v, j)
+}
+
+priv fn ce_unary(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    if tok_is(toks, i, hi, "-") {
+        let (v, j) = ce_unary(toks, i + 1, hi, consts)
+        if v.k == 2 { return (cv_int(0 - v.i), j) }
+        return (cv_unknown(), j)
+    }
+    ce_atom(toks, i, hi, consts)
+}
+
+priv fn ce_term(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    let (a, j) = ce_unary(toks, i, hi, consts)
+    while j < hi && (toks[j].text == "*" || toks[j].text == "//" || toks[j].text == "%") {
+        let op = toks[j].text
+        let (b, k) = ce_unary(toks, j + 1, hi, consts)
+        if a.k == 2 && b.k == 2 {
+            if op == "*" { a = cv_int(a.i * b.i) } else if b.i != 0 { if op == "//" { a = cv_int(a.i / b.i) } else { a = cv_int(a.i % b.i) } } else { a = cv_unknown() }
+        } else { a = cv_unknown() }
+        j = k
+    }
+    (a, j)
+}
+
+priv fn ce_arith(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    let (a, j) = ce_term(toks, i, hi, consts)
+    while j < hi && (toks[j].text == "+" || toks[j].text == "-") {
+        let op = toks[j].text
+        let (b, k) = ce_term(toks, j + 1, hi, consts)
+        if a.k == 2 && b.k == 2 {
+            a = if op == "+" { cv_int(a.i + b.i) } else { cv_int(a.i - b.i) }
+        } else if a.k == 1 && b.k == 1 && op == "+" {
+            a = cv_str("${a.s}${b.s}")
+        } else { a = cv_unknown() }
+        j = k
+    }
+    (a, j)
+}
+
+priv fn ce_cmp(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    let (a, j) = ce_arith(toks, i, hi, consts)
+    if j >= hi { return (a, j) }
+    let op = toks[j].text
+    let neg = false
+    let k: u64 = j + 1
+    if op == "not" && tok_is(toks, j + 1, hi, "in") { neg = true; k = j + 2 }
+    let rel = op == "==" || op == "!=" || op == "<" || op == ">" || op == "<=" || op == ">=" || op == "in" || neg
+    if !rel { return (a, j) }
+    let (b, m) = ce_arith(toks, k, hi, consts)
+    if a.k == 0 || b.k == 0 { return (cv_unknown(), m) }
+    if op == "in" || neg {
+        if a.k == 1 && b.k == 1 { let r = b.s.contains(a.s); return (cv_bool(if neg { !r } else { r }), m) }
+        return (cv_unknown(), m)
+    }
+    if a.k == 2 && b.k == 2 {
+        let r = if op == "==" { a.i == b.i } else if op == "!=" { a.i != b.i } else if op == "<" { a.i < b.i } else if op == ">" { a.i > b.i } else if op == "<=" { a.i <= b.i } else { a.i >= b.i }
+        return (cv_bool(r), m)
+    }
+    if a.k == 1 && b.k == 1 && (op == "==" || op == "!=") {
+        let r = a.s == b.s
+        return (cv_bool(if op == "==" { r } else { !r }), m)
+    }
+    (cv_unknown(), m)
+}
+
+priv fn ce_not(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    if tok_is(toks, i, hi, "not") {
+        let (v, j) = ce_not(toks, i + 1, hi, consts)
+        let t = cv_truth(v)
+        if t == 0 { return (cv_unknown(), j) }
+        return (cv_bool(t == 1), j)
+    }
+    ce_cmp(toks, i, hi, consts)
+}
+
+priv fn ce_and(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    let (a, j) = ce_not(toks, i, hi, consts)
+    while tok_is(toks, j, hi, "and") {
+        let (b, k) = ce_not(toks, j + 1, hi, consts)
+        let ta = cv_truth(a)
+        let tb = cv_truth(b)
+        a = if ta == 1 || tb == 1 { cv_bool(false) } else if ta == 2 && tb == 2 { cv_bool(true) } else { cv_unknown() }
+        j = k
+    }
+    (a, j)
+}
+
+priv fn ce_or(toks: [bloodfang.lex.Token], i: u64, hi: u64, consts: [(str, CVal)]) -> (CVal, u64) {
+    let (a, j) = ce_and(toks, i, hi, consts)
+    while tok_is(toks, j, hi, "or") {
+        let (b, k) = ce_and(toks, j + 1, hi, consts)
+        let ta = cv_truth(a)
+        let tb = cv_truth(b)
+        a = if ta == 2 || tb == 2 { cv_bool(true) } else if ta == 1 && tb == 1 { cv_bool(false) } else { cv_unknown() }
+        j = k
+    }
+    (a, j)
+}
+
+/// The truth of the condition in `[lo, hi)` (0 unknown, 1 false, 2 true); it must use up the
+/// whole range, so anything the evaluator does not know leaves it unknown.
+priv fn const_cond(toks: [bloodfang.lex.Token], lo: u64, hi: u64, consts: [(str, CVal)]) -> u8 {
+    let (v, j) = ce_or(toks, lo, hi, consts)
+    if j != hi { return 0 }
+    cv_truth(v)
+}
+
+/// Index of the `:` that ends a Python `if`/`elif`/`match`/`case` header, or `lo` when none.
+priv fn cond_colon(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> u64 {
+    let depth: i64 = 0
+    for i in lo..hi {
+        let x = toks[i].text
+        if toks[i].kind is .Op {
+            if x == "(" || x == "[" || x == "{" { depth += 1 }
+            if x == ")" || x == "]" || x == "}" { depth -= 1 }
+            if depth == 0 && x == ":" { return i }
+        }
+    }
+    lo
+}
+
+/// True when a `case` pattern list (`'A'`, `'C' | 'D'`, `_`) matches the known value.
+priv fn case_hits(toks: [bloodfang.lex.Token], lo: u64, hi: u64, v: CVal) -> bool {
+    let i: u64 = lo
+    while i < hi {
+        let t = toks[i]
+        if t.kind is .Ident && t.text == "_" { return true }
+        if t.kind is .Str && v.k == 1 && bloodfang.lex.str_body(t.text) == v.s { return true }
+        if t.kind is .Num && v.k == 2 {
+            let n = std.text.parse_u64(t.text) catch { _ => 18446744073709551615 }
+            if n < 1000000000 && n.to_i64() == v.i { return true }
+        }
+        // anything other than literals and `|` (a capture or a class pattern) could match
+        if t.kind is .Ident || (t.kind is .Op && t.text != "|") { return true }
+        i += 1
+    }
+    false
+}
+
+/// Names that a guard condition in `[lo, hi)` checks: `"'" in name` or `".." in name` for a
+/// listed text, or any name in `not ... startswith(...)` when `startswith` is listed.
+priv fn guard_names(toks: [bloodfang.lex.Token], lo: u64, hi: u64, guards: [str]) -> Vec<str> {
+    let out: Vec<str> = []
+    if hi == lo + 3 && toks[lo].kind is .Str && toks[lo + 1].text == "in" && toks[lo + 2].kind is .Ident {
+        let b = bloodfang.lex.str_body(toks[lo].text).replace("\\", "")
+        for g in guards {
+            if g != "startswith" && b == g { out.push(toks[lo + 2].text.clone()) }
+        }
+        return out
+    }
+    let sw = false
+    for g in guards { if g == "startswith" { sw = true } }
+    if sw && toks[lo].text == "not" {
+        let has = false
+        for i in lo..hi { if toks[i].text == "startswith" { has = true } }
+        if has {
+            for i in lo..hi {
+                if toks[i].kind is .Ident && !(i > lo && toks[i - 1].text == ".") && toks[i].text != "not" && toks[i].text != "str" { out.push(toks[i].text.clone()) }
+            }
+        }
+    }
+    out
+}
+
+/// In `a if <cond> else b` over `[lo, hi)` with a constant condition, the token span of the
+/// branch that is never chosen, or (0, 0).
+priv fn dead_ternary(toks: [bloodfang.lex.Token], lo: u64, hi: u64, consts: [(str, CVal)]) -> (u64, u64) {
+    let depth: i64 = 0
+    let qi: u64 = 0
+    let ei: u64 = 0
+    for i in lo..hi {
+        let x = toks[i].text
+        if toks[i].kind is .Op {
+            if x == "(" || x == "[" || x == "{" { depth += 1 }
+            if x == ")" || x == "]" || x == "}" { depth -= 1 }
+        }
+        if depth == 0 && toks[i].kind is .Ident {
+            if x == "if" && qi == 0 { qi = i }
+            if x == "else" && qi > 0 && ei == 0 { ei = i }
+        }
+    }
+    if qi == 0 || ei == 0 { return (0, 0) }
+    let end = hi
+    while end > ei + 1 && (toks[end - 1].kind is .Newline || toks[end - 1].text == ";") { end -= 1 }
+    let t = const_cond(toks, qi + 1, ei, consts)
+    if t == 2 { return (ei, end) }
+    if t == 1 { return (lo, qi) }
+    (0, 0)
+}
+
+/// True when the Python block after statement `si` (indented past `col`) returns or raises.
+priv fn block_returns(toks: [bloodfang.lex.Token], stmts: [(u64, u64)], si: u64, col: u64) -> bool {
+    let k = si + 1
+    while k < stmts.len() {
+        let (lo, hi) = stmts[k]
+        if lo >= hi || toks[lo].kind is .Newline { k += 1; continue }
+        if toks[lo].col <= col { return false }
+        if toks[lo].text == "return" || toks[lo].text == "raise" || toks[lo].text == "abort" { return true }
+        k += 1
+    }
+    false
+}
+
+/// The value of the expression in `[lo, hi)`, or unknown.
+priv fn const_expr(toks: [bloodfang.lex.Token], lo: u64, hi: u64, consts: [(str, CVal)]) -> CVal {
+    let (v, j) = ce_or(toks, lo, hi, consts)
+    if j != hi { return cv_unknown() }
+    v
 }
 
 // ---- rule runners ---------------------------------------------------------
@@ -716,6 +1008,19 @@ priv fn call_end(toks: [bloodfang.lex.Token], open: u64, hi: u64) -> u64 {
 
 /// `re.exec(text)` on a regular expression is a match, not a shell: the receiver is a regex
 /// literal, or a name assigned one (`const re = /x/g`, `new RegExp(...)`) in the same file
+/// True when the function that starts on line `ln` is decorated as a web route
+/// (`@app.route(...)`, `@bp.get(...)`, `@api_view`, `@view_config`, ...).
+priv fn is_route(lines: [str], ln: u64) -> bool {
+    let i: u64 = ln
+    while i >= 2 {
+        let l = lines[i - 2].trim()
+        if !l.starts_with("@") { return false }
+        if l.contains("route(") || l.contains(".get(") || l.contains(".post(") || l.contains(".put(") || l.contains(".patch(") || l.contains(".delete(") || l.contains("api_view") || l.contains("view_config") || l.contains("require_http_methods") || l.contains("require_GET") || l.contains("require_POST") { return true }
+        i -= 1
+    }
+    false
+}
+
 priv fn regex_receiver(toks: [bloodfang.lex.Token], at: u64, lines: [str]) -> bool {
     // find the `.exec(` / `.test(` call the match is about: the match starts at the receiver
     // (`$CP.exec(...)`, where the receiver may be several tokens) or at the method (`exec(...)`)
@@ -749,6 +1054,23 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
     let tainted: Vec<Taint> = []
     let heads: Vec<str> = []
     let fname = ""
+    let in_route = false
+    // Python: the indentation of the current function's body, so an assignment inside an
+    // `if` or `try` (deeper) only adds taint and never removes it
+    let body_col: u64 = 0
+    let body_next = false
+    // Python: names that hold a literal, and the `if`/`match` branch being skipped because its
+    // condition is a constant that is never true
+    let consts: Vec<(str, CVal)> = []
+    let skip_col: u64 = 0
+    let chain_col: u64 = 0
+    let chain_done = false
+    let chain_on = false
+    let match_col: u64 = 0
+    let match_val = cv_unknown()
+    let match_done = false
+    let dead_lo: u64 = 0
+    let dead_hi: u64 = 0
     for sp in ts.sources {
         let h = source_head(sp)
         if !h.is_empty() { heads.push(h) }
@@ -770,6 +1092,10 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                 if toks[i].kind is .Op && toks[i].text == "}" && depth > 0 { depth -= 1 }
             }
         }
+        if body_next && !starts_function(toks, lo, hi, lang) && !(toks[lo].kind is .Newline) {
+            body_col = toks[lo].col
+            body_next = false
+        }
         // a new function starts a new scope
         if starts_function(toks, lo, hi, lang) {
             // a local helper (`const f = () => {`, `function f() {`) inside another function is a
@@ -781,7 +1107,7 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             // what is tainted around it, and the call on the same line still needs checking; so does
             // a function declared inside another (`const criteria = () => { ... }`)
             let cb = is_callback(toks, lo, hi, lang) || nested
-            if !cb { tainted.clear() }
+            if !cb { tainted.clear(); in_route = is_route(lines, toks[lo].line); body_col = 0; body_next = true; consts.clear(); skip_col = 0; chain_on = false; match_col = 0 }
             if ts.param_decos.len() > 0 || ts.param_names.len() > 0 || ts.all_params { param_taint(ts, toks, stmts, si, mut tainted) }
             if summ && !cb {
                 fname = fn_name(toks, lo, hi)
@@ -791,6 +1117,59 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                     let slot = param_slot(toks, pat)
                     if find_taint(tainted, pn).is_none() { tainted.push(Taint { name: pn.clone(), line: toks[lo].line, origin: "@param:$slot" }) }
                 }
+            }
+        }
+        if lang is .Python && !starts_function(toks, lo, hi, lang) {
+            let c0 = toks[lo].col
+            let head = toks[lo].text
+            // inside a branch that never runs: skip the statement
+            if skip_col > 0 && c0 > skip_col { continue }
+            skip_col = 0
+            let colon = cond_colon(toks, lo, hi)
+            if chain_on && c0 < chain_col { chain_on = false }
+            if chain_on && c0 == chain_col && head != "elif" && head != "else" { chain_on = false }
+            if match_col > 0 && c0 < match_col { match_col = 0 }
+            if head == "if" && colon > lo && r.guards.len() > 0 {
+                // `if "'" in x: ... return` rejects values that could break out of the query
+                for gn in guard_names(toks, lo + 1, colon, r.guards) {
+                    if block_returns(toks, stmts, si, c0) {
+                        if find_taint(tainted, gn) is .Some(k) { let _ = tainted.try_remove(k) }
+                    }
+                }
+            }
+            // `x = a if <constant> else b`: only the branch that is chosen carries taint
+            dead_lo = 0; dead_hi = 0
+            if hi > lo + 2 && toks[lo].kind is .Ident && toks[lo + 1].text == "=" {
+                let (dl, dh) = dead_ternary(toks, lo + 2, hi, consts)
+                dead_lo = dl; dead_hi = dh
+            }
+            if head == "if" && colon > lo {
+                let t = const_cond(toks, lo + 1, colon, consts)
+                chain_on = true; chain_col = c0; chain_done = t == 2
+                if t == 1 { skip_col = c0; continue }
+            } else if head == "elif" && chain_on && c0 == chain_col && colon > lo {
+                if chain_done { skip_col = c0; continue }
+                let t = const_cond(toks, lo + 1, colon, consts)
+                if t == 2 { chain_done = true }
+                if t == 1 { skip_col = c0; continue }
+            } else if head == "else" && chain_on && c0 == chain_col {
+                chain_on = false
+                if chain_done { skip_col = c0; continue }
+            } else if head == "match" && colon > lo {
+                match_val = const_expr(toks, lo + 1, colon, consts)
+                match_col = 0; match_done = false
+                if match_val.k != 0 { match_col = c0 + 1 }
+            } else if head == "case" && match_col > 0 && c0 >= match_col && colon > lo {
+                if match_done { skip_col = c0; continue }
+                if case_hits(toks, lo + 1, colon, match_val) { match_done = true } else { skip_col = c0; continue }
+            }
+            // a name set to a literal at the top level of the function body
+            if hi > lo + 2 && toks[lo].kind is .Ident && toks[lo + 1].text == "=" {
+                let nm = toks[lo].text
+                let end = hi
+                while end > lo + 2 && (toks[end - 1].kind is .Newline || toks[end - 1].text == ";") { end -= 1 }
+                let v = if body_col == 0 || c0 <= body_col { const_expr(toks, lo + 2, end, consts) } else { cv_unknown() }
+                consts.push((nm.clone(), v))
             }
         }
         // a call left open at the end of the line (a callback body follows) is matched whole
@@ -803,6 +1182,7 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
         for sp in ts.sanitizers {
             for m in bloodfang.pat.find_all(sp, toks, lo, ext) { clean.push((m.start, m.end)) }
         }
+        if lang is .Python && dead_hi > dead_lo && dead_lo >= lo && dead_hi <= hi { clean.push((dead_lo, dead_hi)) }
         // where tainted data shows up in this statement: (token index, origin line, origin text)
         let hot: Vec<(u64, u64, str)> = []
         for sp in ts.sources {
@@ -828,6 +1208,9 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             if decl.contains(i) { continue }
             if find_taint(tainted, t.text) is .Some(k) {
                 hot.push((i, tainted[k].line, tainted[k].origin.clone()))
+            } else if elem_key(toks, i, hi) is .Some(key) {
+                // `m['key']` after `m['key'] = <tainted>`
+                if find_taint(tainted, key) is .Some(k) { hot.push((i, tainted[k].line, tainted[k].origin.clone())) }
             }
         }
 
@@ -844,6 +1227,7 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             for m in bloodfang.pat.find_all(sp, toks, lo, ext) {
                 if m.start >= hi { continue }
                 if regex_receiver(toks, m.start, lines) { continue }
+                if sp.route_only && !in_route { continue }
                 noprop.push((m.start, m.end))
                 let a: u64 = m.start
                 let b: u64 = m.end
@@ -947,6 +1331,7 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                 let t = toks[i]
                 if !(t.kind is .Ident) || is_decl_kw(t.text) { continue }
                 if i > lo && toks[i - 1].kind is .Op && toks[i - 1].text == "." { continue }
+                if elem_key(toks, i, eq) is .Some(key) { names.push(key); continue }
                 if i + 1 < eq && toks[i + 1].kind is .Op && (toks[i + 1].text == "." || toks[i + 1].text == "[") { continue }
                 names.push(t.text.clone())
             }
@@ -959,7 +1344,7 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                 let existing = find_taint(tainted, nm)
                 if origin is .Some((l, o)) {
                     if existing.is_none() { tainted.push(Taint { name: nm.clone(), line: l, origin: o.clone() }) }
-                } else if toks[eq].text == "=" || toks[eq].text == ":=" {
+                } else if (toks[eq].text == "=" || toks[eq].text == ":=") && !(lang is .Python && body_col > 0 && toks[alo].col > body_col) {
                     if existing is .Some(k) { let _ = tainted.try_remove(k) }
                 }
             }
