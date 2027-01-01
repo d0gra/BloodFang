@@ -212,6 +212,58 @@ td.src{color:var(--dim);font-size:.82rem;max-width:22em}
 table.kb td:nth-child(n+3),table.kb th:nth-child(n+3){text-align:center}
 .faq details .table-wrap{margin-top:8px}
 
+/* benchmark report (approved layout, site colours) */
+.report{--bf:var(--red);--sg:#4f9dff;--both:#8a7a7d;--panel:var(--surface);--fg:var(--text)}
+.report .rsec{margin:0 0 64px}
+.report h2{margin-top:0}
+.report .lead{color:var(--muted);font-size:1.05rem;max-width:46em;margin:0 0 20px}
+.report .s{color:var(--dim);font-size:.85rem}
+.report .key{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem;margin:14px 0 0;color:var(--muted)}
+.report .key i,.report .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.report .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:22px}
+.report .tile,.report .box{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.report .tile h3{margin:0 0 4px;font-size:1.05rem}
+.report .tile .q{font-size:.85rem;color:var(--dim);margin:0 0 14px}
+.report .tile .win{margin:12px 0 0;font-size:.88rem;color:var(--muted)}
+.report .duo{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:.92rem;color:var(--muted)}
+.report .duo .v{font:700 1.05rem var(--mono);color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.report .track{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.report .fill{height:100%;border-radius:999px}
+.report .bfc{background:linear-gradient(90deg,var(--blood),var(--red))}
+.report .sgc{background:var(--sg)}
+.report .seg{display:flex;gap:3px;height:34px;margin:8px 0 14px}
+.report .seg div{border-radius:6px;min-width:4px}
+.report .seg .both,.report .legend .both{background:var(--both)}
+.report .none{background:repeating-linear-gradient(45deg,var(--line2) 0 5px,transparent 5px 10px);border:1px solid var(--line2)}
+.report .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 18px;font-size:.95rem;color:var(--muted)}
+.report .legend b{color:var(--text);font-variant-numeric:tabular-nums}
+.report .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.report .box h3{margin:0 0 10px;font-size:1.05rem}
+.report .box ul{margin:0;padding-left:18px;color:var(--muted)}
+.report .box li{margin:4px 0}.report .box li::marker{color:var(--red)}
+.report .wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:0;max-width:none;margin:0}
+.report td.n,.report th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.report td{vertical-align:middle}
+.report .pair{display:grid;grid-template-columns:minmax(0,1fr) 2.4em;gap:4px 8px;align-items:center;min-width:150px}
+.report .pair .track{height:8px}
+.report .pair span{font-variant-numeric:tabular-nums;text-align:right;font-size:.85rem;color:var(--muted)}
+.report .best{font-weight:700;color:var(--text)!important}
+.report details{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:10px}
+.report summary{cursor:pointer;padding:14px 18px;font-weight:650;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;list-style:none}
+.report summary::-webkit-details-marker{display:none}
+.report summary::after{content:"+";margin-left:auto;color:var(--red);font:700 1.2rem/1 var(--mono)}
+.report details[open] summary::after{content:"−"}
+.report summary .s{font-weight:400}
+.report details>div{padding:0 18px 16px}
+.report .yes{color:var(--ok);font-weight:700}.report .no{color:var(--dim)}
+.report dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 20px;margin:0}
+.report dt{font-weight:650}.report dd{margin:0;color:var(--muted)}
+.report .dl{display:flex;flex-wrap:wrap;gap:10px}
+.report .dl a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line2);border-radius:10px;text-decoration:none;background:var(--surface);color:var(--text)}
+.report .dl a:hover{border-color:var(--red)}
+.report-sec{padding-top:48px}
+.report table:not(.stack) td:last-child{width:55%}
+
 /* callout + cta */
 .note{border:1px solid rgba(255,196,107,.3);background:rgba(255,196,107,.05);border-radius:12px;padding:16px 20px;color:#f2dfc4;font-size:.95rem}
 .note b{color:var(--warn)}
@@ -299,6 +351,18 @@ table.kb td:nth-child(n+3),table.kb th:nth-child(n+3){text-align:center}
   table.stack.kb td.src{display:block}
   table.stack.kb td.src::before{display:block}
   .bar-row{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto;gap:8px}
+  .report .rsec{margin-bottom:48px}
+  .report .duo{grid-template-columns:5.2em minmax(0,1fr) auto}
+  .report dl{grid-template-columns:minmax(0,1fr)}
+  .report dd{margin-bottom:8px}
+  .report .wrap{border:0;overflow:visible}
+  .report table.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left!important}
+  .report table.stack td::before{display:inline;margin:0;flex:0 0 auto;max-width:45%}
+  .report table.stack td:first-child{display:block}
+  .report table.stack td:first-child::before{display:none}
+  .report table.stack td .pair{flex:1 1 auto;max-width:60%}
+  .report table:not(.stack) tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
+  .report table:not(.stack) td{display:block;border:0;padding:4px 0}
   .mobile-hint{display:block;font-size:.8rem;color:var(--dim);margin:8px 0 0}
   .term .scan{display:none}
 }

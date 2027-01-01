@@ -1,7 +1,7 @@
 {
  "generated": "2027-01-01",
- "bloodfang_before": "ec2887d",
- "bloodfang_after": "14a96b7",
+ "bloodfang": "14a96b7",
+ "semgrep": "1.190.0",
  "apps": [
   {
    "id": "nodegoat",
@@ -16,20 +16,11 @@
    "known_detectable": 13,
    "bloodfang": {
     "found_known": 7,
-    "found_known_before": 5,
     "verdicts": {
      "fp": 4,
      "known": 45,
      "real": 9,
      "docs": 5,
-     "hygiene": 1
-    },
-    "verdicts_before": {
-     "fp": 4,
-     "vendored": 2,
-     "known": 42,
-     "real": 12,
-     "docs": 6,
      "hygiene": 1
     },
     "seconds": 0.5
@@ -60,21 +51,12 @@
    "known_detectable": 33,
    "bloodfang": {
     "found_known": 26,
-    "found_known_before": 19,
     "verdicts": {
      "fp": 33,
      "samples": 56,
      "real": 46,
      "hygiene": 164,
      "known": 41
-    },
-    "verdicts_before": {
-     "fp": 106,
-     "samples": 61,
-     "real": 47,
-     "test": 110,
-     "hygiene": 164,
-     "known": 33
     },
     "seconds": 9.5
    },
@@ -105,18 +87,11 @@
    "known_detectable": 13,
    "bloodfang": {
     "found_known": 10,
-    "found_known_before": 7,
     "verdicts": {
      "hygiene": 23,
      "known": 19,
      "docs": 1,
      "fp": 2
-    },
-    "verdicts_before": {
-     "hygiene": 23,
-     "known": 14,
-     "docs": 1,
-     "fp": 3
     },
     "seconds": 0.4
    },
@@ -144,19 +119,11 @@
    "known_detectable": 25,
    "bloodfang": {
     "found_known": 11,
-    "found_known_before": 10,
     "verdicts": {
      "hygiene": 52,
      "real": 16,
      "fp": 26,
      "known": 21
-    },
-    "verdicts_before": {
-     "hygiene": 52,
-     "real": 16,
-     "fp": 54,
-     "known": 20,
-     "test": 4
     },
     "seconds": 1.6
    },
@@ -185,7 +152,6 @@
    "known_detectable": 23,
    "bloodfang": {
     "found_known": 10,
-    "found_known_before": 10,
     "verdicts": {
      "fp": 36,
      "hygiene": 9,
@@ -193,15 +159,6 @@
      "real": 210,
      "docs": 6,
      "vendored": 15
-    },
-    "verdicts_before": {
-     "test": 72,
-     "fp": 122,
-     "hygiene": 9,
-     "known": 24,
-     "real": 210,
-     "docs": 6,
-     "vendored": 79
     },
     "seconds": 42.5
    },
@@ -232,19 +189,11 @@
    "known_detectable": 29,
    "bloodfang": {
     "found_known": 5,
-    "found_known_before": 5,
     "verdicts": {
      "known": 13,
      "fp": 12,
      "real": 3,
      "hygiene": 1
-    },
-    "verdicts_before": {
-     "known": 13,
-     "fp": 62,
-     "real": 4,
-     "hygiene": 1,
-     "vendored": 4
     },
     "seconds": 1.5
    },
@@ -272,21 +221,12 @@
    "known_detectable": 18,
    "bloodfang": {
     "found_known": 15,
-    "found_known_before": 15,
     "verdicts": {
      "hygiene": 12,
      "vendored": 3,
      "fp": 10,
      "known": 27,
      "real": 17
-    },
-    "verdicts_before": {
-     "hygiene": 12,
-     "vendored": 10,
-     "fp": 18,
-     "known": 27,
-     "real": 17,
-     "test": 4
     },
     "seconds": 6.7
    },
@@ -316,16 +256,9 @@
    "known_detectable": 7,
    "bloodfang": {
     "found_known": 6,
-    "found_known_before": 6,
     "verdicts": {
      "hygiene": 8,
      "fp": 7,
-     "real": 4,
-     "known": 9
-    },
-    "verdicts_before": {
-     "hygiene": 8,
-     "fp": 22,
      "real": 4,
      "known": 9
     },
@@ -356,17 +289,10 @@
    "known_detectable": 17,
    "bloodfang": {
     "found_known": 5,
-    "found_known_before": 5,
     "verdicts": {
      "fp": 4,
      "known": 8,
      "real": 1
-    },
-    "verdicts_before": {
-     "fp": 4,
-     "known": 8,
-     "real": 1,
-     "test": 1
     },
     "seconds": 0.3
    },
@@ -394,19 +320,11 @@
    "known_detectable": 7,
    "bloodfang": {
     "found_known": 6,
-    "found_known_before": 6,
     "verdicts": {
      "hygiene": 2,
      "real": 2,
      "known": 11,
      "fp": 1
-    },
-    "verdicts_before": {
-     "hygiene": 2,
-     "real": 2,
-     "known": 11,
-     "fp": 1,
-     "test": 4
     },
     "seconds": 0.2
    },
@@ -436,18 +354,11 @@
    "known_detectable": 5,
    "bloodfang": {
     "found_known": 2,
-    "found_known_before": 2,
     "verdicts": {
      "hygiene": 2,
      "known": 4,
      "real": 1,
      "fp": 1
-    },
-    "verdicts_before": {
-     "hygiene": 2,
-     "fp": 8,
-     "known": 4,
-     "real": 1
     },
     "seconds": 0.3
    },
@@ -474,18 +385,10 @@
    "known_detectable": 9,
    "bloodfang": {
     "found_known": 2,
-    "found_known_before": 1,
     "verdicts": {
      "real": 3,
      "known": 3,
      "fp": 4
-    },
-    "verdicts_before": {
-     "real": 3,
-     "known": 2,
-     "fp": 5,
-     "vendored": 96,
-     "test": 7
     },
     "seconds": 0.4
    },
@@ -513,15 +416,9 @@
    "known_detectable": 6,
    "bloodfang": {
     "found_known": 2,
-    "found_known_before": 0,
     "verdicts": {
      "hygiene": 2,
      "known": 2,
-     "real": 1
-    },
-    "verdicts_before": {
-     "hygiene": 2,
-     "vendored": 13,
      "real": 1
     },
     "seconds": 0.3
@@ -549,19 +446,11 @@
    "known_detectable": 17,
    "bloodfang": {
     "found_known": 9,
-    "found_known_before": 9,
     "verdicts": {
      "hygiene": 1,
      "real": 12,
      "fp": 4,
      "known": 20
-    },
-    "verdicts_before": {
-     "hygiene": 1,
-     "real": 12,
-     "fp": 8,
-     "known": 20,
-     "vendored": 25
     },
     "seconds": 0.3
    },
@@ -590,14 +479,7 @@
    "known_detectable": 7,
    "bloodfang": {
     "found_known": 6,
-    "found_known_before": 6,
     "verdicts": {
-     "hygiene": 80,
-     "known": 49,
-     "fp": 1,
-     "real": 5
-    },
-    "verdicts_before": {
      "hygiene": 80,
      "known": 49,
      "fp": 1,
@@ -628,20 +510,12 @@
    "known_detectable": 14,
    "bloodfang": {
     "found_known": 10,
-    "found_known_before": 10,
     "verdicts": {
      "docs": 16,
      "hygiene": 1,
      "known": 101,
      "real": 5,
      "fp": 3
-    },
-    "verdicts_before": {
-     "docs": 16,
-     "hygiene": 1,
-     "known": 104,
-     "real": 5,
-     "fp": 6
     },
     "seconds": 0.5
    },
@@ -670,14 +544,10 @@
    "known_detectable": 7,
    "bloodfang": {
     "found_known": 4,
-    "found_known_before": 0,
     "verdicts": {
      "real": 15,
      "known": 41,
      "hygiene": 8,
-     "fp": 22
-    },
-    "verdicts_before": {
      "fp": 22
     },
     "seconds": 0.2
@@ -703,17 +573,10 @@
    "known_detectable": 8,
    "bloodfang": {
     "found_known": 6,
-    "found_known_before": 6,
     "verdicts": {
      "fp": 8,
      "known": 10,
      "real": 6,
-     "hygiene": 21
-    },
-    "verdicts_before": {
-     "fp": 9,
-     "known": 10,
-     "real": 7,
      "hygiene": 21
     },
     "seconds": 7.1
@@ -743,19 +606,11 @@
    "known_detectable": 13,
    "bloodfang": {
     "found_known": 8,
-    "found_known_before": 7,
     "verdicts": {
      "known": 62,
      "hygiene": 48,
      "real": 30,
      "fp": 14
-    },
-    "verdicts_before": {
-     "known": 36,
-     "hygiene": 48,
-     "real": 30,
-     "fp": 21,
-     "test": 36
     },
     "seconds": 7.3
    },
@@ -785,18 +640,11 @@
    "known_detectable": 44,
    "bloodfang": {
     "found_known": 18,
-    "found_known_before": 15,
     "verdicts": {
      "hygiene": 2,
      "fp": 31,
      "real": 44,
      "known": 48
-    },
-    "verdicts_before": {
-     "hygiene": 2,
-     "fp": 29,
-     "real": 40,
-     "known": 45
     },
     "seconds": 1.7
    },
@@ -824,18 +672,11 @@
    "known_detectable": 20,
    "bloodfang": {
     "found_known": 16,
-    "found_known_before": 16,
     "verdicts": {
      "hygiene": 110,
      "real": 83,
      "fp": 28,
      "known": 49
-    },
-    "verdicts_before": {
-     "hygiene": 110,
-     "real": 83,
-     "fp": 44,
-     "known": 50
     },
     "seconds": 1.5
    },
@@ -863,11 +704,7 @@
    "known_detectable": 5,
    "bloodfang": {
     "found_known": 5,
-    "found_known_before": 5,
     "verdicts": {
-     "known": 8
-    },
-    "verdicts_before": {
      "known": 8
     },
     "seconds": 0.2
