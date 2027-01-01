@@ -21,7 +21,7 @@ rules:
     languages: [java, kotlin]
     cwe: [532]
     regex:
-      regex: '(?i)\blog(ger)?\s*\.\s*(info|debug|warn|error|trace)\s*\(\s*"[^"\n]*(password|passwd|secret|api ?key|token|credential)s?\s*[:=]\s*\{\}'
+      regex: '(?i)\blog(ger)?\s*\.\s*(info|debug|warn|error|trace)\s*\(\s*"[^"\n]*\b(password|passwd|secret|api ?key|token|credential)s?\b[^"\n]*[:=]\s*\{\}'
     message: $SINK puts a secret into the log, where anyone who can read logs can use it.
     fix: Never log secrets; log that the value was set, not the value.
     tests:

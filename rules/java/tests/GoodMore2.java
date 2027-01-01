@@ -7,7 +7,7 @@ public class GoodMore2 {
 
   void login(String user, String password) {
     log.info("Login attempt for user {}", user);
-    log.error("Exception with processing password reset: {}", user);
+    log.error("Exception with processing canarytoken: {}", user);
   }
 
   String hashPassword(String password) {

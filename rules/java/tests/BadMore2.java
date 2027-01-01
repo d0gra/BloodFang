@@ -3,6 +3,7 @@ import org.slf4j.Logger;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
 public class BadMore2 {
+  // log.error("Exception with processing canarytoken: {}", id) is fine
   private static final Logger log = null;
 
   void configure(HttpSecurity http) throws Exception {
@@ -15,6 +16,8 @@ public class BadMore2 {
   void login(String user, String password) {
     // expect: java.log.secret-value
     log.info("Login for user with password: {}", password);
+    // expect: java.log.secret-value
+    log.info("Password for Admin: {}", password);
   }
 
   String hashPassword(String password) throws Exception {

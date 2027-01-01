@@ -391,7 +391,9 @@ rules:
     paths:
       include: ['app/controllers/application_controller\.rb$']
     regex:
-      regex: 'class\s+ApplicationController\s*<\s*ActionController::Base'
+      regexes:
+        - 'class\s+ApplicationController\s*<\s*ActionController::Base'
+        - '(?m)^[ \t]*#\s*protect_from_forgery\b'
       unless_file: ['(?m)^[ \t]*(protect_from_forgery|skip_forgery_protection)']
     message: $SINK has no protect_from_forgery; unless config.load_defaults 5.2 or later turns it on, no form or request is checked for a CSRF token.
     fix: 'Add protect_from_forgery with: :exception to ApplicationController.'
