@@ -1,0 +1,17 @@
+{
+  "source": "bloodfang-results/unseen-runs (README.md and scorecard.txt), Jan 1 2027",
+  "repo": "OWASP-Benchmark/BenchmarkPython",
+  "repo_url": "https://github.com/OWASP-Benchmark/BenchmarkPython",
+  "commit": "f129148",
+  "cases": 1230, "real": 452, "safe": 778, "categories": 14,
+  "tools": {"semgrep": "Semgrep OSS 1.190.0 with every rule in the open semgrep-rules repo", "bandit": "Bandit 1.9.4"},
+  "first_run": {"build": "5f5e2a5",
+    "bloodfang": {"found": 194, "flagged": 113, "score": 21, "seconds": 17},
+    "semgrep":   {"found": 145, "flagged": 106, "score": 16, "seconds": 171},
+    "bandit":    {"found": 179, "flagged": 25,  "score": 16, "seconds": 4}},
+  "held_back": {"build": "581e6d0", "real": 223, "safe": 392, "tuned_half_score": 64,
+    "bloodfang_before": {"found": 95, "flagged": 57, "score": 21},
+    "bloodfang": {"found": 186, "flagged": 43, "score": 65},
+    "semgrep":   {"found": 72, "flagged": 53, "score": 16},
+    "bandit":    {"found": 85, "flagged": 14, "score": 16}}
+}

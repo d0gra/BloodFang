@@ -108,8 +108,39 @@
 <p class=dl><a href="known-bugs.csv">Every documented bug and who found it (CSV)</a><a href="all-findings.csv">Every finding with its verdict (CSV)</a><a href="benchmark.json">Per-app numbers (JSON)</a></p>
 </div>
 
-<div class="rsec"><p class="s">Semgrep is a trademark of its owner. This is our own measurement; it is not endorsed by or
-affiliated with Semgrep.</p></div>
+
+<div class="rsec" id="unseen"><h2>On code it was not tuned on</h2>
+<p>The 22 apps above are also the apps most BloodFang fixes came from, so we ran a second test on
+<a href="https://github.com/OWASP-Benchmark/BenchmarkPython">OWASP Benchmark for Python</a> (commit f129148), which was never used while
+writing BloodFang's rules. It has 1,230 small test cases with an answer key: 452 real
+vulnerabilities and 778 safe look-alikes in 14 categories. The OWASP score is the share of
+real cases found minus the share of safe cases flagged, averaged over the categories: 0 is no better than guessing and
+100 is perfect. Bandit, a Python-only scanner, ran as well.</p>
+<div class="tiles">
+<div class="tile"><h3>First run, untuned</h3><p class="q">All 1,230 cases, BloodFang 5f5e2a5. Higher is better.</p>
+<div class="duo" title="OWASP score"><span>BloodFang</span><div class="track"><div class="fill bfc" style="width:21.0%"></div></div><span class="v">21</span><span>Semgrep</span><div class="track"><div class="fill sgc" style="width:16.0%"></div></div><span class="v">16</span><span>Bandit</span><div class="track"><div class="fill bdc" style="width:16.0%"></div></div><span class="v">16</span></div>
+<p class="win">A narrow lead. BloodFang took 17 s, Semgrep 171 s and Bandit 4 s.</p></div>
+<div class="tile"><h3>Held-back half, after tuning</h3><p class="q">223 real and 392 safe cases never looked at. Higher is better.</p>
+<div class="duo" title="OWASP score"><span>BloodFang</span><div class="track"><div class="fill bfc" style="width:65.0%"></div></div><span class="v">65</span><span>Semgrep</span><div class="track"><div class="fill sgc" style="width:16.0%"></div></div><span class="v">16</span><span>Bandit</span><div class="track"><div class="fill bdc" style="width:16.0%"></div></div><span class="v">16</span></div>
+<p class="win">BloodFang 581e6d0 went from 21 to 65; the half it was tuned on scored 64.</p></div>
+</div>
+<div class="wrap"><table class="stack">
+<thead><tr><th scope="col">Held-back half</th><th scope="col" class="n">Real cases found</th><th scope="col" class="n">Safe cases flagged</th><th scope="col" class="n">OWASP score</th></tr></thead>
+<tbody>
+<tr><td data-l="Held-back half"><b>BloodFang 581e6d0</b></td><td data-l="Real cases found" class="n">186 of 223 (83%)</td><td data-l="Safe cases flagged" class="n">43 of 392 (11%)</td><td data-l="OWASP score" class="n">65</td></tr>
+<tr><td data-l="Held-back half"><b>BloodFang before tuning</b></td><td data-l="Real cases found" class="n">95 of 223 (43%)</td><td data-l="Safe cases flagged" class="n">57 of 392 (15%)</td><td data-l="OWASP score" class="n">21</td></tr>
+<tr><td data-l="Held-back half"><b>Semgrep</b></td><td data-l="Real cases found" class="n">72 of 223 (32%)</td><td data-l="Safe cases flagged" class="n">53 of 392 (14%)</td><td data-l="OWASP score" class="n">16</td></tr>
+<tr><td data-l="Held-back half"><b>Bandit</b></td><td data-l="Real cases found" class="n">85 of 223 (38%)</td><td data-l="Safe cases flagged" class="n">14 of 392 (4%)</td><td data-l="OWASP score" class="n">16</td></tr>
+</tbody></table></div>
+<p>How the tuning was kept honest: changes were made while looking only at the odd-numbered test cases, and the
+even-numbered half was scored once at the end. Those held-back cases come from the same generator and templates, so
+this is a fair test within OWASP Benchmark, not proof on different real-world code. BloodFang still flags every safe
+code-injection case and some XPath, XSS and XXE cases. Only BloodFang was rerun after tuning; Semgrep and Bandit are
+unchanged.</p>
+</div>
+
+<div class="rsec"><p class="s">Semgrep and Bandit are trademarks of their owners. This is our own measurement; it is not endorsed by or
+affiliated with either.</p></div>
 </div></section>
 
 <div class="cta"><div class="wrap">
@@ -122,7 +153,7 @@ affiliated with Semgrep.</p></div>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 804 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 807 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>

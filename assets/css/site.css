@@ -231,6 +231,7 @@ table.kb td:nth-child(n+3),table.kb th:nth-child(n+3){text-align:center}
 .report .fill{height:100%;border-radius:999px}
 .report .bfc{background:linear-gradient(90deg,var(--blood),var(--red))}
 .report .sgc{background:var(--sg)}
+.report .bdc{background:#9aa0a6}
 .report .seg{display:flex;gap:3px;height:34px;margin:8px 0 14px}
 .report .seg div{border-radius:6px;min-width:4px}
 .report .seg .both,.report .legend .both{background:var(--both)}
@@ -379,3 +380,4 @@ table.kb td:nth-child(n+3),table.kb th:nth-child(n+3){text-align:center}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media print{.site-header,.banner,.term .scan,body::before{display:none}body{background:#fff;color:#000}}
+.report #unseen .tiles{margin-bottom:18px}

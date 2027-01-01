@@ -162,7 +162,7 @@ PIPELINE = """<ol class="pipeline">
 </ol>"""
 
 STATUS_NOTE = ('<div class="note"><b>Honest status:</b> BloodFang 0.1 is an early release. You build it from source with '
-               'Blood, which is itself pre-alpha, and it scans today with 804 rules across 18 languages. Matching works on '
+               'Blood, which is itself pre-alpha, and it scans today with 807 rules across 18 languages. Matching works on '
                'tokens rather than a full syntax tree, and taint crosses functions only through named calls. Anything marked Planned is a '
                'goal, not a feature you can use today.</div>')
 
@@ -234,6 +234,10 @@ def app_line(app_id):
 
 # ---------------------------------------------------------------- FAQ (used on home and /faq/)
 
+UNSEEN = json.loads((ROOT / "_src" / "data" / "unseen.json").read_text(encoding="utf-8"))
+_U1, _UH = UNSEEN["first_run"], UNSEEN["held_back"]
+
+
 FAQ = [
     ("What is BloodFang?",
      "BloodFang is an open-source static application security testing (SAST) scanner written in the Blood programming "
@@ -246,7 +250,7 @@ FAQ = [
      "There are no prebuilt binaries yet. BloodFang 0.1 is an early release and Blood is pre-alpha, so expect rough "
      "edges."),
     ("Which languages does BloodFang scan?",
-     "Version 0.1 has 804 rules and reads 18 languages: Python, JavaScript and TypeScript, PHP, Java, Go, Ruby, C#, "
+     "Version 0.1 has 807 rules and reads 18 languages: Python, JavaScript and TypeScript, PHP, Java, Go, Ruby, C#, "
      "Kotlin, Scala, Swift, C and C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure and Bash, plus Terraform, "
      "Kubernetes, Dockerfiles, CI workflows and other config files. Taint tracking is deepest for Python and "
      "JavaScript."),
@@ -256,6 +260,12 @@ FAQ = [
      f"of BloodFang's findings in app code were real against {pct(SG['prec'])} for Semgrep, and BloodFang finished all "
      f"scans {BENCH_SPEEDUP} times faster. Most BloodFang fixes came from studying these same apps, so it may do less "
      "well on code it has not seen. The benchmark page has the method, every bug and the caveats."),
+    ("How does BloodFang do on code it was not tuned on?",
+     f"On OWASP Benchmark for Python, which was never used to write its rules, BloodFang's first run scored "
+     f"{_U1['bloodfang']['score']} against {_U1['semgrep']['score']} for Semgrep and {_U1['bandit']['score']} for Bandit, a narrow lead. "
+     f"After fixes made while looking at only half of the test cases, it scored {_UH['bloodfang']['score']} on the "
+     f"held-back half against {_UH['semgrep']['score']} for both others. Those cases come from the same generator, so "
+     "it is a fair test within that benchmark, not proof on different real-world code."),
     ("What does exploit-aware mean?",
      "Every finding carries a CWE, the standard ID for a kind of weakness. BloodFang is designed to link that CWE to real "
      "CVE data, including whether bugs of that kind are on the known-exploited list and whether public exploit code "
@@ -337,13 +347,13 @@ HOME_HERO = f"""<div class="hero"><div class="wrap hero-grid">
 <span class="eyebrow">Open-source SAST · written in Blood</span>
 <h1><span class="grad">BloodFang</span>, the exploit-aware SAST scanner</h1>
 <p class="lead">Static application security testing with its own rule language, taint tracking, built-in secret
-scanning, SARIF output and a red terminal interface. 804 rules across 18 languages in one small binary, built to
+scanning, SARIF output and a red terminal interface. 807 rules across 18 languages in one small binary, built to
 grow into telling you which findings attackers actually exploit.</p>
 <div class="actions">
 <a class="btn btn-red" href="{REPO}">{GH_ICON} Star on GitHub</a>
 <a class="btn btn-ghost" href="__P__benchmark/">See the benchmark</a>
 </div>
-<ul class="meta-row"><li>GPL-3.0</li><li>804 rules</li><li>18 languages</li><li>SARIF 2.1.0</li><li>Version 0.1</li></ul>
+<ul class="meta-row"><li>GPL-3.0</li><li>807 rules</li><li>18 languages</li><li>SARIF 2.1.0</li><li>Version 0.1</li></ul>
 </div>
 <div>{TUI}</div>
 </div></div>"""
@@ -366,7 +376,7 @@ built around a different question: which of these bugs do attackers actually go 
 <section class="tight">
 <div class="wrap">
 <div class="stats" role="list">
-<div role="listitem"><b>804</b><span>rules in version 0.1</span></div>
+<div role="listitem"><b>807</b><span>rules in version 0.1</span></div>
 <div role="listitem"><b>18</b><span>languages the lexer reads</span></div>
 <div role="listitem"><b>151</b><span>secret rules</span></div>
 <div role="listitem"><b>{BENCH_APPS}</b><span>vulnerable apps benchmarked</span></div>
@@ -484,7 +494,7 @@ used. BloodFang is designed to use both.</p>
 <p>Version 0.1 reads 18 languages and the config formats around them. Taint tracking is deepest for Python and
 JavaScript.</p></div>
 <div class="grid g3">
-{card("drop", "Python", "92 rules for Flask, Django, Pyramid, aiohttp and Lambda: injection, XSS, SSRF, deserialization and more.", "__P__python/", "ok")}
+{card("drop", "Python", "95 rules for Flask, Django, Pyramid, aiohttp and Lambda: injection, XSS, SSRF, deserialization and more.", "__P__python/", "ok")}
 {card("drop", "JavaScript and TypeScript", "84 rules for Express, Koa, NestJS, Next.js, React and the browser.", "__P__javascript-typescript/", "ok")}
 {card("key", "Secrets in any file", "151 rules for cloud, Git hosting, payment, chat, CI and AI provider tokens.", "__P__secret-scanning/", "ok")}
 {card("box", "Infrastructure as code", "86 Terraform rules for AWS, Google Cloud and Azure, plus Kubernetes, Docker and CI config.", "__P__features/#languages", "ok")}
@@ -504,14 +514,14 @@ JavaScript.</p></div>
 """
 
 page("", "BloodFang: open-source SAST scanner written in Blood",
-     "Open-source SAST scanner written in Blood: 804 rules across 18 languages, taint tracking, secret scanning, "
+     "Open-source SAST scanner written in Blood: 807 rules across 18 languages, taint tracking, secret scanning, "
      "SARIF output and a red terminal UI. Benchmarked against Semgrep.",
      None, HOME, hero_html=HOME_HERO, priority="1.0",
      ld=["home"], keywords="SAST scanner, static application security testing, open source SAST, taint analysis, secret scanning, Python security scanner, JavaScript security scanner, Terraform security, SARIF, Semgrep comparison, Blood language")
 
 # ---- languages table (features page)
 PACKS = [
-    ("Python", 92, "Injection (SQL, NoSQL, shell, code, templates, XML), XSS, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings"),
+    ("Python", 95, "Injection (SQL, NoSQL, shell, code, templates, XML, XPath, LDAP), XSS including strings a route returns, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings"),
     ("JavaScript and TypeScript", 84, "Express, Koa, NestJS, Next.js and the browser: injection, DOM and jQuery XSS, postMessage, prototype pollution, React, Angular, Vue, Node crypto, JWT, CORS"),
     ("PHP", 49, "Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection, file inclusion, XSS, SSRF, unserialize, sessions, weak crypto"),
     ("Java", 57, "Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, expression languages, LDAP, XPath), XSS, SSRF, XXE, deserialization, weak crypto, trust-all TLS"),
@@ -564,7 +574,7 @@ that opt in with <code>follow_calls</code>, are followed into calls. {badge("ok"
 <p>Rules are YAML files with an ID, title, severity, confidence, CWE tags, a match, taint, regex or secret spec, a
 message, a fix and test files. <a href="__P__rules/">Read the rule format</a>.</p>
 
-<h2 id="languages">804 rules across 18 languages {badge("ok")}</h2>
+<h2 id="languages">807 rules across 18 languages {badge("ok")}</h2>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Pack</th><th scope="col">Rules</th><th scope="col">Covers</th></tr></thead>
 <tbody>
@@ -605,8 +615,8 @@ directly, so code an AI writes can be scanned before a human reviews it.</p>
 sandboxed mode possible.</p>
 </div></section>
 """
-page("features/", "BloodFang features: taint tracking, secret scanning, SARIF, 804 rules",
-     "Every BloodFang feature and its status: 804 rules in 18 languages, taint tracking, secret scanning, SARIF and "
+page("features/", "BloodFang features: taint tracking, secret scanning, SARIF, 807 rules",
+     "Every BloodFang feature and its status: 807 rules in 18 languages, taint tracking, secret scanning, SARIF and "
      "JSON output, a red TUI, and planned exploit-aware ranking.",
      "Features", FEATURES, crumb="Features", kicker="Features",
      lead="What BloodFang does today, how each part works, and what is still planned.")
@@ -859,7 +869,7 @@ page("secret-scanning/", "Secret scanning in BloodFang: find hard-coded API keys
 PY = f"""
 <section><div class="wrap prose">
 <h2>Python security scanning with taint tracking {badge("ok")}</h2>
-<p>BloodFang's Python pack has 92 rules, and taint tracking follows request input from web frameworks into the places
+<p>BloodFang's Python pack has 95 rules, and taint tracking follows request input from web frameworks into the places
 where Python code most often goes wrong.</p>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
@@ -870,6 +880,9 @@ where Python code most often goes wrong.</p>
 <tr><td>Unsafe deserialization</td><td>502</td><td><code>pickle.loads</code>, unsafe YAML loading</td></tr>
 <tr><td>Path traversal</td><td>22</td><td>File paths built from user input</td></tr>
 <tr><td>Server-side request forgery</td><td>918</td><td>HTTP clients called with user-controlled URLs</td></tr>
+<tr><td>LDAP and XPath injection</td><td>90/643</td><td>Directory filters and XPath queries built from request data</td></tr>
+<tr><td>Weak random values</td><td>330</td><td><code>random</code> module values used as session or cookie values</td></tr>
+<tr><td>Trust boundary</td><td>501</td><td>Request data kept in the session</td></tr>
 <tr><td>Debug mode in production</td><td>489</td><td>Framework debug flags left on</td></tr>
 </tbody></table></div>
 <h2>Frameworks</h2>
@@ -884,9 +897,9 @@ where Python code most often goes wrong.</p>
 """
 page("python/", "Python SAST scanner: injection, pickle and secrets | BloodFang",
      "BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and "
-     "hard-coded secrets, with 92 rules for Flask, Django and more.",
+     "hard-coded secrets, with 95 rules for Flask, Django and more.",
      "Python security scanner", PY, crumb="Python", kicker="Python",
-     lead="Taint tracking for Flask, Django and plain Python, with 92 rules.", priority="0.7")
+     lead="Taint tracking for Flask, Django and plain Python, with 95 rules.", priority="0.7")
 
 # ---- js/ts
 JS = f"""
@@ -1039,12 +1052,56 @@ def load_report():
 
 
 R_H1, R_INTRO, R_META, R_BODY = load_report()
+
+
+def _ubar(label, cls, v, top=100):
+    return (f'<span>{label}</span><div class="track"><div class="fill {cls}" style="width:{v / top * 100:.1f}%"></div></div>'
+            f'<span class="v">{v}</span>')
+
+
+def _urow(name, d, real, safe):
+    return (f'<tr><td><b>{name}</b></td><td class="n">{d["found"]} of {real} ({round(d["found"] / real * 100)}%)</td>'
+            f'<td class="n">{d["flagged"]} of {safe} ({round(d["flagged"] / safe * 100)}%)</td><td class="n">{d["score"]}</td></tr>')
+
+
+UNSEEN_SEC = f"""
+<div class="rsec" id="unseen"><h2>On code it was not tuned on</h2>
+<p>The 22 apps above are also the apps most BloodFang fixes came from, so we ran a second test on
+<a href="{UNSEEN['repo_url']}">OWASP Benchmark for Python</a> (commit {UNSEEN['commit']}), which was never used while
+writing BloodFang's rules. It has {UNSEEN['cases']:,} small test cases with an answer key: {UNSEEN['real']} real
+vulnerabilities and {UNSEEN['safe']} safe look-alikes in {UNSEEN['categories']} categories. The OWASP score is the share of
+real cases found minus the share of safe cases flagged, averaged over the categories: 0 is no better than guessing and
+100 is perfect. Bandit, a Python-only scanner, ran as well.</p>
+<div class="tiles">
+<div class="tile"><h3>First run, untuned</h3><p class="q">All {UNSEEN['cases']:,} cases, BloodFang {_U1['build']}. Higher is better.</p>
+<div class="duo" title="OWASP score">{_ubar("BloodFang", "bfc", _U1['bloodfang']['score'])}{_ubar("Semgrep", "sgc", _U1['semgrep']['score'])}{_ubar("Bandit", "bdc", _U1['bandit']['score'])}</div>
+<p class="win">A narrow lead. BloodFang took {_U1['bloodfang']['seconds']} s, Semgrep {_U1['semgrep']['seconds']} s and Bandit {_U1['bandit']['seconds']} s.</p></div>
+<div class="tile"><h3>Held-back half, after tuning</h3><p class="q">{_UH['real']} real and {_UH['safe']} safe cases never looked at. Higher is better.</p>
+<div class="duo" title="OWASP score">{_ubar("BloodFang", "bfc", _UH['bloodfang']['score'])}{_ubar("Semgrep", "sgc", _UH['semgrep']['score'])}{_ubar("Bandit", "bdc", _UH['bandit']['score'])}</div>
+<p class="win">BloodFang {_UH['build']} went from {_UH['bloodfang_before']['score']} to {_UH['bloodfang']['score']}; the half it was tuned on scored {_UH['tuned_half_score']}.</p></div>
+</div>
+<div class="wrap"><table class="stack">
+<thead><tr><th scope="col">Held-back half</th><th scope="col" class="n">Real cases found</th><th scope="col" class="n">Safe cases flagged</th><th scope="col" class="n">OWASP score</th></tr></thead>
+<tbody>
+{_urow("BloodFang " + _UH['build'], _UH['bloodfang'], _UH['real'], _UH['safe'])}
+{_urow("BloodFang before tuning", _UH['bloodfang_before'], _UH['real'], _UH['safe'])}
+{_urow("Semgrep", _UH['semgrep'], _UH['real'], _UH['safe'])}
+{_urow("Bandit", _UH['bandit'], _UH['real'], _UH['safe'])}
+</tbody></table></div>
+<p>How the tuning was kept honest: changes were made while looking only at the odd-numbered test cases, and the
+even-numbered half was scored once at the end. Those held-back cases come from the same generator and templates, so
+this is a fair test within OWASP Benchmark, not proof on different real-world code. BloodFang still flags every safe
+code-injection case and some XPath, XSS and XXE cases. Only BloodFang was rerun after tuning; Semgrep and Bandit are
+unchanged.</p>
+</div>
+"""
 REPORT = f"""
 <section class="report-sec"><div class="wrap report">
 <p class="caption" style="text-align:left;margin-top:0">{esc(R_META)}</p>
 {R_BODY}
-<div class="rsec"><p class="s">Semgrep is a trademark of its owner. This is our own measurement; it is not endorsed by or
-affiliated with Semgrep.</p></div>
+{UNSEEN_SEC}
+<div class="rsec"><p class="s">Semgrep and Bandit are trademarks of their owners. This is our own measurement; it is not endorsed by or
+affiliated with either.</p></div>
 </div></section>
 """
 page("benchmark/", f"BloodFang vs Semgrep: benchmark on {BENCH_APPS} vulnerable apps",
@@ -1091,7 +1148,7 @@ ROAD = f"""
 <li class="now"><h3>Foundations {badge("ok")}</h3><p>Plan, terminal interface design, rule format and the evaluation
 runner.</p></li>
 <li class="now"><h3>Version 0.1 {badge("ok")}</h3><p>The Blood engine: a lexer for 18 languages, token-level structural
-matching, taint inside and across functions, 804 rules with tests, 151 secret rules, text, JSON and SARIF output, CI exit codes
+matching, taint inside and across functions, 807 rules with tests, 151 secret rules, text, JSON and SARIF output, CI exit codes
 and the red interface. Benchmarked against Semgrep on {BENCH_APPS} vulnerable apps.</p></li>
 <li class="now"><h3>Fewer false alarms {badge("ok")}</h3><p>Every benchmark finding mapped to each app's documented bugs,
 then fixed: copied libraries and test code skipped by default, comments ignored, taint through callbacks and simple
@@ -1109,7 +1166,7 @@ releases and rule packs, a WebAssembly playground and an IDE extension.</p></li>
 </div></section>
 """
 page("roadmap/", "BloodFang roadmap: from 0.1 to exploit-aware SAST",
-     "BloodFang's public roadmap: version 0.1 with 804 rules, fewer false alarms, syntax trees and cross-file taint, "
+     "BloodFang's public roadmap: version 0.1 with 807 rules, fewer false alarms, syntax trees and cross-file taint, "
      "exploit-aware ranking, MCP server and CI integrations.",
      "Roadmap", ROAD, crumb="Roadmap", kicker="Roadmap",
      lead="Where BloodFang stands, and what comes next.", priority="0.7")
@@ -1146,7 +1203,7 @@ def jsonld(p):
             "@type": "SoftwareSourceCode",
             "name": NAME,
             "description": "Open-source static application security testing (SAST) scanner written in the Blood "
-                           "programming language, with 804 rules across 18 languages, taint tracking, secret scanning, "
+                           "programming language, with 807 rules across 18 languages, taint tracking, secret scanning, "
                            "SARIF output and a red terminal interface. Early release 0.1.",
             "version": "0.1",
             "url": SITE + "/",
@@ -1222,7 +1279,7 @@ def footer(P):
     return f"""<footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="{P or './'}">{logo}<span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 804 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 807 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="{P}features/">Features</a></li><li><a href="{P}how-it-works/">How it works</a></li>
