@@ -79,7 +79,7 @@ own example files. Generated packs (Terraform, Ruby and C# taint, AI) are rebuil
 | Patterns | `src/pattern.blood` | Token-level structural matching: `$X` placeholders, `...`, `"..."`, `f"..."`, `"=~words"` |
 | Rules | `src/rules.blood` | Loads YAML rules and shared source models |
 | Engine | `src/engine.blood` | Match rules with statement, function and file filters; taint inside each function (sources, route and annotated parameters, sanitizers, sinks, assignments, loops, interpolated strings, calls whose callback spans lines) and across functions and files through summaries; results of sinks, counts, hashes and database reads do not carry taint on; regex and secret rules with path filters (language regex rules read code with comments blanked); base64 text is decoded and checked for secrets |
-| Scan | `src/scan.blood` | Walks the tree, skips binary files, minified bundles, copied libraries and tests; scans in two passes, first learning what each function does with tainted data |
+| Scan | `src/scan.blood` | Walks the tree, including hidden files (.env, .github) and files a .gitignore lists but the repository holds; skips binary files, minified bundles, build folders, copied libraries and tests; scans in two passes, first learning what each function does with tainted data |
 | Output | `src/output.blood` | Text, JSON and SARIF 2.1.0 with code flows |
 | Interface | `src/ui.blood` | The red full-screen interface |
 | CLI | `src/main.blood` | Commands and options |

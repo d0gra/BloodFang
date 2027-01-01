@@ -83,7 +83,7 @@ rules:
     paths:
       include: ['\.github/workflows/[^/]+\.ya?ml$', '(^|/)action\.ya?ml$']
     regex:
-      regex: 'uses:\s*["'']?[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[^\s"''#]+'
+      regex: '(?m)^[ \t]*-?[ \t]*uses:\s*["'']?[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[^\s"''#]+'
       allow:
         - regex: '@[0-9a-f]{40}'
         - regex: 'uses:\s*["'']?(actions|github)/'

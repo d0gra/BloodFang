@@ -4,7 +4,7 @@ namespace bloodfang.scan
 priv const MAX_BYTES: u64 = 2_000_000
 
 priv fn skip_dir_part(p: str) -> bool {
-    for d in ["node_modules/", "/node_modules/", ".venv/", "/venv/", "venv/", "__pycache__/", "/dist/", "dist/", "/build/", ".git/"] {
+    for d in ["node_modules/", "/node_modules/", ".venv/", "/venv/", "venv/", "__pycache__/", "/dist/", "dist/", "/build/", ".git/", ".idea/", ".vscode/", ".next/", ".nuxt/", ".cache/", ".tox/", ".mypy_cache/", ".pytest_cache/", ".terraform/", "/coverage/", "coverage/", "/target/", ".gradle/", ".angular/", ".yarn/", ".pnpm-store/", "bower_components/"] {
         if p.starts_with(d) || p.contains("/$d") { return true }
     }
     false
@@ -97,7 +97,12 @@ pub fn run_with(e: bloodfang.engine.Engine, target: str, o: Options) -> Result n
     // pass 1: read the files and learn what each function does with tainted data, so taint can
     // be followed into calls across functions and files; pass 2: scan with that knowledge
     let todo: Vec<(str, str)> = []
-    let w = walk.Walk.new(walk.Options.from_strs([target.clone()]))
+    // hidden files (.env, .github/workflows, .bash_history) and files a .gitignore lists but the
+    // repository still holds are read too: secrets hide there
+    let wo = walk.Options.from_strs([target.clone()])
+    wo.hidden = true
+    wo.no_ignore = true
+    let w = walk.Walk.new(wo)
     while w.next() is .Some(ent) {
         if !(ent.kind is std.sys.FileKind.File) { continue }
         let rel = ent.rel.to_str_lossy()
