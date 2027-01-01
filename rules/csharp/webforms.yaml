@@ -195,6 +195,7 @@ rules:
     bad: tests/BadWebForms.cs
     good: tests/GoodWebForms.cs
 - id: cs.webforms.xss
+  follow_calls: true
   title: Input is written into a Web Forms page without encoding
   severity: high
   confidence: medium
