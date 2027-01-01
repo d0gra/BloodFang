@@ -33,12 +33,19 @@ taint:
     - pattern: '$CLIENT.Runtime.compileScript(...)'
     - pattern: '$CLIENT.Runtime.evaluate(...)'
     - pattern: '_.template($T, ...)'
+      focus: $T
     - pattern: '$EJS.render($T, ...)'
+      focus: $T
     - pattern: 'ejs.render($T, ...)'
+      focus: $T
     - pattern: 'pug.compile($T, ...)'
+      focus: $T
     - pattern: 'pug.render($T, ...)'
+      focus: $T
     - pattern: 'Handlebars.compile($T, ...)'
+      focus: $T
     - pattern: 'nunjucks.renderString($T, ...)'
+      focus: $T
     - pattern: '$RES.render($VIEW, ...)'
       focus: $VIEW
     - pattern: eval(...)

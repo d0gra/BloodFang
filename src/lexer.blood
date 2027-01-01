@@ -411,7 +411,13 @@ pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
             continue
         }
         let k = op_len(src, i)
-        if c == '(' || c == '[' || c == '{' { stack.push(c) }
+        if c == '(' || c == '[' { stack.push(c) }
+        if c == '{' {
+            // `{` after `(`, `,`, `:`, `=` or `return` opens an object literal: a line break inside
+            // it does not end the statement (`db.query(q, {\n model: M\n}).then(...)`)
+            let lit = out.len() > 0 && out.get_view(out.len() - 1) is .Some(pt) && ((pt.kind is .Op && (pt.text == "(" || pt.text == "," || pt.text == ":" || pt.text == "=" || pt.text == "[" || pt.text == "?" || pt.text == "||" || pt.text == "&&" || pt.text == "??")) || (pt.kind is .Ident && pt.text == "return"))
+            stack.push(if lit && lang is .JavaScript { 'o' } else { '{' })
+        }
         if (c == ')' || c == ']' || c == '}') && stack.len() > 0 { let _ = stack.pop() catch { _ => 0 } }
         out.push(Token { kind: .Op, text: src[i..i + k].clone(), line, col, start: i, end: i + k })
         let top: u8 = if stack.len() > 0 { stack[stack.len() - 1] } else { 0 }
@@ -436,6 +442,13 @@ pub fn str_body(tok: str) -> str {
     let w: u64 = if three(tok, i, q) { 3 } else { 1 }
     if n < i + 2 * w { return "" }
     tok[i + w..n - w].clone()
+}
+
+test "a multi-line object argument stays in one statement" {
+    let toks = tokenize("db.query(q, {\n  model: M\n}).then(rows => {\n  send(rows)\n})\n", .JavaScript)
+    let nl: u64 = 0
+    for t in toks { if t.kind is .Newline { nl += 1 } }
+    assert nl == 3
 }
 
 test "python tokens, strings and newlines" {

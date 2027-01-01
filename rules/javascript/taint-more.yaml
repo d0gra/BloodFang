@@ -194,6 +194,8 @@ rules:
           focus: $X
         - pattern: $DOC.set($X)
           focus: $X
+      sanitizers:
+        - pattern: '{..., $K: $V, ...}'
     message: Data from $SOURCE is copied in full at $SINK, so a caller can set fields such as isAdmin or __proto__.
     fix: Pick the allowed fields by name before copying.
     tests:
