@@ -1,0 +1,35 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+ocaml/lang/best-practice/bool.yaml,ocamllint-bool-false,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/bool.yaml,ocamllint-bool-true,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/exception.yaml,bad-reraise,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/hashtbl.yaml,hashtbl-find-outside-try,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/ifs.yaml,ocamllint-backwards-if,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/ifs.yaml,ocamllint-useless-else,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/list.yaml,list-find-outside-try,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/mutex.yaml,mutex-lock-exn,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/ref.yaml,ocamllint-ref-decr,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/ref.yaml,ocamllint-ref-incr,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/string.yaml,ocamllint-str-first-chars,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/string.yaml,ocamllint-str-last-chars,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/string.yaml,ocamllint-str-string-after,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/best-practice/string.yaml,ocamllint-useless-sprintf,best-practice,,"skip: code-quality rule, not a security finding"
+ocaml/lang/compatibility/deprecated.yaml,deprecated-pervasives,compatibility,,"skip: code-quality rule, not a security finding"
+ocaml/lang/correctness/physical-vs-structural.yaml,physical-equal,correctness,,"skip: code-quality rule, not a security finding"
+ocaml/lang/correctness/physical-vs-structural.yaml,physical-not-equal,correctness,,"skip: code-quality rule, not a security finding"
+ocaml/lang/correctness/useless-compare.yaml,useless-compare,correctness,,"skip: code-quality rule, not a security finding"
+ocaml/lang/correctness/useless-eq.yaml,useless-equal,correctness,,"skip: code-quality rule, not a security finding"
+ocaml/lang/correctness/useless-if.yaml,ocamllint-useless-if,correctness,,"skip: code-quality rule, not a security finding"
+ocaml/lang/correctness/useless-let.yaml,useless-let,correctness,,"skip: code-quality rule, not a security finding"
+ocaml/lang/performance/list.yaml,ocamllint-length-list-zero,performance,,"skip: code-quality rule, not a security finding"
+ocaml/lang/performance/list.yaml,ocamllint-length-more-than-zero,performance,,"skip: code-quality rule, not a security finding"
+ocaml/lang/portability/crlf-support.yaml,broken-input-line,portability,,"skip: code-quality rule, not a security finding"
+ocaml/lang/portability/crlf-support.yaml,prefer-read-in-binary-mode,portability,,"skip: code-quality rule, not a security finding"
+ocaml/lang/portability/crlf-support.yaml,prefer-write-in-binary-mode,portability,,"skip: code-quality rule, not a security finding"
+ocaml/lang/portability/slash-tmp.yaml,not-portable-tmp-string,portability,,"skip: code-quality rule, not a security finding"
+ocaml/lang/security/digest.yaml,ocamllint-digest,security,CWE-328,ocaml.weak-hash
+ocaml/lang/security/exec.yaml,ocamllint-exec,security,CWE-78,ocaml.command-exec
+ocaml/lang/security/filenameconcat.yaml,ocamllint-filenameconcat,security,CWE-35,ocaml.path-concat
+ocaml/lang/security/hashtable-dos.yaml,ocamllint-hashtable-dos,security,CWE-399,ocaml.hashtable-dos
+ocaml/lang/security/marshal.yaml,ocamllint-marshal,security,CWE-502,ocaml.unsafe-unmarshal
+ocaml/lang/security/tempfile.yaml,ocamllint-tempfile,security,CWE-367,ocaml.predictable-tempfile
+ocaml/lang/security/unsafe.yaml,ocamllint-unsafe,security,CWE-242,ocaml.unchecked-access

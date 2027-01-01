@@ -1,0 +1,17 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+c/lang/correctness/c-string-equality.yaml,c-string-equality,correctness,,"skip: code-quality rule, not a security finding"
+c/lang/correctness/goto-fail.yaml,double_goto,correctness,,"skip: code-quality rule, not a security finding"
+c/lang/correctness/incorrect-use-ato-fn.yaml,incorrect-use-ato-fn,correctness,,"skip: code-quality rule, not a security finding"
+c/lang/correctness/incorrect-use-sscanf-fn.yaml,incorrect-use-sscanf-fn,correctness,,"skip: code-quality rule, not a security finding"
+c/lang/security/double-free.yaml,double-free,security,CWE-415,"skip: needs pointer lifetime tracking across statements, which BloodFang's token matcher does not do; use a compiler sanitizer (ASan) or a C-specific analyzer"
+c/lang/security/function-use-after-free.yaml,function-use-after-free,security,CWE-416,"skip: needs pointer lifetime tracking across statements, which BloodFang's token matcher does not do; use a compiler sanitizer (ASan) or a C-specific analyzer"
+c/lang/security/info-leak-on-non-formatted-string.yaml,info-leak-on-non-formated-string,security,CWE-532,c.format-string
+c/lang/security/insecure-use-gets-fn.yaml,insecure-use-gets-fn,security,CWE-676,c.unsafe-string-function
+c/lang/security/insecure-use-memset.yaml,insecure-use-memset,security,CWE-14,c.memset-dead-store
+c/lang/security/insecure-use-printf-fn.yaml,insecure-use-printf-fn,security,CWE-134,c.format-string
+c/lang/security/insecure-use-scanf-fn.yaml,insecure-use-scanf-fn,security,CWE-676,c.unsafe-string-function
+c/lang/security/insecure-use-strcat-fn.yaml,insecure-use-strcat-fn,security,CWE-676,c.unsafe-string-function
+c/lang/security/insecure-use-string-copy-fn.yaml,insecure-use-string-copy-fn,security,CWE-676,c.unsafe-string-function
+c/lang/security/insecure-use-strtok-fn.yaml,insecure-use-strtok-fn,security,CWE-676,c.unsafe-string-function
+c/lang/security/random-fd-exhaustion.yaml,random-fd-exhaustion,security,CWE-774,"skip: flags reading /dev/urandom without checking the byte count; needs return-value tracking, and getrandom() is the fix"
+c/lang/security/use-after-free.yaml,use-after-free,security,CWE-416,"skip: needs pointer lifetime tracking across statements, which BloodFang's token matcher does not do; use a compiler sanitizer (ASan) or a C-specific analyzer"

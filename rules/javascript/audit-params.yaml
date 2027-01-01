@@ -1,0 +1,154 @@
+# Audit rules: any function argument that reaches a dangerous API. Noisier than the
+# request-data rules, so they run at low severity; useful for libraries, where the caller
+# decides what the argument holds.
+rules:
+  - id: js.audit.param-to-code
+    title: A function argument is run as code
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [94, 95]
+    taint:
+      sources:
+        - any_param: "true"
+      sinks:
+        - pattern: eval($X)
+        - pattern: new Function(...)
+        - pattern: $VM.runInNewContext($X, ...)
+          focus: $X
+        - pattern: $VM.runInThisContext($X, ...)
+          focus: $X
+        - pattern: $VM.runInContext($X, ...)
+          focus: $X
+        - pattern: new $VM.Script($X, ...)
+          focus: $X
+        - pattern: 'new VM({..., sandbox: $X, ...})'
+        - pattern: new VMScript($X, ...)
+          focus: $X
+        - pattern: $V.run($X, ...)
+          focus: $X
+        - pattern: $SB.run($X, ...)
+          focus: $X
+        - pattern: '$CDP.compileScript({..., expression: $X, ...})'
+        - pattern: '$CDP.evaluate({..., expression: $X, ...})'
+        - pattern: $PAGE.evaluate($X, ...)
+          focus: $X
+        - pattern: $PAGE.evaluateHandle($X, ...)
+          focus: $X
+        - pattern: $PAGE.addInitScript($X, ...)
+          focus: $X
+        - pattern: '$PAGE.addScriptTag({..., content: $X, ...})'
+        - pattern: $U.toFastProperties($X)
+        - pattern: toFastProperties($X)
+        - pattern: '$THENIFY($F, {..., multiArgs: $X, ...})'
+      sanitizers:
+        - pattern: JSON.stringify($X)
+    message: The argument $SOURCE is run as code at $SINK; callers must never pass untrusted text.
+    fix: Pass data as a separate argument (for example evaluate(fn, data)) instead of building code.
+    tests:
+      bad: tests/bad_params.js
+      good: tests/good_params.js
+
+  - id: js.audit.param-to-url
+    title: A function argument picks a URL a headless browser or HTTP client opens
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [918]
+    taint:
+      sources:
+        - any_param: "true"
+      sinks:
+        - pattern: $PAGE.goto($X, ...)
+          focus: $X
+        - pattern: $PAGE.setContent($X, ...)
+          focus: $X
+        - pattern: '$PAGE.property("content", $X, ...)'
+        - pattern: '$CDP.navigate({..., url: $X, ...})'
+        - pattern: wkhtmltopdf($X, ...)
+          focus: $X
+        - pattern: $WK.generate($X, ...)
+          focus: $X
+        - pattern: axios.request($X, ...)
+          focus: $X
+        - pattern: '$AX.request({..., url: $X, ...})'
+    message: The argument $SOURCE picks what $SINK loads, so a caller can point it at internal addresses or local files.
+    fix: Check the URL's scheme and host against an allow list first.
+    tests:
+      bad: tests/bad_params.js
+      good: tests/good_params.js
+
+  - id: js.audit.param-to-shell
+    title: A function argument reaches a shell command
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [78]
+    taint:
+      sources:
+        - any_param: "true"
+      sinks:
+        - pattern: $CP.exec($X, ...)
+          focus: $X
+        - pattern: $CP.execSync($X, ...)
+          focus: $X
+        - pattern: exec($X, ...)
+          focus: $X
+        - pattern: execSync($X, ...)
+          focus: $X
+        - pattern: $SH.exec($X, ...)
+          focus: $X
+        - pattern: '$CP.spawn($X, ..., {..., shell: true, ...})'
+        - pattern: '$CP.spawn("=~sh|bash|cmd", ["=~-c|/c", $X, ...], ...)'
+        - pattern: '$CP.spawn("=~sh|bash|cmd", ["=~-c|/c", $X, ...])'
+        - pattern: '$CP.spawn("=~sh|bash|cmd", ["=~-c|/c", $X])'
+        - pattern: '$CP.spawn($X, ...)'
+          focus: $X
+        - pattern: '$CP.spawnSync($X, ...)'
+          focus: $X
+        - pattern: '$CP.execFile($X, ...)'
+          focus: $X
+        - pattern: '$CP.execFileSync($X, ...)'
+          focus: $X
+        - pattern: 'Deno.run({..., cmd: [$X, ...], ...})'
+        - pattern: 'spawn("git", ["clone", ..., $X])'
+      sanitizers:
+        - pattern: shellescape($X)
+        - pattern: shellQuote.quote($X)
+    message: The argument $SOURCE reaches a command at $SINK; a caller can add shell commands or pick the program.
+    fix: Use execFile with a fixed program and an argument list, and no shell.
+    tests:
+      bad: tests/bad_params.js
+      good: tests/good_params.js
+
+  - id: js.audit.param-to-sql
+    title: A function argument is pasted into SQL
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [89]
+    taint:
+      sources:
+        - any_param: "true"
+      sinks:
+        - pattern: '$DB.query("..." + $X, ...)'
+        - pattern: '$DB.query(`...`, ...)'
+        - pattern: '$DB.raw("..." + $X, ...)'
+        - pattern: '$DB.raw(`...`, ...)'
+        - pattern: '$DB.query($Q, ...)'
+          focus: $Q
+        - pattern: '$DB.sequelize.query($Q, ...)'
+          focus: $Q
+        - pattern: '$R.query($Q, ...)'
+          focus: $Q
+      sanitizers:
+        - pattern: $DB.escape($X)
+        - pattern: mysql.escape($X)
+        - pattern: SqlString.escape($X)
+        - pattern: parseInt($X, ...)
+        - pattern: Number($X)
+    message: The argument $SOURCE is part of the SQL text at $SINK; a caller can change the query.
+    fix: Use placeholders and pass the values separately.
+    tests:
+      bad: tests/bad_params.js
+      good: tests/good_params.js

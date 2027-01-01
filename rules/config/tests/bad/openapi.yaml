@@ -1,0 +1,12 @@
+openapi: 3.0.0
+components:
+  securitySchemes:
+    key:
+      # expect: openapi.weak-auth
+      type: apiKey
+      name: api_key
+      in: query
+    basicAuth:
+      type: http
+      # expect: openapi.weak-auth
+      scheme: basic

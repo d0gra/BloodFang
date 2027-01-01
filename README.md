@@ -1,2 +1,117 @@
 # BloodFang
-A powerful and fast SAST scanner written in Blood.
+
+A SAST scanner written in [Blood](https://github.com/anomalyco/blood), with its own rule
+language, a taint engine for Python and JavaScript, a secrets scanner, SARIF output and a red
+terminal interface.
+
+> Status: 0.1, early. Blood itself is pre-alpha (v0.0.28), so expect rough edges.
+
+## Build
+
+```
+curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/main/tools/install/install.sh | sh -s -- --version 0.0.28
+export PATH="$HOME/.blood/bin:$PATH"
+blood build -o bloodfang
+blood test src/*.blood          # unit tests
+./bloodfang test-rules           # every rule against its bad and good test files
+python3 tools/test_secret_rules.py ./bloodfang   # every secret rule against a generated sample
+```
+
+## Use
+
+```
+./bloodfang scan path/to/repo                       # red full-screen interface on a terminal
+./bloodfang scan path/to/repo --format text         # red text report
+./bloodfang scan . --format sarif -o bloodfang.sarif
+./bloodfang scan . --format json --min-severity high --fail-on critical
+./bloodfang scan . --include-tests --include-vendored # also scan test code and copied libraries
+./bloodfang rules                                   # list the loaded rules
+```
+
+Rules load from `--rules DIR`, then `$BLOODFANG_RULES`, then `./rules`.
+
+By default a scan leaves out test code (`test/`, `spec/`, `*_test.go`, `*.spec.ts`, `FooTest.java`
+and the like), copied third-party libraries (`vendor/`, `jquery*.js`, `bootstrap*.js` and other
+well-known files) and minified bundles. Findings there are rarely the project's own problem.
+
+In the interface: `j`/`k` or the arrow keys move, `1`/`2` (or Tab) switch between code and
+secrets, `g`/`G` jump to the top or end, `q` quits. The detail pane shows the taint path from
+source to sink, the fix and the CWE.
+
+## What it finds (752 rules)
+
+| Pack | Rules | Covers |
+| --- | --- | --- |
+| Python | 87 | Injection (SQL, NoSQL, shell, code, templates, XML, CSV, email), XSS, SSRF, path traversal, open redirect, deserialization, weak crypto and TLS, cleartext protocols, JWT, Flask, Django and Pyramid settings, files, logging, processes |
+| JavaScript and TypeScript | 74 | The same injection families for Express, Koa, NestJS, Next.js and the browser (DOM and jQuery XSS, postMessage, prototype pollution), React, Angular, Vue, headless browsers, Node crypto, JWT and sessions, session secrets and cookie flags, missing CSRF middleware, files served from variable paths, templates compiled from variables, CORS, AWS CDK |
+| PHP | 40 | Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection (SQL, shell, code, file inclusion, object creation, extract), XSS, SSRF, path traversal, redirects, unserialize, sessions, weak crypto, cURL TLS, CORS, Blade CSRF, Laravel session cookies and debug mode |
+| Java | 54 | Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, SpEL/EL/OGNL/scripts, LDAP, XPath, NoSQL, regex, reflection), XSS, SSRF, redirects, header and log splitting, XXE, deserialization, weak ciphers, hashes, keys and IVs, trust-all TLS, cookies, CORS, CSRF, Actuator, JSP, web.xml, Android manifest, JWT |
+| Go | 33 | net/http, gin, echo, chi, gorilla, gorm and Lambda: injection (SQL, shell, templates), XSS, SSRF, path traversal, zip slip, redirects, weak crypto and TLS, gRPC without TLS, cookies, WebSocket origin, pprof, unsafe, JWT, decompression bombs |
+| Ruby | 30 | Rails, Sinatra and Lambda: injection (SQL including find options, shell, eval/send/constantize, regex), XSS and ERB templates, SSRF, path traversal, redirects, deserialization, mass assignment, unscoped finds, CSRF, settings, secrets, routes, JWT, weak crypto and TLS |
+| C# | 33 | ASP.NET Core and MVC: injection (SQL, process, LDAP, XPath, Razor templates, regex), SSRF, path traversal, redirects, unsafe deserializers, weak crypto, XXE, token and lockout settings, antiforgery, authorization, error pages, web.config |
+| Kotlin, Scala, Swift, C | 19 | Kotlin and Scala reuse the JVM checks and add Gradle passwords, Play, Slick, Twirl, sys.process and sbt checks; Swift SQLite, random, UserDefaults and WebView; C unsafe string functions, format strings and secret wiping |
+| Terraform | 82 | AWS, Google Cloud and Azure: public exposure (security groups, firewalls, buckets, databases, clusters), missing encryption and customer-managed keys, old TLS, logging, IAM wildcards and privilege-escalation actions, metadata service v1, static credentials |
+| Config files | 52 | Kubernetes, docker-compose, Dockerfiles, GitHub Actions, Argo, OpenAPI, nginx, Visualforce pages, Bicep, Gradle, HTML pages, shell scripts (eval of variables, reverse shells), package.json and package manager release-age settings |
+| Solidity | 23 | Re-entrancy through call.value, unchecked send and call, overflow on old compilers, unprotected selfdestruct and admin functions, delegatecall and low-level calls to caller-chosen addresses, transferFrom from any owner, spot-price oracles, receiver-hook reentrancy, weak randomness, swaps without slippage limits, signature replay, proxy storage collisions, unchecked swap and flash-loan callbacks, allowance and self-transfer bugs |
+| Rust, OCaml, Clojure, Apex | 24 | Rust TLS checks off, weak hashes, unsafe blocks; OCaml commands, Marshal, Digest, temp files, hash tables; Clojure shell, read-string, XML entities, weak hashes; Apex SOQL injection, sharing, DML in constructors and without access checks, fixed IVs, plain HTTP and Authorization headers in code |
+| AI apps and agents | 28 | Request data in system prompts, model output run as code, code-running agent tools, MCP tools that reach shells or fetch any URL, poisoned or look-alike MCP tools, secrets in MCP configs and responses, LLM keys in code, provider safety filters off, risky agent settings and hooks, malicious skill files, invisible characters in instruction files |
+| Cleartext transport | 9 | Plain HTTP, FTP and telnet clients in Java, Go, Ruby and JavaScript, and unsafe TLS renegotiation |
+| Templates | 13 | Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, values in scripts and links, forms without CSRF tokens |
+| Secrets | 149 | Tokens with a known shape (cloud, Git hosting, payment, chat, CI and AI providers), vendor keys found next to the vendor's name, 64-character hex keys, and passwords in .properties, .env and .ini files, with placeholder filtering |
+| Any file | 1 | Hidden text-direction characters (Trojan Source) |
+
+The tokenizer reads 18 languages (Python, JavaScript/TypeScript, PHP, Java, Go, Ruby, C#,
+Kotlin, Scala, Swift, C/C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure, Bash); every
+language has a rule pack. Terraform rules check each resource block on its own, for a bad setting or a missing one. PHP files are read
+as HTML outside `<?php ... ?>`, and PHP, Ruby and shell heredocs are read as strings.
+
+`docs/coverage/semgrep-*.csv` maps every rule in Semgrep's open rules repository to the
+BloodFang rule that covers the same bug type, or says why it is left out.
+`python3 tools/semgrep_testcases.py <semgrep-rules> ./bloodfang` scores BloodFang on Semgrep's
+own example files. Generated packs (Terraform, Ruby and C# taint, AI) are rebuilt with the scripts in
+`tools/generators/`.
+
+## How it works
+
+| Part | File | What it does |
+| --- | --- | --- |
+| Lexer | `src/lexer.blood` | Tokens for 18 languages, with statements split at newlines, `;` and `{` blocks |
+| Patterns | `src/pattern.blood` | Token-level structural matching: `$X` placeholders, `...`, `"..."`, `f"..."`, `"=~words"` |
+| Rules | `src/rules.blood` | Loads YAML rules and shared source models |
+| Engine | `src/engine.blood` | Match rules with statement and function filters; taint inside each function (sources, route and annotated parameters, sanitizers, sinks, assignments, loops, interpolated strings); regex and secret rules with path filters (language regex rules read code with comments blanked) |
+| Scan | `src/scan.blood` | Walks the tree, skips binary files, minified bundles, copied libraries and tests |
+| Output | `src/output.blood` | Text, JSON and SARIF 2.1.0 with code flows |
+| Interface | `src/ui.blood` | The red full-screen interface |
+| CLI | `src/main.blood` | Commands and options |
+
+Limits today: matching works on tokens, not a full syntax tree, and taint stays inside one
+function. Cross-function taint, more languages and framework models are on the roadmap.
+
+## Compare scanners on any repo
+
+```
+python3 eval/bloodfang_eval.py https://github.com/OWASP/NodeGoat
+python3 eval/bloodfang_eval.py eval/examples/flask-demo --truth eval/examples/flask-demo/truth.csv
+```
+
+It runs whichever of BloodFang, Semgrep, Opengrep, CodeQL, Bandit, njsscan, gosec, Bearer and
+Trivy are installed, matches findings by file, line and vulnerability class, and prints
+comparison tables in red. On the bundled Flask demo BloodFang scores precision 0.83 and
+recall 0.80 against the truth file. See `eval/README.md`.
+
+## Docs
+
+- `docs/PLAN.md`: architecture, rule pipeline, what each open-source scanner teaches, evaluation, roadmap
+- `docs/TUI.md`: the interface's layout and keys
+- `rules/README.md`: how to write a rule
+
+## Roadmap
+
+1. Cross-function taint and framework models (Django, Express, FastAPI).
+2. Java and Go packs; TypeScript-specific syntax.
+3. Exploit-aware ranking from cvefeed, dependency reachability.
+4. MCP server, CI integrations, IaC pack, IDE extension.
+
+## License
+
+GPL-3.0, see `LICENSE`.

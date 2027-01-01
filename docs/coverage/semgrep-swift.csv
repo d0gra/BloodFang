@@ -1,0 +1,5 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+swift/lang/crypto/insecure-random.yaml,insecure-random,security,CWE-338,swift.random.insecure
+swift/lang/storage/sensitive-storage-userdefaults.yaml,swift-user-defaults,security,CWE-311,swift.userdefaults.secret
+swift/sqllite/sqllite-injection-audit.yaml,swift-potential-sqlite-injection,security,CWE-89,swift.sqlite.string-built
+swift/webview/webview-js-window.yaml,swift-webview-config-allows-js-open-windows,security,CWE-272,swift.webview.js-open-windows

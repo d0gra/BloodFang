@@ -1,0 +1,44 @@
+id: js.ssrf
+title: User input chooses a URL the server fetches
+severity: high
+confidence: medium
+languages: [javascript]
+cwe: [918]
+taint:
+  sources:
+    - model: js.web.request-input
+    - model: js.lambda-event
+    - model: js.mcp-input
+  sinks:
+    - pattern: 'axios.request(...)'
+    - pattern: 'got.$M(...)'
+    - pattern: 'needle(...)'
+    - pattern: 'needle.$M(...)'
+    - pattern: 'request(...)'
+    - pattern: 'request.$M(...)'
+    - pattern: 'superagent.$M(...)'
+    - pattern: 'http.request(...)'
+    - pattern: 'https.request(...)'
+    - pattern: '$PAGE.goto(...)'
+    - pattern: '$PAGE.setContent(...)'
+    - pattern: '$PAGE.open(...)'
+    - pattern: '$PAGE.property("content", ...)'
+    - pattern: 'wkhtmltopdf(...)'
+    - pattern: '$WK.generate(...)'
+    - pattern: 'new WebSocket(...)'
+    - pattern: '$CLIENT.Page.navigate(...)'
+    - pattern: '$CLIENT.Network.loadNetworkResource(...)'
+    - pattern: 'undici.request(...)'
+    - pattern: 'ky.$M(...)'
+    - pattern: 'ky(...)'
+    - pattern: axios.$M(...)
+    - pattern: axios(...)
+    - pattern: fetch(...)
+    - pattern: http.get(...)
+    - pattern: https.get(...)
+    - pattern: got(...)
+message: Input from $SOURCE sets the URL fetched at $SINK.
+fix: Allow only known hosts, or resolve the host and reject private addresses.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

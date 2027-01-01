@@ -1,0 +1,9 @@
+<web-app>
+  <security-constraint>
+    <web-resource-collection>
+      <url-pattern>/admin/*</url-pattern>
+      <!-- expect: java.web-xml.http-method-constraint -->
+      <http-method>GET</http-method>
+    </web-resource-collection>
+  </security-constraint>
+</web-app>

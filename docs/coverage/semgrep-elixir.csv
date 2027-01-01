@@ -1,0 +1,8 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+elixir/lang/best-practice/deprecated-bnot-operator.yaml,deprecated_bnot_operator,best-practice,,"skip: code-quality rule, not a security finding"
+elixir/lang/best-practice/deprecated-bxor-operator.yaml,deprecated_bxor_operator,best-practice,,"skip: code-quality rule, not a security finding"
+elixir/lang/best-practice/deprecated-calendar-iso-day-of-week-3.yaml,deprecated_calendar_iso_day_of_week_3,best-practice,,"skip: code-quality rule, not a security finding"
+elixir/lang/best-practice/deprecated-use-bitwise.yaml,deprecated_use_bitwise,best-practice,,"skip: code-quality rule, not a security finding"
+elixir/lang/best-practice/enum-map-into.yaml,enum_map_into,best-practice,,"skip: code-quality rule, not a security finding"
+elixir/lang/best-practice/enum-map-join.yaml,enum_map_join,best-practice,,"skip: code-quality rule, not a security finding"
+elixir/lang/correctness/atom-exhaustion.yaml,atom_exhaustion,correctness,,"skip: code-quality rule, not a security finding"

@@ -1,0 +1,10 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+spec:
+  templates:
+    - name: greet
+      container:
+        image: alpine
+        command: [sh, -c]
+        # expect: argo.parameter-in-command
+        args: ["echo {{inputs.parameters.message}}"]

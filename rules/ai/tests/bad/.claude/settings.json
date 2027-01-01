@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    // expect: ai.claude-settings-risky
+    "defaultMode": "bypassPermissions"
+  },
+  // expect: ai.claude-settings-risky
+  "enableAllProjectMcpServers": true
+}

@@ -1,0 +1,6 @@
+<manifest>
+  <application>
+    <!-- expect: java.android.exported-component -->
+    <activity android:name=".ShareActivity" android:exported="true"/>
+  </application>
+</manifest>

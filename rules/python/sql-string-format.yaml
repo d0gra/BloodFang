@@ -1,0 +1,40 @@
+id: py.injection.sql-string-format
+title: SQL query built with string formatting
+severity: high
+confidence: medium
+languages: [python]
+cwe: [89]
+taint:
+  sources:
+    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values(" % $X'
+    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values(".format(...)'
+    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values(" + $X'
+    - pattern: 'f"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values("'
+    - pattern: '$Q += $X'
+  sinks:
+    - pattern: $C.execute($Q, ...)
+      focus: $Q
+    - pattern: $C.executemany($Q, ...)
+      focus: $Q
+    - pattern: $C.mogrify($Q, ...)
+      focus: $Q
+    - pattern: $C.fetch($Q, ...)
+      focus: $Q
+    - pattern: $C.fetchrow($Q, ...)
+      focus: $Q
+    - pattern: $C.fetchval($Q, ...)
+      focus: $Q
+    - pattern: $C.executescript($Q)
+    - pattern: $DB.engine.execute($Q, ...)
+      focus: $Q
+    - pattern: $M.objects.raw($Q, ...)
+      focus: $Q
+    - pattern: text($Q)
+    - pattern: sqlalchemy.text($Q)
+    - pattern: RawSQL($Q, ...)
+      focus: $Q
+message: The query at $SINK is built from formatted text.
+fix: Keep the SQL text constant and pass values as query parameters.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

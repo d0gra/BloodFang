@@ -1,0 +1,7 @@
+@model Profile
+<!-- expect: cs.xss.raw-html -->
+<div>@Html.Raw(Model.Bio)</div>
+<script>
+  // expect: cs.xss.raw-html
+  var data = @Html.Raw(JsonConvert.SerializeObject(Model));
+</script>

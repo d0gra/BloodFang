@@ -1,0 +1,49 @@
+model: java.web.request-input
+languages: [java, kotlin, scala]
+# Request data in servlets, Spring, JAX-RS, Play and Lambda handlers.
+patterns:
+  - $R.getParameter(...)
+  - $R.getParameterValues(...)
+  - $R.getParameterMap()
+  - $R.getParameterNames()
+  - $R.getHeader(...)
+  - $R.getHeaders(...)
+  - $R.getQueryString()
+  - $R.getCookies()
+  - $R.getInputStream()
+  - $R.getReader()
+  - $R.getPathInfo()
+  - $R.getRequestURI()
+  - $R.getRequestURL()
+  - $R.getServletPath()
+  - $R.getPart(...)
+  - $R.getParts()
+  - $R.queryParam(...)
+  - $R.pathParam(...)
+  - $R.formParam(...)
+  - $CTX.queryParam(...)
+  - $CTX.pathParam(...)
+  - $CTX.formParam(...)
+  - $CTX.body()
+  - $EVENT.getBody()
+  - $EVENT.getQueryStringParameters()
+  - $EVENT.getPathParameters()
+  - $EVENT.getHeaders()
+param_decorators:
+  - '@RequestParam'
+  - '@RequestParam(...)'
+  - '@PathVariable'
+  - '@PathVariable(...)'
+  - '@RequestBody'
+  - '@RequestHeader'
+  - '@RequestHeader(...)'
+  - '@CookieValue'
+  - '@CookieValue(...)'
+  - '@ModelAttribute'
+  - '@MatrixVariable'
+  - '@QueryParam(...)'
+  - '@PathParam(...)'
+  - '@FormParam(...)'
+  - '@HeaderParam(...)'
+  - '@CookieParam(...)'
+  - '@BeanParam'

@@ -1,0 +1,33 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+typescript/angular/security/audit/angular-domsanitizer.yaml,angular-bypasssecuritytrust,security,CWE-79,js.angular.bypass-security
+typescript/aws-cdk/security/audit/awscdk-bucket-encryption.yml,awscdk-bucket-encryption,security,CWE-311,js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-bucket-enforcessl.yml,aws-cdk-bucket-enforcessl,security,CWE-319,js.cdk.insecure-resource
+typescript/aws-cdk/security/audit/awscdk-sqs-unencryptedqueue.yml,awscdk-sqs-unencryptedqueue,security,CWE-311,js.cdk.insecure-resource
+typescript/aws-cdk/security/awscdk-bucket-grantpublicaccessmethod.yml,awscdk-bucket-grantpublicaccessmethod,security,CWE-306,js.cdk.insecure-resource
+typescript/aws-cdk/security/awscdk-codebuild-project-public.yml,awscdk-codebuild-project-public,security,CWE-306,js.cdk.insecure-resource
+typescript/lang/best-practice/moment-deprecated.yaml,moment-deprecated,best-practice,,"skip: code-quality rule, not a security finding"
+typescript/lang/correctness/useless-ternary.yaml,useless-ternary,correctness,,"skip: code-quality rule, not a security finding"
+typescript/lang/security/audit/cors-regex-wildcard.yaml,cors-regex-wildcard,security,CWE-183,js.cors.regex-unescaped-dot
+typescript/mcp/security/mcp-command-injection-typescript.yaml,mcp-command-injection-typescript,security,CWE-78,js.injection.os-command
+typescript/mcp/security/mcp-ssrf-typescript.yaml,mcp-ssrf-typescript,security,CWE-918,js.ssrf
+typescript/nestjs/security/audit/nestjs-header-cors-any.yaml,nestjs-header-cors-any,security,CWE-183,js.cors.permissive
+typescript/nestjs/security/audit/nestjs-header-xss-disabled.yaml,nestjs-header-xss-disabled,security,CWE-79,js.headers.xss-protection-off
+typescript/nestjs/security/audit/nestjs-open-redirect.yaml,nestjs-open-redirect,security,CWE-601,js.nestjs.open-redirect
+typescript/react/best-practice/define-styled-components-on-module-level.yaml,define-styled-components-on-module-level,best-practice,,"skip: code-quality rule, not a security finding"
+typescript/react/best-practice/react-find-dom.yaml,react-find-dom,best-practice,,"skip: code-quality rule, not a security finding"
+typescript/react/best-practice/react-legacy-component.yaml,react-legacy-component,best-practice,,"skip: code-quality rule, not a security finding"
+typescript/react/best-practice/react-props-in-state.yaml,react-props-in-state,best-practice,,"skip: code-quality rule, not a security finding"
+typescript/react/best-practice/react-props-spreading.yaml,react-props-spreading,best-practice,,"skip: code-quality rule, not a security finding"
+typescript/react/portability/i18next/i18next-key-format.yaml,i18next-key-format,portability,,"skip: code-quality rule, not a security finding"
+typescript/react/portability/i18next/jsx-label-not-i18n.yaml,jsx-label-not-i18n,portability,,"skip: code-quality rule, not a security finding"
+typescript/react/portability/i18next/jsx-not-internationalized.yaml,jsx-not-internationalized,portability,,"skip: code-quality rule, not a security finding"
+typescript/react/portability/i18next/mui-snackbar-message.yaml,mui-snackbar-message,portability,,"skip: code-quality rule, not a security finding"
+typescript/react/portability/i18next/useselect-label-not-i18n.yaml,useselect-label-not-i18n,portability,,"skip: code-quality rule, not a security finding"
+typescript/react/security/audit/react-dangerouslysetinnerhtml.yaml,react-dangerouslysetinnerhtml,security,CWE-79,js.react.dangerous-html
+typescript/react/security/audit/react-href-var.yaml,react-href-var,security,CWE-79,js.react.href-variable
+typescript/react/security/audit/react-jwt-decoded-property.yaml,react-jwt-decoded-property,security,CWE-922,js.react.token-in-localstorage
+typescript/react/security/audit/react-jwt-in-localstorage.yaml,react-jwt-in-localstorage,security,CWE-922,js.react.token-in-localstorage
+typescript/react/security/audit/react-unsanitized-method.yaml,react-unsanitized-method,security,CWE-79,js.react.dangerous-html
+typescript/react/security/audit/react-unsanitized-property.yaml,react-unsanitized-property,security,CWE-79,js.react.dangerous-html
+typescript/react/security/react-insecure-request.yaml,react-insecure-request,security,CWE-319,js.transport.cleartext
+typescript/react/security/react-markdown-insecure-html.yaml,react-markdown-insecure-html,security,CWE-79,js.react.dangerous-html

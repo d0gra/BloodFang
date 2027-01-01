@@ -1,0 +1,55 @@
+model: js.web.request-input
+languages: [javascript]
+# Request data in Express, Koa, Fastify, Hapi, Next.js and NestJS, and attacker-controlled
+# parts of the browser (URL, referrer, window name, cookies).
+patterns:
+  - req.query
+  - req.body
+  - req.params
+  - req.headers
+  - req.cookies
+  - req.files
+  - req.file
+  - req.url
+  - req.originalUrl
+  - req.path
+  - req.hostname
+  - req.get(...)
+  - req.header(...)
+  - req.param(...)
+  - request.query
+  - request.body
+  - request.params
+  - request.headers
+  - request.payload
+  - request.url
+  - ctx.query
+  - ctx.params
+  - ctx.request.body
+  - ctx.request.query
+  - ctx.headers
+  - router.query
+  - this.$route.query
+  - this.$route.params
+  - location.hash
+  - location.search
+  - location.href
+  - location.pathname
+  - window.location.hash
+  - window.location.search
+  - window.location.href
+  - document.URL
+  - document.documentURI
+  - document.location
+  - document.referrer
+  - document.cookie
+  - window.name
+  - new URLSearchParams(...).get(...)
+  - process.argv
+param_decorators:
+  - '@Query(...)'
+  - '@Body(...)'
+  - '@Param(...)'
+  - '@Headers(...)'
+  - '@Req()'
+  - '@Request()'

@@ -1,0 +1,365 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+terraform/aws/best-practice/aws-elasticache-automatic-backup-not-enabled.yaml,aws-elasticache-automatic-backup-not-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/aws-qldb-inadequate-ledger-permissions-mode.yaml,aws-qldb-inadequate-ledger-permissions-mode,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/aws-rds-cluster-iam-authentication-not-enabled.yaml,aws-rds-cluster-iam-authentication-not-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/aws-rds-iam-authentication-not-enabled.yaml,aws-rds-iam-authentication-not-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/aws-rds-multiaz-not-enabled.yaml,aws-rds-multiaz-not-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/aws-s3-bucket-versioning-not-enabled.yaml,aws-s3-bucket-versioning-not-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/aws-s3-object-lock-not-enabled.yaml,aws-s3-object-lock-not-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-alb-drop-http-headers.yaml,missing-alb-drop-http-headers,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-api-gateway-cache-cluster.yaml,missing-api-gateway-cache-cluster,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-autoscaling-group-tags.yaml,missing-autoscaling-group-tags,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-aws-autoscaling-tags.yaml,missing-aws-autoscaling-tags,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-aws-cross-zone-lb.yaml,missing-aws-cross-zone-lb,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-aws-lb-deletion-protection.yaml,missing-aws-lb-deletion-protection,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-aws-qldb-deletion-protection.yaml,missing-aws-qldb-deletion-protection,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-cloudwatch-log-group-kms-key.yaml,missing-cloudwatch-log-group-kms-key,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/best-practice/missing-cloudwatch-log-group-retention.yaml,missing-cloudwatch-log-group-retention,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/aws/correctness/lambda-permission-logs-missing-arn-asterisk.yaml,lambda-permission-logs-missing-arn-asterisk,correctness,,"skip: code-quality rule, not a security finding"
+terraform/aws/correctness/lambda-redundant-field-with-image.yaml,lambda-redundant-field-with-image,correctness,,"skip: code-quality rule, not a security finding"
+terraform/aws/correctness/reserved-aws-lambda-environment-variable.yaml,reserved-aws-lambda-environment-variable,correctness,,"skip: code-quality rule, not a security finding"
+terraform/aws/correctness/subscription-filter-missing-depends.yaml,subscription-filter-missing-depends,correctness,,"skip: code-quality rule, not a security finding"
+terraform/aws/security/aws-athena-client-can-disable-workgroup-encryption.yaml,aws-athena-client-can-disable-workgroup-encryption,security,CWE-311,tf.aws.athena-encryption
+terraform/aws/security/aws-athena-database-unencrypted.yaml,aws-athena-database-unencrypted,security,CWE-311,tf.aws.athena-encryption
+terraform/aws/security/aws-athena-workgroup-unencrypted.yaml,aws-athena-workgroup-unencrypted,security,CWE-311,tf.aws.athena-encryption
+terraform/aws/security/aws-backup-vault-unencrypted.yaml,aws-backup-vault-unencrypted,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-cloudfront-insecure-tls.yaml,aws-insecure-cloudfront-distribution-tls-version,security,CWE-326,tf.aws.old-tls
+terraform/aws/security/aws-cloudtrail-encrypted-with-cmk.yaml,aws-cloudtrail-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-cloudwatch-log-group-no-retention.yaml,aws-cloudwatch-log-group-no-retention,security,CWE-320,tf.aws.log-retention-missing
+terraform/aws/security/aws-cloudwatch-log-group-unencrypted.yaml,aws-cloudwatch-log-group-unencrypted,security,CWE-732,tf.aws.cmk-missing
+terraform/aws/security/aws-codebuild-artifacts-unencrypted.yaml,aws-codebuild-artifacts-unencrypted,security,CWE-311,tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-project-artifacts-unencrypted.yaml,aws-codebuild-project-artifacts-unencrypted,security,CWE-320,tf.aws.codebuild-artifacts-unencrypted
+terraform/aws/security/aws-codebuild-project-unencrypted.yaml,aws-codebuild-project-unencrypted,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-config-aggregator-not-all-regions.yaml,aws-config-aggregator-not-all-regions,security,CWE-778,tf.aws.config-aggregator-regions
+terraform/aws/security/aws-db-instance-no-logging.yaml,aws-db-instance-no-logging,security,CWE-311,tf.aws.rds-logging
+terraform/aws/security/aws-docdb-encrypted-with-cmk.yaml,aws-docdb-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-documentdb-auditing-disabled.yaml,aws-documentdb-auditing-disabled,security,CWE-778,tf.aws.docdb-audit-logs
+terraform/aws/security/aws-documentdb-storage-unencrypted.yaml,aws-documentdb-storage-unencrypted,security,CWE-311,tf.aws.storage-unencrypted
+terraform/aws/security/aws-dynamodb-point-in-time-recovery-disabled.yaml,aws-dynamodb-point-in-time-recovery-disabled,security,CWE-221,tf.aws.dynamodb-protection
+terraform/aws/security/aws-dynamodb-table-unencrypted.yaml,aws-dynamodb-table-unencrypted,security,CWE-326,tf.aws.dynamodb-protection
+terraform/aws/security/aws-ebs-snapshot-encrypted-with-cmk.yaml,aws-ebs-snapshot-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-ebs-unencrypted.yaml,aws-ebs-unencrypted,security,CWE-320,tf.aws.ebs-default-encryption-off
+terraform/aws/security/aws-ebs-volume-encrypted-with-cmk.yaml,aws-ebs-volume-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-ebs-volume-unencrypted.yaml,aws-ebs-volume-unencrypted,security,CWE-311,tf.aws.storage-unencrypted
+terraform/aws/security/aws-ec2-has-public-ip.yaml,aws-ec2-has-public-ip,security,CWE-1220,tf.aws.public-ip
+terraform/aws/security/aws-ec2-launch-configuration-ebs-block-device-unencrypted.yaml,aws-ec2-launch-configuration-ebs-block-device-unencrypted,security,CWE-311,tf.aws.launch-config-unencrypted
+terraform/aws/security/aws-ec2-launch-configuration-root-block-device-unencrypted.yml,aws-ec2-launch-configuration-root-block-device-unencrypted,security,CWE-311,tf.aws.launch-config-unencrypted
+terraform/aws/security/aws-ec2-launch-template-metadata-service-v1-enabled.yaml,aws-ec2-launch-template-metadata-service-v1-enabled,security,CWE-1390,tf.aws.imdsv1
+terraform/aws/security/aws-ec2-security-group-allows-public-ingress.yaml,aws-ec2-security-group-allows-public-ingress,security,CWE-1220,tf.aws.sg-open-ingress
+terraform/aws/security/aws-ec2-security-group-rule-missing-description.yaml,aws-ec2-security-group-rule-missing-description,security,CWE-223,tf.aws.sg-rule-description
+terraform/aws/security/aws-ecr-image-scanning-disabled.yaml,aws-ecr-image-scanning-disabled,security,CWE-223,tf.aws.ecr-settings
+terraform/aws/security/aws-ecr-mutable-image-tags.yaml,aws-ecr-mutable-image-tags,security,CWE-345,tf.aws.ecr-settings
+terraform/aws/security/aws-ecr-repository-wildcard-principal.yaml,aws-ecr-repository-wildcard-principal,security,CWE-732,tf.aws.policy-any-principal
+terraform/aws/security/aws-efs-filesystem-encrypted-with-cmk.yaml,aws-efs-filesystem-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-elasticsearch-insecure-tls-version.yaml,aws-elasticsearch-insecure-tls-version,security,CWE-326,tf.aws.old-tls
+terraform/aws/security/aws-elasticsearch-nodetonode-encryption.yaml,aws-elasticsearch-nodetonode-encryption-not-enabled,security,CWE-326,tf.aws.search-node-encryption
+terraform/aws/security/aws-elb-access-logs-not-enabled.yaml,aws-elb-access-logs-not-enabled,security,CWE-326,tf.aws.lb-access-logs
+terraform/aws/security/aws-emr-encrypted-with-cmk.yaml,aws-emr-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-fsx-lustre-files-ystem.yaml,aws-fsx-lustre-filesystem-encrypted-with-cmk,security,CWE-200,tf.aws.cmk-missing
+terraform/aws/security/aws-fsx-lustre-filesystem-encrypted-with-cmk.yaml,aws-fsx-lustre-filesystem-encrypted-with-cmk,security,CWE-311,tf.aws.cmk-missing
+terraform/aws/security/aws-fsx-ontapfs-encrypted-with-cmk.yaml,aws-fsx-ontapfs-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-fsx-windows-encrypted-with-cmk.yaml,aws-fsx-windows-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-glacier-vault-any-principal.yaml,aws-glacier-vault-any-principal,security,CWE-732,tf.aws.policy-any-principal
+terraform/aws/security/aws-iam-admin-policy-ssoadmin.yaml,aws-iam-admin-policy-ssoadmin,security,CWE-732,tf.aws.policy-any-action
+terraform/aws/security/aws-iam-admin-policy.yaml,aws-iam-admin-policy,security,CWE-732,tf.aws.policy-any-action
+terraform/aws/security/aws-imagebuilder-component-encrypted-with-cmk.yaml,aws-imagebuilder-component-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-insecure-api-gateway-tls-version.yaml,aws-insecure-api-gateway-tls-version,security,CWE-326,tf.aws.old-tls
+terraform/aws/security/aws-insecure-redshift-ssl-configuration.yaml,aws-insecure-redshift-ssl-configuration,security,CWE-326,tf.aws.redshift-ssl
+terraform/aws/security/aws-kinesis-stream-encrypted-with-cmk.yaml,aws-kinesis-stream-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-kinesis-stream-unencrypted.yaml,aws-kinesis-stream-unencrypted,security,CWE-311,tf.aws.encryption-at-rest
+terraform/aws/security/aws-kinesis-video-stream-encrypted-with-cmk.yaml,aws-kinesis-video-stream-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-kms-key-wildcard-principal.yaml,aws-kms-key-wildcard-principal,security,CWE-732,tf.aws.policy-any-principal
+terraform/aws/security/aws-kms-no-rotation.yaml,aws-kms-no-rotation,security,CWE-326,tf.aws.kms-rotation
+terraform/aws/security/aws-lambda-environment-credentials.yaml,aws-lambda-environment-credentials,security,CWE-326,tf.aws.lambda-env-credentials
+terraform/aws/security/aws-lambda-environment-unencrypted.yaml,aws-lambda-environment-unencrypted,security,CWE-320,tf.aws.lambda-settings
+terraform/aws/security/aws-lambda-permission-unrestricted-source-arn.yaml,aws-lambda-permission-unrestricted-source-arn,security,CWE-732,tf.aws.lambda-permission-source
+terraform/aws/security/aws-lambda-x-ray-tracing-not-active.yaml,aws-lambda-x-ray-tracing-not-active,security,CWE-778,tf.aws.lambda-settings
+terraform/aws/security/aws-network-acl-allows-all-ports.yaml,aws-network-acl-allows-all-ports,security,CWE-1220,tf.aws.nacl-all-ports
+terraform/aws/security/aws-network-acl-allows-public-ingress.yaml,aws-network-acl-allows-public-ingress,security,CWE-1220,tf.aws.sg-open-ingress
+terraform/aws/security/aws-opensearchserverless-encrypted-with-cmk.yaml,aws-opensearchserverless-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-provider-static-credentials.yaml,aws-provider-static-credentials,security,CWE-798,tf.aws.provider-static-credentials
+terraform/aws/security/aws-provisioner-exec.yaml,aws-provisioner-exec,security,CWE-77 CWE-94,tf.provisioner-exec
+terraform/aws/security/aws-rds-backup-no-retention.yaml,aws-rds-backup-no-retention,security,CWE-320,tf.aws.db-backups
+terraform/aws/security/aws-redshift-cluster-encrypted-with-cmk.yaml,aws-redshift-cluster-encrypted-with-cmk,security,CWE-1220,tf.aws.cmk-missing
+terraform/aws/security/aws-s3-bucket-object-encrypted-with-cmk.yaml,aws-s3-bucket-object-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-s3-object-copy-encrypted-with-cmk.yaml,aws-s3-object-copy-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-sagemaker-domain-encrypted-with-cmk.yaml,aws-sagemaker-domain-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-secretsmanager-secret-unencrypted.yaml,aws-secretsmanager-secret-unencrypted,security,CWE-326,tf.aws.cmk-missing
+terraform/aws/security/aws-sns-topic-unencrypted.yaml,aws-sns-topic-unencrypted,security,CWE-311,tf.aws.cmk-missing
+terraform/aws/security/aws-sqs-queue-policy-wildcard-action.yaml,aws-sqs-queue-policy-wildcard-action,security,CWE-732,tf.aws.policy-any-action
+terraform/aws/security/aws-sqs-queue-policy-wildcard-principal.yaml,aws-sqs-queue-policy-wildcard-principal,security,CWE-732,tf.aws.policy-any-principal
+terraform/aws/security/aws-sqs-queue-unencrypted.yaml,aws-sqs-queue-unencrypted,security,CWE-311,tf.aws.encryption-at-rest
+terraform/aws/security/aws-ssm-document-logging-issues.yaml,aws-ssm-document-logging-issues,security,CWE-326,tf.aws.ssm-document-logging
+terraform/aws/security/aws-subnet-has-public-ip-address.yaml,aws-subnet-has-public-ip-address,security,CWE-1220,tf.aws.public-ip
+terraform/aws/security/aws-timestream-database-encrypted-with-cmk.yaml,aws-timestream-database-encrypted-with-cmk,security,CWE-320,tf.aws.cmk-missing
+terraform/aws/security/aws-transfer-server-is-public.yaml,aws-transfer-server-is-public,security,CWE-1220,tf.aws.transfer-public
+terraform/aws/security/aws-workspaces-root-volume-unencrypted.yaml,aws-workspaces-root-volume-unencrypted,security,CWE-326,tf.aws.workspaces-unencrypted
+terraform/aws/security/aws-workspaces-user-volume-unencrypted.yaml,aws-workspaces-user-volume-unencrypted,security,CWE-320,tf.aws.workspaces-unencrypted
+terraform/aws/security/insecure-load-balancer-tls-version.yaml,insecure-load-balancer-tls-version,security,CWE-326,tf.aws.old-tls
+terraform/aws/security/missing-athena-workgroup-encryption.yaml,missing-athena-workgroup-encryption,security,CWE-320,tf.aws.athena-encryption
+terraform/aws/security/unrestricted-github-oidc-policy.yaml,unrestricted-github-oidc-policy,security,CWE-1220,tf.aws.github-oidc-any-repo
+terraform/aws/security/wildcard-assume-role.yaml,wildcard-assume-role,security,CWE-250,tf.aws.policy-any-principal
+terraform/azure/best-practice/azure-ad-used-auth-service-fabric.yaml,azure-ad-used-auth-service-fabric,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-aks-uses-azure-policies-addon.yaml,azure-aks-uses-azure-policies-addon,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-appgateway-enables-waf.yaml,azure-appgateway-enables-waf,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-appservice-dotnet-framework-version.yaml,azure-appservice-dotnet-framework-version,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-ftps-state.yaml,azure-appservice-ftps-state,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-https-20-enabled.yaml,azure-appservice-https-20-enabled,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-java-version.yaml,azure-appservice-java-version,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-php-version.yaml,azure-appservice-php-version,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-python-version.yaml,azure-appservice-python-version,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-appservice-used-azure-files.yaml,azure-appservice-used-azure-files,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-defenderon-appservices.yaml,azure-defenderon-appservices,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-defenderon-container-registry.yaml,azure-defenderon-container-registry,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-defenderon-keyvaults.yaml,azure-defenderon-keyvaults,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-defenderon-kubernetes.yaml,azure-defenderon-kubernetes,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-defenderon-servers.yaml,azure-defenderon-servers,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-defenderon-sqlservers-vms.yaml,azure-defenderon-sqlservers-vms,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-defenderon-sqlservers.yaml,azure-defenderon-sqlservers,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-defenderon-storage.yaml,azure-defenderon-storage,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-frontdoor-enables-waf.yaml,azure-frontdoor-enables-waf,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-frontdoor-use-wafmode.yaml,azure-frontdoor-use-wafmode,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-functionapp-http-version-latest.yaml,azure-functionapp-http-version-latest,best-practice,,tf.azure.app-service-hardening
+terraform/azure/best-practice/azure-functionapps-accessible-over-https.yaml,azure-functionapps-accessible-over-https,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-keyvault-enables-firewall-rules-settings.yaml,azure-keyvault-enables-firewall-rules-settings,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-keyvault-enables-purge-protection.yaml,azure-keyvault-enables-purge-protection,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-keyvault-enables-soft-delete.yaml,azure-keyvault-enables-soft-delete,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-keyvault-recovery-enabled.yaml,azure-keyvault-recovery-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-mariadb-geo-backup-enabled.yaml,azure-mariadb-geo-backup-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-mariadb-sslenforcement-enabled.yaml,azure-mariadb-sslenforcement-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-monitor-log-profile-categories.yaml,azure-monitor-log-profile-categories,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-monitor-log-profile-retention-days.yaml,azure-monitor-log-profile-retention-days,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-mysql-geo-backup-enabled.yaml,azure-mysql-geo-backup-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-mysql-server-tlsenforcement-enabled.yaml,azure-mysql-server-tlsenforcement-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-mysql-threat-detection-enabled.yaml,azure-mysql-threat-detection-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-networkinterface-enable-ip-forwarding.yaml,azure-networkinterface-enable-ip-forwarding,security,CWE-1220,tf.azure.ip-forwarding
+terraform/azure/best-practice/azure-postgresql-flexi-server-geo-backup-enabled.yaml,azure-postgresql-flexi-server-geo-backup-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-postgresql-geo-backup-enabled.yaml,azure-postgresql-geo-backup-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-postgresql-server-connection-throttling-enabled.yaml,azure-postgresql-server-connection-throttling-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-postgresql-server-log-checkpoint-enabled.yaml,azure-postgresql-server-log-checkpoint-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-postgresql-server-log-connections-enabled.yaml,azure-postgresql-server-log-connections-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-postgresql-ssl-enforcement-enabled.yaml,azure-postgresql-ssl-enforcement-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-postgresql-threat-detection-enabled.yaml,azure-postgresql-threat-detection-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-secret-content-type.yaml,azure-secret-content-type,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-secret-expiration-date.yaml,azure-secret-expiration-date,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-securitcenter-email-alert.yaml,azure-securitcenter-email-alert,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-securitycenter-contact-emails.yaml,azure-securitycenter-contact-emails,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-securitycenter-contact-phone.yaml,azure-securitycenter-contact-phone,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-securitycenter-email-alert-admins.yaml,azure-securitycenter-email-alert-admins,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-securitycenter-standard-pricing.yaml,azure-securitycenter-standard-pricing,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-sqlserver-email-alerts-enabled.yaml,azure-sqlserver-email-alerts-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-sqlserver-email-alerts-toadmins-enabled.yaml,azure-sqlserver-email-alerts-toadmins-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-sqlserver-threat-detection-types.yaml,azure-sqlserver-threat-detection-types,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-storage-account-enables-secure-transfer.yaml,azure-storage-account-enables-secure-transfer,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-synapse-workscape-enables-managed-virtual-network.yaml,azure-synapse-workscape-enables-managed-virtual-network,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-vmscale-sets-auto-os-image-patching-enabled.yaml,azure-vmscale-sets-auto-os-image-patching-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/best-practice/azure-waf-specificed-mode-app-gw.yaml,azure-waf-specificed-mode-app-gw,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/security/aks/azure-aks-apiserver-auth-ip-ranges.yaml,azure-aks-apiserver-auth-ip-ranges,security,CWE-1220,tf.azure.aks-hardening
+terraform/azure/security/aks/azure-aks-private-clusters-enabled.yaml,azure-aks-private-clusters-enabled,security,CWE-1220,tf.azure.aks-hardening
+terraform/azure/security/aks/azure-aks-uses-disk-encryptionset.yaml,azure-aks-uses-disk-encryptionset,security,CWE-320,tf.azure.cmk-missing
+terraform/azure/security/apiservice/azure-apiservices-use-virtualnetwork.yaml,azure-apiservices-use-virtualnetwork,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/appservice/appservice-account-identity-registered.yaml,appservice-account-identity-registered,security,CWE-287,tf.azure.app-service-hardening
+terraform/azure/security/appservice/appservice-authentication-enabled.yaml,appservice-authentication-enabled,security,CWE-287,tf.azure.app-service-hardening
+terraform/azure/security/appservice/appservice-enable-http2.yaml,appservice-enable-http2,security,CWE-444,tf.azure.app-service-hardening
+terraform/azure/security/appservice/appservice-enable-https-only.yaml,appservice-enable-https-only,security,CWE-319,tf.azure.app-service-hardening
+terraform/azure/security/appservice/appservice-require-client-cert.yaml,appservice-require-client-cert,security,CWE-295,tf.azure.app-service-hardening
+terraform/azure/security/appservice/appservice-use-secure-tls-policy.yaml,appservice-use-secure-tls-policy,security,CWE-326,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-auth.yaml,azure-appservice-auth,security,CWE-1220,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-client-certificate.yaml,azure-appservice-client-certificate,security,CWE-326,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-detailed-errormessages-enabled.yaml,azure-appservice-detailed-errormessages-enabled,security,CWE-778,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-disallowed-cors.yaml,azure-appservice-disallowed-cors,security,CWE-942,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-enabled-failed-request.yaml,azure-appservice-enabled-failed-request,security,CWE-778,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-http-logging-enabled.yaml,azure-appservice-http-logging-enabled,security,CWE-778,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-https-only.yaml,azure-appservice-https-only,security,CWE-319,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-identity.yaml,azure-appservice-identity,security,CWE-1220,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-identityprovider-enabled.yaml,azure-appservice-identityprovider-enabled,security,CWE-1220,tf.azure.app-service-hardening
+terraform/azure/security/appservice/azure-appservice-min-tls-version.yaml,azure-appservice-min-tls-version,security,CWE-326,tf.azure.app-service-hardening
+terraform/azure/security/azure-automation-encrypted.yaml,azure-automation-encrypted,security,CWE-320,tf.azure.automation-unencrypted
+terraform/azure/security/azure-batchaccount-uses-keyvault-encrpytion.yaml,azure-batchaccount-uses-keyvault-encrpytion,security,CWE-320,tf.azure.cmk-missing
+terraform/azure/security/azure-cognitiveservices-disables-public-network.yaml,azure-cognitiveservices-disables-public-network,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-containergroup-deployed-into-virtualnetwork.yaml,azure-containergroup-deployed-into-virtualnetwork,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-cosmosdb-accounts-restricted-access.yaml,azure-cosmosdb-accounts-restricted-access,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-cosmosdb-disable-access-key-write.yaml,azure-cosmosdb-disable-access-key-write,security,CWE-1220,tf.azure.cosmosdb-key-writes
+terraform/azure/security/azure-cosmosdb-disables-public-network.yaml,azure-cosmosdb-disables-public-network,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-cosmosdb-have-cmk.yaml,azure-cosmosdb-have-cmk,security,CWE-320,tf.azure.cmk-missing
+terraform/azure/security/azure-customrole-definition-subscription-owner.yaml,azure-customrole-definition-subscription-owner,security,CWE-1220,tf.azure.custom-owner-role
+terraform/azure/security/azure-dataexplorer-double-encryption-enabled.yaml,azure-dataexplorer-double-encryption-enabled,security,CWE-320,tf.azure.data-encryption
+terraform/azure/security/azure-dataexplorer-uses-disk-encryption.yaml,azure-dataexplorer-uses-disk-encryption,security,CWE-320,tf.azure.data-encryption
+terraform/azure/security/azure-datafactory-no-public-network-access.yaml,azure-datafactory-no-public-network-access,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-datafactory-uses-git-repository.yaml,azure-datafactory-uses-git-repository,security,CWE-1220,tf.azure.datafactory-git
+terraform/azure/security/azure-datalake-store-encryption.yaml,azure-datalake-store-encryption,security,CWE-320,tf.azure.data-encryption
+terraform/azure/security/azure-eventgrid-domain-network-access.yaml,azure-eventgrid-domain-network-access,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-functionapp-disallow-cors.yaml,azure-functionapp-disallow-cors,security,CWE-942,tf.azure.app-service-hardening
+terraform/azure/security/azure-functionapps-enable-auth.yaml,azure-functionapps-enable-auth,security,CWE-1220,tf.azure.app-service-hardening
+terraform/azure/security/azure-instance-extensions.yaml,azure-instance-extensions,security,CWE-1220,tf.azure.vm-extensions
+terraform/azure/security/azure-iot-no-public-network-access.yaml,azure-iot-no-public-network-access,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-key-backedby-hsm.yaml,azure-key-backedby-hsm,security,CWE-320,tf.azure.keyvault-items
+terraform/azure/security/azure-key-no-expiration-date.yaml,azure-key-no-expiration-date,security,CWE-320,tf.azure.keyvault-items
+terraform/azure/security/azure-managed-disk-encryption-set.yaml,azure-managed-disk-encryption-set,security,CWE-320,tf.azure.cmk-missing
+terraform/azure/security/azure-managed-disk-encryption.yaml,azure-managed-disk-encryption,security,CWE-320,tf.azure.cmk-missing
+terraform/azure/security/azure-mariadb-public-access-disabled.yaml,azure-mariadb-public-access-disabled,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-monitor-log-profile-retention-days.yaml,azure-monitor-log-profile-retention-days,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/security/azure-mssql-service-mintls-version.yaml,azure-mssql-service-mintls-version,security,CWE-326,tf.azure.db-tls
+terraform/azure/security/azure-mysql-encryption-enabled.yaml,azure-mysql-encryption-enabled,security,CWE-320,tf.azure.data-encryption
+terraform/azure/security/azure-mysql-mintls-version.yaml,azure-mysql-mintls-version,security,CWE-326,tf.azure.db-tls
+terraform/azure/security/azure-mysql-public-access-disabled.yaml,azure-mysql-public-access-disabled,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-network-watcher-flowlog-period.yaml,azure-network-watcher-flowlog-period,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/azure/security/azure-postgresql-encryption-enabled.yaml,azure-postgresql-encryption-enabled,security,CWE-320,tf.azure.data-encryption
+terraform/azure/security/azure-postgresql-min-tls-version.yaml,azure-postgresql-min-tls-version,security,CWE-326,tf.azure.db-tls
+terraform/azure/security/azure-postgresql-server-public-access-disabled.yaml,azure-postgresql-server-public-access-disabled,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-redis-cache-enable-non-ssl-port.yaml,azure-redis-cache-enable-non-ssl-port,security,CWE-319,tf.azure.redis-non-ssl
+terraform/azure/security/azure-redis-cache-public-network-access-enabled.yaml,azure-redis-cache-public-network-access-enabled,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-remote-debugging-not-enabled.yaml,azure-remote-debugging-not-enabled,security,CWE-1220,tf.azure.app-service-hardening
+terraform/azure/security/azure-scale-set-password.yaml,azure-scale-set-password,security,CWE-1220,tf.azure.scale-set-password
+terraform/azure/security/azure-search-publicnetwork-access-disabled.yaml,azure-search-publicnetwork-access-disabled,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-service-fabric-cluster-protection-level.yaml,azure-service-fabric-cluster-protection-level,security,CWE-320,tf.azure.service-fabric-protection
+terraform/azure/security/azure-sqlserver-no-public-access.yaml,azure-sqlserver-no-public-access,security,CWE-1220,tf.azure.sql-firewall-open
+terraform/azure/security/azure-sqlserver-public-access-disabled.yaml,azure-sqlserver-public-access-disabled,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-storage-account-disable-public-access.yaml,azure-storage-account-disable-public-access,security,CWE-1220,tf.azure.storage-hardening
+terraform/azure/security/azure-storage-account-minimum-tlsversion.yaml,azure-storage-account-minimum-tlsversion,security,CWE-326,tf.azure.storage-hardening
+terraform/azure/security/azure-storage-blob-service-container-private-access.yaml,azure-storage-blob-service-container-private-access,security,CWE-1220,tf.azure.storage-hardening
+terraform/azure/security/azure-storage-sync-public-access-disabled.yaml,azure-storage-sync-public-access-disabled,security,CWE-1220,tf.azure.private-network
+terraform/azure/security/azure-vmencryption-at-host-enabled.yaml,azure-vmencryption-at-host-enabled,security,CWE-320,tf.azure.cmk-missing
+terraform/azure/security/functionapp/functionapp-authentication-enabled.yaml,functionapp-authentication-enabled,security,CWE-287,tf.azure.app-service-hardening
+terraform/azure/security/functionapp/functionapp-enable-http2.yaml,functionapp-enable-http2,security,CWE-444,tf.azure.app-service-hardening
+terraform/azure/security/keyvault/keyvault-content-type-for-secret.yaml,keyvault-content-type-for-secret,correctness,,"skip: code-quality rule, not a security finding"
+terraform/azure/security/keyvault/keyvault-ensure-key-expires.yaml,keyvault-ensure-key-expires,security,CWE-262,tf.azure.keyvault-items
+terraform/azure/security/keyvault/keyvault-ensure-secret-expires.yaml,keyvault-ensure-secret-expires,security,CWE-262,tf.azure.keyvault-items
+terraform/azure/security/keyvault/keyvault-purge-enabled.yaml,keyvault-purge-enabled,security,CWE-693,tf.azure.keyvault-protection
+terraform/azure/security/keyvault/keyvault-specify-network-acl.yaml,keyvault-specify-network-acl,security,CWE-1220,tf.azure.keyvault-protection
+terraform/azure/security/storage/storage-allow-microsoft-service-bypass.yaml,storage-allow-microsoft-service-bypass,security,CWE-1220,tf.azure.storage-hardening
+terraform/azure/security/storage/storage-default-action-deny.yaml,storage-default-action-deny,security,CWE-16,tf.azure.storage-hardening
+terraform/azure/security/storage/storage-enforce-https.yaml,storage-enforce-https,security,CWE-319,tf.azure.storage-hardening
+terraform/azure/security/storage/storage-queue-services-logging.yaml,storage-queue-services-logging,security,CWE-778,tf.azure.storage-queue-logging
+terraform/azure/security/storage/storage-use-secure-tls-policy.yaml,storage-use-secure-tls-policy,security,CWE-326,tf.azure.storage-hardening
+terraform/gcp/best-practice/gcp-compute-shielded-vm.yaml,gcp-compute-shielded-vm,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-compute-template-shielded-vm.yaml,gcp-compute-template-shielded-vm,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-dnssec-enabled.yaml,gcp-dnssec-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-alias-ip-enabled.yaml,gcp-gke-alias-ip-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-binary-authorization.yaml,gcp-gke-binary-authorization,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-enable-shielded-nodes.yaml,gcp-gke-enable-shielded-nodes,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-has-labels.yaml,gcp-gke-has-labels,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-metadata-server-enabled.yaml,gcp-gke-metadata-server-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-nodepool-auto-repair-enabled.yaml,gcp-gke-nodepool-auto-repair-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-nodepool-auto-upgrade-enabled.yaml,gcp-gke-nodepool-auto-upgrade-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-nodepool-metadata-server-enabled.yaml,gcp-gke-nodepool-metadata-server-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-nodepool-secure-boot-for-shielded-nodes.yaml,gcp-gke-nodepool-secure-boot-for-shielded-nodes,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-sql-backup-configuration-enabled.yaml,gcp-gke-sql-backup-configuration-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-gke-use-cos-image.yaml,gcp-gke-use-cos-image,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-ipv6-private-google-enabled.yaml,gcp-ipv6-private-google-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-mysql-local-in-file-off.yaml,gcp-mysql-local-in-file-off,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-postgresql-log-checkpoints.yaml,gcp-postgresql-log-checkpoints,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-postgresql-log-connection.yaml,gcp-postgresql-log-connection,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-postgresql-log-disconnection.yaml,gcp-postgresql-log-disconnection,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-postgresql-log-lock-waits.yaml,gcp-postgresql-log-lock-waits,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-postgresql-log-min-duration.yaml,gcp-postgresql-log-min-duration,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-postgresql-log-min-message.yaml,gcp-postgresql-log-min-message,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-postgresql-log-temp.yaml,gcp-postgresql-log-temp,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/best-practice/gcp-storage-versioning-enabled.yaml,gcp-storage-versioning-enabled,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/security/gcp-artifact-registry-encrypted-with-cmk.yaml,gcp-artifact-registry-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-artifact-registry-private-repo-iam-binding.yaml,gcp-artifact-registry-private-repo-iam-binding,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-artifact-registry-private-repo-iam-member.yaml,gcp-artifact-registry-private-repo-iam-member,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-bigquery-dataset-encrypted-with-cmk.yaml,gcp-bigquery-dataset-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-bigquery-private-table-iam-binding.yaml,gcp-bigquery-private-table-iam-binding,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-bigquery-private-table-iam-member.yaml,gcp-bigquery-private-table-iam-member,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-bigquery-table-encrypted-with-cmk.yaml,gcp-bigquery-table-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-bigtable-instance-encrypted-with-cmk.yaml,gcp-bigtable-instance-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-build-workers-private.yaml,gcp-build-workers-private,security,CWE-1220,tf.gcp.private-network-missing
+terraform/gcp/security/gcp-cloud-storage-logging.yaml,gcp-cloud-storage-logging,security,CWE-778,tf.gcp.bucket-settings
+terraform/gcp/security/gcp-compute-boot-disk-encryption.yaml,gcp-compute-boot-disk-encryption,security,CWE-311,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-compute-disk-encryption.yaml,gcp-compute-disk-encryption,security,CWE-311,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-compute-firewall-unrestricted-ingress-20.yaml,gcp-compute-firewall-unrestricted-ingress-20,security,CWE-1220,tf.gcp.firewall-open
+terraform/gcp/security/gcp-compute-firewall-unrestricted-ingress-21.yaml,gcp-compute-firewall-unrestricted-ingress-21,security,CWE-1220,tf.gcp.firewall-open
+terraform/gcp/security/gcp-compute-firewall-unrestricted-ingress-22.yaml,gcp-compute-firewall-unrestricted-ingress-22,security,CWE-1220,tf.gcp.firewall-open
+terraform/gcp/security/gcp-compute-firewall-unrestricted-ingress-3306.yaml,gcp-compute-firewall-unrestricted-ingress-3306,security,CWE-1220,tf.gcp.firewall-open
+terraform/gcp/security/gcp-compute-firewall-unrestricted-ingress-3389.yaml,gcp-compute-firewall-unrestricted-ingress-3389,security,CWE-1220,tf.gcp.firewall-open
+terraform/gcp/security/gcp-compute-firewall-unrestricted-ingress-80.yaml,gcp-compute-firewall-unrestricted-ingress-80,security,CWE-1220,tf.gcp.firewall-open
+terraform/gcp/security/gcp-compute-ip-forward.yaml,gcp-compute-ip-forward,security,CWE-1220,tf.gcp.instance-settings
+terraform/gcp/security/gcp-compute-os-login.yaml,gcp-compute-os-login,security,CWE-1220,tf.gcp.instance-settings
+terraform/gcp/security/gcp-compute-project-os-login.yaml,gcp-compute-project-os-login,security,CWE-1220,tf.gcp.project-oslogin
+terraform/gcp/security/gcp-compute-public-ip.yaml,gcp-compute-public-ip,security,CWE-1220,tf.gcp.instance-settings
+terraform/gcp/security/gcp-compute-serial-ports.yaml,gcp-compute-serial-ports,security,CWE-1220,tf.gcp.instance-settings
+terraform/gcp/security/gcp-compute-ssl-policy.yaml,gcp-compute-ssl-policy,security,CWE-326,tf.gcp.ssl-policy
+terraform/gcp/security/gcp-compute-template-ip-forward.yaml,gcp-compute-template-ip-forward,security,CWE-1220,tf.gcp.instance-settings
+terraform/gcp/security/gcp-compute-template-public-ip.yaml,gcp-compute-template-public-ip,security,CWE-1220,tf.gcp.instance-settings
+terraform/gcp/security/gcp-dataflow-job-encrypted-with-cmk.yaml,gcp-dataflow-job-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-dataflow-private-job.yaml,gcp-dataflow-private-job,security,CWE-1220,tf.gcp.private-network-missing
+terraform/gcp/security/gcp-datafusion-private-instance.yaml,gcp-datafusion-private-instance,security,CWE-1220,tf.gcp.private-network-missing
+terraform/gcp/security/gcp-datafusion-stack-driver-logging.yaml,gcp-datafusion-stack-driver-logging,security,CWE-1220,tf.gcp.datafusion-observability
+terraform/gcp/security/gcp-datafusion-stack-driver-monitoring.yaml,gcp-datafusion-stack-driver-monitoring,security,CWE-326,tf.gcp.datafusion-observability
+terraform/gcp/security/gcp-dataproc-cluster-encrypted-with-cmk.yaml,gcp-dataproc-cluster-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-dataproc-cluster-public-ip.yaml,gcp-dataproc-cluster-public-ip,security,CWE-1220,tf.gcp.instance-settings
+terraform/gcp/security/gcp-dataproc-private-cluster-iam-binding.yaml,gcp-dataproc-private-cluster-iam-binding,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-dataproc-private-cluster-iam-member.yaml,gcp-dataproc-private-cluster-iam-member,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-dns-key-specs-rsasha1.yaml,gcp-dns-key-specs-rsasha1,security,CWE-326,tf.gcp.dnssec-rsasha1
+terraform/gcp/security/gcp-folder-impersonation-roles-iam-binding.yaml,gcp-folder-impersonation-roles-iam-binding,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-folder-impersonation-roles-iam-member.yaml,gcp-folder-impersonation-roles-iam-member,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-folder-member-default-service-account-iam-binding.yaml,gcp-folder-member-default-service-account-iam-binding,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-folder-member-default-service-account-iam-member.yaml,gcp-folder-member-default-service-account-iam-member,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-gke-basic-auth.yaml,gcp-gke-basic-auth,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-client-certificate-disabled.yaml,gcp-gke-client-certificate-disabled,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-cluster-logging.yaml,gcp-gke-cluster-logging,security,CWE-320,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-enabled-vpc-flow-logs.yaml,gcp-gke-enabled-vpc-flow-logs,security,CWE-1220,tf.gcp.gke-missing-controls
+terraform/gcp/security/gcp-gke-ensure-integrity-monitoring.yaml,gcp-gke-ensure-integrity-monitoring,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-kubernetes-rbac-google-groups.yaml,gcp-gke-kubernetes-rbac-google-groups,security,CWE-1220,tf.gcp.gke-missing-controls
+terraform/gcp/security/gcp-gke-legacy-auth-enabled.yaml,gcp-gke-legacy-auth-enabled,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-legacy-instance-metadata-disabled.yaml,gcp-gke-legacy-instance-metadata-disabled,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-master-authz-networks-enabled.yaml,gcp-gke-master-authz-networks-enabled,security,CWE-1220,tf.gcp.gke-missing-controls
+terraform/gcp/security/gcp-gke-monitoring-enabled.yaml,gcp-gke-monitoring-enabled,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-network-policy-enabled.yaml,gcp-gke-network-policy-enabled,security,CWE-1220,tf.gcp.gke-missing-controls
+terraform/gcp/security/gcp-gke-nodepool-integrity-monitoring.yaml,gcp-gke-nodepool-integrity-monitoring,security,CWE-1220,tf.gcp.gke-nodepool-integrity
+terraform/gcp/security/gcp-gke-pod-security-policy-enabled.yaml,gcp-gke-pod-security-policy-enabled,security,CWE-1220,tf.gcp.gke-missing-controls
+terraform/gcp/security/gcp-gke-private-cluster-config.yaml,gcp-gke-private-cluster-config,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-public-control-plane.yaml,gcp-gke-public-control-plane,security,CWE-1220,tf.gcp.gke-hardening
+terraform/gcp/security/gcp-gke-secure-boot-for-shielded-nodes.yaml,gcp-gke-secure-boot-for-shielded-nodes,best-practice,,"skip: code-quality rule, not a security finding"
+terraform/gcp/security/gcp-insecure-load-balancer-tls-version.yaml,gcp-insecure-load-balancer-tls-version,security,CWE-326,tf.gcp.ssl-policy
+terraform/gcp/security/gcp-kms-prevent-destroy.yaml,gcp-kms-prevent-destroy,security,CWE-1220,tf.gcp.kms-prevent-destroy
+terraform/gcp/security/gcp-memory-store-for-redis-auth-enabled.yaml,gcp-memory-store-for-redis-auth-enabled,security,CWE-1220,tf.gcp.redis-security
+terraform/gcp/security/gcp-memory-store-for-redis-intransit-encryption.yaml,gcp-memory-store-for-redis-intransit-encryption,security,CWE-1220,tf.gcp.redis-security
+terraform/gcp/security/gcp-org-impersonation-roles-iam-binding.yaml,gcp-org-impersonation-roles-iam-binding,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-org-impersonation-roles-iam-member.yaml,gcp-org-impersonation-roles-iam-member,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-org-member-default-service-account-iam-binding.yaml,gcp-org-member-default-service-account-iam-binding,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-org-member-default-service-account-iam-member.yaml,gcp-org-member-default-service-account-iam-member,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-project-default-network.yaml,gcp-project-default-network,security,CWE-1220,tf.gcp.default-network
+terraform/gcp/security/gcp-project-member-default-service-account-iam-binding.yaml,gcp-project-member-default-service-account-iam-binding,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-project-member-default-service-account-iam-member.yaml,gcp-project-member-default-service-account-iam-member,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-project-service-account-user-iam-binding.yaml,gcp-project-service-account-user-iam-binding,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-project-service-account-user-iam-member.yaml,gcp-project-service-account-user-iam-member,security,CWE-1220,tf.gcp.iam-dangerous-roles
+terraform/gcp/security/gcp-pubsub-encrypted-with-cmk.yaml,gcp-pubsub-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-pubsub-private-topic-iam-binding.yaml,gcp-pubsub-private-topic-iam-binding,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-pubsub-private-topic-iam-member.yaml,gcp-pubsub-private-topic-iam-member,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-run-private-service-iam-binding.yaml,gcp-run-private-service-iam-binding,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-run-private-service-iam-member.yaml,gcp-run-private-service-iam-member,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-spanner-database-encrypted-with-cmk.yaml,gcp-spanner-database-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-sql-database-require-ssl.yaml,gcp-sql-database-require-ssl,security,CWE-326,tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-postgres-mysql.yaml,gcp-sql-database-ssl-insecure-value-postgres-mysql,security,CWE-326,tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-database-ssl-insecure-value-sqlserver.yaml,gcp-sql-database-ssl-insecure-value-sqlserver,security,CWE-326,tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sql-public-database.yaml,gcp-sql-public-database,security,CWE-1220,tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-sqlserver-no-public-ip.yaml,gcp-sqlserver-no-public-ip,security,CWE-1220,tf.gcp.cloudsql-exposure
+terraform/gcp/security/gcp-storage-bucket-not-public-iam-binding.yaml,gcp-storage-bucket-not-public-iam-binding,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-storage-bucket-not-public-iam-member.yaml,gcp-storage-bucket-not-public-iam-member,security,CWE-1220,tf.gcp.public-iam-member
+terraform/gcp/security/gcp-storage-bucket-uniform-access.yaml,gcp-storage-bucket-uniform-access,security,CWE-1220,tf.gcp.bucket-settings
+terraform/gcp/security/gcp-sub-network-logging-enabled.yaml,gcp-sub-network-logging-enabled,security,CWE-1220,tf.gcp.subnet-settings
+terraform/gcp/security/gcp-sub-network-private-google-enabled.yaml,gcp-sub-network-private-google-enabled,security,CWE-1220,tf.gcp.subnet-settings
+terraform/gcp/security/gcp-vertexai-dataset-encrypted-with-cmk.yaml,gcp-vertexai-dataset-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-vertexai-metadata-store-encrypted-with-cmk.yaml,gcp-vertexai-metadata-store-encrypted-with-cmk,security,CWE-320,tf.gcp.cmk-missing
+terraform/gcp/security/gcp-vertexai-private-instance.yaml,gcp-vertexai-private-instance,security,CWE-1220,tf.gcp.private-network-missing
+terraform/lang/security/ec2-imdsv1-optional.yaml,ec2-imdsv1-optional,security,CWE-918,tf.aws.imdsv1
+terraform/lang/security/ecr-image-scan-on-push.yaml,ecr-image-scan-on-push,security,CWE-1104,tf.aws.ecr-settings
+terraform/lang/security/eks-insufficient-control-plane-logging.yaml,eks-insufficient-control-plane-logging,security,CWE-778,tf.aws.eks-control-plane
+terraform/lang/security/eks-public-endpoint-enabled.yaml,eks-public-endpoint-enabled,security,CWE-200,tf.aws.eks-control-plane
+terraform/lang/security/elastic-search-encryption-at-rest.yaml,elastic-search-encryption-at-rest,security,CWE-311,tf.aws.encryption-at-rest
+terraform/lang/security/iam/no-iam-admin-privileges.yaml,no-iam-admin-privileges,security,CWE-269,tf.aws.policy-any-action
+terraform/lang/security/iam/no-iam-creds-exposure.yaml,no-iam-creds-exposure,security,CWE-200,tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-data-exfiltration.yaml,no-iam-data-exfiltration,security,CWE-200,tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-priv-esc-funcs.yaml,no-iam-priv-esc-funcs,security,CWE-250,tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-priv-esc-other-users.yaml,no-iam-priv-esc-other-users,security,CWE-269,tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-priv-esc-roles.yaml,no-iam-priv-esc-roles,security,CWE-269,tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-resource-exposure.yaml,no-iam-resource-exposure,security,CWE-200,tf.aws.iam-risky-actions
+terraform/lang/security/iam/no-iam-star-actions.yaml,no-iam-star-actions,security,CWE-269,tf.aws.policy-any-action
+terraform/lang/security/rds-insecure-password-storage-in-source-code.yaml,rds-insecure-password-storage-in-source-code,security,CWE-522,tf.aws.db-password-in-code
+terraform/lang/security/rds-public-access.yaml,rds-public-access,security,CWE-1220,tf.aws.db-public
+terraform/lang/security/s3-cors-all-origins.yaml,all-origins-allowed,security,CWE-942,tf.aws.s3-public
+terraform/lang/security/s3-public-read-bucket.yaml,s3-public-read-bucket,security,CWE-200,tf.aws.s3-public
+terraform/lang/security/s3-public-rw-bucket.yaml,s3-public-rw-bucket,security,CWE-200,tf.aws.s3-public
+terraform/lang/security/s3-unencrypted-bucket.yaml,s3-unencrypted-bucket,security,CWE-311,tf.aws.s3-encryption

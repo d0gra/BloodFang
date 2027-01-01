@@ -1,0 +1,167 @@
+# Scala, Play, Slick and sbt checks. JVM library checks come from the Java pack.
+rules:
+  - id: scala.sql.slick-interpolation
+    title: Slick SQL splices a value into the query text
+    severity: high
+    confidence: medium
+    languages: [scala]
+    cwe: [89]
+    regex:
+      regexes:
+        - '\bsql"[^"\n]*#\$'
+        - '\bsqlu"[^"\n]*#\$'
+        - '\.overrideSql\(\s*[^")\s]'
+    message: $SINK inserts a value into SQL text (#$ or a computed overrideSql), not as a bind parameter.
+    fix: 'Use $value (not #$value) in sql"..." so Slick binds it.'
+    tests:
+      bad: tests/Bad.scala
+      good: tests/Good.scala
+
+  - id: scala.injection.play-request
+    title: Play request data reaches SQL, HTML, a URL or a file
+    severity: high
+    confidence: medium
+    languages: [scala]
+    cwe: [89, 79, 918, 22]
+    taint:
+      sources:
+        - pattern: $REQ.getQueryString(...)
+        - pattern: $REQ.queryString
+        - pattern: $REQ.body
+        - pattern: $REQ.headers.get(...)
+        - pattern: $REQ.cookies.get(...)
+      sinks:
+        - pattern: $S.executeQuery($Q, ...)
+          focus: $Q
+        - pattern: $S.execute($Q, ...)
+          focus: $Q
+        - pattern: $C.prepareStatement($Q, ...)
+          focus: $Q
+        - pattern: SQL($Q)
+        - pattern: Ok($X).as(...)
+          focus: $X
+        - pattern: Html($X)
+        - pattern: $WS.url($X)
+        - pattern: Http($X)
+        - pattern: Source.fromURL($X, ...)
+          focus: $X
+        - pattern: Source.fromFile($X, ...)
+          focus: $X
+        - pattern: new File($X, ...)
+    message: Input from $SOURCE reaches $SINK, where it can change a query, the page, a fetched URL or a file path.
+    fix: Bind SQL values, let Twirl escape output, and check URLs and file names against allow lists.
+    tests:
+      bad: tests/Bad.scala
+      good: tests/Good.scala
+
+  - id: scala.process.shell
+    title: A shell command is run from Scala
+    severity: medium
+    confidence: low
+    languages: [scala]
+    cwe: [78]
+    regex:
+      regexes:
+        - 'Seq\(\s*"(sh|bash|/bin/sh|/bin/bash|cmd|cmd\.exe)"\s*,\s*"(-c|/c)"\s*,\s*[^")]'
+        - 'Seq\(\s*[a-z][A-Za-z0-9_]*\s*[,)][^\n]*\)\s*\.(!!|!|lazyLines)'
+        - 's"[^"\n]*\$[^"\n]*"\s*\.(!!|!|lazyLines)\b'
+        - '\b[a-z][A-Za-z0-9_]*\s*\.(!!|lazyLines)\b'
+    message: $SINK runs a process whose command includes a variable; check it cannot come from a user.
+    fix: Run a fixed program with Seq("prog", arg) and validate the arguments.
+    tests:
+      bad: tests/Bad.scala
+      good: tests/Good.scala
+
+  - id: scala.random.insecure
+    title: scala.util.Random is used
+    severity: low
+    confidence: low
+    languages: [scala]
+    cwe: [330]
+    regex:
+      regex: 'import\s+scala\.util\.Random\b|\bscala\.util\.Random\.'
+    message: $SINK is predictable; do not use it for tokens, keys or passwords.
+    fix: Use java.security.SecureRandom.
+    tests:
+      bad: tests/Bad.scala
+      good: tests/Good.scala
+
+  - id: scala.xss.twirl-html
+    title: A Twirl template prints raw HTML
+    severity: medium
+    confidence: low
+    cwe: [79]
+    paths:
+      include: ['\.scala\.html$', '\.scala$']
+    regex:
+      regex: '@Html\(\s*[^")\s]'
+    message: $SINK prints a value without HTML escaping.
+    fix: Print the value with @value so Twirl escapes it.
+    tests:
+      bad: tests/bad.scala.html
+      good: tests/good.scala.html
+
+  - id: scala.jwt.hardcoded-secret
+    title: A JWT is signed with a secret in the code
+    severity: high
+    confidence: medium
+    languages: [scala]
+    cwe: [522, 798]
+    regex:
+      regexes:
+        - '\b(Jwt|JwtJson|JwtCirce|JwtUpickle)\.(encode|decode|decodeRaw|decodeAll)\([^)\n]*,\s*"[^"\n]+"'
+        - 'Algorithm\.HMAC(256|384|512)\(\s*"[^"\n]+"\s*\)'
+    message: $SINK uses a secret written in the code, so anyone with the repository can forge tokens.
+    fix: Load the key from configuration.
+    tests:
+      bad: tests/Bad.scala
+      good: tests/Good.scala
+
+  - id: scala.scalajs.eval
+    title: Scala.js evaluates a string as JavaScript
+    severity: medium
+    confidence: medium
+    languages: [scala]
+    cwe: [94]
+    regex:
+      regex: '\bjs\.(eval|Dynamic\.global\.eval)\(\s*[^")\s]'
+    message: $SINK runs a computed string as JavaScript in the browser.
+    fix: Call the JavaScript function you need directly.
+    tests:
+      bad: tests/Bad.scala
+      good: tests/Good.scala
+
+  - id: scala.play.insecure-conf
+    title: Play configuration weakens CSRF or cookie protection
+    severity: medium
+    confidence: medium
+    cwe: [352, 614]
+    paths:
+      include: ['\.conf$']
+    regex:
+      regexes:
+        - '(?m)^\s*(play\.filters\.csrf\.)?(header\.)?bypassHeaders\b'
+        - 'X-Requested-With\s*[=:]\s*"\*"'
+        - 'Csrf-Token\s*[=:]\s*"nocheck"'
+        - '(?m)^\s*(play\.http\.session\.)?secure\s*[=:]\s*false'
+        - '(?m)^\s*(play\.http\.session\.)?httpOnly\s*[=:]\s*false'
+    message: $SINK lets requests skip CSRF checks with a header anyone can send, or sends cookies over HTTP.
+    fix: Remove the bypass headers and set secure and httpOnly to true.
+    tests:
+      bad: tests/application.conf
+      good: tests/good/application.conf
+
+  - id: scala.sbt.debug-flags
+    title: The compiler runs with debug flags
+    severity: low
+    confidence: high
+    cwe: [489]
+    paths:
+      include: ['\.sbt$']
+    regex:
+      regex: 'scalacOptions[^\n]*"-(Vdebug|Ydebug)"'
+    message: $SINK turns on compiler debug output in the build.
+    fix: Remove -Vdebug and -Ydebug from scalacOptions.
+    tests:
+      bad: tests/build.sbt
+      good: tests/good/build.sbt

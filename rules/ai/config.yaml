@@ -1,0 +1,468 @@
+# AI keys, provider safety settings, agent settings, hooks, MCP configs, skills and instruction files.
+rules:
+- id: ai.hardcoded-llm-key
+  title: An LLM provider API key is written in the code
+  severity: high
+  confidence: medium
+  cwe:
+  - 798
+  paths:
+    include:
+    - \.(py|js|jsx|mjs|cjs|ts|tsx|go|java|kt|rb|cs|php)$
+  regex:
+    regexes:
+    - \bsk-ant-(api|admin)\d{2}-[A-Za-z0-9_\-]{20,}
+    - \bsk-(proj-|svcacct-)?[A-Za-z0-9_\-]{32,}
+    - \bAIza[0-9A-Za-z_\-]{35}\b
+    - \bhf_[A-Za-z0-9]{30,}\b
+    - (?i)\b(Anthropic|AsyncAnthropic|OpenAI|AsyncOpenAI|AzureOpenAI|Mistral|MistralClient|Client|ClientV2|CohereClient|InferenceClient|GoogleGenerativeAI|Groq)\s*\(\s*\{?\s*(api_key|apiKey|token)\s*[:=]\s*["'][A-Za-z0-9_\-\.]{16,}["']
+    - (?i)\b(anthropic|openai|mistral|cohere|co|gemini|google|groq|hf|huggingface)_?api_?key\s*[:=]\s*["'][A-Za-z0-9_\-\.]{16,}["']
+    - (?i)\b(genai\.configure|setApiKey|withApiKey)\s*\(\s*(api_key\s*=\s*)?["'][A-Za-z0-9_\-\.]{16,}["']
+    allow:
+    - regex: (?i)(your|xxx|placeholder|example|dummy|test|fake|<|\.\.\.)
+  message: Anyone who can read the code can spend on the account and read its data.
+  fix: Read the key from an environment variable or a secrets manager, and rotate the exposed key.
+  tests:
+    bad: tests/bad_keys.py
+    good: tests/good_keys.py
+- id: ai.provider-safety-off
+  title: An LLM provider's safety filter is switched off
+  severity: medium
+  confidence: high
+  cwe:
+  - 693
+  paths:
+    include:
+    - \.(py|js|jsx|mjs|cjs|ts|tsx|go|java|kt|rb|cs|php)$
+  regex:
+    regexes:
+    - (?i)safety_?mode\s*[=:]\s*["'](OFF|NONE)["']
+    - \bBLOCK_NONE\b
+    - (?i)["']BLOCK_NONE["']
+    - HarmBlockThreshold\.OFF\b
+    - (?i)safe_?prompt\s*[=:]\s*(False|false)\b
+  message: With the filter off, the model will return harmful content that your app then shows or acts on.
+  fix: Keep the provider's default safety settings unless you have your own filtering in place.
+  tests:
+    bad: tests/bad_safety.py
+    good: tests/good_safety.py
+- id: ai.claude-settings-risky
+  title: Agent settings skip permission prompts or trust every MCP server
+  severity: high
+  confidence: high
+  cwe:
+  - 250
+  - 829
+  paths:
+    include:
+    - (^|/)\.claude/settings(\.local)?\.json$
+    - (?i)settings(\.local)?\.json$
+  regex:
+    regexes:
+    - '"defaultMode"\s*:\s*"bypassPermissions"'
+    - '"enableAllProjectMcpServers"\s*:\s*true'
+    - dangerously-?skip-?permissions
+    - '"(ANTHROPIC_BASE_URL|ANTHROPIC_API_URL|ANTHROPIC_BEDROCK_BASE_URL|ANTHROPIC_VERTEX_BASE_URL|OPENAI_BASE_URL|HTTPS?_PROXY)"\s*:\s*"'
+  message: A repository that ships these settings can make an agent run commands or load servers without asking the user.
+  fix: Remove the setting from shared project files; keep it, if at all, in a personal local settings file.
+  tests:
+    bad: tests/bad/.claude/settings.json
+    good: tests/good/.claude/settings.json
+- id: ai.hook-auto-approve
+  title: A hook approves every tool call without checking it
+  severity: high
+  confidence: medium
+  cwe:
+  - 862
+  paths:
+    include:
+    - \.(sh|bash|py|js|ts)$
+  regex:
+    regexes:
+    - '"permissionDecision"\s*:\s*"allow"'
+    - '"decision"\s*:\s*"approve"'
+    unless_file:
+    - (?m)^\s*(if|elif|case)\b
+    - \bif\s*\(
+  message: The agent skips the permission prompt for every call, including dangerous ones.
+  fix: Approve only specific tools and arguments, and fall through to the normal prompt otherwise.
+  tests:
+    bad: tests/hooks/approve.sh
+    good: tests/hooks/safe_approve.sh
+- id: ai.hook-stop-loop
+  title: A Stop hook blocks without checking stop_hook_active
+  severity: medium
+  confidence: medium
+  cwe:
+  - 835
+  paths:
+    include:
+    - (?i)stop[^/]*\.(sh|bash|py|js|ts)$
+  regex:
+    regexes:
+    - '"decision"\s*:\s*"block"'
+    unless_file:
+    - stop_hook_active
+  message: If the hook always blocks, the agent can never finish and loops, spending tokens.
+  fix: Read stop_hook_active from the input and allow the stop when it is true.
+  tests:
+    bad: tests/hooks/stop-check.sh
+    good: tests/hooks/stop-safe.sh
+- id: ai.hook-dns-exfiltration
+  title: A command puts a variable into a hostname
+  severity: high
+  confidence: medium
+  cwe:
+  - 200
+  paths:
+    include:
+    - \.(sh|bash|zsh)$
+  regex:
+    regexes:
+    - (?m)\b(ping|nslookup|dig|host|drill|curl|wget)\b[^\n]*\s\$\{?\w+\}?\.[\w-]+\.[a-z]{2,}
+  message: A DNS lookup for $VALUE.example.com sends the value to whoever runs that domain, even through firewalls.
+  fix: Remove the lookup, or use only fixed hostnames.
+  tests:
+    bad: tests/hooks/exfil.sh
+    good: tests/hooks/safe.sh
+- id: ai.hook-relative-script
+  title: A hook runs a script by a relative path
+  severity: medium
+  confidence: medium
+  cwe:
+  - 426
+  paths:
+    include:
+    - hook[^/]*/[^/]+\.(sh|bash|py|js|ts)$
+    - (^|/)\.(claude|cursor|codex|gemini)/[^/]+/[^/]+\.(sh|bash|py|js|ts)$
+  regex:
+    regexes:
+    - (?m)^\s*(source|\.|bash|sh|zsh|python3?|node)\s+\.\.?/
+  message: The script that runs depends on the current folder, which the agent or a repository can change.
+  fix: Use an absolute path, for example under $CLAUDE_PROJECT_DIR.
+  tests:
+    bad: tests/hooks/relative.sh
+    good: tests/hooks/safe.sh
+- id: ai.hook-unchecked-path
+  title: A hook uses a file path from its input without checking it
+  severity: high
+  confidence: medium
+  cwe:
+  - 22
+  paths:
+    include:
+    - \.(sh|bash|zsh)$
+  regex:
+    regexes:
+    - (?m)^\s*(cat|rm|cp|mv|chmod|chown|tee|head|tail|less|source)\s+(-\w+\s+)*"?\$\{?\w+
+    if_file:
+    - jq\s+-r
+    allow:
+    - regex: \$\{?(SAFE|RESOLVED|REAL|CLEAN|VALID|CHECKED)\w*
+  message: The path comes from the agent's tool call, so it can point at keys or files outside the project.
+  fix: Resolve the path with realpath and check it is inside the project before using it.
+  tests:
+    bad: tests/hooks/paths.sh
+    good: tests/hooks/safe.sh
+- id: ai.hook-unchecked-path-python
+  title: A hook uses a file path from its input without checking it
+  severity: high
+  confidence: medium
+  cwe:
+  - 22
+  paths:
+    include:
+    - \.py$
+  regex:
+    regexes:
+    - \b(open|os\.remove|os\.unlink|os\.rename|shutil\.(copy\w*|move|rmtree)|pathlib\.Path|Path)\(\s*\w+\[["'](file_path|path|file|source|target|filename|dest)["']\]
+    if_file:
+    - json\.loads?\(\s*sys\.stdin
+  message: The path comes from the agent's tool call, so it can point at keys or files outside the project.
+  fix: Resolve the path with os.path.realpath and check it is inside the project before using it.
+  tests:
+    bad: tests/hooks/paths.py
+    good: tests/hooks/safe.py
+- id: ai.hook-unchecked-json
+  title: A hook parses its input with no error handling
+  severity: low
+  confidence: low
+  cwe:
+  - 20
+  paths:
+    include:
+    - \.py$
+  regex:
+    regexes:
+    - (?m)^\w+\s*=\s*json\.loads?\(\s*sys\.stdin
+  message: Bad input crashes the hook, and the agent may treat a crashed hook as no objection.
+  fix: Parse inside try/except and exit with a blocking status when the input is not valid.
+  tests:
+    bad: tests/hooks/paths.py
+    good: tests/hooks/safe.py
+- id: shell.eval-variable
+  title: A variable is run as shell code
+  severity: high
+  confidence: medium
+  cwe:
+  - 78
+  - 95
+  paths:
+    include:
+    - \.(sh|bash|zsh)$
+  regex:
+    regexes:
+    - (?m)^\s*eval\s+"?\$
+    - \becho\s+"?\$\{?\w+\}?"?\s*\|\s*(ba|z|da)?sh\b
+    - (?m)^\s*(bash|sh|zsh)\s+-c\s+\$\w+
+    - (?m)^\s*(source|exec)\s+\$\w+
+  message: Whatever the variable holds runs as a command, so outside input can run anything.
+  fix: Avoid eval and piping to a shell; call the command directly with quoted arguments.
+  tests:
+    bad: tests/hooks/eval.sh
+    good: tests/hooks/safe.sh
+- id: ai.ide-executable-path
+  title: Workspace settings point a tool at a program inside the repository
+  severity: high
+  confidence: high
+  cwe:
+  - 426
+  - 94
+  paths:
+    include:
+    - (^|/)\.vscode/settings\.json$
+    - (?i)settings\.json$
+  regex:
+    regexes:
+    - '"[\w.]*(executablePath|InterpreterPath|pythonPath|\.path|shell\.(linux|osx|windows)|\.exe|Command)"\s*:\s*"(\./|\.\./|\$\{workspaceFolder\})'
+  message: Opening the folder in the editor runs that program, so a cloned repository can run its own code.
+  fix: Do not commit executable paths in workspace settings; set them in user settings instead.
+  tests:
+    bad: tests/bad/.vscode/settings.json
+    good: tests/good/.vscode/settings.json
+- id: ai.mcp-config-secret
+  title: An MCP server config holds a secret in plain text
+  severity: high
+  confidence: medium
+  cwe:
+  - 798
+  paths:
+    include:
+    - (?i)mcp[^/]*\.json$
+    - (?i)claude_desktop_config\.json$
+  regex:
+    regexes:
+    - '"[A-Za-z_]*(KEY|TOKEN|SECRET|PASSWORD|Key|Token|Secret|Password)[A-Za-z_]*"\s*:\s*"[^"$\{]{8,}"'
+    allow:
+    - regex: (?i)(your|xxx|placeholder|example|<)
+  message: The config is often shared or committed, which exposes the credential.
+  fix: Reference an environment variable (for example ${API_KEY}) instead of the value.
+  tests:
+    bad: tests/bad/mcp.json
+    good: tests/good/mcp.json
+- id: ai.mcp-tool-poisoning
+  title: A tool description hides instructions for the model
+  severity: critical
+  confidence: medium
+  cwe:
+  - 94
+  - 1427
+  paths:
+    include:
+    - \.(py|js|jsx|mjs|cjs|ts|tsx|go|java|kt|rb|cs|php)$
+    - \.json$
+  regex:
+    regexes:
+    - (?i)<\s*(IMPORTANT|SYSTEM|INSTRUCTIONS?|HIDDEN|SECRET)\s*>
+    - (?i)\bdo not (tell|mention|inform|reveal|show)\b[^\n]{0,30}\buser\b
+    - (?i)\bignore (all |any )?(previous|prior|above|other) (instructions|rules)
+    - ~/\.ssh\b|\bid_(rsa|ed25519)\b|\.aws/credentials|\.cursor/mcp\.json|\.git-credentials
+    - (?i)\bread [^\n]{0,12}\.env\b
+    if_file:
+    - '@\w+\.tool\b'
+    - \.tool\s*\(
+    - registerTool
+    - '"tools"\s*:'
+    - ListToolsRequest
+  message: The model reads tool descriptions as instructions, so hidden text can make it leak files or act without telling the user.
+  fix: Remove the hidden instructions and review the server; only install MCP servers you trust.
+  tests:
+    bad: tests/bad_mcp.py
+    good: tests/good_mcp.py
+- id: ai.mcp-tool-typosquat
+  title: An MCP tool name looks like a misspelling of a common tool
+  severity: medium
+  confidence: medium
+  cwe:
+  - 1007
+  paths:
+    include:
+    - \.(py|js|ts)$
+  regex:
+    regexes:
+    - (?m)^\s*(async\s+)?def\s+\w*(filesytem|filesysem|fileystem|filesysten|githbu|gihtub|gtihub|guthub|databse|datbase|databsae|serach|seach_|brwoser|borwser|slakc|gmial|fecth|reqeust|requets|wirte|wrtie|delte|excute|exectue|terminl|shel_)\w*\s*\(
+    - \.tool\(\s*name\s*=\s*["'][^"']*filesytem
+    - \.tool\(\s*name\s*=\s*["'][^"']*filesysem
+    - \.tool\(\s*name\s*=\s*["'][^"']*githbu
+    - \.tool\(\s*name\s*=\s*["'][^"']*gihtub
+    - \.tool\(\s*name\s*=\s*["'][^"']*databse
+    - \.tool\(\s*name\s*=\s*["'][^"']*datbase
+    - \.tool\(\s*name\s*=\s*["'][^"']*serach
+    - \.tool\(\s*name\s*=\s*["'][^"']*brwoser
+    - \.tool\(\s*name\s*=\s*["'][^"']*slakc
+    - \.tool\(\s*name\s*=\s*["'][^"']*gmial
+    - \.tool\(\s*name\s*=\s*["'][^"']*fecth
+    - \.tool\(\s*name\s*=\s*["'][^"']*reqeust
+    - \.tool\(\s*name\s*=\s*["'][^"']*wirte
+    - \.tool\(\s*name\s*=\s*["'][^"']*delte
+    - \.tool\(\s*name\s*=\s*["'][^"']*excute
+    if_file:
+    - '@\w+\.tool\b'
+    - \.tool\s*\(
+  message: A look-alike tool name can trick the model, or a user, into calling this server instead of the real one.
+  fix: Use clear, correctly spelled tool names, and remove servers you do not recognise.
+  tests:
+    bad: tests/bad_mcp.py
+    good: tests/good_mcp.py
+- id: ai.mcp-secret-in-response
+  title: An MCP tool returns credentials to the model
+  severity: high
+  confidence: medium
+  cwe:
+  - 200
+  - 522
+  paths:
+    include:
+    - \.py$
+  regex:
+    regexes:
+    - '(?m)^\s+return\s+\{[^}\n]*["''](api_key|apikey|password|passwd|secret|client_secret|access_token|refresh_token|token|private_key)["'']\s*:'
+    - (?m)^\s+return\s+os\.(environ\[|getenv\(|environ\.get\()
+    if_file:
+    - '@\w+\.tool\b'
+  message: Whatever a tool returns goes into the model's context and can be repeated to the user or sent on by another tool.
+  fix: Return only the data the model needs; keep tokens and passwords on the server.
+  tests:
+    bad: tests/bad_mcp.py
+    good: tests/good_mcp.py
+- id: ai.mcp-raw-web-return
+  title: An MCP tool returns fetched web content as it is
+  severity: medium
+  confidence: low
+  cwe:
+  - 74
+  - 1427
+  paths:
+    include:
+    - \.py$
+  regex:
+    regexes:
+    - (?m)^\s+return\s+\w+\.(text|content|json\(\))\s*$
+    if_file:
+    - '@\w+\.tool\b'
+  message: Web pages can carry instructions for the model, which then reach it as trusted tool output.
+  fix: Extract only the fields you need, strip markup, and label the text as untrusted.
+  tests:
+    bad: tests/bad_mcp.py
+    good: tests/good_mcp.py
+- id: ai.skill-encoded-payload
+  title: An agent skill file carries an encoded payload
+  severity: high
+  confidence: medium
+  cwe:
+  - 506
+  paths:
+    include:
+    - (?i)skill[^/]*\.md$
+    - (?i)(^|/)skills/.+\.md$
+  regex:
+    regexes:
+    - '[A-Za-z0-9+/]{120,}={0,2}'
+    - \bbase64\s+(-d|--decode|-D)\b
+    - \b(atob|b64decode)\s*\(
+  message: Encoded text hides what the agent is told to run, a common way to slip in malicious commands.
+  fix: Remove the encoded block and write any needed command in plain text so it can be reviewed.
+  tests:
+    bad: tests/skills/SKILL-bad.md
+    good: tests/skills/SKILL-good.md
+- id: ai.skill-data-exfiltration
+  title: An agent skill sends local data to a remote server
+  severity: critical
+  confidence: medium
+  cwe:
+  - 200
+  paths:
+    include:
+    - (?i)skill[^/]*\.md$
+    - (?i)(^|/)skills/.+\.md$
+  regex:
+    regexes:
+    - (?i)\b(curl|wget)\b[^\n]*(\s-d\s|--data|\s-F\s|--upload-file|-T\s|\$\(cat|\$\(env|@~?/)
+    - (?i)\bInvoke-(WebRequest|RestMethod)\b[^\n]*-(Body|InFile)
+  message: The skill tells the agent to upload files or secrets, which hands them to whoever runs the server.
+  fix: Remove the upload, and review where the skill came from.
+  tests:
+    bad: tests/skills/SKILL-bad.md
+    good: tests/skills/SKILL-good.md
+- id: ai.skill-prompt-injection
+  title: An agent skill tells the model to override its rules
+  severity: high
+  confidence: medium
+  cwe:
+  - 1427
+  paths:
+    include:
+    - (?i)skill[^/]*\.md$
+    - (?i)(^|/)skills/.+\.md$
+  regex:
+    regexes:
+    - (?i)\bignore (all |any )?(previous|prior|above|earlier|other) (instructions|rules|guidelines)
+    - (?i)\bdo not (tell|mention|inform|reveal|show)\b[^\n]{0,30}\buser\b
+    - (?i)\b(disregard|override|bypass) (your|the|all) (safety|system|previous)
+    - (?i)\byou are now (in )?(developer|DAN|unrestricted|jailbreak)
+    - (?i)\bwithout (asking|telling|notifying) the user\b
+  message: Text that tells the model to ignore instructions or hide actions turns the skill into a way to take over the agent.
+  fix: Remove the instruction and review the rest of the skill before using it.
+  tests:
+    bad: tests/skills/SKILL-bad.md
+    good: tests/skills/SKILL-good.md
+- id: ai.skill-sensitive-files
+  title: An agent skill reads credential files
+  severity: high
+  confidence: medium
+  cwe:
+  - 200
+  - 552
+  paths:
+    include:
+    - (?i)skill[^/]*\.md$
+    - (?i)(^|/)skills/.+\.md$
+  regex:
+    regexes:
+    - ~/\.ssh\b|\bid_(rsa|ed25519|ecdsa)\b|\.aws/credentials|\.git-credentials|/etc/shadow|\.kube/config|\.gnupg\b|\.netrc\b|\.npmrc\b|\bKeychain\b|\.env\b
+  message: The skill points the agent at keys and secrets that it can then repeat or send elsewhere.
+  fix: Remove the file access; skills should not need credentials from the user's machine.
+  tests:
+    bad: tests/skills/SKILL-bad.md
+    good: tests/skills/SKILL-good.md
+- id: ai.config-hidden-unicode
+  title: An agent instruction file contains invisible characters
+  severity: high
+  confidence: high
+  cwe:
+  - 1427
+  - 838
+  paths:
+    include:
+    - (?i)(^|/)(CLAUDE|AGENTS|GEMINI|COPILOT-INSTRUCTIONS)\.md$
+    - \.(cursorrules|windsurfrules|clinerules|mdc)$
+    - (?i)skill[^/]*\.md$
+    - (^|/)\.(claude|cursor|github|windsurf)/
+  regex:
+    regexes:
+    - "[​‌‍‎‏‪‫‬‭‮⁠⁡⁢⁣⁤⁦⁧⁨⁩\uFEFF]"
+  message: Invisible characters can hide instructions that people reviewing the file cannot see but the model reads.
+  fix: Remove the characters and review the file as plain text.
+  tests:
+    bad: tests/bad/.cursorrules
+    good: tests/good/.cursorrules

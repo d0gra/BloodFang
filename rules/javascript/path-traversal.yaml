@@ -1,0 +1,37 @@
+id: js.path-traversal
+title: User input picks a file path
+severity: high
+confidence: medium
+languages: [javascript]
+cwe: [22]
+taint:
+  sources:
+    - model: js.web.request-input
+    - model: js.lambda-event
+    - model: js.mcp-input
+  sinks:
+    - pattern: 'fs.$F(...)'
+    - pattern: 'fsp.$F(...)'
+    - pattern: 'fs.promises.$F(...)'
+    - pattern: 'path.join(...)'
+    - pattern: 'path.resolve(...)'
+    - pattern: '$RES.sendFile(...)'
+    - pattern: '$RES.download(...)'
+    - pattern: 'send($REQ, $P, ...)'
+    - pattern: 'new File(...)'
+    - pattern: 'Deno.readTextFile(...)'
+    - pattern: 'Deno.readFile(...)'
+    - pattern: fs.readFile(...)
+    - pattern: fs.readFileSync(...)
+    - pattern: fs.createReadStream(...)
+    - pattern: fs.writeFile(...)
+    - pattern: fs.unlink(...)
+    - pattern: res.sendFile(...)
+    - pattern: res.download(...)
+  sanitizers:
+    - pattern: path.basename($X)
+message: Input from $SOURCE chooses the file at $SINK, so ../ can reach other files.
+fix: Use path.basename, or resolve the path and check it stays inside the base folder.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

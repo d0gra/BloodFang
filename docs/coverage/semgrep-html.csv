@@ -1,0 +1,7 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+html/best-practice/robots-denied.yaml,robots-denied,best-practice,,"skip: code-quality rule, not a security finding"
+html/correctness/https-equiv.yaml,https-equiv,correctness,,"skip: code-quality rule, not a security finding"
+html/security/audit/eval-detected.yaml,eval-detected,security,CWE-79,html.script-sinks
+html/security/audit/insecure-document-method.yaml,insecure-document-method,security,CWE-79,html.script-sinks
+html/security/audit/missing-integrity.yaml,missing-integrity,security,CWE-353,html.missing-integrity
+html/security/plaintext-http-link.yaml,plaintext-http-link,security,CWE-319,html.http-link

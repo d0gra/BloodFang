@@ -1,0 +1,19 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+apex/lang/best-practice/ncino/accessModifiers/GlobalAccessModifiers.yaml,global-access-modifiers,best-practice,CWE-284,"skip: code-quality rule, not a security finding"
+apex/lang/best-practice/ncino/tests/UseAssertClass.yaml,use-assert-class,best-practice,,"skip: code-quality rule, not a security finding"
+apex/lang/best-practice/ncino/urls/AbsoluteUrls.yaml,absolute-urls,best-practice,,"skip: code-quality rule, not a security finding"
+apex/lang/performance/ncino/operationsInLoops/AvoidNativeDmlInLoops.yaml,avoid-native-dml-in-loops,performance,,"skip: code-quality rule, not a security finding"
+apex/lang/performance/ncino/operationsInLoops/AvoidOperationsWithLimitsInLoops.yaml,avoid-operations-with-limits-in-loops,performance,,"skip: code-quality rule, not a security finding"
+apex/lang/performance/ncino/operationsInLoops/AvoidSoqlInLoops.yaml,avoid-soql-in-loops,performance,,"skip: code-quality rule, not a security finding"
+apex/lang/performance/ncino/operationsInLoops/AvoidSoslInLoops.yaml,avoid-sosl-in-loops,performance,,"skip: code-quality rule, not a security finding"
+apex/lang/security/ncino/dml/ApexCSRFConstructor.yaml,apex-csrf-constructor,security,CWE-352,apex.dml-in-constructor
+apex/lang/security/ncino/dml/ApexCSRFStaticConstructor.yaml,apex-csrf-static-constructor,security,CWE-352,apex.dml-in-constructor
+apex/lang/security/ncino/dml/DmlNativeStatements.yaml,dml-native-statements,security,CWE-863,apex.dml-without-access-check
+apex/lang/security/ncino/encryption/BadCrypto.yaml,bad-crypto,security,CWE-321,apex.static-iv
+apex/lang/security/ncino/endpoints/InsecureHttpRequest.yaml,insecure-http-request,security,CWE-319,apex.http-endpoint
+apex/lang/security/ncino/endpoints/NamedCredentialsConstantMatch.yaml,named-credentials-constant-match,security,CWE-540,apex.hardcoded-authorization
+apex/lang/security/ncino/endpoints/NamedCredentialsStringMatch.yaml,named-credentials-string-match,security,CWE-540,apex.hardcoded-authorization
+apex/lang/security/ncino/injection/ApexSOQLInjectionFromUnescapedURLParam.yaml,soql-injection-unescaped-url-param,security,CWE-943,apex.soql-injection
+apex/lang/security/ncino/injection/ApexSOQLInjectionUnescapedParam.yaml,soql-injection-unescaped-param,security,CWE-943,apex.soql-injection
+apex/lang/security/ncino/sharing/SpecifySharingLevel.yaml,specify-sharing-level,security,CWE-284,apex.sharing-not-declared
+apex/lang/security/ncino/system/SystemDebug.yaml,system-debug,security,CWE-489 CWE-779,apex.debug-logging

@@ -1,0 +1,37 @@
+model: go.web.request-input
+languages: [go]
+# Request data in net/http, gorilla/mux, gin, echo, fiber and chi.
+patterns:
+  - $R.URL.Query()
+  - $R.URL.Query().Get(...)
+  - $R.URL.RawQuery
+  - $R.URL.Path
+  - $R.FormValue(...)
+  - $R.PostFormValue(...)
+  - $R.Form
+  - $R.PostForm
+  - $R.MultipartForm
+  - $R.Header.Get(...)
+  - $R.Header
+  - $R.Body
+  - $R.Cookie(...)
+  - $R.Cookies()
+  - $R.Referer()
+  - $R.UserAgent()
+  - $R.RequestURI
+  - mux.Vars($R)
+  - chi.URLParam($R, ...)
+  - $C.Query(...)
+  - $C.DefaultQuery(...)
+  - $C.Param(...)
+  - $C.Params(...)
+  - $C.PostForm(...)
+  - $C.DefaultPostForm(...)
+  - $C.GetHeader(...)
+  - $C.QueryParam(...)
+  - $C.QueryParams()
+  - $C.FormValue(...)
+  - $C.Cookies(...)
+  - $EVENT.Body
+  - $EVENT.QueryStringParameters
+  - $EVENT.PathParameters

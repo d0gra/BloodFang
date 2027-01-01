@@ -1,0 +1,5 @@
+{
+  // expect: ai.ide-executable-path
+  "python.defaultInterpreterPath": "./tools/python3",
+  "editor.fontSize": 14
+}

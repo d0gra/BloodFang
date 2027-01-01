@@ -1,0 +1,33 @@
+id: js.xss.reflected
+title: Request input sent back as an HTML response
+severity: high
+confidence: medium
+languages: [javascript]
+cwe: [79]
+taint:
+  sources:
+    - model: js.web.request-input
+    - model: js.lambda-event
+  sinks:
+    - pattern: '$RES.send(...)'
+    - pattern: '$RES.write(...)'
+    - pattern: '$RES.end(...)'
+    - pattern: '$CTX.body = $X'
+    - pattern: '$H.response(...)'
+    - pattern: 'new Response(...)'
+    - pattern: '$RES.status($S).send(...)'
+    - pattern: '$RES.set("Content-Type", "text/html").send(...)'
+    - pattern: '{..., body: $X, ..., headers: {..., "Content-Type": "text/html", ...}, ...}'
+    - pattern: res.send(...)
+    - pattern: res.write(...)
+    - pattern: res.end(...)
+  sanitizers:
+    - pattern: '{..., $K: $V, ...}'
+    - pattern: escapeHtml($X)
+    - pattern: encodeURIComponent($X)
+    - pattern: JSON.stringify($X)
+message: Input from $SOURCE is sent back in the response at $SINK without escaping.
+fix: Escape the value for HTML, or send it as JSON with res.json.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

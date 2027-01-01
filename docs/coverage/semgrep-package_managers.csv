@@ -1,0 +1,12 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+package_managers/bun/bun-missing-minimum-release-age.yaml,bun-missing-minimum-release-age,security,CWE-829,pkg.no-release-age-gate
+package_managers/dependabot/dependabot-missing-cooldown.yaml,dependabot-missing-cooldown,security,CWE-829,pkg.no-release-age-gate
+package_managers/npm/npm-missing-minimum-release-age.yaml,npm-missing-minimum-release-age,security,CWE-829,pkg.no-release-age-gate
+package_managers/pnpm/pnpm-block-exotic-sub-dependencies.yaml,pnpm-block-exotic-sub-dependencies,security,CWE-829,pkg.pnpm-exotic-subdeps
+package_managers/pnpm/pnpm-missing-minimum-release-age.yaml,pnpm-minimum-release-age,security,CWE-829,pkg.no-release-age-gate
+package_managers/pnpm/pnpm-trust-policy.yaml,pnpm-trust-policy,security,CWE-829,pkg.pnpm-no-trust-policy
+package_managers/poetry/poetry-missing-solver-min-release-age.yaml,poetry-missing-solver-min-release-age,security,CWE-829,pkg.no-release-age-gate
+package_managers/renovate/renovate-missing-minimum-release-age.yaml,renovate-missing-minimum-release-age,security,CWE-829,pkg.no-release-age-gate
+package_managers/ruby/bundler-gemfile-missing-cooldown.yaml,bundler-gemfile-missing-cooldown,security,CWE-829,pkg.no-release-age-gate
+package_managers/uv/uv-missing-dependency-cooldown.yaml,uv-missing-dependency-cooldown,security,CWE-829,pkg.no-release-age-gate
+package_managers/yarn/yarn-missing-minimal-age-gate.yaml,yarn-missing-minimal-age-gate,security,CWE-829,pkg.no-release-age-gate

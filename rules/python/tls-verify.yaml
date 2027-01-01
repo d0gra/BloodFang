@@ -1,0 +1,27 @@
+id: py.tls.verify-disabled
+title: TLS certificate checks turned off
+severity: high
+confidence: high
+languages: [python]
+cwe: [295]
+match:
+  patterns:
+    - requests.$M(..., verify=False, ...)
+    - httpx.$M(..., verify=False, ...)
+    - ssl._create_unverified_context(...)
+    - 'ssl._create_default_https_context = ssl._create_unverified_context'
+    - 'urllib3.PoolManager(..., cert_reqs="CERT_NONE", ...)'
+    - 'urllib3.PoolManager(..., cert_reqs=ssl.CERT_NONE, ...)'
+    - 'urllib3.ProxyManager(..., cert_reqs="CERT_NONE", ...)'
+    - 'urllib3.HTTPSConnectionPool(..., cert_reqs="CERT_NONE", ...)'
+    - 'urllib3.connection_from_url(..., cert_reqs="CERT_NONE", ...)'
+    - '$CTX.verify_mode = ssl.CERT_NONE'
+    - '$CTX.check_hostname = False'
+    - 'aiohttp.TCPConnector(..., ssl=False, ...)'
+    - '$S.verify = False'
+    - 'ssl.wrap_socket(..., cert_reqs=ssl.CERT_NONE, ...)'
+message: $SINK accepts any certificate, so traffic can be intercepted.
+fix: Leave verification on; pass verify= a CA bundle path if you use a private CA.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

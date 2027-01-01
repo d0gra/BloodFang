@@ -1,0 +1,223 @@
+# Cleartext protocols, weak TLS and network exposure.
+rules:
+  - id: py.transport.cleartext-http
+    title: A request goes over plain HTTP
+    severity: low
+    confidence: medium
+    languages: [python]
+    cwe: [319]
+    taint:
+      sources:
+        - pattern: '"=~http://"'
+      sinks:
+        - pattern: requests.$M($URL, ...)
+          focus: $URL
+        - pattern: requests.request($METHOD, $URL, ...)
+          focus: $URL
+        - pattern: requests.Request($METHOD, $URL, ...)
+          focus: $URL
+        - pattern: $SESSION.request($METHOD, $URL, ...)
+          focus: $URL
+        - pattern: requests.Session().$M($URL, ...)
+          focus: $URL
+        - pattern: urllib.request.urlopen($URL, ...)
+          focus: $URL
+        - pattern: urlopen($URL, ...)
+          focus: $URL
+        - pattern: urllib.request.Request($URL, ...)
+          focus: $URL
+        - pattern: Request($URL, ...)
+          focus: $URL
+        - pattern: urllib.request.urlretrieve($URL, ...)
+          focus: $URL
+        - pattern: urlretrieve($URL, ...)
+          focus: $URL
+        - pattern: $OPENER.open($URL, ...)
+          focus: $URL
+        - pattern: $OPENER.retrieve($URL, ...)
+          focus: $URL
+        - pattern: httpx.$M($URL, ...)
+          focus: $URL
+        - pattern: $SESSION.get($URL, ...)
+          focus: $URL
+        - pattern: $SESSION.post($URL, ...)
+          focus: $URL
+        - pattern: urllib3.HTTPConnectionPool(...)
+        - pattern: urllib3.connectionpool.HTTPConnectionPool(...)
+      sanitizers:
+        - pattern: '"=~http://localhost|http://127.0.0.1|http://0.0.0.0"'
+    message: $SINK sends data to $SOURCE unencrypted, so anyone on the network can read or change it.
+    fix: Use https:// URLs.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.transport.cleartext-auth
+    title: Credentials are sent over plain HTTP
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [523, 319]
+    match:
+      patterns:
+        - 'requests.$M("=~http://", ..., auth=$A, ...)'
+    message: $SINK sends credentials over plain HTTP, where they can be read on the network.
+    fix: Use an https:// URL for any request that carries credentials.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.transport.cleartext-protocol
+    title: FTP or Telnet sends data in clear text
+    severity: medium
+    confidence: high
+    languages: [python]
+    cwe: [319]
+    taint:
+      sources:
+        - pattern: '"=~ftp://"'
+        - pattern: ftplib.FTP(...)
+        - pattern: FTP(...)
+        - pattern: telnetlib.Telnet(...)
+        - pattern: telnetlib.$ANY(...)
+      sinks:
+        - pattern: ftplib.FTP(...)
+        - pattern: FTP(...)
+        - pattern: telnetlib.Telnet(...)
+        - pattern: telnetlib.$ANY(...)
+        - pattern: urllib.request.urlopen($URL, ...)
+          focus: $URL
+        - pattern: urllib.request.Request($URL, ...)
+          focus: $URL
+        - pattern: urllib.request.urlretrieve($URL, ...)
+          focus: $URL
+        - pattern: urlopen($URL, ...)
+          focus: $URL
+        - pattern: $OPENER.open($URL, ...)
+          focus: $URL
+        - pattern: $OPENER.retrieve($URL, ...)
+          focus: $URL
+    message: $SINK uses a protocol without encryption, so passwords and files cross the network in clear text.
+    fix: Use SFTP or FTP_TLS for files and SSH instead of Telnet.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.tls.weak-version
+    title: An old SSL or TLS version is allowed
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [326, 327]
+    match:
+      patterns:
+        - ssl.PROTOCOL_SSLv2
+        - ssl.PROTOCOL_SSLv3
+        - ssl.PROTOCOL_SSLv23
+        - ssl.PROTOCOL_TLSv1
+        - ssl.PROTOCOL_TLSv1_1
+        - SSL.SSLv2_METHOD
+        - SSL.SSLv3_METHOD
+        - SSL.SSLv23_METHOD
+        - SSL.TLSv1_METHOD
+        - SSL.TLSv1_1_METHOD
+        - ssl.TLSVersion.TLSv1
+        - ssl.TLSVersion.TLSv1_1
+        - ssl.wrap_socket(...)
+    message: $SINK allows a broken protocol version or a deprecated wrapper without host checks.
+    fix: Use ssl.create_default_context() and leave the minimum version at TLS 1.2 or later.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.tls.custom-ciphers
+    title: The TLS cipher list is set by hand
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [326]
+    match:
+      patterns:
+        - $CTX.set_ciphers(...)
+    message: $SINK replaces the default cipher list, which can let in weak ciphers.
+    fix: Keep the default ciphers from ssl.create_default_context() unless you must change them.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.network.bind-all-interfaces
+    title: A server listens on every network interface
+    severity: low
+    confidence: medium
+    languages: [python]
+    cwe: [200, 668]
+    match:
+      patterns:
+        - '$S.bind(("0.0.0.0", ...))'
+        - '$S.bind(("::", ...))'
+        - '$S.bind(("", ...))'
+        - '$APP.run(..., host="0.0.0.0", ...)'
+        - 'uvicorn.run(..., host="0.0.0.0", ...)'
+    message: $SINK accepts connections from any network the machine is on.
+    fix: Bind to 127.0.0.1 or to the one interface the service needs, and put a proxy in front.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.ssh.auto-add-host-key
+    title: SSH accepts unknown host keys
+    severity: medium
+    confidence: high
+    languages: [python]
+    cwe: [322]
+    match:
+      patterns:
+        - $C.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        - $C.set_missing_host_key_policy(paramiko.client.AutoAddPolicy())
+        - $C.set_missing_host_key_policy(paramiko.WarningPolicy())
+        - $C.set_missing_host_key_policy(AutoAddPolicy())
+        - $C.set_missing_host_key_policy(paramiko.client.WarningPolicy())
+    message: $SINK trusts any server key, so a machine in the middle can pose as the server.
+    fix: Load known hosts with load_system_host_keys and keep RejectPolicy.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.network.unencrypted-cluster
+    title: Cluster traffic is not encrypted
+    severity: medium
+    confidence: high
+    languages: [python]
+    cwe: [319]
+    match:
+      patterns:
+        - Security(..., require_encryption=False, ...)
+        - distributed.security.Security(..., require_encryption=False, ...)
+        - pymongo.MongoClient(..., authMechanism="MONGODB-CR", ...)
+        - MongoClient(..., authMechanism="MONGODB-CR", ...)
+    message: $SINK turns off encryption or uses a broken login method between services.
+    fix: Require encryption and use SCRAM-SHA-256 for database logins.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py
+
+  - id: py.network.http-in-dynamic-urllib
+    title: urllib opens a URL that is not fixed
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [939, 918]
+    match:
+      patterns:
+        - urllib.request.urlopen($URL, ...)
+        - urllib.urlopen($URL, ...)
+        - urllib.request.urlretrieve($URL, ...)
+      not:
+        - urllib.request.urlopen("...", ...)
+        - urllib.urlopen("...", ...)
+        - urllib.request.urlretrieve("...", ...)
+    message: $SINK opens whatever URL it is given, including file:// paths on the server.
+    fix: Check the scheme is https before opening, or use requests, which does not read file:// URLs.
+    tests:
+      bad: tests/bad_transport.py
+      good: tests/good_transport.py

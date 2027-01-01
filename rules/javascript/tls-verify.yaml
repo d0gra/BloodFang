@@ -1,0 +1,15 @@
+id: js.tls.verify-disabled
+title: TLS certificate checks turned off
+severity: high
+confidence: high
+languages: [javascript]
+cwe: [295]
+match:
+  patterns:
+    - 'rejectUnauthorized: false'
+    - 'process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"'
+message: $SINK accepts any certificate, so traffic can be intercepted.
+fix: Leave verification on; pass a ca option if you use a private CA.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

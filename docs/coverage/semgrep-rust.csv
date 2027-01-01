@@ -1,0 +1,11 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+rust/lang/security/args-os.yml,args-os,security,CWE-807,rust.untrusted-process-input
+rust/lang/security/args.yml,args,security,CWE-807,rust.untrusted-process-input
+rust/lang/security/current-exe.yml,current-exe,security,CWE-807,rust.untrusted-process-input
+rust/lang/security/insecure-hashes.yml,insecure-hashes,security,CWE-328,rust.weak-hash
+rust/lang/security/reqwest-accept-invalid.yml,reqwest-accept-invalid,security,CWE-295,rust.tls-verification-off
+rust/lang/security/reqwest-set-sensitive.yml,reqwest-set-sensitive,security,CWE-921,rust.secret-header-not-sensitive
+rust/lang/security/rustls-dangerous.yml,rustls-dangerous,security,CWE-295,rust.tls-verification-off
+rust/lang/security/ssl-verify-none.yml,ssl-verify-none,security,CWE-295,rust.tls-verification-off
+rust/lang/security/temp-dir.yml,temp-dir,security,CWE-807,rust.untrusted-process-input
+rust/lang/security/unsafe-usage.yml,unsafe-usage,security,CWE-242,rust.unsafe-block

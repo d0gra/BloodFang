@@ -1,0 +1,540 @@
+# Request data reaching dangerous Ruby and Rails APIs.
+rules:
+- id: ruby.injection.sql
+  title: User input is built into a SQL query
+  severity: critical
+  confidence: high
+  languages:
+  - ruby
+  cwe:
+  - 89
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    - model: ruby.lambda-event
+    sinks:
+    - pattern: $M.where($Q, ...)
+      focus: $Q
+    - pattern: $M.where.not($Q, ...)
+      focus: $Q
+    - pattern: $M.find_by_sql($Q, ...)
+      focus: $Q
+    - pattern: $M.order($Q, ...)
+      focus: $Q
+    - pattern: $M.reorder($Q, ...)
+      focus: $Q
+    - pattern: $M.group($Q, ...)
+      focus: $Q
+    - pattern: $M.having($Q, ...)
+      focus: $Q
+    - pattern: $M.joins($Q, ...)
+      focus: $Q
+    - pattern: $M.select($Q, ...)
+      focus: $Q
+    - pattern: $M.pluck($Q, ...)
+      focus: $Q
+    - pattern: $M.from($Q, ...)
+      focus: $Q
+    - pattern: $M.exists?($Q, ...)
+      focus: $Q
+    - pattern: $M.calculate($O, $Q)
+      focus: $Q
+    - pattern: $M.count_by_sql($Q)
+      focus: $Q
+    - pattern: $M.update_all($Q, ...)
+      focus: $Q
+    - pattern: $M.delete_all($Q, ...)
+      focus: $Q
+    - pattern: $M.destroy_by($Q, ...)
+      focus: $Q
+    - pattern: $CONN.execute($Q, ...)
+      focus: $Q
+    - pattern: $CONN.exec_query($Q, ...)
+      focus: $Q
+    - pattern: $CONN.select_all($Q, ...)
+      focus: $Q
+    - pattern: $CONN.select_value($Q, ...)
+      focus: $Q
+    - pattern: $CONN.select_rows($Q, ...)
+      focus: $Q
+    - pattern: $CLIENT.query($Q, ...)
+      focus: $Q
+    - pattern: $CLIENT.prepare($Q, ...)
+      focus: $Q
+    - pattern: $CONN.exec($Q, ...)
+      focus: $Q
+    - pattern: $CONN.exec_params($Q, ...)
+      focus: $Q
+    - pattern: $CONN.async_exec($Q, ...)
+      focus: $Q
+    - pattern: $CONN.send_query($Q, ...)
+      focus: $Q
+    - pattern: DB[$Q, ...]
+      focus: $Q
+    - pattern: DB.run($Q, ...)
+      focus: $Q
+    - pattern: DB.fetch($Q, ...)
+      focus: $Q
+    - pattern: $M.find(:all, :conditions => $Q, ...)
+      focus: $Q
+    - pattern: $M.find(:first, :conditions => $Q, ...)
+      focus: $Q
+    - pattern: :order => $Q
+      focus: $Q
+    - pattern: :group => $Q
+      focus: $Q
+    - pattern: :having => $Q
+      focus: $Q
+    - pattern: :joins => $Q
+      focus: $Q
+    - pattern: :select => $Q
+      focus: $Q
+    - pattern: :conditions => $Q
+      focus: $Q
+    - pattern: :from => $Q
+      focus: $Q
+    - pattern: :lock => $Q
+      focus: $Q
+    sanitizers:
+    - pattern: $X.to_i
+    - pattern: $X.to_f
+    - pattern: Integer($X)
+    - pattern: Float($X)
+    - pattern: $M.sanitize_sql(...)
+    - pattern: $M.sanitize_sql_array(...)
+    - pattern: $CONN.quote($X)
+    - pattern: $M.connection.quote($X)
+  message: Input from $SOURCE is built into the query at $SINK, so a caller can read or change other data.
+  fix: 'Pass values as bind parameters (where("name = ?", value)) or as a hash (where(name: value)).'
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.injection.os-command
+  title: User input reaches a shell command
+  severity: critical
+  confidence: high
+  languages:
+  - ruby
+  cwe:
+  - 78
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: system($X, ...)
+      focus: $X
+    - pattern: system `...`
+    - pattern: system $X + $Y
+    - pattern: exec($X, ...)
+      focus: $X
+    - pattern: exec `...`
+    - pattern: spawn($X, ...)
+      focus: $X
+    - pattern: IO.popen($X, ...)
+      focus: $X
+    - pattern: Open3.capture2($X, ...)
+      focus: $X
+    - pattern: Open3.capture2e($X, ...)
+      focus: $X
+    - pattern: Open3.capture3($X, ...)
+      focus: $X
+    - pattern: Open3.popen3($X, ...)
+      focus: $X
+    - pattern: Open3.popen2($X, ...)
+      focus: $X
+    - pattern: Open3.pipeline($X, ...)
+      focus: $X
+    - pattern: Kernel.system($X, ...)
+      focus: $X
+    - pattern: Kernel.exec($X, ...)
+      focus: $X
+    - pattern: Kernel.spawn($X, ...)
+      focus: $X
+    - pattern: PTY.spawn($X, ...)
+      focus: $X
+    - pattern: Shell.new.system($X, ...)
+      focus: $X
+    - pattern: open($X, ...)
+      focus: $X
+    - pattern: Kernel.open($X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Shellwords.escape($X)
+    - pattern: $X.shellescape
+    - pattern: Shellwords.shellescape($X)
+    - pattern: $X.to_i
+    - pattern: $X.to_f
+    - pattern: Integer($X)
+    - pattern: Float($X)
+  message: Input from $SOURCE reaches the shell at $SINK, so a caller can run commands on the server.
+  fix: Pass the program and each argument separately (system("ping", "-c", "1", host)) and check the input.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.injection.code
+  title: User input is run as Ruby code or picks a method
+  severity: critical
+  confidence: high
+  languages:
+  - ruby
+  cwe:
+  - 94
+  - 95
+  - 470
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: eval($X, ...)
+    - pattern: eval `...`
+    - pattern: $O.instance_eval($X, ...)
+      focus: $X
+    - pattern: $O.class_eval($X, ...)
+      focus: $X
+    - pattern: $O.module_eval($X, ...)
+      focus: $X
+    - pattern: $O.send($X, ...)
+      focus: $X
+    - pattern: $O.__send__($X, ...)
+      focus: $X
+    - pattern: $O.public_send($X, ...)
+      focus: $X
+    - pattern: $O.method($X)
+      focus: $X
+    - pattern: $O.try($X, ...)
+      focus: $X
+    - pattern: $X.constantize
+    - pattern: $X.safe_constantize
+    - pattern: Object.const_get($X)
+    - pattern: $O.const_get($X, ...)
+      focus: $X
+    - pattern: $O.instance_variable_get($X)
+      focus: $X
+    - pattern: $O.instance_variable_set($X, ...)
+      focus: $X
+    - pattern: RubyVM::InstructionSequence.compile($X, ...)
+    - pattern: ERB.new($X, ...)
+  message: Input from $SOURCE decides the code or method run at $SINK.
+  fix: Map allowed names to methods or classes in a fixed hash.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.path-traversal
+  title: User input picks a file path
+  severity: high
+  confidence: medium
+  languages:
+  - ruby
+  cwe:
+  - 22
+  - 73
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: File.$FM($X, ...)
+      focus: $X
+    - pattern: Dir.$FM($X, ...)
+      focus: $X
+    - pattern: IO.$FM($X, ...)
+      focus: $X
+    - pattern: Kernel.open($X, ...)
+      focus: $X
+    - pattern: PStore.new($X, ...)
+      focus: $X
+    - pattern: PStore.open($X, ...)
+      focus: $X
+    - pattern: Pathname.$FM($X, ...)
+      focus: $X
+    - pattern: FileUtils.$FM($X, ...)
+      focus: $X
+    - pattern: File.open($X, ...)
+      focus: $X
+    - pattern: File.read($X, ...)
+      focus: $X
+    - pattern: File.write($X, ...)
+      focus: $X
+    - pattern: File.new($X, ...)
+      focus: $X
+    - pattern: File.readlines($X, ...)
+      focus: $X
+    - pattern: File.binread($X)
+      focus: $X
+    - pattern: File.delete($X, ...)
+      focus: $X
+    - pattern: File.unlink($X, ...)
+      focus: $X
+    - pattern: IO.read($X, ...)
+      focus: $X
+    - pattern: IO.readlines($X, ...)
+      focus: $X
+    - pattern: Dir.glob($X, ...)
+      focus: $X
+    - pattern: Dir.entries($X)
+      focus: $X
+    - pattern: FileUtils.rm($X, ...)
+      focus: $X
+    - pattern: FileUtils.rm_rf($X, ...)
+      focus: $X
+    - pattern: FileUtils.cp($X, ...)
+      focus: $X
+    - pattern: FileUtils.mv($X, ...)
+      focus: $X
+    - pattern: Pathname.new($X)
+      focus: $X
+    - pattern: send_file($X, ...)
+      focus: $X
+    - pattern: send_file $X
+    - pattern: 'render file: $X'
+    - pattern: 'render(file: $X, ...)'
+    - pattern: render :file => $X
+    - pattern: 'render template: $X'
+    - pattern: 'render(template: $X, ...)'
+    - pattern: 'render partial: $X'
+    - pattern: 'render(partial: $X, ...)'
+    - pattern: 'render action: $X'
+    - pattern: render $X
+    - pattern: render($X, ...)
+      focus: $X
+    - pattern: Net::FTP.open($X, ...)
+      focus: $X
+    - pattern: $FTP.getbinaryfile($X, ...)
+      focus: $X
+    - pattern: $FTP.putbinaryfile($X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: File.basename($X, ...)
+    - pattern: $X.to_i
+    - pattern: $X.to_f
+    - pattern: Integer($X)
+    - pattern: Float($X)
+  message: Input from $SOURCE picks the file at $SINK, so ../ can reach other files.
+  fix: Use File.basename and a fixed folder, or look the file up by ID.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.ssrf
+  title: User input picks a URL the server fetches
+  severity: high
+  confidence: medium
+  languages:
+  - ruby
+  cwe:
+  - 918
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: Net::HTTP.get($X, ...)
+      focus: $X
+    - pattern: Net::HTTP.get_response($X, ...)
+      focus: $X
+    - pattern: Net::HTTP.post($X, ...)
+      focus: $X
+    - pattern: Net::HTTP.post_form($X, ...)
+      focus: $X
+    - pattern: Net::HTTP.start($X, ...)
+      focus: $X
+    - pattern: Net::HTTP.new($X, ...)
+      focus: $X
+    - pattern: Net::HTTP::Get.new($X, ...)
+      focus: $X
+    - pattern: Net::HTTP::Post.new($X, ...)
+      focus: $X
+    - pattern: URI.open($X, ...)
+      focus: $X
+    - pattern: HTTParty.get($X, ...)
+      focus: $X
+    - pattern: HTTParty.post($X, ...)
+      focus: $X
+    - pattern: Faraday.get($X, ...)
+      focus: $X
+    - pattern: Faraday.new($X, ...)
+      focus: $X
+    - pattern: RestClient.get($X, ...)
+      focus: $X
+    - pattern: RestClient.post($X, ...)
+      focus: $X
+    - pattern: Excon.get($X, ...)
+      focus: $X
+    - pattern: HTTP.get($X, ...)
+      focus: $X
+    - pattern: Typhoeus.get($X, ...)
+      focus: $X
+    - pattern: Net::FTP.new($X, ...)
+      focus: $X
+    - pattern: Net::FTP.open($X, ...)
+      focus: $X
+    - pattern: $FTP.connect($X, ...)
+      focus: $X
+  message: Input from $SOURCE sets the URL fetched at $SINK, which can reach internal services.
+  fix: Check the URL scheme and host against an allow list before fetching.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.open-redirect
+  title: User input sets a redirect
+  severity: medium
+  confidence: medium
+  languages:
+  - ruby
+  cwe:
+  - 601
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: redirect_to $X
+    - pattern: redirect_to($X, ...)
+      focus: $X
+    - pattern: redirect($X, ...)
+      focus: $X
+    - pattern: redirect $X
+    sanitizers:
+    - pattern: $X.to_i
+    - pattern: 'url_for(..., only_path: true, ...)'
+  message: Input from $SOURCE sets the redirect at $SINK, which can send users to another site.
+  fix: 'Redirect to named routes, or pass only_path: true or allow_other_host: false.'
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.xss
+  title: User input is rendered without escaping
+  severity: high
+  confidence: medium
+  languages:
+  - ruby
+  cwe:
+  - 79
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: 'render inline: $X'
+    - pattern: 'render(inline: $X, ...)'
+    - pattern: 'render text: $X'
+    - pattern: 'render(text: $X, ...)'
+    - pattern: 'render html: $X'
+    - pattern: 'render(html: $X, ...)'
+    - pattern: 'render plain: $X'
+    - pattern: $X.html_safe
+    - pattern: raw($X)
+    - pattern: raw $X
+    - pattern: content_tag($T, $X, ...)
+      focus: $X
+    - pattern: link_to($T, $X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: h($X)
+    - pattern: ERB::Util.html_escape($X)
+    - pattern: CGI.escapeHTML($X)
+    - pattern: sanitize($X, ...)
+    - pattern: strip_tags($X)
+    - pattern: $X.to_i
+    - pattern: $X.to_f
+    - pattern: Integer($X)
+    - pattern: Float($X)
+  message: Input from $SOURCE is put into the page at $SINK without escaping.
+  fix: Let ERB escape it (<%= value %>), or sanitize it first.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.deserialization
+  title: User input is deserialized into objects
+  severity: critical
+  confidence: high
+  languages:
+  - ruby
+  cwe:
+  - 502
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    - model: ruby.lambda-event
+    sinks:
+    - pattern: Marshal.load($X, ...)
+    - pattern: Marshal.restore($X, ...)
+    - pattern: YAML.load($X, ...)
+      focus: $X
+    - pattern: YAML.unsafe_load($X, ...)
+    - pattern: Psych.load($X, ...)
+      focus: $X
+    - pattern: Psych.unsafe_load($X, ...)
+    - pattern: CSV.load($X, ...)
+      focus: $X
+    - pattern: Oj.load($X, ...)
+      focus: $X
+    - pattern: Oj.object_load($X, ...)
+    - pattern: JSON.load($X, ...)
+      focus: $X
+  message: Input from $SOURCE is deserialized at $SINK, which can create objects that run code.
+  fix: Use JSON.parse or YAML.safe_load.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.regex.dos
+  title: User input is compiled as a regular expression
+  severity: medium
+  confidence: medium
+  languages:
+  - ruby
+  cwe:
+  - 1333
+  - 400
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: Regexp.new($X, ...)
+      focus: $X
+    - pattern: Regexp.compile($X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Regexp.escape($X)
+    - pattern: Regexp.quote($X)
+  message: Input from $SOURCE becomes a pattern at $SINK; a crafted one can hang the process.
+  fix: Wrap input in Regexp.escape, or match plain text.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.session.tainted-key
+  title: User input picks a session key
+  severity: medium
+  confidence: medium
+  languages:
+  - ruby
+  cwe:
+  - 284
+  - 276
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: session[$K]
+      focus: $K
+  message: Input from $SOURCE chooses the session key at $SINK, so a caller can read or set any session value.
+  fix: Use fixed session keys.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb
+- id: ruby.logging.params
+  title: Request parameters are written to the log
+  severity: low
+  confidence: low
+  languages:
+  - ruby
+  cwe:
+  - 532
+  taint:
+    sources:
+    - model: ruby.web.request-input
+    sinks:
+    - pattern: Rails.logger.$L($X, ...)
+      focus: $X
+    - pattern: logger.$L($X, ...)
+      focus: $X
+  message: Data from $SOURCE is logged at $SINK, which can store passwords and tokens in log files.
+  fix: Log only the fields you need, and rely on filter_parameters for secrets.
+  tests:
+    bad: tests/bad_taint.rb
+    good: tests/good_taint.rb

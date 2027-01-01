@@ -1,0 +1,18 @@
+models:
+  - model: python.lambda-event
+    languages: [python]
+    # A cloud function's event comes from the caller.
+    patterns: []
+    param_names: [event]
+  - model: python.env-input
+    languages: [python]
+    patterns:
+      - os.environ
+      - os.environb
+      - os.getenv(...)
+      - os.getenvb(...)
+      - sys.argv
+      - getopt.getopt(...)
+      - argparse.ArgumentParser().parse_args(...)
+      - $PARSER.parse_args(...)
+      - input(...)

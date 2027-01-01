@@ -1,0 +1,249 @@
+# Django views, ORM, templates and settings.
+rules:
+  - id: py.django.mark-safe
+    title: Text is marked safe for templates
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [79]
+    match:
+      patterns:
+        - mark_safe($X)
+        - django.utils.safestring.mark_safe($X)
+        - SafeString($X)
+        - html_safe($X)
+        - '@html_safe'
+        - '@register.filter(..., is_safe=True, ...)'
+        - 'class $C(SafeString):'
+        - 'class $C(SafeText):'
+        - 'class $C(SafeData):'
+        - 'def __html__(...):'
+      not:
+        - mark_safe("...")
+        - django.utils.safestring.mark_safe("...")
+    message: $SINK tells Django not to escape the text; if any of it comes from a user it becomes live HTML.
+    fix: Use format_html with placeholders, which escapes the arguments.
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.format-html-prebuilt
+    title: format_html gets text that is already formatted
+    severity: medium
+    confidence: high
+    languages: [python]
+    cwe: [79]
+    match:
+      patterns:
+        - format_html(f"...", ...)
+        - format_html("..." % $X, ...)
+        - format_html("...".format(...), ...)
+        - format_html("..." + $X, ...)
+    message: $SINK formats the string before format_html sees it, so nothing gets escaped.
+    fix: Pass the values as arguments, format_html("<b>{}</b>", value).
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.csrf-exempt
+    title: A view skips CSRF checks
+    severity: medium
+    confidence: high
+    languages: [python]
+    cwe: [352]
+    match:
+      patterns:
+        - '@csrf_exempt'
+        - '@django.views.decorators.csrf.csrf_exempt'
+        - csrf_exempt($VIEW)
+    message: $SINK lets other sites post to this view as the logged-in user.
+    fix: Remove csrf_exempt, or use token authentication for API views.
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.raw-sql
+    title: Raw SQL is built in the ORM
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [89]
+    match:
+      patterns:
+        - $M.objects.raw($Q, ...)
+        - $QS.extra(...)
+        - RawSQL($Q, ...)
+        - $EXPR.as_sql(...)
+        - 'class $C(Func):'
+        - 'class $C(models.Func):'
+        - 'class $C(Expression):'
+      not:
+        - $M.objects.raw("...")
+        - $M.objects.raw("...", $P)
+        - RawSQL("...", $P)
+        - $QS.extra(select={...})
+    message: $SINK puts SQL text together outside the ORM's quoting.
+    fix: Use ORM filters, or pass values as params to raw().
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.autoescape-off
+    title: Template autoescaping is switched off in code
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [79]
+    match:
+      patterns:
+        - '{..., "autoescape": False, ...}'
+        - '$D["autoescape"] = False'
+        - Context(..., autoescape=False, ...)
+        - Engine(..., autoescape=False, ...)
+    message: $SINK renders templates without escaping.
+    fix: Leave autoescape on and escape only what you have checked.
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.direct-httpresponse
+    title: A response body is built by hand
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [79]
+    match:
+      patterns:
+        - HttpResponse($X, ...)
+        - HttpResponseBadRequest($X, ...)
+      not:
+        - HttpResponse("...", ...)
+        - HttpResponse()
+        - HttpResponse(status=$S)
+        - HttpResponse(..., content_type="application/json", ...)
+        - HttpResponse(json.dumps(...), ...)
+        - HttpResponseBadRequest("...", ...)
+    message: $SINK writes a body without a template, so nothing escapes it.
+    fix: Use render() with a template, or JsonResponse for data.
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.template-context-globals
+    title: All local or global variables are passed to a template
+    severity: medium
+    confidence: high
+    languages: [python]
+    cwe: [96, 200]
+    match:
+      patterns:
+        - render(..., locals(), ...)
+        - render(..., globals(), ...)
+        - $T.render(locals(), ...)
+        - $T.render(globals(), ...)
+        - Context(locals())
+        - render_template(..., **locals())
+    message: $SINK hands every variable in scope to the template, including secrets.
+    fix: Pass a dict with only the values the template needs.
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.empty-password
+    title: A password is set to an empty string
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [521]
+    match:
+      patterns:
+        - $U.set_password("")
+        - $U.set_password('')
+    message: $SINK can give an account an empty password, which anyone can use.
+    fix: Use set_unusable_password() when there is no password, and require one at sign-up.
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.unvalidated-password
+    title: A password is set without the validators
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [521]
+    match:
+      patterns:
+        - $U.set_password($P)
+      not:
+        - $U.set_password(None)
+      not_in_function:
+        - validate_password(...)
+    message: $SINK sets a password that never went through AUTH_PASSWORD_VALIDATORS.
+    fix: Call validate_password(password, user) first.
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.post-after-validation
+    title: Raw POST data is used after form validation
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [20]
+    match:
+      patterns:
+        - request.POST[$K]
+        - request.POST.get(...)
+      in_function:
+        - $FORM.is_valid()
+    message: Validated form data is skipped in favour of raw POST data at $SINK.
+    fix: Read values from form.cleaned_data after is_valid().
+    tests:
+      bad: tests/bad_django.py
+      good: tests/good_django.py
+
+  - id: py.django.settings-insecure
+    title: An insecure value is set in Django settings
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [489, 614, 1004, 16]
+    match:
+      patterns:
+        - DEBUG = True
+        - 'ALLOWED_HOSTS = ["*"]'
+        - SESSION_COOKIE_SECURE = False
+        - SESSION_COOKIE_HTTPONLY = False
+        - CSRF_COOKIE_SECURE = False
+        - CSRF_COOKIE_HTTPONLY = False
+        - SECURE_SSL_REDIRECT = False
+        - SECURE_BROWSER_XSS_FILTER = False
+        - 'SECRET_KEY = "..."'
+        - 'PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher", ...]'
+        - 'PASSWORD_HASHERS = ["django.contrib.auth.hashers.UnsaltedMD5PasswordHasher", ...]'
+        - 'PASSWORD_HASHERS = ["django.contrib.auth.hashers.SHA1PasswordHasher", ...]'
+    paths:
+      include: ['settings', 'config']
+    message: $SINK weakens the site's security settings.
+    fix: Read secrets and DEBUG from the environment and keep secure cookie settings on in production.
+    tests:
+      bad: tests/settings_bad.py
+      good: tests/settings_good.py
+
+  - id: py.django.rest-no-throttle
+    title: The REST API has no rate limits
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [770]
+    match:
+      patterns:
+        - 'REST_FRAMEWORK = {...}'
+      not:
+        - 'REST_FRAMEWORK = {..., "DEFAULT_THROTTLE_RATES": $R, ...}'
+        - "REST_FRAMEWORK = {..., 'DEFAULT_THROTTLE_RATES': $R, ...}"
+    message: $SINK sets up the API without throttling, so it can be flooded or brute-forced.
+    fix: Add DEFAULT_THROTTLE_CLASSES and DEFAULT_THROTTLE_RATES.
+    tests:
+      bad: tests/settings_bad.py
+      good: tests/settings_good.py

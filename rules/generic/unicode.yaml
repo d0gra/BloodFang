@@ -1,0 +1,16 @@
+rules:
+  - id: generic.bidi-characters
+    title: Hidden text-direction characters in source
+    severity: high
+    confidence: high
+    languages: [any]
+    cwe: [94, 451]
+    regex:
+      regex: "[\u202A\u202B\u202C\u202D\u202E\u2066\u2067\u2068\u2069]"
+    paths:
+      exclude: ['\.(md|txt|po|json|xliff|strings)$', '/locale/', '/i18n/']
+    message: The file has a hidden character that reorders how code is shown, so it can read differently from how it runs (Trojan Source).
+    fix: Remove the character; put right-to-left text in data files, not code.
+    tests:
+      bad: tests/bidi_bad.py
+      good: tests/bidi_good.py

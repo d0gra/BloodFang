@@ -1,0 +1,40 @@
+model: php.web.request-input
+languages: [php]
+# Request data in plain PHP, Laravel, Symfony, CodeIgniter and WordPress.
+patterns:
+  - $_GET
+  - $_POST
+  - $_REQUEST
+  - $_COOKIE
+  - $_FILES
+  - $_SERVER
+  - file_get_contents("php://input")
+  - getallheaders()
+  - $request->input(...)
+  - $request->get(...)
+  - $request->query(...)
+  - $request->post(...)
+  - $request->all()
+  - $request->cookie(...)
+  - $request->header(...)
+  - $request->route(...)
+  - $request->query->get(...)
+  - $request->request->get(...)
+  - $request->cookies->get(...)
+  - $request->headers->get(...)
+  - $request->getContent()
+  - $this->request->getVar(...)
+  - $this->request->getGet(...)
+  - $this->request->getPost(...)
+  - $this->input->get(...)
+  - $this->input->post(...)
+  - Request::input(...)
+  - Request::get(...)
+  - Input::get(...)
+  - request(...)
+  - get_query_var(...)
+param_decorators:
+  - Route::$M
+  - $app->$M
+  - $router->$M
+  - '#[Route(...)]'

@@ -1,0 +1,235 @@
+/// BloodFang command line: `bloodfang scan`, `bloodfang rules`, `bloodfang test-rules`.
+namespace bloodfang
+
+priv const USAGE: str = "bloodfang - SAST scanner written in Blood
+
+usage:
+  bloodfang scan [PATH] [options]     scan a directory or file (default .)
+  bloodfang rules [--rules DIR]       list the loaded rules
+  bloodfang test-rules [--rules DIR]  check every rule against its test files
+  bloodfang version
+
+scan options:
+  --rules DIR        rules directory (default: $$BLOODFANG_RULES, then ./rules)
+  --format FMT       tui, text, json or sarif (default: tui on a terminal, else text)
+  -o, --output FILE  write the report to FILE instead of standard output
+  --min-severity S   hide findings below S (critical, high, medium, low, info)
+  --fail-on S        exit 1 when a finding is at or above S (default: none)
+  --no-color         plain text without colours (also NO_COLOR)
+  --include-tests    also scan test code (skipped by default)
+  --include-vendored also scan copied third-party libraries such as jquery.js (skipped by default)
+"
+
+@derive(std.Show)
+priv struct Args {
+    cmd: str
+    target: str
+    rules: str
+    format: str
+    output: str
+    min_sev: str
+    fail_on: str
+    color: bool
+    tests: bool
+    vendored: bool
+}
+
+priv fn parse_args(a: [str]) -> Args {
+    let args = Args { cmd: "", target: ".", rules: "", format: "", output: "", min_sev: "info", fail_on: "", color: true, tests: false, vendored: false }
+    let i: u64 = 0
+    let positional: u64 = 0
+    while i < a.len() {
+        let x = a[i]
+        let next: str = if i + 1 < a.len() { a[i + 1].clone() } else { "" }
+        match x {
+            "--rules" => { args.rules = next; i += 2; continue }
+            "--format" | "-f" => { args.format = next; i += 2; continue }
+            "--output" | "-o" => { args.output = next; i += 2; continue }
+            "--min-severity" => { args.min_sev = next; i += 2; continue }
+            "--fail-on" => { args.fail_on = next; i += 2; continue }
+            "--no-color" => { args.color = false; i += 1; continue }
+            "--include-tests" => { args.tests = true; i += 1; continue }
+            "--include-vendored" => { args.vendored = true; i += 1; continue }
+            "-h" | "--help" => { args.cmd = "help"; i += 1; continue }
+            _ => {}
+        }
+        if x.starts_with("--sarif=") { args.format = "sarif"; args.output = x[8..x.len()].clone() }
+        else if positional == 0 { args.cmd = x.clone(); positional += 1 }
+        else { args.target = x.clone(); positional += 1 }
+        i += 1
+    }
+    args
+}
+
+priv fn rules_dir(given: str) -> str needs { std.sys.Env, std.sys.Fs } {
+    if !given.is_empty() { return given.clone() }
+    if std.sys.Env.var("BLOODFANG_RULES") is .Some(d) && !d.is_empty() { return d }
+    "rules"
+}
+
+priv fn load(dir: str) -> bloodfang.engine.Engine needs { std.sys.Fs, std.sys.Stdio } {
+    let e = bloodfang.engine.Engine.new(bloodfang.rules.load_dir(dir))
+    for w in e.warnings { std.sys.Stdio.eprintln("bloodfang: warning: $w") }
+    e
+}
+
+priv fn emit(text: str, output: str) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    if output.is_empty() { std.sys.Stdio.write_out(std.bytes.of_str(text))? }
+    else { std.sys.write_text(output, text)? }
+}
+
+priv fn cmd_scan(a: Args) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Clock, std.sys.Host, std.os.Libc, std.os.ExitCleanup, terminal.HostSys, terminal.TermWakeCtlSys } fails { std.sys.IoError } {
+    let dir = rules_dir(a.rules)
+    let e = load(dir)
+    if e.rules.len() == 0 {
+        std.sys.Stdio.eprintln("bloodfang: no rules found in '$dir' (use --rules DIR or set BLOODFANG_RULES)")
+        return 2
+    }
+    if !(std.sys.Fs.exists(a.target) ?? false) {
+        std.sys.Stdio.eprintln("bloodfang: '${a.target}' does not exist")
+        return 2
+    }
+    let t0 = std.sys.Clock.now()
+    let res = bloodfang.scan.run_with(e, a.target, bloodfang.scan.Options { tests: a.tests, vendored: a.vendored })
+    let ms = (std.sys.Clock.now() - t0) / 1_000_000
+    let min_rank = bloodfang.rules.severity_from(a.min_sev).rank()
+    let shown: Vec<bloodfang.engine.Finding> = []
+    for f in move res.findings {
+        if f.severity.rank() <= min_rank { shown.push(f) }
+    }
+    let summary = bloodfang.out.Summary { files: res.files, rules: e.rules.len(), millis: ms, target: a.target.clone() }
+    let color = a.color && std.sys.Env.var("NO_COLOR").is_none()
+    let tty = std.sys.Stdio.is_tty(1) && a.output.is_empty()
+    let fmt: str = if a.format.is_empty() { if tty { "tui" } else { "text" } } else { a.format.clone() }
+    match fmt {
+        "json" => emit(bloodfang.out.json(shown, summary), a.output)?,
+        "sarif" => emit(bloodfang.out.sarif(shown, e.rules), a.output)?,
+        "tui" => {
+            if tty && color { bloodfang.ui.run(move shown, summary); return 0 }
+            else { emit(bloodfang.out.text(shown, summary, false), a.output)? }
+        }
+        _ => emit(bloodfang.out.text(shown, summary, color && tty), a.output)?,
+    }
+    if !a.fail_on.is_empty() {
+        let bar = bloodfang.rules.severity_from(a.fail_on).rank()
+        for f in shown {
+            if f.severity.rank() <= bar { return 1 }
+        }
+    }
+    0
+}
+
+priv fn cmd_rules(a: Args) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let e = load(rules_dir(a.rules))
+    let out = ""
+    for r in e.rules {
+        let kind = match r.body { .Match(_) => "match", .Taint(_) => "taint", .Secret(_) => "secret", .Regex(_) => "regex" }
+        out.push("${r.severity.short()}\t$kind\t${r.id}\t${r.title}\n")
+    }
+    out.push("${e.rules.len()} rules\n")
+    std.sys.Stdio.write_out(std.bytes.of_str(out))?
+    0
+}
+
+/// An `expect: <rule id>` comment marks the next line that is not a comment.
+/// True when `line` holds an `expect:` marker naming `id` (several ids may be listed).
+priv fn names_rule(line: str, id: str) -> bool {
+    let at = line.find("expect:") ?? return false
+    let rest = line[at + 7..line.len()].clone()
+    for part in rest.split(",") {
+        let w = part.trim()
+        // drop a comment closer such as `-->` or `*)`
+        let words = w.split(" ")
+        if words.len() > 0 && words[0] == id { return true }
+    }
+    false
+}
+
+priv fn is_comment_line(t: str) -> bool {
+    for pre in ["#", "//", "--", "<!--", ";", "(*", "{#", "<%#", "/*", "*", "%"] {
+        if t.starts_with(pre) { return true }
+    }
+    false
+}
+
+/// Lines a test file marks with `expect: <rule id>`: the first line after the marker that is
+/// not a comment.
+priv fn expected_lines(text: str, id: str) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let lines = text.lines()
+    for i in 0..lines.len() {
+        if !names_rule(lines[i], id) { continue }
+        let j: u64 = i + 1
+        while j < lines.len() && (is_comment_line(lines[j].trim()) || lines[j].contains("expect:")) { j += 1 }
+        out.push(j + 1)
+    }
+    out
+}
+
+priv fn cmd_test_rules(a: Args) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let e = load(rules_dir(a.rules))
+    let pass: u64 = 0
+    let fail: u64 = 0
+    let report = ""
+    for r in e.rules {
+        if r.test_bad.is_empty() && r.test_good.is_empty() { continue }
+        let base = std.path.parent(r.file) ?? "."
+        let ok = true
+        let why = ""
+        if !r.test_bad.is_empty() {
+            let p = std.path.join(base, r.test_bad)
+            let text = std.sys.Fs.read_text(p) catch { _ => { ok = false; why = "cannot read ${r.test_bad}"; "" } }
+            if ok {
+                let got: Vec<u64> = []
+                for f in bloodfang.engine.scan_text(e, p, text) {
+                    if f.rule_id == r.id { got.push(f.line) }
+                }
+                let want = expected_lines(text, r.id)
+                if want.len() == 0 && got.len() == 0 { ok = false; why = "bad file has no findings" }
+                for l in want {
+                    if !got.contains(l) { ok = false; why = "missed line $l of ${r.test_bad}" }
+                }
+            }
+        }
+        if ok && !r.test_good.is_empty() {
+            let p = std.path.join(base, r.test_good)
+            let text = std.sys.Fs.read_text(p) catch { _ => { ok = false; why = "cannot read ${r.test_good}"; "" } }
+            if ok {
+                for f in bloodfang.engine.scan_text(e, p, text) {
+                    if f.rule_id == r.id { ok = false; why = "false positive at line ${f.line} of ${r.test_good}" }
+                }
+            }
+        }
+        if ok { pass += 1; report.push("PASS  ${r.id}\n") } else { fail += 1; report.push("FAIL  ${r.id}: $why\n") }
+    }
+    report.push("$pass passed, $fail failed\n")
+    std.sys.Stdio.write_out(std.bytes.of_str(report))?
+    if fail > 0 { 1 } else { 0 }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.os.Libc, std.os.ExitCleanup, terminal.HostSys, terminal.TermWakeCtlSys } {
+        let a = parse_args(std.os.args())
+        let code: u8 = try {
+            match a.cmd {
+                "scan" => cmd_scan(a)?,
+                "rules" => cmd_rules(a)?,
+                "test-rules" => cmd_test_rules(a)?,
+                "version" | "--version" => {
+                    std.sys.Stdio.write_out(std.bytes.of_str("bloodfang ${bloodfang.out.VERSION}\n"))?
+                    0
+                }
+                _ => {
+                    std.sys.Stdio.write_out(std.bytes.of_str(USAGE))?
+                    if a.cmd.is_empty() || a.cmd == "help" { 0 } else { 2 }
+                }
+            }
+        } catch {
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("bloodfang: i/o error on $path: ${std.text.show(kind)}")
+                2
+            }
+        }
+        code
+    }
+}

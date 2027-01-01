@@ -1,0 +1,24 @@
+models:
+  - model: ruby.web.request-input
+    languages: [ruby]
+    # Request data in Rails, Sinatra and Rack.
+    patterns:
+      - params
+      - params[...]
+      - cookies[...]
+      - cookies
+      - request.env[...]
+      - request.params
+      - request.query_string
+      - request.body
+      - request.raw_post
+      - request.headers[...]
+      - request.referer
+      - request.url
+      - request.path
+      - request.user_agent
+  - model: ruby.lambda-event
+    languages: [ruby]
+    patterns:
+      - event[...]
+    param_names: [event]

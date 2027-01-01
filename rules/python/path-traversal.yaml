@@ -1,0 +1,40 @@
+id: py.path-traversal
+title: User input picks a file path
+severity: high
+confidence: medium
+languages: [python]
+cwe: [22]
+owasp: [A01]
+taint:
+  sources:
+    - model: python.web.request-input
+    - model: python.lambda-event
+  sinks:
+    - pattern: 'io.open(...)'
+    - pattern: 'codecs.open(...)'
+    - pattern: 'os.open(...)'
+    - pattern: 'pathlib.Path(...)'
+    - pattern: 'Path(...)'
+    - pattern: 'send_from_directory($DIR, $NAME, ...)'
+    - pattern: 'os.rename(...)'
+    - pattern: 'shutil.move(...)'
+    - pattern: 'shutil.copyfile(...)'
+    - pattern: 'tarfile.open(...)'
+    - pattern: 'zipfile.ZipFile(...)'
+    - pattern: 'os.makedirs(...)'
+    - pattern: 'os.listdir(...)'
+    - pattern: open(...)
+    - pattern: send_file(...)
+    - pattern: os.remove(...)
+    - pattern: os.unlink(...)
+    - pattern: shutil.rmtree(...)
+    - pattern: shutil.copy(...)
+    - pattern: FileResponse(...)
+  sanitizers:
+    - pattern: os.path.basename($X)
+    - pattern: secure_filename($X)
+message: Input from $SOURCE chooses the file at $SINK, so ../ can reach other files.
+fix: Reduce the name with os.path.basename or secure_filename, or check the resolved path stays inside the base folder.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

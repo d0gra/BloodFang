@@ -1,0 +1,598 @@
+# Request data reaching dangerous Java APIs (servlets, Spring, JAX-RS).
+rules:
+  - id: java.injection.sql
+    title: User input is built into a SQL or query-language string
+    severity: critical
+    confidence: high
+    languages: [java, kotlin]
+    cwe: [89, 564]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: $S.executeQuery($Q, ...)
+          focus: $Q
+        - pattern: $S.executeUpdate($Q, ...)
+          focus: $Q
+        - pattern: statement.execute($Q, ...)
+          focus: $Q
+        - pattern: stmt.execute($Q, ...)
+          focus: $Q
+        - pattern: st.execute($Q, ...)
+          focus: $Q
+        - pattern: ps.execute($Q, ...)
+          focus: $Q
+        - pattern: pstmt.execute($Q, ...)
+          focus: $Q
+        - pattern: preparedStatement.execute($Q, ...)
+          focus: $Q
+        - pattern: jdbcTemplate.execute($Q, ...)
+          focus: $Q
+        - pattern: jdbc.execute($Q, ...)
+          focus: $Q
+        - pattern: template.execute($Q, ...)
+          focus: $Q
+        - pattern: namedParameterJdbcTemplate.execute($Q, ...)
+          focus: $Q
+        - pattern: connection.execute($Q, ...)
+          focus: $Q
+        - pattern: conn.execute($Q, ...)
+          focus: $Q
+        - pattern: con.execute($Q, ...)
+          focus: $Q
+        - pattern: em.execute($Q, ...)
+          focus: $Q
+        - pattern: entityManager.execute($Q, ...)
+          focus: $Q
+        - pattern: session.execute($Q, ...)
+          focus: $Q
+        - pattern: $S.addBatch($Q)
+        - pattern: $C.prepareStatement($Q, ...)
+          focus: $Q
+        - pattern: $C.prepareCall($Q, ...)
+          focus: $Q
+        - pattern: $C.nativeSQL($Q)
+        - pattern: $EM.createQuery($Q, ...)
+          focus: $Q
+        - pattern: $EM.createNativeQuery($Q, ...)
+          focus: $Q
+        - pattern: $SESSION.createSQLQuery($Q, ...)
+          focus: $Q
+        - pattern: $SESSION.createNativeQuery($Q, ...)
+          focus: $Q
+        - pattern: statement.query($Q, ...)
+          focus: $Q
+        - pattern: stmt.query($Q, ...)
+          focus: $Q
+        - pattern: st.query($Q, ...)
+          focus: $Q
+        - pattern: ps.query($Q, ...)
+          focus: $Q
+        - pattern: pstmt.query($Q, ...)
+          focus: $Q
+        - pattern: preparedStatement.query($Q, ...)
+          focus: $Q
+        - pattern: jdbcTemplate.query($Q, ...)
+          focus: $Q
+        - pattern: jdbc.query($Q, ...)
+          focus: $Q
+        - pattern: template.query($Q, ...)
+          focus: $Q
+        - pattern: namedParameterJdbcTemplate.query($Q, ...)
+          focus: $Q
+        - pattern: connection.query($Q, ...)
+          focus: $Q
+        - pattern: conn.query($Q, ...)
+          focus: $Q
+        - pattern: con.query($Q, ...)
+          focus: $Q
+        - pattern: em.query($Q, ...)
+          focus: $Q
+        - pattern: entityManager.query($Q, ...)
+          focus: $Q
+        - pattern: session.query($Q, ...)
+          focus: $Q
+        - pattern: statement.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: stmt.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: st.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: ps.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: pstmt.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: preparedStatement.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: jdbcTemplate.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: jdbc.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: template.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: namedParameterJdbcTemplate.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: connection.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: conn.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: con.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: em.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: entityManager.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: session.queryForObject($Q, ...)
+          focus: $Q
+        - pattern: statement.queryForList($Q, ...)
+          focus: $Q
+        - pattern: stmt.queryForList($Q, ...)
+          focus: $Q
+        - pattern: st.queryForList($Q, ...)
+          focus: $Q
+        - pattern: ps.queryForList($Q, ...)
+          focus: $Q
+        - pattern: pstmt.queryForList($Q, ...)
+          focus: $Q
+        - pattern: preparedStatement.queryForList($Q, ...)
+          focus: $Q
+        - pattern: jdbcTemplate.queryForList($Q, ...)
+          focus: $Q
+        - pattern: jdbc.queryForList($Q, ...)
+          focus: $Q
+        - pattern: template.queryForList($Q, ...)
+          focus: $Q
+        - pattern: namedParameterJdbcTemplate.queryForList($Q, ...)
+          focus: $Q
+        - pattern: connection.queryForList($Q, ...)
+          focus: $Q
+        - pattern: conn.queryForList($Q, ...)
+          focus: $Q
+        - pattern: con.queryForList($Q, ...)
+          focus: $Q
+        - pattern: em.queryForList($Q, ...)
+          focus: $Q
+        - pattern: entityManager.queryForList($Q, ...)
+          focus: $Q
+        - pattern: session.queryForList($Q, ...)
+          focus: $Q
+        - pattern: $J.queryForMap($Q, ...)
+          focus: $Q
+        - pattern: $J.queryForRowSet($Q, ...)
+          focus: $Q
+        - pattern: statement.update($Q, ...)
+          focus: $Q
+        - pattern: stmt.update($Q, ...)
+          focus: $Q
+        - pattern: st.update($Q, ...)
+          focus: $Q
+        - pattern: ps.update($Q, ...)
+          focus: $Q
+        - pattern: pstmt.update($Q, ...)
+          focus: $Q
+        - pattern: preparedStatement.update($Q, ...)
+          focus: $Q
+        - pattern: jdbcTemplate.update($Q, ...)
+          focus: $Q
+        - pattern: jdbc.update($Q, ...)
+          focus: $Q
+        - pattern: template.update($Q, ...)
+          focus: $Q
+        - pattern: namedParameterJdbcTemplate.update($Q, ...)
+          focus: $Q
+        - pattern: connection.update($Q, ...)
+          focus: $Q
+        - pattern: conn.update($Q, ...)
+          focus: $Q
+        - pattern: con.update($Q, ...)
+          focus: $Q
+        - pattern: em.update($Q, ...)
+          focus: $Q
+        - pattern: entityManager.update($Q, ...)
+          focus: $Q
+        - pattern: session.update($Q, ...)
+          focus: $Q
+        - pattern: $J.batchUpdate($Q, ...)
+          focus: $Q
+        - pattern: new PreparedStatementCreatorFactory($Q, ...)
+          focus: $Q
+        - pattern: Restrictions.sqlRestriction($Q, ...)
+          focus: $Q
+        - pattern: $PM.newQuery($Q, ...)
+          focus: $Q
+        - pattern: $CLIENT.preparedQuery($Q)
+        - pattern: $CLIENT.query($Q)
+      sanitizers:
+        - pattern: Integer.parseInt($X)
+        - pattern: Long.parseLong($X)
+        - pattern: Integer.valueOf($X)
+        - pattern: UUID.fromString($X)
+    message: Input from $SOURCE is built into the query at $SINK, so a caller can read or change other data.
+    fix: Use PreparedStatement with ? placeholders, or named parameters in JPA.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.injection.os-command
+    title: User input reaches a system command
+    severity: critical
+    confidence: high
+    languages: [java, kotlin]
+    cwe: [78]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: $RT.exec($X, ...)
+          focus: $X
+        - pattern: new ProcessBuilder($X, ...)
+          focus: $X
+        - pattern: $PB.command($X, ...)
+          focus: $X
+        - pattern: new CommandLine($X)
+        - pattern: CommandLine.parse($X)
+      sanitizers:
+        - pattern: Integer.parseInt($X)
+    message: Input from $SOURCE reaches the command at $SINK, so a caller can run programs on the server.
+    fix: Pass a fixed program and separate arguments, and check input against an allow list.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.injection.expression
+    title: User input is evaluated as an expression or script
+    severity: critical
+    confidence: high
+    languages: [java, kotlin]
+    cwe: [94, 917]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: $P.parseExpression($X, ...)
+          focus: $X
+        - pattern: $EF.createValueExpression($C, $X, ...)
+          focus: $X
+        - pattern: $EF.createMethodExpression($C, $X, ...)
+          focus: $X
+        - pattern: $ENGINE.eval($X, ...)
+          focus: $X
+        - pattern: shell.evaluate($X, ...)
+          focus: $X
+        - pattern: groovyShell.evaluate($X, ...)
+          focus: $X
+        - pattern: new GroovyShell().evaluate($X, ...)
+          focus: $X
+        - pattern: shell.parse($X, ...)
+          focus: $X
+        - pattern: groovyShell.parse($X, ...)
+          focus: $X
+        - pattern: new GroovyShell().parse($X, ...)
+          focus: $X
+        - pattern: Ognl.getValue($X, ...)
+          focus: $X
+        - pattern: Ognl.parseExpression($X)
+        - pattern: $OGNL.getValue($X, ...)
+          focus: $X
+        - pattern: $P.getGetMethod($T, $X, ...)
+          focus: $X
+    message: Input from $SOURCE is evaluated at $SINK, which runs code on the server.
+    fix: Never evaluate input; use fixed expressions and pass values as variables.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.path-traversal
+    title: User input picks a file path
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [22, 23, 73]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: new File($X, ...)
+        - pattern: new File($D, $X)
+          focus: $X
+        - pattern: new FileInputStream($X, ...)
+        - pattern: new FileOutputStream($X, ...)
+        - pattern: new FileReader($X, ...)
+        - pattern: new FileWriter($X, ...)
+        - pattern: new RandomAccessFile($X, ...)
+        - pattern: Paths.get($X, ...)
+        - pattern: Path.of($X, ...)
+        - pattern: $P.resolve($X)
+          focus: $X
+        - pattern: Files.readAllBytes($X)
+        - pattern: Files.newInputStream($X, ...)
+        - pattern: Files.delete($X)
+        - pattern: $CTX.getResourceAsStream($X)
+        - pattern: $REQ.getRequestDispatcher($X)
+          focus: $X
+        - pattern: new FileSystemResource($X)
+      sanitizers:
+        - pattern: FilenameUtils.getName($X)
+        - pattern: $P.getFileName()
+        - pattern: $P.normalize()
+    message: Input from $SOURCE picks the file at $SINK, so ../ can reach other files.
+    fix: Take only the file name and check the resolved path starts with the allowed folder.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.xss.response-writer
+    title: User input is written into the HTML response
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [79]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: $RESP.getWriter().write($X, ...)
+          focus: $X
+        - pattern: $RESP.getWriter().print($X)
+        - pattern: $RESP.getWriter().println($X)
+        - pattern: $RESP.getWriter().printf(...)
+        - pattern: $RESP.getWriter().format(...)
+        - pattern: $RESP.getOutputStream().print($X)
+        - pattern: $RESP.getOutputStream().println($X)
+        - pattern: $RESP.sendError($C, $X)
+          focus: $X
+        - pattern: '"=~<[a-z]" + $X'
+      sanitizers:
+        - pattern: Encode.forHtml($X)
+        - pattern: Encode.forHtmlAttribute($X)
+        - pattern: HtmlUtils.htmlEscape($X, ...)
+        - pattern: StringEscapeUtils.escapeHtml4($X)
+        - pattern: StringEscapeUtils.escapeHtml($X)
+        - pattern: ESAPI.encoder().encodeForHTML($X)
+        - pattern: Jsoup.clean($X, ...)
+        - pattern: Integer.parseInt($X)
+    message: Input from $SOURCE is written into the page at $SINK without escaping.
+    fix: Encode output with Encode.forHtml or render through a template that escapes.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.open-redirect
+    title: User input sets a redirect
+    severity: medium
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [601]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: $RESP.sendRedirect($X)
+        - pattern: '$RESP.setHeader("Location", $X)'
+          focus: $X
+        - pattern: '$RESP.addHeader("Location", $X)'
+          focus: $X
+        - pattern: '"redirect:" + $X'
+        - pattern: new RedirectView($X, ...)
+          focus: $X
+        - pattern: new ModelAndView("redirect:" + $X)
+    message: Input from $SOURCE sets the redirect at $SINK, which can send users to another site.
+    fix: Redirect to fixed paths, or check the target against an allow list.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.ssrf
+    title: User input picks a URL the server fetches
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [918]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: new URL($X, ...)
+        - pattern: $T.getForObject($X, ...)
+          focus: $X
+        - pattern: $T.getForEntity($X, ...)
+          focus: $X
+        - pattern: $T.postForObject($X, ...)
+          focus: $X
+        - pattern: $T.exchange($X, ...)
+          focus: $X
+        - pattern: $WC.get().uri($X, ...)
+          focus: $X
+        - pattern: new HttpGet($X)
+        - pattern: new HttpPost($X)
+        - pattern: HttpRequest.newBuilder($X)
+        - pattern: Jsoup.connect($X)
+    message: Input from $SOURCE sets the URL fetched at $SINK, which can reach internal services.
+    fix: Check the URL's scheme and host against an allow list before fetching.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.injection.ldap
+    title: User input is built into an LDAP filter
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [90]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: ctx.search($BASE, $F, ...)
+          focus: $F
+        - pattern: context.search($BASE, $F, ...)
+          focus: $F
+        - pattern: dirContext.search($BASE, $F, ...)
+          focus: $F
+        - pattern: ldapContext.search($BASE, $F, ...)
+          focus: $F
+        - pattern: ldapTemplate.search($BASE, $F, ...)
+          focus: $F
+        - pattern: ldap.search($BASE, $F, ...)
+          focus: $F
+        - pattern: conn.search($BASE, $F, ...)
+          focus: $F
+        - pattern: connection.search($BASE, $F, ...)
+          focus: $F
+      sanitizers:
+        - pattern: LdapEncoder.filterEncode($X)
+        - pattern: Encode.forLdap($X)
+    message: Input from $SOURCE is built into the LDAP filter at $SINK, so a caller can change who matches.
+    fix: Escape values with LdapEncoder.filterEncode or use filter placeholders.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.injection.xpath
+    title: User input is built into an XPath query
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [643]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: xpath.evaluate($X, ...)
+          focus: $X
+        - pattern: xPath.evaluate($X, ...)
+          focus: $X
+        - pattern: xp.evaluate($X, ...)
+          focus: $X
+        - pattern: path.evaluate($X, ...)
+          focus: $X
+        - pattern: XPathFactory.newInstance().newXPath().evaluate($X, ...)
+          focus: $X
+    message: Input from $SOURCE is built into the XPath at $SINK, so a caller can read other parts of the document.
+    fix: Use XPath variables through an XPathVariableResolver.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.header-injection
+    title: User input reaches a header, cookie or log line
+    severity: medium
+    confidence: low
+    languages: [java, kotlin]
+    cwe: [113, 93, 117]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: $RESP.setHeader($N, $X)
+          focus: $X
+        - pattern: $RESP.addHeader($N, $X)
+          focus: $X
+        - pattern: new Cookie($N, $X)
+          focus: $X
+        - pattern: $LOG.info($X, ...)
+          focus: $X
+        - pattern: $LOG.warn($X, ...)
+          focus: $X
+        - pattern: $LOG.error($X, ...)
+          focus: $X
+        - pattern: $LOG.debug($X, ...)
+          focus: $X
+      sanitizers:
+        - pattern: $X.replaceAll(...)
+        - pattern: Encode.forJava($X)
+        - pattern: StringEscapeUtils.escapeJava($X)
+    message: Input from $SOURCE reaches $SINK; line breaks in it can add headers or fake log entries.
+    fix: Strip CR and LF characters before using input in headers, cookies or logs.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.trust-boundary
+    title: User input is stored in the session or environment
+    severity: low
+    confidence: low
+    languages: [java, kotlin]
+    cwe: [501, 454]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: $REQ.getSession().setAttribute($N, $X)
+        - pattern: $REQ.getSession().putValue($N, $X)
+        - pattern: $PB.environment().put($K, $V)
+        - pattern: System.setProperty($K, $V)
+    message: Input from $SOURCE is stored at $SINK, where later code may trust it as checked.
+    fix: Validate input before storing it in trusted state.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.injection.reflection
+    title: User input picks a class to load
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [470]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: Class.forName($X, ...)
+        - pattern: $CL.loadClass($X)
+    message: Input from $SOURCE chooses the class loaded at $SINK.
+    fix: Map allowed names to classes in a fixed table.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.injection.regex
+    title: User input is compiled as a regular expression
+    severity: medium
+    confidence: low
+    languages: [java, kotlin]
+    cwe: [1333, 400]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: Pattern.compile($X, ...)
+        - pattern: Pattern.matches($X, ...)
+        - pattern: $S.matches($X)
+          focus: $X
+        - pattern: $S.replaceAll($X, ...)
+          focus: $X
+        - pattern: $S.split($X)
+          focus: $X
+      sanitizers:
+        - pattern: Pattern.quote($X)
+    message: Input from $SOURCE is used as a pattern at $SINK, and a crafted pattern can hang the server.
+    fix: Quote input with Pattern.quote, or match it as plain text.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java
+
+  - id: java.injection.nosql
+    title: User input reaches a MongoDB $where or raw query
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [943]
+    taint:
+      sources:
+        - model: java.web.request-input
+      sinks:
+        - pattern: '$Q.put("=~$where", $X)'
+          focus: $X
+        - pattern: '$Q.append("=~$where", $X)'
+          focus: $X
+        - pattern: '$M.put("=~$where", $X)'
+          focus: $X
+        - pattern: new BasicQuery($X, ...)
+        - pattern: BasicDBObject.parse($X)
+        - pattern: Document.parse($X)
+    message: Input from $SOURCE builds the MongoDB query at $SINK, which can run JavaScript or change the filter.
+    fix: Build filters with Filters.eq and typed values.
+    tests:
+      bad: tests/BadTaint.java
+      good: tests/GoodTaint.java

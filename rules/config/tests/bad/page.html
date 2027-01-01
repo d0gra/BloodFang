@@ -1,0 +1,11 @@
+<html><head>
+<!-- expect: html.missing-integrity -->
+<script src="https://cdn.example.com/lib.js"></script>
+</head><body>
+<!-- expect: html.http-link -->
+<a href="http://example.com/login">Log in</a>
+<script>
+// expect: html.script-sinks
+eval(location.hash.slice(1));
+</script>
+</body></html>

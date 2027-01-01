@@ -1,0 +1,56 @@
+id: py.injection.os-command
+title: User input reaches a shell command
+severity: critical
+confidence: high
+languages: [python]
+cwe: [78]
+owasp: [A03]
+taint:
+  sources:
+    - model: python.web.request-input
+    - model: python.lambda-event
+  sinks:
+    - pattern: 'subprocess.$FN(["=~sh|bash|zsh|ksh|cmd|powershell", "=~-c|/c", $X, ...], ...)'
+    - pattern: 'os.popen2($CMD, ...)'
+    - pattern: 'os.popen3($CMD, ...)'
+    - pattern: 'os.popen4($CMD, ...)'
+    - pattern: 'os.execl(...)'
+    - pattern: 'os.execle(...)'
+    - pattern: 'os.execlp(...)'
+    - pattern: 'os.execlpe(...)'
+    - pattern: 'os.execv(...)'
+    - pattern: 'os.execve(...)'
+    - pattern: 'os.execvp(...)'
+    - pattern: 'os.execvpe(...)'
+    - pattern: 'os.spawnl(...)'
+    - pattern: 'os.spawnle(...)'
+    - pattern: 'os.spawnlp(...)'
+    - pattern: 'os.spawnlpe(...)'
+    - pattern: 'os.spawnv(...)'
+    - pattern: 'os.spawnve(...)'
+    - pattern: 'os.spawnvp(...)'
+    - pattern: 'os.spawnvpe(...)'
+    - pattern: 'os.posix_spawn(...)'
+    - pattern: 'os.posix_spawnp(...)'
+    - pattern: 'asyncio.create_subprocess_shell($CMD, ...)'
+    - pattern: 'asyncio.create_subprocess_exec(...)'
+    - pattern: '$LOOP.subprocess_shell($P, $CMD, ...)'
+    - pattern: '$LOOP.subprocess_exec(...)'
+    - pattern: '$CLIENT.exec_command($CMD, ...)'
+    - pattern: 'pty.spawn(...)'
+    - pattern: 'sh.$BIN(...)'
+    - pattern: 'BashOperator(..., bash_command=$CMD, ...)'
+    - pattern: 'subprocess.getoutput($CMD)'
+    - pattern: 'subprocess.getstatusoutput($CMD)'
+    - pattern: 'os.startfile(...)'
+    - pattern: subprocess.$FN(..., shell=True, ...)
+    - pattern: os.system($CMD)
+    - pattern: os.popen($CMD, ...)
+    - pattern: commands.getoutput($CMD)
+  sanitizers:
+    - pattern: shlex.quote($X)
+message: Input from $SOURCE reaches a shell at $SINK.
+fix: Pass the command as a list of arguments and drop shell=True.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

@@ -1,0 +1,52 @@
+id: js.injection.os-command
+title: User input reaches a shell command
+severity: critical
+confidence: high
+languages: [javascript]
+cwe: [78]
+owasp: [A03]
+taint:
+  sources:
+    - model: js.web.request-input
+    - model: js.lambda-event
+    - model: js.mcp-input
+  sinks:
+    - pattern: '$CP.exec($CMD, ...)'
+      focus: $CMD
+    - pattern: '$CP.execSync($CMD, ...)'
+      focus: $CMD
+    - pattern: '$CP.spawn($CMD, ..., {..., shell: true, ...}, ...)'
+    - pattern: '$CP.spawnSync($CMD, ..., {..., shell: true, ...}, ...)'
+    - pattern: 'execFile($CMD, ...)'
+      focus: $CMD
+    - pattern: '$CP.execFile($CMD, ...)'
+      focus: $CMD
+    - pattern: 'spawn($CMD, ...)'
+      focus: $CMD
+    - pattern: '$CP.spawn($CMD, ...)'
+      focus: $CMD
+    - pattern: 'spawn("=~sh|bash|cmd|powershell", ["=~-c|/c", $X, ...], ...)'
+    - pattern: 'shell.exec($CMD, ...)'
+      focus: $CMD
+    - pattern: '$SHELL.exec($CMD, ...)'
+      focus: $CMD
+    - pattern: 'Deno.run({..., cmd: [...], ...})'
+    - pattern: 'new Deno.Command($CMD, ...)'
+    - pattern: 'execa($CMD, ...)'
+      focus: $CMD
+    - pattern: 'execaCommand($CMD, ...)'
+      focus: $CMD
+    - pattern: exec($CMD, ...)
+      focus: $CMD
+    - pattern: execSync($CMD, ...)
+      focus: $CMD
+    - pattern: child_process.exec($CMD, ...)
+      focus: $CMD
+    - pattern: child_process.execSync($CMD, ...)
+      focus: $CMD
+    - pattern: 'spawn($CMD, ..., { shell: true }, ...)'
+message: Input from $SOURCE reaches a shell at $SINK.
+fix: Use execFile or spawn with an argument array and no shell.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

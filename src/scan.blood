@@ -1,0 +1,139 @@
+/// Walks a target and scans every readable text file.
+namespace bloodfang.scan
+
+priv const MAX_BYTES: u64 = 2_000_000
+
+priv fn skip_dir_part(p: str) -> bool {
+    for d in ["node_modules/", "/node_modules/", ".venv/", "/venv/", "venv/", "__pycache__/", "/dist/", "dist/", "/build/", ".git/"] {
+        if p.starts_with(d) || p.contains("/$d") { return true }
+    }
+    false
+}
+
+priv fn looks_binary(text: str) -> bool {
+    let n = std.num.min(text.len(), 8000)
+    for i in 0..n {
+        if text.byte(i) == 0 { return true }
+    }
+    false
+}
+
+/// Minified bundles (vendored libraries) are skipped: they are not the project's own code, rules
+/// misfire on them, and one very long line makes matching slow. Other scanners skip them too.
+priv fn looks_minified(name: str, text: str) -> bool {
+    if name.contains(".min.") || name.ends_with(".bundle.js") { return true }
+    if text.len() < 4000 { return false }
+    let lines: u64 = 1
+    for i in 0..text.len() {
+        if text.byte(i) == '\n' { lines += 1 }
+    }
+    text.len() / lines > 400
+}
+
+priv fn base_name(p: str) -> str {
+    try { let i = p.rfind("/")?; p[i + 1..p.len()].clone() } catch { std.NotFound { .. } => p.clone() }
+}
+
+/// Third-party libraries copied into a project (jquery.js, bootstrap.js, vendor/ folders) are not
+/// the project's own code; their findings bury the real ones, so they are skipped unless asked for.
+priv fn looks_vendored(name: str) -> bool {
+    let low = name.lower()
+    for d in ["vendor/", "vendors/", "third_party/", "thirdparty/", "third-party/", "bower_components/", "jspm_packages/", "assets/lib/", "static/lib/", "public/lib/", "js/lib/", "js/vendor/", "lib/js/", "static/jquery/"] {
+        if low.starts_with(d) || low.contains("/$d") { return true }
+    }
+    if !(low.ends_with(".js") || low.ends_with(".css")) { return false }
+    let base = base_name(low)
+    for lib in ["jquery", "bootstrap", "materialize", "angular", "react-dom", "vue.", "lodash", "underscore", "backbone", "moment", "d3.", "d3-", "highcharts", "codemirror", "tinymce", "ckeditor", "prism", "highlight.", "select2", "datatables", "fullcalendar", "modernizr", "popper", "swagger-ui", "handlebars", "mustache", "knockout", "require.js", "socket.io", "sockjs", "stomp", "dropzone", "three.", "html5shiv", "html5.js", "respond.", "daterangepicker", "json2.js", "raphael", "morris", "sparkline", "flot", "fancybox", "lightbox", "slick.", "isotope", "masonry", "parsley", "toastr", "sweetalert", "es5-shim", "jsapi.js", "ace.js", "font-awesome", "fontawesome", "normalize.css", "animate.css", "lte-ie7", "polyfill", "babel.", "core-js"] {
+        if base.starts_with(lib) { return true }
+    }
+    // the Ace editor ships hundreds of mode-*, theme-*, worker-* and ext-* files
+    if low.contains("ace") {
+        for p in ["mode-", "theme-", "worker-", "ext-", "keybinding-", "snippets/"] {
+            if base.starts_with(p) || low.contains("/$p") { return true }
+        }
+    }
+    false
+}
+
+/// Test code is not shipped: findings there (fixture passwords, tokens built for a test) are noise
+/// for a review of the application, so tests are skipped unless asked for.
+priv fn looks_test(name: str) -> bool {
+    let low = name.lower()
+    for d in ["test/", "tests/", "__tests__/", "spec/", "specs/", "e2e/", "cypress/", "testdata/", "test_data/", "fixtures/", "src/it/", "playwright/"] {
+        if low.starts_with(d) || low.contains("/$d") { return true }
+    }
+    let base = base_name(low)
+    if base.contains(".test.") || base.contains(".spec.") || base.contains("_test.") || base.contains("_spec.") { return true }
+    if base.starts_with("test_") && base.ends_with(".py") { return true }
+    let raw = base_name(name)
+    raw.ends_with("Test.java") || raw.ends_with("Tests.java") || raw.ends_with("Test.kt") || raw.ends_with("Tests.cs") || raw.ends_with("Test.cs")
+}
+
+@derive(std.Show)
+pub struct Options {
+    pub tests: bool
+    pub vendored: bool
+}
+
+@derive(std.Show)
+pub struct Result {
+    pub findings: Vec<bloodfang.engine.Finding>
+    pub files: u64
+    pub skipped_tests: u64
+    pub skipped_vendored: u64
+}
+
+/// Scans `target` (a directory or one file). Paths in findings are relative to a directory target.
+pub fn run(e: bloodfang.engine.Engine, target: str) -> Result needs { std.sys.Fs } {
+    run_with(e, target, Options { tests: false, vendored: false })
+}
+
+/// Like `run`, with test and vendored-library files optionally kept.
+pub fn run_with(e: bloodfang.engine.Engine, target: str, o: Options) -> Result needs { std.sys.Fs } {
+    let findings: Vec<bloodfang.engine.Finding> = []
+    let files: u64 = 0
+    let skipped_tests: u64 = 0
+    let skipped_vendored: u64 = 0
+    let w = walk.Walk.new(walk.Options.from_strs([target.clone()]))
+    while w.next() is .Some(ent) {
+        if !(ent.kind is std.sys.FileKind.File) { continue }
+        let rel = ent.rel.to_str_lossy()
+        let shown = if rel.is_empty() { ent.path.to_str_lossy() } else { rel }
+        if skip_dir_part(shown) { continue }
+        if !o.vendored && looks_vendored(shown) { skipped_vendored += 1; continue }
+        if !o.tests && looks_test(shown) { skipped_tests += 1; continue }
+        let path = ent.path.to_str_lossy()
+        let bytes = std.sys.Fs.read(path) catch { _ => continue }
+        if bytes.len() > MAX_BYTES { continue }
+        let text = std.text.from_utf8(bytes) catch { _ => continue }
+        if looks_binary(text) { continue }
+        if looks_minified(shown, text) { continue }
+        files += 1
+        for f in move bloodfang.engine.scan_text(e, shown, text) { findings.push(f) }
+    }
+    bloodfang.engine.sort_findings(mut findings)
+    Result { findings, files, skipped_tests, skipped_vendored }
+}
+
+test "minified bundles are skipped, normal source is not" {
+    assert looks_minified("static/js/jquery.min.js", "var a=1;")
+    let long = "x".repeat(5000)
+    assert looks_minified("app.js", long)
+    let normal = "let a = 1;\n".repeat(600)
+    assert !looks_minified("app.js", normal)
+}
+
+test "vendored libraries and tests are recognised" {
+    assert looks_vendored("static/js/jquery-3.2.1.js")
+    assert looks_vendored("app/assets/javascripts/bootstrap.js")
+    assert looks_vendored("web/vendor/foo/app.php")
+    assert looks_vendored("frontend/src/assets/private/three.js")
+    assert !looks_vendored("routes/angular.ts")
+    assert !looks_vendored("src/app.js")
+    assert looks_test("test/api/loginSpec.ts")
+    assert looks_test("src/test/java/org/x/FooTest.java")
+    assert looks_test("pkg/server_test.go")
+    assert looks_test("app/tests/test_views.py")
+    assert !looks_test("vulnerabilities/sqli/home.php")
+    assert !looks_test("src/main/java/org/x/Contest.java")
+}

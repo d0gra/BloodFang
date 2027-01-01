@@ -1,0 +1,6 @@
+kind: ClusterRole
+rules:
+  - apiGroups: [""]
+    # expect: k8s.rbac-wildcard
+    resources: ["*"]
+    verbs: ["get"]

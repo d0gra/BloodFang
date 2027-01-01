@@ -1,0 +1,58 @@
+id: js.injection.sql
+title: User input reaches a SQL query
+severity: critical
+confidence: high
+languages: [javascript]
+cwe: [89]
+owasp: [A03]
+taint:
+  sources:
+    - model: js.web.request-input
+    - model: js.lambda-event
+    - model: js.mcp-input
+  sinks:
+    - pattern: '$S.query($Q, ...)'
+      focus: $Q
+    - pattern: '$K.raw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.whereRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.orderByRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.havingRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$K.joinRaw($Q, ...)'
+      focus: $Q
+    - pattern: '$DB.$executeRawUnsafe($Q, ...)'
+      focus: $Q
+    - pattern: '$POOL.request().query($Q, ...)'
+      focus: $Q
+    - pattern: '$R.query($Q, ...)'
+      focus: $Q
+    - pattern: '$DB.sequelize.query($Q, ...)'
+      focus: $Q
+    - pattern: 'sequelize.literal($Q)'
+      focus: $Q
+    - pattern: 'Sequelize.literal($Q)'
+      focus: $Q
+    - pattern: 'db.all($Q, ...)'
+      focus: $Q
+    - pattern: 'db.get($Q, ...)'
+      focus: $Q
+    - pattern: 'db.run($Q, ...)'
+      focus: $Q
+    - pattern: 'db.exec($Q, ...)'
+      focus: $Q
+    - pattern: $DB.query($Q, ...)
+      focus: $Q
+    - pattern: $DB.execute($Q, ...)
+      focus: $Q
+    - pattern: $DB.raw($Q, ...)
+      focus: $Q
+    - pattern: $DB.$queryRawUnsafe($Q, ...)
+      focus: $Q
+message: Input from $SOURCE is built into a SQL query at $SINK.
+fix: Use placeholders (db.query("... WHERE id = ?", [id])) instead of building the SQL text.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

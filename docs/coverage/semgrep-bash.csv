@@ -1,0 +1,8 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+bash/curl/security/curl-eval.yaml,curl-eval,security,CWE-95,shell.curl-pipe
+bash/curl/security/curl-pipe-bash.yaml,curl-pipe-bash,security,CWE-95,shell.curl-pipe
+bash/lang/best-practice/iteration-over-ls-output.yaml,iteration-over-ls-output,best-practice,,"skip: code-quality rule, not a security finding"
+bash/lang/best-practice/useless-cat.yaml,useless-cat,best-practice,,"skip: code-quality rule, not a security finding"
+bash/lang/correctness/unquoted-expansion.yaml,unquoted-command-substitution-in-command,correctness,,"skip: code-quality rule, not a security finding"
+bash/lang/correctness/unquoted-expansion.yaml,unquoted-variable-expansion-in-command,correctness,,"skip: code-quality rule, not a security finding"
+bash/lang/security/ifs-tampering.yaml,ifs-tampering,security,CWE-20,shell.ifs-tampering

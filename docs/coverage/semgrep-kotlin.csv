@@ -1,0 +1,15 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+kotlin/gradle/security/build-gradle-password-hardcoded.yaml,build-gradle-password-hardcoded,security,CWE-798,kt.gradle.hardcoded-password
+kotlin/lang/security/anonymous-ldap-bind.yaml,anonymous-ldap-bind,security,CWE-287,kt.ldap.anonymous-bind
+kotlin/lang/security/bad-hexa-conversion.yaml,bad-hexa-conversion,security,CWE-704,java.crypto.bad-hex
+kotlin/lang/security/command-injection-formatted-runtime-call.yaml,command-injection-formatted-runtime-call,security,CWE-78,java.command.dynamic
+kotlin/lang/security/cookie-missing-httponly.yaml,cookie-missing-httponly,security,CWE-1004,java.cookie.insecure
+kotlin/lang/security/cookie-missing-secure-flag.yaml,cookie-missing-secure-flag,security,CWE-614,java.cookie.insecure
+kotlin/lang/security/defaulthttpclient-is-deprecated.yaml,defaulthttpclient-is-deprecated,security,CWE-326,kt.jvm.risky-constructors
+kotlin/lang/security/ecb-cipher.yaml,ecb-cipher,security,CWE-327,java.crypto.weak-cipher
+kotlin/lang/security/gcm-detection.yaml,gcm-detection,security,CWE-323,skip: informational rule that only lists GCM use; fixed GCM nonces are java.crypto.static-iv
+kotlin/lang/security/no-null-cipher.yaml,no-null-cipher,security,CWE-327,kt.jvm.risky-constructors
+kotlin/lang/security/unencrypted-socket.yaml,unencrypted-socket,security,CWE-319,kt.jvm.risky-constructors
+kotlin/lang/security/use-of-md5.yaml,use-of-md5,security,CWE-328,java.crypto.weak-hash
+kotlin/lang/security/use-of-sha1.yaml,use-of-sha1,security,CWE-327,java.crypto.weak-hash
+kotlin/lang/security/weak-rsa.yaml,use-of-weak-rsa-key,security,CWE-326,java.crypto.weak-key-size

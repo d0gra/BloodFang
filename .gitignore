@@ -1,0 +1,13 @@
+results/
+__pycache__/
+*.pyc
+.blood/
+.blood/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+/bloodfang

@@ -1,0 +1,395 @@
+# Audit mode: any method parameter is treated as outside input.
+rules:
+- id: java.sql.param-to-query
+  title: A method parameter is built into a SQL query
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 89
+  - 564
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $S.executeQuery($Q, ...)
+      focus: $Q
+    - pattern: $S.executeUpdate($Q, ...)
+      focus: $Q
+    - pattern: statement.execute($Q, ...)
+      focus: $Q
+    - pattern: stmt.execute($Q, ...)
+      focus: $Q
+    - pattern: st.execute($Q, ...)
+      focus: $Q
+    - pattern: ps.execute($Q, ...)
+      focus: $Q
+    - pattern: pstmt.execute($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.execute($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.execute($Q, ...)
+      focus: $Q
+    - pattern: jdbc.execute($Q, ...)
+      focus: $Q
+    - pattern: template.execute($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.execute($Q, ...)
+      focus: $Q
+    - pattern: connection.execute($Q, ...)
+      focus: $Q
+    - pattern: conn.execute($Q, ...)
+      focus: $Q
+    - pattern: con.execute($Q, ...)
+      focus: $Q
+    - pattern: em.execute($Q, ...)
+      focus: $Q
+    - pattern: entityManager.execute($Q, ...)
+      focus: $Q
+    - pattern: session.execute($Q, ...)
+      focus: $Q
+    - pattern: $S.addBatch($Q)
+      focus: $Q
+    - pattern: $C.prepareStatement($Q, ...)
+      focus: $Q
+    - pattern: $C.prepareCall($Q, ...)
+      focus: $Q
+    - pattern: $C.nativeSQL($Q)
+      focus: $Q
+    - pattern: $EM.createQuery($Q, ...)
+      focus: $Q
+    - pattern: $EM.createNativeQuery($Q, ...)
+      focus: $Q
+    - pattern: $SESSION.createSQLQuery($Q, ...)
+      focus: $Q
+    - pattern: $SESSION.createNativeQuery($Q, ...)
+      focus: $Q
+    - pattern: statement.query($Q, ...)
+      focus: $Q
+    - pattern: stmt.query($Q, ...)
+      focus: $Q
+    - pattern: st.query($Q, ...)
+      focus: $Q
+    - pattern: ps.query($Q, ...)
+      focus: $Q
+    - pattern: pstmt.query($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.query($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.query($Q, ...)
+      focus: $Q
+    - pattern: jdbc.query($Q, ...)
+      focus: $Q
+    - pattern: template.query($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.query($Q, ...)
+      focus: $Q
+    - pattern: connection.query($Q, ...)
+      focus: $Q
+    - pattern: conn.query($Q, ...)
+      focus: $Q
+    - pattern: con.query($Q, ...)
+      focus: $Q
+    - pattern: em.query($Q, ...)
+      focus: $Q
+    - pattern: entityManager.query($Q, ...)
+      focus: $Q
+    - pattern: session.query($Q, ...)
+      focus: $Q
+    - pattern: statement.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: stmt.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: st.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: ps.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: pstmt.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: jdbc.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: template.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: connection.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: conn.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: con.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: em.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: entityManager.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: session.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: statement.queryForList($Q, ...)
+      focus: $Q
+    - pattern: stmt.queryForList($Q, ...)
+      focus: $Q
+    - pattern: st.queryForList($Q, ...)
+      focus: $Q
+    - pattern: ps.queryForList($Q, ...)
+      focus: $Q
+    - pattern: pstmt.queryForList($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.queryForList($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.queryForList($Q, ...)
+      focus: $Q
+    - pattern: jdbc.queryForList($Q, ...)
+      focus: $Q
+    - pattern: template.queryForList($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.queryForList($Q, ...)
+      focus: $Q
+    - pattern: connection.queryForList($Q, ...)
+      focus: $Q
+    - pattern: conn.queryForList($Q, ...)
+      focus: $Q
+    - pattern: con.queryForList($Q, ...)
+      focus: $Q
+    - pattern: em.queryForList($Q, ...)
+      focus: $Q
+    - pattern: entityManager.queryForList($Q, ...)
+      focus: $Q
+    - pattern: session.queryForList($Q, ...)
+      focus: $Q
+    - pattern: $J.queryForMap($Q, ...)
+      focus: $Q
+    - pattern: $J.queryForRowSet($Q, ...)
+      focus: $Q
+    - pattern: statement.update($Q, ...)
+      focus: $Q
+    - pattern: stmt.update($Q, ...)
+      focus: $Q
+    - pattern: st.update($Q, ...)
+      focus: $Q
+    - pattern: ps.update($Q, ...)
+      focus: $Q
+    - pattern: pstmt.update($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.update($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.update($Q, ...)
+      focus: $Q
+    - pattern: jdbc.update($Q, ...)
+      focus: $Q
+    - pattern: template.update($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.update($Q, ...)
+      focus: $Q
+    - pattern: connection.update($Q, ...)
+      focus: $Q
+    - pattern: conn.update($Q, ...)
+      focus: $Q
+    - pattern: con.update($Q, ...)
+      focus: $Q
+    - pattern: em.update($Q, ...)
+      focus: $Q
+    - pattern: entityManager.update($Q, ...)
+      focus: $Q
+    - pattern: session.update($Q, ...)
+      focus: $Q
+    - pattern: $J.batchUpdate($Q, ...)
+      focus: $Q
+    - pattern: new PreparedStatementCreatorFactory($Q, ...)
+      focus: $Q
+    - pattern: Restrictions.sqlRestriction($Q, ...)
+      focus: $Q
+    - pattern: $PM.newQuery($Q, ...)
+      focus: $Q
+    - pattern: $CLIENT.preparedQuery($Q)
+      focus: $Q
+    - pattern: $CLIENT.query($Q)
+      focus: $Q
+    - pattern: $P.executeQuery($Q, ...)
+      focus: $Q
+    - pattern: $J.execute($Q, ...)
+      focus: $Q
+    - pattern: $S.createQuery($Q, ...)
+      focus: $Q
+    sanitizers:
+    - pattern: Integer.parseInt($X)
+    - pattern: Long.parseLong($X)
+    - pattern: Integer.valueOf($X)
+    - pattern: UUID.fromString($X)
+  message: Parameter $SOURCE reaches the query at $SINK; if callers pass user input, the query can be changed.
+  fix: Use PreparedStatement with ? placeholders, or named parameters in JPA.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.command.param-to-exec
+  title: A method parameter reaches a system command
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 78
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $RT.exec($X, ...)
+      focus: $X
+    - pattern: new ProcessBuilder($X, ...)
+      focus: $X
+    - pattern: $PB.command($X, ...)
+      focus: $X
+    - pattern: new CommandLine($X)
+      focus: $X
+    - pattern: CommandLine.parse($X)
+      focus: $X
+    sanitizers:
+    - pattern: Integer.parseInt($X)
+  message: Parameter $SOURCE reaches the command at $SINK; if callers pass user input, they can run programs.
+  fix: Pass a fixed program and separate arguments, and check input against an allow list.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.regex.param-pattern
+  title: A method parameter is compiled as a regular expression
+  severity: low
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 1333
+  - 400
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: Pattern.compile($X, ...)
+      focus: $X
+    - pattern: Pattern.matches($X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Pattern.quote($X)
+  message: Parameter $SOURCE is used as a pattern at $SINK; a crafted pattern from a caller can hang the thread.
+  fix: Quote input with Pattern.quote, or match it as plain text.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.redirect.param
+  title: A method parameter sets a redirect
+  severity: low
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 601
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $RESP.sendRedirect($X)
+      focus: $X
+    - pattern: $RESP.setHeader("Location", $X)
+      focus: $X
+    - pattern: $RESP.addHeader("Location", $X)
+      focus: $X
+    - pattern: '"redirect:" + $X'
+    - pattern: new RedirectView($X, ...)
+      focus: $X
+    - pattern: new ModelAndView("redirect:" + $X)
+  message: Parameter $SOURCE sets the redirect at $SINK; check callers cannot pass outside URLs.
+  fix: Redirect to fixed paths, or check the target against an allow list.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.ldap.param-filter
+  title: A method parameter is built into an LDAP filter
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 90
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: ctx.search($BASE, $F, ...)
+      focus: $F
+    - pattern: context.search($BASE, $F, ...)
+      focus: $F
+    - pattern: dirContext.search($BASE, $F, ...)
+      focus: $F
+    - pattern: ldapContext.search($BASE, $F, ...)
+      focus: $F
+    - pattern: ldapTemplate.search($BASE, $F, ...)
+      focus: $F
+    - pattern: ldap.search($BASE, $F, ...)
+      focus: $F
+    - pattern: conn.search($BASE, $F, ...)
+      focus: $F
+    - pattern: connection.search($BASE, $F, ...)
+      focus: $F
+    sanitizers:
+    - pattern: LdapEncoder.filterEncode($X)
+    - pattern: Encode.forLdap($X)
+  message: Parameter $SOURCE is built into the filter at $SINK; escape it before use.
+  fix: Escape values with LdapEncoder.filterEncode or use filter placeholders.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java
+- id: java.expression.param
+  title: A method parameter is evaluated as an expression
+  severity: medium
+  confidence: low
+  languages:
+  - java
+  - kotlin
+  cwe:
+  - 94
+  - 917
+  taint:
+    sources:
+    - any_param: 'true'
+    sinks:
+    - pattern: $P.parseExpression($X, ...)
+      focus: $X
+    - pattern: $EF.createValueExpression($C, $X, ...)
+      focus: $X
+    - pattern: $EF.createMethodExpression($C, $X, ...)
+      focus: $X
+    - pattern: $ENGINE.eval($X, ...)
+      focus: $X
+    - pattern: shell.evaluate($X, ...)
+      focus: $X
+    - pattern: groovyShell.evaluate($X, ...)
+      focus: $X
+    - pattern: new GroovyShell().evaluate($X, ...)
+      focus: $X
+    - pattern: shell.parse($X, ...)
+      focus: $X
+    - pattern: groovyShell.parse($X, ...)
+      focus: $X
+    - pattern: new GroovyShell().parse($X, ...)
+      focus: $X
+    - pattern: Ognl.getValue($X, ...)
+      focus: $X
+    - pattern: Ognl.parseExpression($X)
+      focus: $X
+    - pattern: $OGNL.getValue($X, ...)
+      focus: $X
+    - pattern: $P.getGetMethod($T, $X, ...)
+      focus: $X
+  message: Parameter $SOURCE is evaluated at $SINK; if callers pass user input it runs code.
+  fix: Never evaluate input; use fixed expressions and pass values as variables.
+  tests:
+    bad: tests/BadParams.java
+    good: tests/GoodParams.java

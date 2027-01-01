@@ -1,0 +1,34 @@
+id: py.deserialization.untrusted
+title: User input is deserialized with pickle or similar
+severity: critical
+confidence: high
+languages: [python]
+cwe: [502]
+taint:
+  sources:
+    - model: python.web.request-input
+    - model: python.lambda-event
+  sinks:
+    - pattern: '_pickle.loads(...)'
+    - pattern: '_pickle.load(...)'
+    - pattern: 'cPickle.load(...)'
+    - pattern: 'dill.load(...)'
+    - pattern: 'marshal.load(...)'
+    - pattern: 'yaml.unsafe_load(...)'
+    - pattern: 'yaml.load(...)'
+    - pattern: 'pandas.read_pickle(...)'
+    - pattern: 'numpy.load(..., allow_pickle=True, ...)'
+    - pattern: 'torch.load(...)'
+    - pattern: 'joblib.load(...)'
+    - pattern: pickle.loads(...)
+    - pattern: pickle.load(...)
+    - pattern: cPickle.loads(...)
+    - pattern: dill.loads(...)
+    - pattern: marshal.loads(...)
+    - pattern: shelve.open(...)
+    - pattern: jsonpickle.decode(...)
+message: Input from $SOURCE is deserialized at $SINK, which can run code.
+fix: Accept JSON and parse it with json.loads, or sign and verify the data before loading it.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

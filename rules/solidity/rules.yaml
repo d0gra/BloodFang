@@ -1,0 +1,391 @@
+# Solidity: access control, reentrancy, oracles, randomness, signatures and token logic.
+rules:
+- id: sol.unprotected-selfdestruct
+  title: Anyone can call a function that destroys the contract
+  severity: critical
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 284
+  regex:
+    blocks:
+    - function\s+\w+\s*\([^)]*\)\s*(public|external)(\s+(virtual|override|payable|view|returns\s*\([^)]*\)))*\s*\{
+    regexes:
+    - \b(selfdestruct|suicide)\s*\(
+    report: block
+  message: This public function has no access check and calls selfdestruct, so any caller can remove the contract and take its ether.
+  fix: Add an access modifier such as onlyOwner, or remove selfdestruct.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.delegatecall-to-param
+  title: delegatecall goes to an address the caller chooses
+  severity: critical
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 20
+  - 829
+  regex:
+    blocks:
+    - function\s+\w+\s*\([^)]*\baddress(\s+payable)?\s+\w+[^)]*\)[^{;]*\b(public|external)\b[^{;]*\{
+    regexes:
+    - \.delegatecall\s*\(
+    allow:
+    - regex: address\(this\)
+  message: delegatecall runs the target's code with this contract's storage, so a caller-chosen target can take it over.
+  fix: Only delegatecall to a fixed or allow-listed implementation, and restrict who can set it.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.call-with-caller-data
+  title: A low-level call sends caller-chosen data to a caller-chosen address
+  severity: high
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 20
+  regex:
+    blocks:
+    - function\s+\w+\s*\([^)]*\bbytes\s+(calldata|memory)\s+\w+[^)]*\)[^{;]*\b(public|external)\b[^{;]*\{
+    regexes:
+    - \.call\s*(\{[^}]*\})?\s*\(\s*\w+\s*\)
+  message: A caller can make this contract call any function on any contract, for example transferFrom on tokens users approved to it.
+  fix: Restrict the target and the function selector, or call a typed interface instead.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.transferfrom-any-owner
+  title: Tokens are pulled from an address other than the caller
+  severity: high
+  confidence: low
+  languages:
+  - solidity
+  cwe:
+  - 285
+  regex:
+    regexes:
+    - \.(safeTransferFrom|transferFrom)\s*\([^;]*;
+    allow:
+    - regex: \(\s*(msg\.sender|_msgSender\(\)|address\(this\))\s*,
+  message: If the from address is a parameter, anyone can move tokens that other users approved to this contract.
+  fix: Pull tokens only from msg.sender, or check that the caller is approved by the owner.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.old-compiler-arithmetic
+  title: Arithmetic can wrap around on a compiler without overflow checks
+  severity: medium
+  confidence: low
+  languages:
+  - solidity
+  cwe:
+  - 191
+  - 190
+  regex:
+    regexes:
+    - '[\w\]]\s*-=\s*\w'
+    - =\s*[\w.\[\]]+\s*-\s*[\w.\[\]]+\s*;
+    if_file:
+    - pragma\s+solidity\s*[\^>=<~]*\s*0\.[4-7]\.
+    unless_file:
+    - using\s+SafeMath\b
+  message: Before Solidity 0.8, a subtraction below zero wraps to a huge number instead of failing.
+  fix: Use Solidity 0.8 or later, or SafeMath's sub and add.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.spot-price-oracle
+  title: A price comes from a pool's current balances
+  severity: high
+  confidence: low
+  languages:
+  - solidity
+  cwe:
+  - 682
+  regex:
+    regexes:
+    - \.getReserves\s*\(\s*\)
+    - \.get_virtual_price\s*\(\s*\)
+    - \.getRate\s*\(\s*\)
+    - \.getPoolTokens\s*\(
+    - balanceOf\s*\(\s*address\s*\(\s*(pair|pool)\w*\s*\)\s*\)
+    - \.current\s*\(\s*\w+\s*,\s*\w+\s*,\s*\w+\s*\)
+    unless_file:
+    - ensureNotInVaultContext|nonReentrantView|_checkReentrancy\(
+  message: Pool balances and rates can be moved inside one transaction with a flash loan, so a price read from them can be faked.
+  fix: Use a time-weighted average or an oracle such as Chainlink, and check the price is fresh.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.receiver-hook-reentrancy
+  title: A token hook hands control to the receiver mid-update
+  severity: high
+  confidence: low
+  languages:
+  - solidity
+  cwe:
+  - 841
+  regex:
+    regexes:
+    - \b_checkOnERC721Received\s*\(
+    - \.tokensReceived\s*\(
+    - \bcallAfterTransfer\s*\(
+    - \.onTokenTransfer\s*\(
+    - \bdoTransferOut\s*\(
+    unless_file:
+    - \bnonReentrant\b
+  message: The receiver's code runs during the transfer and can call back in before balances are final.
+  fix: Update all state before the hook (checks, effects, then interactions) and add a reentrancy guard.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.unprotected-sensitive-function
+  title: A sensitive function has no access check
+  severity: critical
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 284
+  regex:
+    blocks:
+    - function\s+(transferOwnership|setOwner|setOracleData|setAssetPrice|setPrice|sweepToken|setMultipleAllowances|_transfer|_burn|_mint|_approve|withdrawAll|updateOracle)\s*\([^)]*\)\s*(public|external)(\s+(virtual|override|payable|view|returns\s*\([^)]*\)))*\s*\{
+    - function\s+burn\s*\(\s*address\s+\w+[^)]*\)\s*(public|external)(\s+(virtual|override|payable|view|returns\s*\([^)]*\)))*\s*\{
+    missing:
+    - \brequire\s*\(\s*(msg\.sender|_msgSender\(\)|owner\s*==|hasRole)
+    - \bif\s*\(\s*msg\.sender\s*!=
+    - \b_checkOwner\s*\(\s*\)
+    - \b_spendAllowance\s*\(
+    - \ballowance\s*\(
+    - \bonly\w+\s*\(
+    - \b_checkRole\s*\(
+    report: block
+  message: Anyone can call this function, which changes ownership, prices, balances or allowances.
+  fix: Add onlyOwner or a role check, or make internal helpers internal.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.blockhash-of-current-block
+  title: blockhash is read for the current or a future block
+  severity: medium
+  confidence: high
+  languages:
+  - solidity
+  cwe:
+  - 341
+  - 330
+  regex:
+    regexes:
+    - blockhash\s*\(\s*block\.number\s*[)+*]
+  message: blockhash returns 0 for the current and future blocks, so the value is predictable.
+  fix: Use a commit-reveal scheme or a verifiable random function such as Chainlink VRF.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.weak-randomness
+  title: A random value is built from block data
+  severity: high
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 330
+  regex:
+    regexes:
+    - keccak256\s*\(\s*abi\.encode(Packed)?\s*\([^;]*\bblock\.(timestamp|difficulty|prevrandao|number|coinbase)
+    - \bblock\.(timestamp|difficulty|prevrandao)\s*%
+    - uint\d*\s*\(\s*(block\.)?blockhash\s*\(
+    - \bnow\s*%
+  message: Block timestamp, difficulty and prevrandao can be predicted or nudged by block producers.
+  fix: Use Chainlink VRF or a commit-reveal scheme.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.encodepacked-collision
+  title: Two dynamic values are hashed with encodePacked
+  severity: medium
+  confidence: low
+  languages:
+  - solidity
+  cwe:
+  - 20
+  regex:
+    blocks:
+    - function\s+\w+\s*\([^)]*\b(string|bytes)\s+(memory|calldata)\s+\w+\s*,[^)]*\b(string|bytes)\s+(memory|calldata)\s+\w+[^)]*\)[^{;]*\{
+    regexes:
+    - abi\.encodePacked\s*\(\s*\w+\s*,\s*\w+
+  message: abi.encodePacked joins dynamic values with no separator, so ("ab","c") and ("a","bc") hash the same.
+  fix: Use abi.encode, or hash each dynamic value separately.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.msg-value-in-batch
+  title: msg.value is read in a contract that batches calls
+  severity: high
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 837
+  regex:
+    regexes:
+    - \bmsg\.value\b
+    if_file:
+    - contract\s+\w+\s+is\s+[^{]*\b(Multicall|BoringBatchable|Multicallable|Batchable)\b
+  message: In a multicall every inner call sees the same msg.value, so one payment can be counted many times.
+  fix: Track the ether used across the batch, or do not allow payable calls inside a multicall.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.bidi-characters
+  title: The source contains invisible text-direction characters
+  severity: high
+  confidence: high
+  languages:
+  - solidity
+  cwe:
+  - 837
+  regex:
+    regexes:
+    - '[‪‫‬‭‮⁦⁧⁨⁩]'
+  message: These characters make code read differently from how it compiles, which can hide a backdoor.
+  fix: Remove the characters and review the code around them.
+  tests:
+    bad: tests/Bidi.sol
+    good: tests/Good.sol
+- id: sol.swap-without-slippage
+  title: A swap accepts any output amount
+  severity: medium
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 682
+  regex:
+    regexes:
+    - \.swapExact\w*\(\s*[^,()]+,\s*0\s*,
+    - \.swapExactETHForTokens\w*\(\s*0\s*,
+    - amountOutMinimum\s*:\s*0\b
+  message: With a minimum of zero, a front-runner can move the price and the swap still goes through.
+  fix: Pass a minimum output computed from an expected price and a small tolerance.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.signature-replay
+  title: A signature is used as a replay key
+  severity: high
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 347
+  regex:
+    regexes:
+    - \[\s*\w*[sS]ig(nature)?\w*\s*\]\s*=\s*true
+    if_file:
+    - ECDSA\.recover|ecrecover\s*\(
+  message: A signature can be rewritten in a second valid form, so a list of used signatures does not stop replay.
+  fix: Track a nonce or the signed message hash instead, and use OpenZeppelin ECDSA 4.7.3 or later.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.proxy-storage-collision
+  title: A proxy declares its own state variables
+  severity: high
+  confidence: low
+  languages:
+  - solidity
+  cwe:
+  - 787
+  regex:
+    blocks:
+    - contract\s+\w+\s+is\s+[^{]*\b\w*Proxy\b[^{]*\{
+    regexes:
+    - (?m)^( {4}|\t)(uint\d*|int\d*|address|bool|bytes\d*|string|mapping\s*\([^;]*\))(\s+(public|private|internal))?\s+\w+\s*(=[^;]*)?;
+  message: Variables in a proxy share slots with the implementation's variables, so writes overwrite each other.
+  fix: Keep proxy state in EIP-1967 slots, or inherit storage in the same order as the implementation.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.unverified-callback
+  title: A swap or flash-loan callback does not check who called it
+  severity: critical
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 284
+  regex:
+    blocks:
+    - function\s+(uniswapV3SwapCallback|uniswapV3MintCallback|uniswapV3FlashCallback|uniswapV2Call|pancakeCall|onFlashLoan|executeOperation|receiveFlashLoan)\s*\([^)]*\)[^{;]*\{
+    missing:
+    - verifyCallback
+    - msg\.sender\s*(==|!=)
+    - CallbackValidation
+    - _checkPool
+    - \bonly\w+\b
+    - initiator\s*(==|!=)
+    report: block
+  message: Anyone can call the callback directly and make the contract pay as if a real swap or loan happened.
+  fix: Check that msg.sender is the expected pool or lender, and that this contract started the operation.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.allowance-order
+  title: An allowance is read with owner and spender swapped
+  severity: high
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 688
+  regex:
+    regexes:
+    - allowance\s*\(\s*sender\s*,\s*recipient\s*\)
+    - _?allowances?\s*\[\s*msg\.sender\s*\]\s*\[\s*_?from\s*\]
+    - allowance\s*\(\s*msg\.sender\s*,\s*_?from\s*\)
+  message: The check reads the wrong allowance, so a spender can move tokens nobody approved.
+  fix: Read allowances as allowance(owner, spender), where the spender is msg.sender.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.self-transfer-balance
+  title: A transfer to yourself can create tokens
+  severity: high
+  confidence: medium
+  languages:
+  - solidity
+  cwe:
+  - 682
+  regex:
+    regexes:
+    - _balances\s*\[\s*\w+\s*\]\s*=\s*\w*[tT]o\w*Balance\s*\+
+    if_file:
+    - \w*[fF]rom\w*Balance\s*-
+  message: Both balances are read before either is written, so when from and to are the same the second write adds tokens.
+  fix: Write the sender's balance before reading the receiver's, or reject transfers to yourself.
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol
+- id: sol.ecrecover-zero-address
+  title: ecrecover's result is not checked against zero
+  severity: medium
+  confidence: low
+  languages:
+  - solidity
+  cwe:
+  - 347
+  regex:
+    regexes:
+    - \becrecover\s*\(
+    unless_file:
+    - address\s*\(\s*0\s*\)
+  message: ecrecover returns address(0) for a bad signature, which can match an unset signer.
+  fix: Use OpenZeppelin ECDSA.recover, or require the result is not address(0).
+  tests:
+    bad: tests/Bad.sol
+    good: tests/Good.sol

@@ -1,0 +1,22 @@
+<!-- expect: tpl.autoescape-off -->
+{% autoescape off %}
+{{ body }}
+{% endautoescape %}
+<!-- expect: tpl.safe-filter -->
+<p>{{ user.bio|safe }}</p>
+<!-- expect: tpl.debug-tag -->
+{% debug %}
+<!-- expect: tpl.form-without-csrf -->
+<form method="post" action="/transfer">
+  <input name="amount">
+</form>
+<!-- expect: tpl.unquoted-attribute -->
+<div class={{ theme }}>hi</div>
+<!-- expect: tpl.var-in-href -->
+<a href="{{ profile.website }}">site</a>
+<!-- expect: tpl.var-in-script -->
+<script>var user = {{ user_json }};</script>
+<!-- expect: tpl.var-in-script-src -->
+<script src="{{ cdn }}/app.js"></script>
+<!-- expect: tpl.translate-unescaped -->
+{% trans "Hello" as greeting %}

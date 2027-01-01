@@ -1,0 +1,26 @@
+id: py.deserialization.yaml-load
+title: yaml.load without a safe loader
+severity: high
+confidence: high
+languages: [python]
+cwe: [502]
+match:
+  patterns:
+    - yaml.load(...)
+    - yaml.load_all(...)
+    - yaml.unsafe_load(...)
+    - yaml.unsafe_load_all(...)
+    - yaml.full_load(...)
+    - "ruamel.yaml.YAML(..., typ='unsafe', ...)"
+    - "ruamel.yaml.YAML(..., typ='base', ...)"
+    - "YAML(typ='unsafe', ...)"
+  not:
+    - yaml.load(..., Loader=yaml.SafeLoader, ...)
+    - yaml.load(..., Loader=SafeLoader, ...)
+    - yaml.load(..., Loader=yaml.CSafeLoader, ...)
+    - yaml.load_all(..., Loader=yaml.SafeLoader, ...)
+message: $SINK can build arbitrary Python objects from YAML.
+fix: Use yaml.safe_load, or pass Loader=yaml.SafeLoader.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

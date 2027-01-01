@@ -1,0 +1,24 @@
+id: py.open-redirect
+title: User input chooses a redirect target
+severity: medium
+confidence: medium
+languages: [python]
+cwe: [601]
+taint:
+  sources:
+    - model: python.web.request-input
+    - model: python.lambda-event
+  sinks:
+    - pattern: 'flask.redirect(...)'
+    - pattern: 'django.shortcuts.redirect(...)'
+    - pattern: 'HttpResponsePermanentRedirect(...)'
+    - pattern: 'web.seeother(...)'
+    - pattern: '$SELF.redirect(...)'
+    - pattern: redirect(...)
+    - pattern: HttpResponseRedirect(...)
+    - pattern: RedirectResponse(...)
+message: Input from $SOURCE sets the redirect at $SINK, which can send users to another site.
+fix: Redirect only to relative paths or to an allow-list of hosts.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

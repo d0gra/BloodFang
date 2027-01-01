@@ -1,0 +1,20 @@
+id: py.sqlalchemy.text-formatted
+title: SQLAlchemy text() is built with string formatting
+severity: high
+confidence: medium
+languages: [python]
+cwe: [89]
+match:
+  patterns:
+    - text("..." % $X)
+    - text("...".format(...))
+    - text(f"...")
+    - text("..." + $X)
+    - sqlalchemy.text("..." % $X)
+    - sqlalchemy.text("...".format(...))
+    - sqlalchemy.text(f"...")
+message: $SINK pastes values into raw SQL, so a crafted value can change the query.
+fix: 'Use bound parameters: text("title = :t").bindparams(t=value).'
+tests:
+  bad: tests/bad_sqlalchemy_text.py
+  good: tests/good_sqlalchemy_text.py

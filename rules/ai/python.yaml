@@ -1,0 +1,162 @@
+# AI apps in Python: prompt injection into system prompts, model output that runs, risky agent tools and MCP servers.
+rules:
+- id: ai.py.user-input-in-system-prompt
+  title: Request data is written into an LLM's system prompt
+  severity: high
+  confidence: medium
+  languages:
+  - python
+  cwe:
+  - 77
+  - 1427
+  taint:
+    sources:
+    - model: python.web.request-input
+    sinks:
+    - pattern: $C.messages.create(..., system=$S, ...)
+      focus: $S
+    - pattern: '{"role": "system", "content": $S}'
+      focus: $S
+    - pattern: GenerativeModel(..., system_instruction=$S, ...)
+      focus: $S
+    - pattern: $T.GenerateContentConfig(..., system_instruction=$S, ...)
+      focus: $S
+    - pattern: $C.chat(..., preamble=$S, ...)
+      focus: $S
+    - pattern: SystemMessage(content=$S)
+      focus: $S
+    - pattern: SystemMessage($S)
+      focus: $S
+  message: Whoever sends the request can rewrite the model's instructions and make it ignore its rules or leak data.
+  fix: Keep the system prompt fixed and pass user text only in user messages; validate any value you must add.
+  tests:
+    bad: tests/bad_ai.py
+    good: tests/good_ai.py
+- id: ai.py.llm-output-to-exec
+  title: Text from an LLM is run as code or a command
+  severity: critical
+  confidence: medium
+  languages:
+  - python
+  cwe:
+  - 94
+  - 78
+  taint:
+    sources:
+    - pattern: $C.messages.create(...)
+    - pattern: $C.chat.completions.create(...)
+    - pattern: $C.completions.create(...)
+    - pattern: $C.responses.create(...)
+    - pattern: $M.generate_content(...)
+    - pattern: $C.models.generate_content(...)
+    - pattern: $C.chat.complete(...)
+    - pattern: $C.chat(...)
+    - pattern: $LLM.invoke(...)
+    - pattern: $LLM.predict(...)
+    - pattern: $CHAIN.run(...)
+    sinks:
+    - pattern: eval($X, ...)
+      focus: $X
+    - pattern: exec($X, ...)
+      focus: $X
+    - pattern: os.system($X)
+      focus: $X
+    - pattern: os.popen($X, ...)
+      focus: $X
+    - pattern: subprocess.$F($X, ...)
+      focus: $X
+    - pattern: compile($X, ...)
+      focus: $X
+  message: Model output follows whatever the prompt or retrieved content says, so running it lets that content run code here.
+  fix: Never run model output; map it to a fixed set of allowed actions, or run it in an isolated sandbox.
+  tests:
+    bad: tests/bad_ai.py
+    good: tests/good_ai.py
+- id: ai.py.langchain-code-tool
+  title: An agent is given a tool that runs code or shell commands
+  severity: high
+  confidence: medium
+  languages:
+  - python
+  cwe:
+  - 94
+  match:
+    patterns:
+    - PythonREPLTool(...)
+    - PythonREPL(...)
+    - PythonAstREPLTool(...)
+    - ShellTool(...)
+    - BashProcess(...)
+    - LLMMathChain.from_llm(...)
+    - PALChain.from_math_prompt(...)
+    - PALChain.from_colored_object_prompt(...)
+    - create_python_agent(...)
+    - create_pandas_dataframe_agent(...)
+    - $F(..., allow_dangerous_code=True, ...)
+    - $F(..., allow_dangerous_requests=True, ...)
+  message: Anything that can steer the model, including web pages and documents it reads, can run code through this tool.
+  fix: Remove the tool, or run it in an isolated sandbox with no secrets or network access.
+  tests:
+    bad: tests/bad_ai.py
+    good: tests/good_ai.py
+- id: ai.py.mcp-tool-command
+  title: An MCP tool argument reaches a shell or eval
+  severity: critical
+  confidence: high
+  languages:
+  - python
+  cwe:
+  - 78
+  - 94
+  taint:
+    sources:
+    - params_of: '@$S.tool(...)'
+    sanitizers:
+    - pattern: shlex.quote($X)
+    sinks:
+    - pattern: os.system($X)
+      focus: $X
+    - pattern: os.popen($X, ...)
+      focus: $X
+    - pattern: subprocess.$F($X, ..., shell=True, ...)
+      focus: $X
+    - pattern: eval($X, ...)
+      focus: $X
+    - pattern: exec($X, ...)
+      focus: $X
+  message: The model fills in tool arguments, so prompt injection can run any command through this tool.
+  fix: Pass arguments as a list without a shell, allow only expected values, and never eval them.
+  tests:
+    bad: tests/bad_mcp.py
+    good: tests/good_mcp.py
+- id: ai.py.mcp-tool-ssrf
+  title: An MCP tool fetches a URL the model chooses
+  severity: high
+  confidence: medium
+  languages:
+  - python
+  cwe:
+  - 918
+  taint:
+    sources:
+    - params_of: '@$S.tool(...)'
+    sinks:
+    - pattern: requests.$M($U, ...)
+      focus: $U
+    - pattern: httpx.$M($U, ...)
+      focus: $U
+    - pattern: $CL.get($U, ...)
+      focus: $U
+    - pattern: $CL.post($U, ...)
+      focus: $U
+    - pattern: urlopen($U, ...)
+      focus: $U
+    - pattern: urllib.request.urlopen($U, ...)
+      focus: $U
+    - pattern: aiohttp.request($M, $U, ...)
+      focus: $U
+  message: Prompt injection can make the tool fetch internal addresses such as cloud metadata and return the answer.
+  fix: Allow only known hosts and https, and block private and link-local addresses.
+  tests:
+    bad: tests/bad_mcp.py
+    good: tests/good_mcp.py

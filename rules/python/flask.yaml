@@ -1,0 +1,200 @@
+# Flask and Jinja configuration and rendering.
+rules:
+  - id: py.flask.run-exposed
+    title: The Flask development server is reachable from other machines
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [668]
+    match:
+      patterns:
+        - $APP.run(..., host="0.0.0.0", ...)
+        - $APP.run("0.0.0.0", ...)
+    message: $SINK runs the development server on every interface; it is not built to face a network.
+    fix: Serve the app with gunicorn or uWSGI behind a proxy.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.flask.hardcoded-config
+    title: A secret or mode is written into the Flask config
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [798, 489]
+    match:
+      patterns:
+        - '$APP.config["SECRET_KEY"] = "..."'
+        - '$APP.config.update(..., SECRET_KEY="...", ...)'
+        - '$APP.secret_key = "..."'
+        - '$APP.config["DEBUG"] = True'
+        - '$APP.config["TESTING"] = True'
+        - '$APP.config["ENV"] = "development"'
+        - '$APP.config.update(..., DEBUG=True, ...)'
+    message: $SINK fixes a secret or debug setting in code, where it ships to every environment.
+    fix: Read SECRET_KEY and the mode from the environment or a secret store.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.flask.csrf-disabled
+    title: CSRF protection is turned off
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [352]
+    match:
+      patterns:
+        - '$APP.config["WTF_CSRF_ENABLED"] = False'
+        - '$APP.config.update(..., WTF_CSRF_ENABLED=False, ...)'
+        - '$APP.config["WTF_CSRF_CHECK_DEFAULT"] = False'
+        - '@csrf.exempt'
+    message: $SINK turns off CSRF checks, so other sites can submit forms as the logged-in user.
+    fix: Keep CSRF on and exempt only endpoints that use token authentication.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.web.cors-wildcard
+    title: CORS allows any origin
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [942]
+    match:
+      patterns:
+        - 'CORS($APP, ..., origins="*", ...)'
+        - 'CORS($APP, ..., resources={..., "origins": "*", ...}, ...)'
+        - 'CORS($APP)'
+        - '@cross_origin(..., origins="*", ...)'
+        - '@cross_origin()'
+        - '$APP.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ...)'
+        - 'CORS_ALLOW_ALL_ORIGINS = True'
+        - 'CORS_ORIGIN_ALLOW_ALL = True'
+        - '$R.headers["Access-Control-Allow-Origin"] = "*"'
+    message: $SINK lets any website call this API from a browser.
+    fix: List the origins that may call the API, and never combine "*" with credentials.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.flask.url-for-external
+    title: An absolute URL is built from the request host
+    severity: low
+    confidence: low
+    languages: [python]
+    cwe: [673]
+    match:
+      patterns:
+        - url_for(..., _external=True, ...)
+        - flask.url_for(..., _external=True, ...)
+    message: $SINK builds the link from the Host header, which a caller can change.
+    fix: Set SERVER_NAME so Flask builds external links from configuration.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.web.insecure-cookie
+    title: A cookie is set without its security flags
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [614, 1004, 1275]
+    match:
+      patterns:
+        - $RESP.set_cookie(...)
+      not:
+        - $RESP.set_cookie(..., secure=True, ..., httponly=True, ...)
+        - $RESP.set_cookie(..., httponly=True, ..., secure=True, ...)
+        - $RESP.set_cookie(..., **$OPTS)
+        - $RESP.set_cookie("=~theme|lang|locale|pref|consent|tz", ...)
+    message: $SINK sets a cookie that may travel over HTTP or be read by page scripts.
+    fix: Pass secure=True, httponly=True and samesite="Lax" or "Strict".
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.flask.render-template-string
+    title: A template is built from a string
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [96, 1336]
+    match:
+      patterns:
+        - render_template_string($T, ...)
+        - flask.render_template_string($T, ...)
+      not:
+        - render_template_string("...", ...)
+        - flask.render_template_string("...", ...)
+    message: $SINK renders template text built in code; if any of it comes from a user it runs as a template.
+    fix: Keep templates in files and render them with render_template.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.web.markup-unescape
+    title: Text is marked safe or unescaped
+    severity: medium
+    confidence: low
+    languages: [python]
+    cwe: [79]
+    match:
+      patterns:
+        - Markup($X)
+        - markupsafe.Markup($X)
+        - flask.Markup($X)
+        - $M.unescape()
+        - Markup.unescape(...)
+      not:
+        - Markup("...")
+        - markupsafe.Markup("...")
+        - flask.Markup("...")
+    message: $SINK marks text as safe HTML, so templates stop escaping it.
+    fix: Pass plain strings to templates and let autoescaping handle them.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.jinja.autoescape-off
+    title: Jinja autoescaping is off
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [79, 116]
+    match:
+      patterns:
+        - jinja2.Environment(..., autoescape=False, ...)
+        - Environment(..., autoescape=False, ...)
+        - aiohttp_jinja2.setup(..., autoescape=False, ...)
+        - jinja2.Environment()
+        - jinja2.Template($T)
+        - $ENV.autoescape = False
+    message: $SINK renders templates without escaping, so values become live HTML.
+    fix: Create the environment with autoescape=select_autoescape().
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.flask.send-file-param
+    title: A route parameter picks the file to send
+    severity: high
+    confidence: medium
+    languages: [python]
+    cwe: [73, 22]
+    taint:
+      sources:
+        - params_of: '@$APP.route(...)'
+      sinks:
+        - pattern: send_file($F, ...)
+          focus: $F
+        - pattern: flask.send_file($F, ...)
+          focus: $F
+      sanitizers:
+        - pattern: secure_filename($X)
+        - pattern: os.path.basename($X)
+    message: The route parameter $SOURCE picks the file at $SINK, so ../ can reach other files.
+    fix: Use send_from_directory with a fixed folder, or secure_filename.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py

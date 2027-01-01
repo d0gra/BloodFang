@@ -1,0 +1,67 @@
+# AI apps in JavaScript and TypeScript: request data in system prompts and model output that runs.
+rules:
+  - id: ai.js.user-input-in-system-prompt
+    title: Request data is written into an LLM's system prompt
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [77, 1427]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: 'system: $S'
+          focus: $S
+        - pattern: 'systemInstruction: $S'
+          focus: $S
+        - pattern: 'preamble: $S'
+          focus: $S
+        - pattern: '{role: "system", content: $S}'
+          focus: $S
+        - pattern: "{role: 'system', content: $S}"
+          focus: $S
+        - pattern: new SystemMessage($S)
+          focus: $S
+    message: Whoever sends the request can rewrite the model's instructions and make it ignore its rules or leak data.
+    fix: Keep the system prompt fixed and pass user text only in user messages; validate any value you must add.
+    tests:
+      bad: tests/bad_ai.js
+      good: tests/good_ai.js
+
+  - id: ai.js.llm-output-to-exec
+    title: Text from an LLM is run as code or a command
+    severity: critical
+    confidence: medium
+    languages: [javascript]
+    cwe: [94, 78]
+    taint:
+      sources:
+        - pattern: $C.messages.create(...)
+        - pattern: $C.chat.completions.create(...)
+        - pattern: $C.responses.create(...)
+        - pattern: $M.generateContent(...)
+        - pattern: $C.models.generateContent(...)
+        - pattern: $C.chat.complete(...)
+        - pattern: generateText(...)
+        - pattern: $LLM.invoke(...)
+      sinks:
+        - pattern: eval($X)
+          focus: $X
+        - pattern: new Function(...)
+        - pattern: $CP.exec($X, ...)
+          focus: $X
+        - pattern: $CP.execSync($X, ...)
+          focus: $X
+        - pattern: exec($X, ...)
+          focus: $X
+        - pattern: execSync($X, ...)
+          focus: $X
+        - pattern: vm.runInNewContext($X, ...)
+          focus: $X
+        - pattern: vm.runInThisContext($X, ...)
+          focus: $X
+    message: Model output follows whatever the prompt or retrieved content says, so running it lets that content run code here.
+    fix: Never run model output; map it to a fixed set of allowed actions, or run it in an isolated sandbox.
+    tests:
+      bad: tests/bad_ai.js
+      good: tests/good_ai.js

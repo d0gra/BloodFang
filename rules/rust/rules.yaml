@@ -1,0 +1,99 @@
+# Rust: trust boundaries, weak crypto, TLS checks switched off and unsafe code.
+rules:
+  - id: rust.untrusted-process-input
+    title: A security decision may rest on a value the caller controls
+    severity: low
+    confidence: low
+    languages: [rust]
+    cwe: [807]
+    match:
+      patterns:
+        - std::env::args()
+        - std::env::args_os()
+        - env::args()
+        - env::args_os()
+        - std::env::current_exe()
+        - env::current_exe()
+        - std::env::temp_dir()
+        - env::temp_dir()
+    message: $SINK returns a value that whoever starts the program can change, so do not use it to decide what is trusted.
+    fix: Treat the value as untrusted input; for files, create them with a crate such as tempfile that opens them safely.
+    tests:
+      bad: tests/bad.rs
+      good: tests/good.rs
+
+  - id: rust.weak-hash
+    title: A broken hash function is used
+    severity: medium
+    confidence: medium
+    languages: [rust]
+    cwe: [328]
+    match:
+      patterns:
+        - md2::Md2::new(...)
+        - md4::Md4::new(...)
+        - md5::Md5::new(...)
+        - md5::compute(...)
+        - sha1::Sha1::new(...)
+        - Md5::new()
+        - Sha1::new()
+    message: MD2, MD4, MD5 and SHA-1 have known collisions.
+    fix: Use SHA-256 or better, or a password hash such as argon2 for passwords.
+    tests:
+      bad: tests/bad.rs
+      good: tests/good.rs
+
+  - id: rust.tls-verification-off
+    title: TLS certificate or host checks are switched off
+    severity: high
+    confidence: high
+    languages: [rust]
+    cwe: [295]
+    match:
+      patterns:
+        - danger_accept_invalid_certs(true)
+        - danger_accept_invalid_hostnames(true)
+        - $B.set_verify(openssl::ssl::SSL_VERIFY_NONE)
+        - $B.set_verify(SslVerifyMode::NONE)
+        - $B.set_verify(SSL_VERIFY_NONE)
+        - $C.dangerous().set_certificate_verifier(...)
+        - rustls::client::DangerousClientConfig
+        - ClientConfig::dangerous(...)
+    message: The connection accepts any certificate, so anyone on the network can read or change it.
+    fix: Keep certificate checks on; to trust a private CA, add its certificate to the root store.
+    tests:
+      bad: tests/bad.rs
+      good: tests/good.rs
+
+  - id: rust.secret-header-not-sensitive
+    title: An authorization header is not marked sensitive
+    severity: low
+    confidence: low
+    languages: [rust]
+    cwe: [921]
+    regex:
+      regexes:
+        - '\.insert\(\s*(header::)?(AUTHORIZATION|PROXY_AUTHORIZATION|COOKIE)\b'
+        - '(?i)\.insert\(\s*"(authorization|cookie|x-api-key)"'
+      unless_file:
+        - 'set_sensitive\(\s*true\s*\)'
+    message: Header values that are not marked sensitive can be printed in debug output and logs.
+    fix: Call set_sensitive(true) on authorization and cookie header values.
+    tests:
+      bad: tests/bad.rs
+      good: tests/good.rs
+
+  - id: rust.unsafe-block
+    title: An unsafe block turns off Rust's memory checks
+    severity: low
+    confidence: low
+    languages: [rust]
+    cwe: [242]
+    regex:
+      regexes:
+        - '\bunsafe\s*\{'
+    message: Code inside unsafe can corrupt memory if any assumption in it is wrong.
+    fix: Keep unsafe blocks small, document why each is sound, and prefer a safe API.
+    tests:
+      bad: tests/bad.rs
+      good: tests/good.rs

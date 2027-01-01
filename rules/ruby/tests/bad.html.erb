@@ -1,0 +1,8 @@
+<div>
+<%# expect: ruby.erb.unescaped %>
+<p><%== @comment.body %></p>
+<%# expect: ruby.erb.unescaped %>
+<a href="<%= @user.website %>">site</a>
+<%# expect: ruby.erb.unescaped %>
+<input value=<%= @name %>>
+</div>

@@ -1,0 +1,291 @@
+/// Structural patterns over tokens: code with `$X` placeholders, `...` for any sequence and
+/// `"..."` for any string literal.
+namespace bloodfang.pat
+
+@derive(std.Eq, std.Show)
+pub enum PTok {
+    Lit { kind: bloodfang.lex.Kind, text: str }
+    AnyStr
+    AnyFStr
+    /// `"=~a|b"`: a string or f-string whose text contains any of the words, ignoring case.
+    StrHas { words: Vec<str>, fonly: bool }
+    Meta(str)
+    Ellipsis
+}
+
+@derive(std.Show)
+pub struct Pattern {
+    pub toks: Vec<PTok>
+    pub src: str
+    /// For taint sinks: only data inside this placeholder's span counts.
+    pub focus: str = ""
+}
+
+@derive(std.Eq, std.Show)
+pub struct Bind {
+    pub name: str
+    pub text: str
+    pub start: u64 = 0
+    pub end: u64 = 0
+}
+
+@derive(std.Show)
+pub struct Match {
+    /// First token index of the match.
+    pub start: u64
+    /// One past the last token index.
+    pub end: u64
+    pub binds: Vec<Bind>
+}
+
+priv fn is_meta_name(t: str) -> bool {
+    if t.len() < 2 || t.byte(0) != '$' { return false }
+    // `$_GET` and other names that start with `_` are literal code, not placeholders
+    let c1 = t.byte(1)
+    if !(c1 >= 'A' && c1 <= 'Z') { return false }
+    for i in 1..t.len() {
+        let c = t.byte(i)
+        if !((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_') { return false }
+    }
+    true
+}
+
+/// Compiles pattern text for a language.
+pub fn compile(text: str, lang: bloodfang.lex.Lang) -> Pattern {
+    let toks: Vec<PTok> = []
+    for t in bloodfang.lex.tokenize(text, lang) {
+        if t.kind is .Newline { continue }
+        if t.kind is .Op && t.text == "..." { toks.push(.Ellipsis); continue }
+        if t.kind is .Ident && is_meta_name(t.text) { toks.push(.Meta(t.text.clone())); continue }
+        // a `...` template literal means one that interpolates, like an f-string
+        if t.kind is .Str && t.text == "`...`" { toks.push(.AnyFStr); continue }
+        if t.kind is .Str && bloodfang.lex.str_body(t.text) == "..." { toks.push(.AnyStr); continue }
+        if (t.kind is .Str || t.kind is .FStr) && bloodfang.lex.str_body(t.text).starts_with("=~") {
+            let body = bloodfang.lex.str_body(t.text)
+            let rest = body[2..body.len()].clone()
+            let words: Vec<str> = []
+            for w in rest.split("|") {
+                if !w.is_empty() { words.push(std.text.ascii_lower_str(w)) }
+            }
+            toks.push(.StrHas { words, fonly: t.kind is .FStr })
+            continue
+        }
+        if t.kind is .FStr && bloodfang.lex.str_body(t.text) == "..." { toks.push(.AnyFStr); continue }
+        toks.push(.Lit { kind: t.kind, text: t.text.clone() })
+    }
+    Pattern { toks, src: text.clone() }
+}
+
+priv fn is_open(t: str) -> bool { t == "(" || t == "[" || t == "{" }
+priv fn is_close(t: str) -> bool { t == ")" || t == "]" || t == "}" }
+
+/// End of one balanced unit at `ti`, or `.None` at a closing bracket, a statement end or `hi`.
+pub fn unit_end(toks: [bloodfang.lex.Token], ti: u64, hi: u64) -> Option<u64> {
+    if ti >= hi { return .None }
+    let t = toks[ti]
+    if t.kind is .Newline { return .None }
+    if t.kind is .Op && is_close(t.text) { return .None }
+    if t.kind is .Op && is_open(t.text) {
+        let depth: u64 = 0
+        let j: u64 = ti
+        while j < hi {
+            let u = toks[j]
+            if u.kind is .Op && is_open(u.text) { depth += 1 }
+            if u.kind is .Op && is_close(u.text) {
+                depth -= 1
+                if depth == 0 { return .Some(j + 1) }
+            }
+            j += 1
+        }
+        return .None
+    }
+    .Some(ti + 1)
+}
+
+/// True when a placeholder may not grow past this token.
+priv fn stops_expr(t: bloodfang.lex.Token) -> bool {
+    if t.kind is .Newline { return true }
+    if t.kind is .Op {
+        return t.text == "," || t.text == ";" || t.text == "=" || t.text == ":" || t.text == ":=" || t.text == "+=" || t.text == "-=" || t.text == "|=" || t.text == "=>" || is_close(t.text)
+    }
+    false
+}
+
+/// Joins token texts, with a space only between two words.
+pub fn span_text(toks: [bloodfang.lex.Token], a: u64, b: u64) -> str {
+    let out = ""
+    for i in a..b {
+        let t = toks[i]
+        if i > a {
+            let p = toks[i - 1]
+            let wordy = (p.kind is .Ident || p.kind is .Num) && (t.kind is .Ident || t.kind is .Num)
+            if wordy || p.text == "," || is_binop(p.text) || is_binop(t.text) { out.push(" ") }
+        }
+        out.push(t.text)
+    }
+    out
+}
+
+/// Operators that read better with a space on each side.
+priv fn is_binop(op: str) -> bool {
+    match op {
+        "+" | "%" | "==" | "!=" | "===" | "!==" | "<=" | ">=" | "+=" | "||" | "&&" => true,
+        _ => false,
+    }
+}
+
+priv fn lit_ok(kind: bloodfang.lex.Kind, text: str, t: bloodfang.lex.Token) -> bool {
+    if kind is .Str || kind is .FStr {
+        return t.kind == kind && bloodfang.lex.str_body(text) == bloodfang.lex.str_body(t.text)
+    }
+    t.kind == kind && t.text == text
+}
+
+priv fn bound(binds: [Bind], name: str) -> Option<str> {
+    for b in binds {
+        if b.name == name { return .Some(b.text.clone()) }
+    }
+    .None
+}
+
+priv fn go(p: [PTok], pi: u64, toks: [bloodfang.lex.Token], ti: u64, hi: u64, move binds: Vec<Bind>) -> Option<(u64, Vec<Bind>)> {
+    if pi >= p.len() { return .Some((ti, binds)) }
+    match p[pi] {
+        .Lit { kind, text } => {
+            if ti < hi && lit_ok(kind, text, toks[ti]) {
+                if go(p, pi + 1, toks, ti + 1, hi, binds.clone()) is .Some(r) { return .Some(r) }
+            }
+            // `, ...` may match nothing, comma included
+            if text == "," && pi + 1 < p.len() && p[pi + 1] is .Ellipsis {
+                return go(p, pi + 2, toks, ti, hi, binds)
+            }
+            .None
+        }
+        .AnyStr => {
+            if ti < hi && toks[ti].kind is .Str { go(p, pi + 1, toks, ti + 1, hi, binds) } else { .None }
+        }
+        .AnyFStr => {
+            if ti < hi && toks[ti].kind is .FStr { go(p, pi + 1, toks, ti + 1, hi, binds) } else { .None }
+        }
+        .StrHas { words, fonly } => {
+            if ti >= hi || !(toks[ti].kind is .FStr || (!fonly && toks[ti].kind is .Str)) { return .None }
+            let low = std.text.ascii_lower_str(toks[ti].text)
+            let hit = false
+            for w in words {
+                if low.contains(w) { hit = true }
+            }
+            if hit { go(p, pi + 1, toks, ti + 1, hi, binds) } else { .None }
+        }
+        .Meta(name) => {
+            if ti >= hi || stops_expr(toks[ti]) { return .None }
+            let prior = bound(binds, name)
+            let e: u64 = unit_end(toks, ti, hi) ?? return .None
+            // a trailing placeholder takes the whole expression
+            if pi + 1 == p.len() && prior.is_none() {
+                while e < hi && !stops_expr(toks[e]) {
+                    e = unit_end(toks, e, hi) ?? break
+                }
+            }
+            loop {
+                let text = span_text(toks, ti, e)
+                let ok = if prior is .Some(want) { want == text } else { true }
+                if ok {
+                    let nb = binds.clone()
+                    if prior.is_none() { nb.push(Bind { name: name.clone(), text, start: ti, end: e }) }
+                    if go(p, pi + 1, toks, e, hi, move nb) is .Some(r) { return .Some(r) }
+                }
+                if e >= hi || stops_expr(toks[e]) { return .None }
+                e = unit_end(toks, e, hi) ?? return .None
+            }
+        }
+        .Ellipsis => {
+            // `..., x` may skip its comma when nothing precedes
+            if pi + 1 < p.len() && p[pi + 1] is .Lit { kind: _, text: "," } {
+                if go(p, pi + 2, toks, ti, hi, binds.clone()) is .Some(r) { return .Some(r) }
+            }
+            let e: u64 = ti
+            loop {
+                if go(p, pi + 1, toks, e, hi, binds.clone()) is .Some(r) { return .Some(r) }
+                e = unit_end(toks, e, hi) ?? return .None
+            }
+        }
+    }
+}
+
+/// Tries the pattern at token `ti`, never past `hi`.
+pub fn match_at(p: Pattern, toks: [bloodfang.lex.Token], ti: u64, hi: u64) -> Option<Match> {
+    if p.toks.len() == 0 { return .None }
+    if go(p.toks, 0, toks, ti, hi, []) is .Some((end, binds)) {
+        if end > ti { return .Some(Match { start: ti, end, binds }) }
+    }
+    .None
+}
+
+/// Every non-overlapping match in `[lo, hi)`, earliest first.
+pub fn find_all(p: Pattern, toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Vec<Match> {
+    let out: Vec<Match> = []
+    let ti: u64 = lo
+    while ti < hi {
+        if toks[ti].kind is .Newline { ti += 1; continue }
+        if match_at(p, toks, ti, hi) is .Some(m) {
+            let e = m.end
+            out.push(m)
+            ti = e
+            continue
+        }
+        ti += 1
+    }
+    out
+}
+
+test "placeholders, ellipsis and keyword args" {
+    let toks = bloodfang.lex.tokenize("out = subprocess.check_output(\"ping \" + host, shell=True)\n", .Python)
+    let p = compile("subprocess.$$FN(..., shell=True, ...)", .Python)
+    let ms = find_all(p, toks, 0, toks.len())
+    assert ms.len() == 1
+    assert ms[0].binds[0].text == "check_output"
+}
+
+test "keyword arg first and alone" {
+    let toks = bloodfang.lex.tokenize("app.run(debug=True)\n", .Python)
+    let p = compile("$$APP.run(..., debug=True, ...)", .Python)
+    assert find_all(p, toks, 0, toks.len()).len() == 1
+}
+
+test "no match without the keyword" {
+    let toks = bloodfang.lex.tokenize("subprocess.run([\"ls\"])\n", .Python)
+    let p = compile("subprocess.$$FN(..., shell=True, ...)", .Python)
+    assert find_all(p, toks, 0, toks.len()).len() == 0
+}
+
+test "repeated placeholder must bind the same text" {
+    let p = compile("$$X == $$X", .Python)
+    let a = bloodfang.lex.tokenize("a == a\n", .Python)
+    let b = bloodfang.lex.tokenize("a == b\n", .Python)
+    assert find_all(p, a, 0, a.len()).len() == 1
+    assert find_all(p, b, 0, b.len()).len() == 0
+}
+
+test "any string and string bodies" {
+    let p = compile("crypto.createHash(\"md5\")", .JavaScript)
+    let t = bloodfang.lex.tokenize("const h = crypto.createHash('md5');\n", .JavaScript)
+    assert find_all(p, t, 0, t.len()).len() == 1
+    let q = compile("$$EL.innerHTML = \"...\"", .JavaScript)
+    let u = bloodfang.lex.tokenize("el.innerHTML = \"<b>hi</b>\"\n", .JavaScript)
+    assert find_all(q, u, 0, u.len()).len() == 1
+}
+
+test "a trailing placeholder takes the whole expression" {
+    let p = compile("$$EL.innerHTML = $$X", .JavaScript)
+    let t = bloodfang.lex.tokenize("el.innerHTML = \"Hi \" + who;\n", .JavaScript)
+    let ms = find_all(p, t, 0, t.len())
+    assert ms.len() == 1 && ms[0].binds[1].text.contains("who")
+}
+
+test "string keyword placeholders" {
+    let p = compile("requests.get(\"=~http://|ftp://\", ...)", .Python)
+    let a = bloodfang.lex.tokenize("requests.get(\"HTTP://x.io\", timeout=3)\n", .Python)
+    let b = bloodfang.lex.tokenize("requests.get(\"https://x.io\")\n", .Python)
+    assert find_all(p, a, 0, a.len()).len() == 1
+    assert find_all(p, b, 0, b.len()).len() == 0
+}

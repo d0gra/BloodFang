@@ -1,0 +1,5 @@
+<!-- expect: visualforce.csp-off -->
+<apex:page controller="Search" cspHeader="false">
+  <!-- expect: visualforce.unescaped-url-param -->
+  <apex:outputText escape="false" value="{!$CurrentPage.parameters.q}"/>
+</apex:page>

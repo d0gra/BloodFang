@@ -1,0 +1,106 @@
+# Express settings that leave sessions, CSRF and file serving open.
+rules:
+  - id: js.express.session-hardcoded-secret
+    title: The session secret is written in the code
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [798]
+    match:
+      patterns:
+        - 'session({..., secret: "...", ...})'
+        - 'expressSession({..., secret: "...", ...})'
+        - 'cookieSession({..., secret: "...", ...})'
+        - 'cookieSession({..., keys: ["...", ...], ...})'
+    message: The session secret at $SINK is in the source, so anyone with the code can forge session cookies.
+    fix: Read the secret from an environment variable or a secret store.
+    tests:
+      bad: tests/bad_express_hardening.js
+      good: tests/good_express_hardening.js
+
+  - id: js.express.session-cookie-not-secure
+    title: The session cookie is not marked Secure
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [614, 1004]
+    regex:
+      blocks: ['\b(session|expressSession|cookieSession)\s*\(\s*\{']
+      missing: ['\bsecure\s*:']
+      report: block
+    message: This session setup never sets cookie.secure, so the session cookie also travels over plain HTTP.
+    fix: 'Set cookie: { secure: true, httpOnly: true, sameSite: "lax" } in the session options.'
+    tests:
+      bad: tests/bad_express_hardening.js
+      good: tests/good_express_hardening.js
+
+  - id: js.express.no-csrf-middleware
+    title: An Express app takes form posts with no CSRF protection
+    severity: medium
+    confidence: low
+    languages: [javascript]
+    cwe: [352]
+    regex:
+      regex: '\bexpress\s*\(\s*\)'
+      if_file: ['\.(post|put|patch|delete)\s*\(\s*["''`/]', 'bodyParser\.urlencoded|express\.urlencoded']
+      unless_file: ['(?m)^[ \t]*[^/ \t*][^\n]*\bcsurf\b', '(?m)^[ \t]*[^/ \t*][^\n]*\bcsrf\s*\(', '(?m)^[ \t]*[^/ \t*][^\n]*\blusca\b', '(?m)^[ \t]*[^/ \t*][^\n]*\bcsrfSync\b', '(?m)^[ \t]*[^/ \t*][^\n]*\bdoubleCsrf\b', 'sameSite\s*:\s*["'']?(strict|lax)', '(?i)express\.json\(\)']
+    message: This app accepts form posts but never installs CSRF middleware, so another site can submit forms as a signed-in user.
+    fix: Add CSRF tokens (for example csrf-csrf or lusca) or set SameSite=Lax session cookies.
+    tests:
+      bad: tests/bad_express_csrf.js
+      good: tests/good_express_csrf.js
+
+  - id: js.express.sendfile-variable
+    title: A file is served from a path built with a variable
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [22]
+    match:
+      patterns:
+        - $RES.sendFile(path.resolve("...", $X), ...)
+        - $RES.sendFile(path.join("...", $X), ...)
+        - $RES.sendFile(path.resolve(__dirname, "...", $X), ...)
+        - $RES.sendFile(path.join(__dirname, "...", $X), ...)
+        - $RES.download(path.resolve("...", $X), ...)
+        - $RES.download(path.join("...", $X), ...)
+      not:
+        - $RES.sendFile(path.resolve("...", "..."), ...)
+        - $RES.sendFile(path.join("...", "..."), ...)
+        - $RES.sendFile(path.resolve(__dirname, "...", "..."), ...)
+        - $RES.sendFile(path.join(__dirname, "...", "..."), ...)
+    message: $SINK serves a file whose name comes from a variable; path.resolve and path.join follow ../, so a crafted name can leave the folder.
+    fix: Pass the name with the root option (res.sendFile(name, { root })) or check the resolved path stays inside the folder.
+    tests:
+      bad: tests/bad_express_hardening.js
+      good: tests/good_express_hardening.js
+
+  - id: js.template.compile-variable
+    title: A template is compiled from a variable
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [94, 1336]
+    match:
+      patterns:
+        - pug.compile($X, ...)
+        - pug.render($X, ...)
+        - jade.compile($X, ...)
+        - Handlebars.compile($X, ...)
+        - handlebars.compile($X, ...)
+        - ejs.render($X, ...)
+        - nunjucks.renderString($X, ...)
+        - _.template($X, ...)
+      not:
+        - pug.compile("...", ...)
+        - pug.render("...", ...)
+        - Handlebars.compile("...", ...)
+        - handlebars.compile("...", ...)
+        - ejs.render("...", ...)
+        - nunjucks.renderString("...", ...)
+        - _.template("...", ...)
+    message: $SINK compiles template text held in a variable; if any part comes from a user, they can run code in the template engine.
+    fix: Keep templates in files and pass user data only as render variables.
+    tests:
+      bad: tests/bad_express_hardening.js
+      good: tests/good_express_hardening.js

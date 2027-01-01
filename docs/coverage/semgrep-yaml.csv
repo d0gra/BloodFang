@@ -1,0 +1,95 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+yaml/argo/correctness/event-binding-payload-with-hyphen.yaml,event-binding-payload-with-hyphen,correctness,,"skip: code-quality rule, not a security finding"
+yaml/argo/security/argo-workflow-parameter-command-injection.yaml,argo-workflow-parameter-command-injection,security,CWE-78 CWE-94,argo.parameter-in-command
+yaml/docker-compose/security/exposing-docker-socket-volume.yaml,exposing-docker-socket-volume,security,CWE-250,container.docker-socket
+yaml/docker-compose/security/no-new-privileges.yaml,no-new-privileges,security,CWE-732,compose.hardening-missing
+yaml/docker-compose/security/privileged-service.yaml,privileged-service,security,CWE-250,k8s.privileged
+yaml/docker-compose/security/seccomp-confinement-disabled.yaml,seccomp-confinement-disabled,security,CWE-284,container.confinement-disabled
+yaml/docker-compose/security/selinux-separation-disabled.yaml,selinux-separation-disabled,security,CWE-284,container.confinement-disabled
+yaml/docker-compose/security/writable-filesystem-service.yaml,writable-filesystem-service,security,CWE-732,compose.hardening-missing
+yaml/github-actions/security/allowed-unsecure-commands.yaml,allowed-unsecure-commands,security,CWE-749,gha.unsecure-commands
+yaml/github-actions/security/audit/third-party-action-not-pinned-to-commit-sha.yml,third-party-action-not-pinned-to-commit-sha,audit,CWE-1357 CWE-353,"skip: code-quality rule, not a security finding"
+yaml/github-actions/security/audit/unsafe-add-mask-workflow-command.yaml,unsafe-add-mask-workflow-command,security,CWE-200,gha.add-mask-input
+yaml/github-actions/security/curl-eval.yaml,curl-eval,security,CWE-78,shell.curl-pipe
+yaml/github-actions/security/detect-shai-hulud-backdoor.yaml,detect-shai-hulud-backdoor,security,CWE-509,gha.script-injection
+yaml/github-actions/security/gha-curl-pipe-shell.yaml,gha-curl-pipe-shell,security,CWE-78,shell.curl-pipe
+yaml/github-actions/security/gha-workflow-env-secret.yaml,gha-workflow-env-secret,security,CWE-732,gha.workflow-env-secret
+yaml/github-actions/security/github-actions-mutable-action-tag.yaml,github-actions-mutable-action-tag,security,CWE-1357 CWE-353,gha.unpinned-action
+yaml/github-actions/security/github-script-injection.yaml,github-script-injection,security,CWE-94,gha.script-injection
+yaml/github-actions/security/pull-request-target-code-checkout.yaml,pull-request-target-code-checkout,security,CWE-829,gha.untrusted-checkout
+yaml/github-actions/security/run-shell-injection.yaml,run-shell-injection,security,CWE-78,gha.script-injection
+yaml/github-actions/security/secrets-inherit.yaml,secrets-inherit,security,CWE-250,gha.secrets-inherit
+yaml/github-actions/security/workflow-run-target-code-checkout.yaml,workflow-run-target-code-checkout,security,CWE-913,gha.untrusted-checkout
+yaml/github-actions/semgrep-configuration/semgrep-github-action-push-without-branches.yml,semgrep-github-action-push-without-branches,correctness,,"skip: code-quality rule, not a security finding"
+yaml/gitlab/correctness/changes-with-when-never.yaml,changes-with-when-never,correctness,,"skip: code-quality rule, not a security finding"
+yaml/kubernetes/best-practice/no-fractional-cpu-limits.yaml,no-fractional-cpu-limits,best-practice,,"skip: code-quality rule, not a security finding"
+yaml/kubernetes/security/allow-privilege-escalation-no-securitycontext.yaml,allow-privilege-escalation-no-securitycontext,security,CWE-732,k8s.privilege-escalation
+yaml/kubernetes/security/allow-privilege-escalation-true.yaml,allow-privilege-escalation-true,security,CWE-732,k8s.privilege-escalation
+yaml/kubernetes/security/allow-privilege-escalation.yaml,allow-privilege-escalation,security,CWE-732,k8s.privilege-escalation
+yaml/kubernetes/security/env/flask-debugging-enabled.yaml,flask-debugging-enabled,security,CWE-489,k8s.flask-debug-env
+yaml/kubernetes/security/exposing-docker-socket-hostpath.yaml,exposing-docker-socket-hostpath,security,CWE-250,container.docker-socket
+yaml/kubernetes/security/hostipc-pod.yaml,hostipc-pod,security,CWE-693,k8s.host-namespaces
+yaml/kubernetes/security/hostnetwork-pod.yaml,hostnetwork-pod,security,CWE-406,k8s.host-namespaces
+yaml/kubernetes/security/hostpid-pod.yaml,hostpid-pod,security,CWE-269,k8s.host-namespaces
+yaml/kubernetes/security/legacy-api-clusterrole-excessive-permissions.yaml,legacy-api-clusterrole-excessive-permissions,security,CWE-269,k8s.rbac-wildcard
+yaml/kubernetes/security/privileged-container.yaml,privileged-container,security,CWE-250,k8s.privileged
+yaml/kubernetes/security/run-as-non-root-container-level-missing-security-context.yaml,run-as-non-root-container-level-missing-security-context,security,CWE-250,k8s.run-as-root
+yaml/kubernetes/security/run-as-non-root-container-level.yaml,run-as-non-root-container-level,security,CWE-250,k8s.run-as-root
+yaml/kubernetes/security/run-as-non-root-security-context-pod-level.yaml,run-as-non-root-security-context-pod-level,security,CWE-250,k8s.run-as-root
+yaml/kubernetes/security/run-as-non-root-unsafe-value.yaml,run-as-non-root-unsafe-value,security,CWE-250,k8s.run-as-root
+yaml/kubernetes/security/run-as-non-root.yaml,run-as-non-root,security,CWE-250,k8s.run-as-root
+yaml/kubernetes/security/seccomp-confinement-disabled.yaml,seccomp-confinement-disabled,security,CWE-284,container.confinement-disabled
+yaml/kubernetes/security/secrets-in-config-file.yaml,secrets-in-config-file,security,CWE-798,k8s.secret-in-manifest
+yaml/kubernetes/security/skip-tls-verify-cluster.yaml,skip-tls-verify-cluster,security,CWE-319,k8s.skip-tls-verify
+yaml/kubernetes/security/skip-tls-verify-service.yaml,skip-tls-verify-service,security,CWE-319,k8s.skip-tls-verify
+yaml/kubernetes/security/writable-filesystem-container.yaml,writable-filesystem-container,security,CWE-732,k8s.writable-root-fs
+yaml/openapi/security/api-key-in-query-parameter.yaml,api-key-in-query-parameter,security,CWE-598,openapi.weak-auth
+yaml/openapi/security/openai-consequential-action-false.yaml,openai-consequential-action-false,security,CWE-441,openapi.weak-auth
+yaml/openapi/security/use-of-basic-authentication.yaml,use-of-basic-authentication,security,CWE-287,openapi.weak-auth
+yaml/semgrep/consistency/lang-consistency-bash.yaml,lang-consistency-bash,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-cpp.yaml,lang-consistency-cpp,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-csharp.yaml,lang-consistency-csharp,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-dockerfile.yaml,lang-consistency-dockerfile,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-elixir.yaml,lang-consistency-elixir,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-go.yaml,lang-consistency-go,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-hcl.yaml,lang-consistency-hcl,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-js.yaml,lang-consistency-js,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-kotlin.yaml,lang-consistency-kotlin,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-python.yaml,lang-consistency-python,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-regex.yaml,lang-consistency-regex,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-solidity.yaml,lang-consistency-solidity,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/consistency/lang-consistency-ts.yaml,lang-consistency-ts,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/duplicate-id.yaml,duplicate-id,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/duplicate-pattern.yaml,duplicate-pattern,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/empty-message.yaml,empty-message,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/interfile-true-under-metadata-and-no-options.yaml,interfile-true-under-metadata-and-no-options,,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/interfile-true-under-metadata-and-options-already-present.yaml,interfile-true-under-metadata-and-options-already-present,,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/key-indentation.yaml,yaml-key-indentation-check,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/message-whitespace.yaml,message-whitespace-check,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-category.yaml,metadata-category,best-practice,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-confidence-incorrect-value.yaml,metadata-confidence-incorrect-value,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-confidence.yaml,metadata-confidence,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-cwe-prohibited-or-discouraged.yaml,metadata-cwe-prohibited-or-discouraged,best-practice,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-cwe.yaml,metadata-cwe,best-practice,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-deepsemgrep.yaml,metadata-deepsemgrep,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-impact-incorrect-value.yaml,metadata-impact-incorrect-value,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-impact.yaml,metadata-impact,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-incorrect-option.yaml,metadata-incorrect-option,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-license.yaml,metadata-license,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-likelihood-incorrect-value.yaml,metadata-likelihood-incorrect-value,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-likelihood.yaml,metadata-likelihood,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-owasp.yaml,metadata-owasp,best-practice,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-references.yaml,metadata-references,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-subcategory-incorrect-value.yaml,metadata-subcategory-incorrect-value,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-subcategory.yaml,metadata-subcategory,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/metadata-technology.yaml,metadata-technology,best-practice,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/missing-language-field.yaml,missing-language-field,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/missing-message-field.yaml,missing-message-field,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/multi-line-message.yaml,multi-line-message,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/rule-missing-deconstructed-value.yaml,missing-deconstructed-value,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/slow-pattern-general-function.yaml,slow-pattern-general-func,performance,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/slow-pattern-general-property.yaml,slow-pattern-general-property,performance,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/slow-pattern-single-metavariable.yaml,slow-pattern-single-metavariable,performance,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/slow-pattern-top-ellipsis.yaml,slow-pattern-top-ellipsis,performance,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/unnecessary-parent.yaml,unnecessary-parent-operator,best-practice,,"skip: checks the layout of Semgrep's own rule files, not application security"
+yaml/semgrep/unsatisfiable.yaml,unsatisfiable-rule,correctness,,"skip: checks the layout of Semgrep's own rule files, not application security"

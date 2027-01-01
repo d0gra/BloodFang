@@ -1,0 +1,6 @@
+<manifest>
+  <application>
+    <activity android:name=".ShareActivity" android:exported="true" android:permission="com.example.SHARE"/>
+    <activity android:name=".MainActivity" android:exported="false"/>
+  </application>
+</manifest>

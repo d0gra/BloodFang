@@ -1,0 +1,363 @@
+# Risky Ruby and Rails APIs and settings, found without tracing data.
+rules:
+  - id: ruby.crypto.weak-hash
+    title: MD5, SHA-1 or SHA-224 is used
+    severity: medium
+    confidence: high
+    languages: [ruby]
+    cwe: [327, 328]
+    regex:
+      regexes:
+        - '\b(OpenSSL::)?Digest::(MD5|SHA1|SHA224)\b'
+        - 'OpenSSL::Digest\.new\(\s*["''](md5|sha1|sha224)["'']'
+        - 'OpenSSL::HMAC\.\w+\(\s*["''](md5|sha1|sha224)["'']'
+        - 'SHA3::Digest::SHA224'
+    message: $SINK uses a broken or short hash; do not use it for passwords, tokens or signatures.
+    fix: Use Digest::SHA256, and bcrypt or argon2 for passwords.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.crypto.md5-password
+    title: A password is hashed with a fast hash
+    severity: high
+    confidence: medium
+    languages: [ruby]
+    cwe: [916, 327]
+    regex:
+      regex: '(?i)Digest::(MD5|SHA1|SHA256|SHA512)\.(hex)?digest\(?\s*[^)\n]*pass(word|wd)?'
+    message: $SINK hashes a password with a fast hash, so stolen hashes are easy to crack.
+    fix: Use has_secure_password or BCrypt::Password.create.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.crypto.rsa-key
+    title: An RSA key is too small or its passphrase is in the code
+    severity: high
+    confidence: medium
+    languages: [ruby]
+    cwe: [326, 798]
+    regex:
+      regexes:
+        - 'OpenSSL::PKey::RSA\.(generate|new)(\(|\s)\s*(512|768|1024)\b'
+        - 'OpenSSL::PKey::RSA\.new(\(|\s)\s*[^,()\n]+,\s*(["''][^"''\n]+["'']|[$@][A-Za-z_]\w*)'
+        - '\.(to_pem|export)\(\s*[^,)\n]+,\s*["''][^"''\n]+["'']\s*\)'
+    message: $SINK makes a key under 2048 bits, or protects a key with a passphrase written in the code.
+    fix: Use at least 2048 bits and read the passphrase from a secret store.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.tls.verify-none
+    title: TLS certificate checks are turned off
+    severity: high
+    confidence: high
+    languages: [ruby]
+    cwe: [295]
+    match:
+      patterns:
+        - OpenSSL::SSL::VERIFY_NONE
+        - 'verify_mode: OpenSSL::SSL::VERIFY_NONE'
+        - 'ssl: { verify: false }'
+        - 'verify: false'
+    message: $SINK accepts any certificate, so traffic can be intercepted.
+    fix: Use OpenSSL::SSL::VERIFY_PEER.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.exec.dynamic
+    title: Code or commands are built at runtime
+    severity: medium
+    confidence: low
+    languages: [ruby]
+    cwe: [78, 94]
+    regex:
+      regexes:
+        - '`[^`\n]*#\{[^`\n]*`'
+        - '%x[\(\[{][^\n]*#\{'
+        - '\b(system|exec|spawn|IO\.popen|Open3\.\w+)\s*\(?\s*"[^"\n]*#\{'
+        - '\beval\s*\(?\s*[a-z_@][A-Za-z0-9_.@\[\]:]*\s*\)?\s*$'
+        - '\b(instance_eval|class_eval|module_eval)\s*\(\s*[a-z_@]'
+        - '\bopen\(\s*"\|'
+        - '\bsyscall\s*\('
+        - 'Open3\.pipeline(_r|_rw|_w|_start)?\s*\('
+    message: $SINK runs a shell command or Ruby code built from variables; check where every part comes from.
+    fix: Pass commands as separate arguments and avoid eval on data.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.deserialization.unsafe-load
+    title: Data is loaded with an unsafe deserializer
+    severity: medium
+    confidence: medium
+    languages: [ruby]
+    cwe: [502]
+    match:
+      patterns:
+        - Marshal.load(...)
+        - Marshal.restore(...)
+        - YAML.unsafe_load(...)
+        - Psych.unsafe_load(...)
+        - Oj.object_load(...)
+        - CSV.load(...)
+        - YAML.load($X)
+        - YAML.load_file($X)
+      not:
+        - YAML.load("...")
+        - 'YAML.load($X, safe: true, ...)'
+        - YAML.load(File.read(...))
+        - YAML.load(ERB.new(...).result)
+        - YAML.load_file("...")
+    message: $SINK can create any object from the data, which can run code if the data is not yours.
+    fix: Use JSON.parse or YAML.safe_load, and never deserialize request or cookie data.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.jwt.insecure
+    title: A JWT is unsigned, unverified, signed with a fixed secret, or holds a password
+    severity: high
+    confidence: medium
+    languages: [ruby]
+    cwe: [327, 345, 522, 798]
+    match:
+      patterns:
+        - JWT.encode($P, "...", ...)
+        - JWT.decode($P, "...", ...)
+        - JWT.encode($P, $S, "none", ...)
+        - JWT.encode($P, nil, "none", ...)
+        - JWT.decode($T, $S, false, ...)
+        - JWT.decode($T, nil, false, ...)
+    message: $SINK makes or reads tokens whose signature cannot be trusted.
+    fix: Sign with a secret from configuration and always verify on decode.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.jwt.payload-secret
+    title: A password goes into a JWT payload
+    severity: medium
+    confidence: medium
+    languages: [ruby]
+    cwe: [522]
+    regex:
+      regex: 'JWT\.encode\(\s*\{[^}]*\bpass(word|wd)?\b'
+    message: $SINK puts a password in a token, and token payloads are readable by anyone who has the token.
+    fix: Put only an ID in the token.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.xss.unescaped
+    title: Output is marked safe or rendered without escaping
+    severity: medium
+    confidence: low
+    languages: [ruby]
+    cwe: [79]
+    match:
+      patterns:
+        - $X.html_safe
+        - raw($X)
+        - render inline: $X
+        - render text: $X
+        - render(inline: $X, ...)
+        - render(text: $X, ...)
+        - content_tag(...)
+        - ERB.new(...)
+      not:
+        - '"...".html_safe'
+        - raw("...")
+    message: $SINK skips Rails HTML escaping; check the value cannot contain user input.
+    fix: Let ERB escape output, or use sanitize with an allow list.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.rails.csrf-off
+    title: CSRF protection is skipped or missing
+    severity: high
+    confidence: medium
+    languages: [ruby]
+    cwe: [352]
+    regex:
+      regexes:
+        - '\bskip_forgery_protection\b'
+        - 'skip_before_action\s+:verify_authenticity_token'
+        - 'protect_from_forgery\s+with:\s*:null_session'
+        - 'class\s+\w+\s*<\s*ActionController::Base\s*\n(\s*(#[^\n]*)?\n|\s+[^p\s][^\n]*\n)*\s*end\b'
+    message: $SINK lets other sites send requests with the user's session.
+    fix: 'Keep protect_from_forgery with: :exception in ApplicationController.'
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.rails.mass-assignment
+    title: Request data is mass-assigned to a model
+    severity: high
+    confidence: medium
+    languages: [ruby]
+    cwe: [915]
+    regex:
+      regexes:
+        - '\.(new|create|create!|update|update!|update_attributes|assign_attributes|attributes=)\(?\s*params\[[^\]]+\]\s*[,)\n]'
+        - ':without_protection\s*=>\s*true|without_protection:\s*true'
+        - '\bparams\.permit!'
+        - '\.create_with\(\s*params'
+        - '\.permit\([^)\n]*:(admin|account_id|role|roles|banned|is_admin|superuser)\b'
+        - 'attr_accessible\b[^\n]*:(admin|account_id|role|banned|is_admin)\b'
+    message: $SINK lets a request set any attribute, including roles and owners.
+    fix: Permit only the fields a user may change with params.require(:x).permit(...).
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.rails.unscoped-find
+    title: A record is looked up by an ID from the request without an owner scope
+    severity: medium
+    confidence: low
+    languages: [ruby]
+    cwe: [639]
+    regex:
+      regex: '\b[A-Z][A-Za-z0-9_]*\.(find|find_by_id|find_by|find_by!)\(\s*(id:\s*)?params\['
+    message: $SINK loads any record by ID, so a user can read others' data by changing the ID.
+    fix: Look the record up through the current user, such as current_user.orders.find(params[:id]).
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.rails.insecure-config
+    title: A Rails setting weakens security
+    severity: medium
+    confidence: high
+    cwe: [200, 311, 94, 79, 611, 1004, 614, 22]
+    paths:
+      include: ['\.rb$']
+    regex:
+      regexes:
+        - 'consider_all_requests_local\s*=\s*true'
+        - 'config\.force_ssl\s*=\s*false'
+        - '(serve_static_assets|serve_static_files)\s*=\s*true'
+        - 'cookies_serializer\s*=\s*:(marshal|hybrid)'
+        - 'escape_html_entities_in_json\s*=\s*false'
+        - 'XmlMini\.backend\s*=\s*["'']LibXML'
+        - 'default_substitute_entities\s*=\s*true'
+        - '(httponly|secure)(:|\s*=>)\s*false'
+    message: $SINK turns off a protection (detailed errors, HTTPS, escaping, XML entities or cookie flags).
+    fix: Use the secure Rails default for this setting.
+    tests:
+      bad: tests/config/environments/production.rb
+      good: tests/config_good/environments/production.rb
+
+  - id: ruby.rails.hardcoded-secret
+    title: A Rails secret key or session secret is in the code
+    severity: high
+    confidence: medium
+    cwe: [540, 798]
+    regex:
+      regexes:
+        - '(?m)^\s*secret_key_base:\s*["'']?[0-9a-fA-F]{30,}'
+        - '(secret_token|secret_key_base)\s*=\s*["''][0-9a-fA-F]{30,}["'']'
+        - ':secret\s*=>\s*["''][^"''\n]{16,}["'']|secret:\s*["''][^"''\n]{16,}["'']'
+        - 'http_basic_authenticate_with\b[^\n]*password(:|\s*=>)\s*["'']'
+    message: $SINK puts a secret in the repository, so anyone with the code can forge sessions or log in.
+    fix: Read secrets from credentials or environment variables.
+    tests:
+      bad: tests/secrets.yml
+      good: tests/good/secrets.yml
+
+  - id: ruby.rails.routes
+    title: Routes expose every controller action
+    severity: medium
+    confidence: medium
+    cwe: [276, 1021]
+    paths:
+      include: ['routes\.rb$']
+    regex:
+      regexes:
+        - 'map\.connect\s+["'']:controller/:action'
+        - 'match\s+["'']:controller\(/:action'
+        - '["''][^"''\n]*/:action\b[^"''\n]*["'']'
+    message: $SINK routes any action name from the URL, so private methods and GET versions of updates are reachable.
+    fix: Declare each route with resources or explicit paths.
+    tests:
+      bad: tests/config/routes.rb
+      good: tests/config_good/routes.rb
+
+  - id: ruby.rails.filter-gaps
+    title: A filter or check leaves gaps
+    severity: medium
+    confidence: low
+    languages: [ruby]
+    cwe: [284, 650, 185]
+    regex:
+      regexes:
+        - 'skip_before_(filter|action)\b[^\n]*(:except\s*=>|except:)'
+        - '\bif\s+request\.get\?'
+        - 'validates(_format_of)?\b[^\n]*(with:|:with\s*=>|format:\s*\{?\s*with:)\s*/\^'
+    message: $SINK skips a check for most actions, treats HEAD as non-GET, or anchors a validation with ^ and $ (which match any line).
+    fix: 'Use only: lists, request.get? || request.head?, and \A ... \z anchors.'
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.rails.reverse-tabnabbing
+    title: A link opens a new tab without rel noopener
+    severity: low
+    confidence: medium
+    cwe: [1022]
+    paths:
+      include: ['\.rb$', '\.erb$', '\.haml$', '\.slim$']
+    regex:
+      regex: 'target(:|\s*=>|=)\s*["'']_blank["''][^\n]*'
+      allow:
+        - regex: 'noopener|noreferrer'
+    message: $SINK lets the opened page navigate this tab away.
+    fix: 'Add rel: "noopener noreferrer".'
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.divide-by-zero
+    title: A value is divided by zero
+    severity: low
+    confidence: high
+    languages: [ruby]
+    cwe: [369]
+    match:
+      patterns:
+        - $X / 0
+    message: $SINK raises ZeroDivisionError for integers.
+    fix: Check the divisor first.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb
+
+  - id: ruby.erb.unescaped
+    title: An ERB template prints a value without escaping
+    severity: medium
+    confidence: low
+    cwe: [79, 116, 1022]
+    paths:
+      include: ['\.erb$']
+    regex:
+      regexes:
+        - '<%==\s'
+        - '<%=[^%]*\.html_safe'
+        - '<%=\s*raw\b'
+        - '<%=\s*content_tag\b'
+        - '<a\b[^>]*href\s*=\s*["'']?<%='
+        - '<script\b[^>]*>[^<\n]*<%=\s*[^jes\s]'
+        - '<\w+\b[^>]*\s[\w-]+=<%='
+        - '<%=\s*link_to\b[^%]*@\w+'
+      allow:
+        - regex: '\.inspect\.html_safe'
+        - regex: '''[^''\n]*''\.html_safe'
+        - regex: '<%=\s*\w+_(path|url)\b'
+    message: $SINK prints a value without HTML escaping, inside a script, in an unquoted attribute or in a link.
+    fix: Use <%= value %> in quoted attributes, escape_javascript in scripts, and check link URLs.
+    tests:
+      bad: tests/bad.html.erb
+      good: tests/good.html.erb

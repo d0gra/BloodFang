@@ -1,0 +1,52 @@
+# Kotlin forms of the JVM checks (constructors are called without `new`).
+rules:
+  - id: kt.jvm.risky-constructors
+    title: A cleartext socket, null cipher or deprecated HTTP client is created
+    severity: medium
+    confidence: medium
+    languages: [kotlin]
+    cwe: [319, 327, 326]
+    match:
+      patterns:
+        - Socket($H, $P)
+        - ServerSocket($P, ...)
+        - NullCipher()
+        - DefaultHttpClient(...)
+    message: $SINK sends data without TLS, encrypts nothing, or uses an unmaintained HTTP client.
+    fix: Use SSLSocketFactory, a real cipher (AES/GCM), and OkHttp or java.net.http.
+    tests:
+      bad: tests/bad.kt
+      good: tests/good.kt
+
+  - id: kt.ldap.anonymous-bind
+    title: LDAP binds without credentials
+    severity: medium
+    confidence: medium
+    languages: [kotlin]
+    cwe: [287]
+    match:
+      patterns:
+        - '$ENV.put(Context.SECURITY_AUTHENTICATION, "none")'
+        - '$ENV[Context.SECURITY_AUTHENTICATION] = "none"'
+    message: $SINK connects to LDAP anonymously.
+    fix: Bind with a service account.
+    tests:
+      bad: tests/bad.kt
+      good: tests/good.kt
+
+  - id: kt.gradle.hardcoded-password
+    title: A Gradle build file holds a password
+    severity: high
+    confidence: medium
+    cwe: [798]
+    paths:
+      include: ['\.gradle(\.kts)?$']
+    regex:
+      regexes:
+        - '(?i)\b(password|passwd|pass|loginpassword)\s*=\s*(System\.getenv\([^)]*\)|env\[[^\]]*\]|findProperty\([^)]*\))\s*\?:\s*"[A-Za-z0-9/+=_\-]{6,}"'
+        - '(?i)\b(password|passwd|loginpassword)\s*(=|\()\s*"[A-Za-z0-9/+=_\-!@#$%]{6,}"'
+    message: $SINK writes a password into the build file, so everyone with the repository has it.
+    fix: Read it from an environment variable or gradle.properties outside the repository, with no fallback value.
+    tests:
+      bad: tests/build.gradle.kts
+      good: tests/good/build.gradle.kts

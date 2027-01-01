@@ -1,0 +1,32 @@
+id: py.injection.code
+title: User input is run as Python code or a template
+severity: critical
+confidence: high
+languages: [python]
+cwe: [94, 1336]
+taint:
+  sources:
+    - model: python.web.request-input
+    - model: python.lambda-event
+  sinks:
+    - pattern: '$CONSOLE.push($CODE, ...)'
+    - pattern: '$CONSOLE.runsource($CODE, ...)'
+    - pattern: '$CONSOLE.runcode(...)'
+    - pattern: '_xxsubinterpreters.run_string($ID, $CODE, ...)'
+    - pattern: '_testcapi.run_in_subinterp($CODE, ...)'
+    - pattern: 'globals()[$NAME]'
+    - pattern: 'globals().get($NAME, ...)'
+    - pattern: 'locals()[$NAME]'
+    - pattern: 'importlib.import_module($NAME, ...)'
+    - pattern: '__import__($NAME, ...)'
+    - pattern: 'getattr($OBJ, $NAME)'
+    - pattern: eval(...)
+    - pattern: exec(...)
+    - pattern: compile(...)
+    - pattern: render_template_string(...)
+    - pattern: Template(...)
+message: Input from $SOURCE is executed at $SINK.
+fix: Never evaluate user input; parse it with a strict parser (json.loads, ast.literal_eval) or render a fixed template.
+tests:
+  bad: tests/bad.py
+  good: tests/good.py

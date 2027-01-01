@@ -1,0 +1,8 @@
+{
+  "name": "app",
+  "dependencies": {
+    "express": "4.19.2",
+    // expect: npm.unpinned-dependency
+    "left-pad": "latest"
+  }
+}

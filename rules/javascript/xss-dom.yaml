@@ -1,0 +1,26 @@
+id: js.xss.dom
+title: User input written into the page as HTML
+severity: high
+confidence: high
+languages: [javascript]
+cwe: [79]
+owasp: [A03]
+taint:
+  sources:
+    - model: js.web.request-input
+  sinks:
+    - pattern: $EL.innerHTML = $X
+      focus: $X
+    - pattern: $EL.outerHTML = $X
+      focus: $X
+    - pattern: document.write(...)
+    - pattern: $EL.insertAdjacentHTML($POS, $X)
+      focus: $X
+  sanitizers:
+    - pattern: DOMPurify.sanitize($X, ...)
+    - pattern: encodeURIComponent($X)
+message: Input from $SOURCE is written into the page as HTML at $SINK.
+fix: Set textContent instead, or sanitize with DOMPurify first.
+tests:
+  bad: tests/bad.js
+  good: tests/good.js

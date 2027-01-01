@@ -1,0 +1,938 @@
+# Terraform checks for Google Cloud and Azure resources.
+rules:
+- id: tf.gcp.cmk-missing
+  title: A Google Cloud resource is not encrypted with a customer-managed key
+  severity: low
+  confidence: low
+  cwe:
+  - 311
+  - 320
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_artifact_registry_repository"
+    - resource\s+"google_bigquery_dataset"
+    - resource\s+"google_bigquery_table"
+    - resource\s+"google_bigtable_instance"
+    - resource\s+"google_compute_disk"
+    - resource\s+"google_compute_instance"
+    - resource\s+"google_dataflow_job"
+    - resource\s+"google_dataproc_cluster"
+    - resource\s+"google_pubsub_topic"
+    - resource\s+"google_spanner_database"
+    - resource\s+"google_vertex_ai_dataset"
+    - resource\s+"google_vertex_ai_metadata_store"
+    report: block
+    missing:
+    - kms_key_(name|self_link)\s*=
+    - \bkms_key\s*=
+    - default_kms_key_name\s*=
+    - encryption_spec\s*\{
+    - encryption_config\s*\{
+    - disk_encryption_key\s*\{
+    - \bkey_name\s*=
+  message: $SINK uses Google-managed encryption keys, so you cannot control, audit or revoke the key.
+  fix: Set the resource's KMS key (kms_key_name, kms_key_self_link or encryption_spec).
+  tests:
+    bad: tests/bad/tf.gcp.cmk-missing.tf
+    good: tests/good/tf.gcp.cmk-missing.tf
+- id: tf.gcp.public-iam-member
+  title: A Google Cloud resource is shared with allUsers or allAuthenticatedUsers
+  severity: high
+  confidence: high
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_artifact_registry_repository_iam_binding"
+    - resource\s+"google_artifact_registry_repository_iam_member"
+    - resource\s+"google_bigquery_table_iam_binding"
+    - resource\s+"google_bigquery_table_iam_member"
+    - resource\s+"google_dataproc_cluster_iam_binding"
+    - resource\s+"google_dataproc_cluster_iam_member"
+    - resource\s+"google_pubsub_topic_iam_binding"
+    - resource\s+"google_pubsub_topic_iam_member"
+    - resource\s+"google_cloud_run_service_iam_binding"
+    - resource\s+"google_cloud_run_service_iam_member"
+    - resource\s+"google_storage_bucket_iam_binding"
+    - resource\s+"google_storage_bucket_iam_member"
+    report: block
+    regexes:
+    - '"(allUsers|allAuthenticatedUsers)"'
+  message: $SINK grants access to everyone on the internet or every Google account.
+  fix: Grant the role to specific users, groups or service accounts.
+  tests:
+    bad: tests/bad/tf.gcp.public-iam-member.tf
+    good: tests/good/tf.gcp.public-iam-member.tf
+- id: tf.gcp.private-network-missing
+  title: A Google Cloud service runs with public IP addresses
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_cloudbuild_worker_pool"
+    - resource\s+"google_dataflow_job"
+    - resource\s+"google_data_fusion_instance"
+    - resource\s+"google_notebooks_instance"
+    report: block
+    missing:
+    - no_external_ip(_address)?\s*=\s*true
+    - ip_configuration\s*=\s*"WORKER_IP_PRIVATE"
+    - private_instance\s*=\s*true
+    - no_public_ip\s*=\s*true
+  message: $SINK gives its workers or instance public IP addresses.
+  fix: Turn off external IPs (no_external_ip_address, ip_configuration = "WORKER_IP_PRIVATE", private_instance = true, no_public_ip = true).
+  tests:
+    bad: tests/bad/tf.gcp.private-network-missing.tf
+    good: tests/good/tf.gcp.private-network-missing.tf
+- id: tf.gcp.bucket-settings
+  title: A storage bucket lacks access logs or uniform access
+  severity: low
+  confidence: medium
+  cwe:
+  - 778
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_storage_bucket"
+    report: block
+    missing:
+    - uniform_bucket_level_access\s*=\s*true[\s\S]*logging\s*\{|logging\s*\{[\s\S]*uniform_bucket_level_access\s*=\s*true
+  message: $SINK keeps no access logs, or allows per-object ACLs that are easy to make public.
+  fix: Add a logging block and set uniform_bucket_level_access = true.
+  tests:
+    bad: tests/bad/tf.gcp.bucket-settings.tf
+    good: tests/good/tf.gcp.bucket-settings.tf
+- id: tf.gcp.firewall-open
+  title: A firewall rule allows a sensitive port from the internet
+  severity: high
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_compute_firewall"
+    report: block
+    regexes:
+    - source_ranges\s*=\s*\[[^\]]*"([0-9.]+/0|::/0)"
+  message: $SINK allows traffic from 0.0.0.0/0, which exposes the ports it opens to everyone.
+  fix: Limit source_ranges to the networks that need access.
+  tests:
+    bad: tests/bad/tf.gcp.firewall-open.tf
+    good: tests/good/tf.gcp.firewall-open.tf
+- id: tf.gcp.instance-settings
+  title: A VM forwards traffic, has a public IP, opens serial ports or skips OS Login
+  severity: medium
+  confidence: high
+  cwe:
+  - 284
+  - 269
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_compute_instance"
+    - resource\s+"google_compute_instance_template"
+    - resource\s+"google_dataproc_cluster"
+    report: block
+    regexes:
+    - can_ip_forward\s*=\s*true
+    - access_config\s*\{
+    - '"?serial-port-enable"?\s*=\s*"?(true|TRUE|1)"?'
+    - '"?enable-oslogin"?\s*=\s*"?(false|FALSE|0)"?'
+    - internal_ip_only\s*=\s*false
+  message: $SINK can route others' traffic, is reachable from the internet, or allows serial-port or key-based logins outside OS Login.
+  fix: Remove can_ip_forward and access_config, and set serial-port-enable = false and enable-oslogin = true in metadata.
+  tests:
+    bad: tests/bad/tf.gcp.instance-settings.tf
+    good: tests/good/tf.gcp.instance-settings.tf
+- id: tf.gcp.project-oslogin
+  title: Project metadata turns OS Login off
+  severity: medium
+  confidence: medium
+  cwe:
+  - 269
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_compute_project_metadata"
+    report: block
+    missing:
+    - '"?enable-oslogin"?\s*=\s*"?(true|TRUE)"?'
+  message: $SINK lets VMs use SSH keys in metadata instead of IAM-controlled OS Login.
+  fix: Set enable-oslogin = "TRUE".
+  tests:
+    bad: tests/bad/tf.gcp.project-oslogin.tf
+    good: tests/good/tf.gcp.project-oslogin.tf
+- id: tf.gcp.ssl-policy
+  title: A load balancer SSL policy allows old TLS
+  severity: high
+  confidence: high
+  cwe:
+  - 326
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_compute_ssl_policy"
+    report: block
+    regexes:
+    - min_tls_version\s*=\s*"TLS_1_[01]"
+    - profile\s*=\s*"COMPATIBLE"
+    missing:
+    - min_tls_version\s*=\s*"TLS_1_[23]"
+  message: $SINK accepts TLS 1.0 or 1.1, or uses a profile with weak ciphers.
+  fix: Set min_tls_version = "TLS_1_2" and profile = "MODERN" or "RESTRICTED".
+  tests:
+    bad: tests/bad/tf.gcp.ssl-policy.tf
+    good: tests/good/tf.gcp.ssl-policy.tf
+- id: tf.gcp.datafusion-observability
+  title: Data Fusion logging or monitoring is off
+  severity: low
+  confidence: medium
+  cwe:
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_data_fusion_instance"
+    report: block
+    missing:
+    - enable_stackdriver_logging\s*=\s*true[\s\S]*enable_stackdriver_monitoring\s*=\s*true|enable_stackdriver_monitoring\s*=\s*true[\s\S]*enable_stackdriver_logging\s*=\s*true
+  message: $SINK does not send logs or metrics to Cloud Logging and Monitoring.
+  fix: Set enable_stackdriver_logging and enable_stackdriver_monitoring to true.
+  tests:
+    bad: tests/bad/tf.gcp.datafusion-observability.tf
+    good: tests/good/tf.gcp.datafusion-observability.tf
+- id: tf.gcp.dnssec-rsasha1
+  title: DNSSEC signs with RSASHA1
+  severity: medium
+  confidence: high
+  cwe:
+  - 327
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_dns_managed_zone"
+    report: block
+    regexes:
+    - algorithm\s*=\s*"rsasha1"
+  message: $SINK uses the SHA-1 based RSASHA1 algorithm.
+  fix: Use RSASHA256 or ECDSAP256SHA256.
+  tests:
+    bad: tests/bad/tf.gcp.dnssec-rsasha1.tf
+    good: tests/good/tf.gcp.dnssec-rsasha1.tf
+- id: tf.gcp.iam-dangerous-roles
+  title: A broad IAM grant gives impersonation, service-account use or default-service-account access
+  severity: high
+  confidence: high
+  cwe:
+  - 269
+  - 250
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_folder_iam_binding"
+    - resource\s+"google_folder_iam_member"
+    - resource\s+"google_organization_iam_binding"
+    - resource\s+"google_organization_iam_member"
+    - resource\s+"google_project_iam_binding"
+    - resource\s+"google_project_iam_member"
+    report: block
+    regexes:
+    - role\s*=\s*"roles/iam\.(serviceAccountUser|serviceAccountTokenCreator)"
+    - -compute@developer\.gserviceaccount\.com
+    - '@appspot\.gserviceaccount\.com'
+  message: $SINK lets members act as any service account, or gives a default service account broad access.
+  fix: Grant serviceAccountUser or TokenCreator on single service accounts, and use dedicated service accounts.
+  tests:
+    bad: tests/bad/tf.gcp.iam-dangerous-roles.tf
+    good: tests/good/tf.gcp.iam-dangerous-roles.tf
+- id: tf.gcp.gke-hardening
+  title: A GKE cluster uses legacy or weak settings
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  - 287
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_container_cluster"
+    report: block
+    regexes:
+    - master_auth\s*\{[^}]*(username|password)\s*=\s*"[^"]+"
+    - issue_client_certificate\s*=\s*true
+    - enable_legacy_abac\s*=\s*true
+    - '"?disable-legacy-endpoints"?\s*=\s*"?(false|FALSE)"?'
+    - logging_service\s*=\s*"none"
+    - monitoring_service\s*=\s*"none"
+    - enable_private_endpoint\s*=\s*false
+    - enable_integrity_monitoring\s*=\s*false
+    missing:
+    - private_cluster_config\s*\{
+  message: $SINK keeps basic auth, client certificates, legacy ABAC, legacy metadata, public endpoints or turns off logging, monitoring or network policy.
+  fix: Remove master_auth credentials, set enable_legacy_abac = false, keep logging and monitoring, add private_cluster_config and master_authorized_networks_config.
+  tests:
+    bad: tests/bad/tf.gcp.gke-hardening.tf
+    good: tests/good/tf.gcp.gke-hardening.tf
+- id: tf.gcp.gke-missing-controls
+  title: A GKE cluster lacks authorized networks, network policy, flow logs, Google Groups RBAC or pod security
+  severity: low
+  confidence: low
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_container_cluster"
+    report: block
+    missing:
+    - master_authorized_networks_config\s*\{
+  message: $SINK is missing a control that limits who and what can reach the cluster.
+  fix: Add master_authorized_networks_config, network_policy, authenticator_groups_config and VPC flow logs on the subnet.
+  tests:
+    bad: tests/bad/tf.gcp.gke-missing-controls.tf
+    good: tests/good/tf.gcp.gke-missing-controls.tf
+- id: tf.gcp.gke-nodepool-integrity
+  title: A GKE node pool turns integrity monitoring off
+  severity: low
+  confidence: medium
+  cwe:
+  - 693
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_container_node_pool"
+    report: block
+    regexes:
+    - enable_integrity_monitoring\s*=\s*false
+  message: $SINK runs nodes without boot integrity monitoring.
+  fix: Set shielded_instance_config { enable_integrity_monitoring = true }.
+  tests:
+    bad: tests/bad/tf.gcp.gke-nodepool-integrity.tf
+    good: tests/good/tf.gcp.gke-nodepool-integrity.tf
+- id: tf.gcp.kms-prevent-destroy
+  title: A KMS key can be destroyed by Terraform
+  severity: low
+  confidence: medium
+  cwe:
+  - 693
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_kms_crypto_key"
+    report: block
+    missing:
+    - prevent_destroy\s*=\s*true
+  message: $SINK has no lifecycle prevent_destroy, so a mistaken destroy loses all data encrypted with it.
+  fix: Add lifecycle { prevent_destroy = true }.
+  tests:
+    bad: tests/bad/tf.gcp.kms-prevent-destroy.tf
+    good: tests/good/tf.gcp.kms-prevent-destroy.tf
+- id: tf.gcp.redis-security
+  title: Memorystore Redis has no AUTH or in-transit encryption
+  severity: medium
+  confidence: medium
+  cwe:
+  - 287
+  - 319
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_redis_instance"
+    report: block
+    missing:
+    - auth_enabled\s*=\s*true[\s\S]*SERVER_AUTHENTICATION|SERVER_AUTHENTICATION[\s\S]*auth_enabled\s*=\s*true
+  message: $SINK lets any client on the network connect, or sends data unencrypted.
+  fix: Set auth_enabled = true and transit_encryption_mode = "SERVER_AUTHENTICATION".
+  tests:
+    bad: tests/bad/tf.gcp.redis-security.tf
+    good: tests/good/tf.gcp.redis-security.tf
+- id: tf.gcp.default-network
+  title: A project keeps the default network
+  severity: low
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_project"
+    report: block
+    missing:
+    - auto_create_network\s*=\s*false
+  message: $SINK creates the default network, whose firewall rules allow broad access.
+  fix: Set auto_create_network = false.
+  tests:
+    bad: tests/bad/tf.gcp.default-network.tf
+    good: tests/good/tf.gcp.default-network.tf
+- id: tf.gcp.cloudsql-exposure
+  title: Cloud SQL accepts unencrypted or public connections
+  severity: high
+  confidence: medium
+  cwe:
+  - 319
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_sql_database_instance"
+    report: block
+    regexes:
+    - value\s*=\s*"0\.0\.0\.0/0"
+    - require_ssl\s*=\s*false
+    - ssl_mode\s*=\s*"ALLOW_UNENCRYPTED_AND_ENCRYPTED"
+    - ipv4_enabled\s*=\s*true
+    missing:
+    - require_ssl\s*=\s*true
+    - ssl_mode\s*=\s*"(ENCRYPTED_ONLY|TRUSTED_CLIENT_CERTIFICATE_REQUIRED)"
+  message: $SINK allows connections without TLS, or from any address.
+  fix: Set ssl_mode = "ENCRYPTED_ONLY" (or require_ssl = true), and remove 0.0.0.0/0 from authorized_networks.
+  tests:
+    bad: tests/bad/tf.gcp.cloudsql-exposure.tf
+    good: tests/good/tf.gcp.cloudsql-exposure.tf
+- id: tf.gcp.subnet-settings
+  title: A subnet lacks flow logs or private Google access
+  severity: low
+  confidence: medium
+  cwe:
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"google_compute_subnetwork"
+    report: block
+    missing:
+    - log_config\s*\{[\s\S]*private_ip_google_access\s*=\s*true|private_ip_google_access\s*=\s*true[\s\S]*log_config\s*\{
+  message: $SINK keeps no VPC flow logs, or sends Google API traffic over public IPs.
+  fix: Add log_config and set private_ip_google_access = true.
+  tests:
+    bad: tests/bad/tf.gcp.subnet-settings.tf
+    good: tests/good/tf.gcp.subnet-settings.tf
+- id: tf.azure.ip-forwarding
+  title: A network interface forwards traffic
+  severity: low
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_network_interface"
+    report: block
+    regexes:
+    - (enable_)?ip_forwarding(_enabled)?\s*=\s*true
+  message: $SINK can route traffic for other hosts.
+  fix: Remove enable_ip_forwarding unless the VM is a router.
+  tests:
+    bad: tests/bad/tf.azure.ip-forwarding.tf
+    good: tests/good/tf.azure.ip-forwarding.tf
+- id: tf.azure.aks-hardening
+  title: An AKS cluster is public, unrestricted or has no disk encryption set
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_kubernetes_cluster"
+    report: block
+    regexes:
+    - private_cluster_enabled\s*=\s*false
+    missing:
+    - private_cluster_enabled\s*=\s*true
+    - authorized_ip_ranges\s*=
+  message: $SINK exposes the API server to any address, is not private, or encrypts disks with platform keys.
+  fix: Set private_cluster_enabled = true or api_server_authorized_ip_ranges, and disk_encryption_set_id.
+  tests:
+    bad: tests/bad/tf.azure.aks-hardening.tf
+    good: tests/good/tf.azure.aks-hardening.tf
+- id: tf.azure.cmk-missing
+  title: An Azure resource is not encrypted with a customer-managed key
+  severity: low
+  confidence: low
+  cwe:
+  - 311
+  - 320
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_kubernetes_cluster"
+    - resource\s+"azurerm_batch_account"
+    - resource\s+"azurerm_cosmosdb_account"
+    - resource\s+"azurerm_managed_disk"
+    - resource\s+"azurerm_linux_virtual_machine_scale_set"
+    - resource\s+"azurerm_windows_virtual_machine_scale_set"
+    report: block
+    missing:
+    - disk_encryption_set_id\s*=
+    - key_vault_key_id\s*=
+    - key_vault_reference\s*\{
+    - encryption_at_host_enabled\s*=\s*true
+    - encryption_settings\s*\{
+  message: $SINK uses platform-managed keys, so you cannot control, audit or revoke the key.
+  fix: Set the resource's key setting (disk_encryption_set_id, key_vault_key_id, key_vault_reference or encryption_at_host_enabled).
+  tests:
+    bad: tests/bad/tf.azure.cmk-missing.tf
+    good: tests/good/tf.azure.cmk-missing.tf
+- id: tf.azure.private-network
+  title: An Azure service is reachable from the public internet
+  severity: medium
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_api_management"
+    - resource\s+"azurerm_cognitive_account"
+    - resource\s+"azurerm_container_group"
+    - resource\s+"azurerm_cosmosdb_account"
+    - resource\s+"azurerm_data_factory"
+    - resource\s+"azurerm_eventgrid_domain"
+    - resource\s+"azurerm_iothub"
+    - resource\s+"azurerm_mariadb_server"
+    - resource\s+"azurerm_mysql_server"
+    - resource\s+"azurerm_postgresql_server"
+    - resource\s+"azurerm_redis_cache"
+    - resource\s+"azurerm_search_service"
+    - resource\s+"azurerm_mssql_server"
+    - resource\s+"azurerm_storage_sync"
+    - resource\s+"azurerm_synapse_workspace"
+    report: block
+    regexes:
+    - public_network_access(_enabled)?\s*=\s*(true|"Enabled")
+    - incoming_traffic_policy\s*=\s*"AllowAllTraffic"
+    - is_virtual_network_filter_enabled\s*=\s*false
+    - ip_address_type\s*=\s*"Public"
+  message: $SINK accepts connections from public networks.
+  fix: Set public_network_access_enabled = false and use private endpoints or a virtual network.
+  tests:
+    bad: tests/bad/tf.azure.private-network.tf
+    good: tests/good/tf.azure.private-network.tf
+- id: tf.azure.app-service-hardening
+  title: An App Service or Function App weakens transport, auth or diagnostics
+  severity: medium
+  confidence: medium
+  cwe:
+  - 319
+  - 287
+  - 778
+  - 489
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_app_service"
+    - resource\s+"azurerm_function_app"
+    - resource\s+"azurerm_linux_web_app"
+    - resource\s+"azurerm_windows_web_app"
+    - resource\s+"azurerm_linux_function_app"
+    - resource\s+"azurerm_windows_function_app"
+    report: block
+    regexes:
+    - https_only\s*=\s*false
+    - min_tls_version\s*=\s*"1\.[01]"
+    - remote_debugging_enabled\s*=\s*true
+    - allowed_origins\s*=\s*\[[^\]]*"\*"
+    - detailed_error_messages(_enabled)?\s*=\s*false
+    - failed_request_tracing(_enabled)?\s*=\s*false
+    - http2_enabled\s*=\s*false
+    - client_cert_enabled\s*=\s*false
+    missing:
+    - https_only\s*=\s*true
+  message: $SINK allows HTTP, old TLS, no client certificates or authentication, remote debugging, wildcard CORS, or turns off logs.
+  fix: Set https_only = true, min_tls_version = "1.2", http2_enabled = true, client_cert_enabled = true, an identity and auth_settings, and keep logs on.
+  tests:
+    bad: tests/bad/tf.azure.app-service-hardening.tf
+    good: tests/good/tf.azure.app-service-hardening.tf
+- id: tf.azure.automation-unencrypted
+  title: An Automation variable is not encrypted
+  severity: medium
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_automation_variable_datetime"
+    - resource\s+"azurerm_automation_variable_int"
+    - resource\s+"azurerm_automation_variable_string"
+    - resource\s+"azurerm_automation_variable_bool"
+    report: block
+    missing:
+    - encrypted\s*=\s*true
+  message: $SINK stores its value unencrypted.
+  fix: Set encrypted = true.
+  tests:
+    bad: tests/bad/tf.azure.automation-unencrypted.tf
+    good: tests/good/tf.azure.automation-unencrypted.tf
+- id: tf.azure.cosmosdb-key-writes
+  title: Cosmos DB lets account keys change metadata
+  severity: low
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_cosmosdb_account"
+    report: block
+    missing:
+    - access_key_metadata_writes_enabled\s*=\s*false
+  message: $SINK lets anyone with an account key change databases and containers.
+  fix: Set access_key_metadata_writes_enabled = false.
+  tests:
+    bad: tests/bad/tf.azure.cosmosdb-key-writes.tf
+    good: tests/good/tf.azure.cosmosdb-key-writes.tf
+- id: tf.azure.custom-owner-role
+  title: A custom role grants every action at subscription scope
+  severity: high
+  confidence: high
+  cwe:
+  - 269
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_role_definition"
+    report: block
+    regexes:
+    - actions\s*=\s*\[\s*"\*"\s*\]
+  message: $SINK recreates the Owner role with actions = ["*"].
+  fix: List only the actions the role needs.
+  tests:
+    bad: tests/bad/tf.azure.custom-owner-role.tf
+    good: tests/good/tf.azure.custom-owner-role.tf
+- id: tf.azure.data-encryption
+  title: Data services skip extra encryption
+  severity: low
+  confidence: medium
+  cwe:
+  - 311
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_kusto_cluster"
+    - resource\s+"azurerm_data_lake_store"
+    - resource\s+"azurerm_mysql_server"
+    - resource\s+"azurerm_postgresql_server"
+    report: block
+    missing:
+    - enable_disk_encryption\s*=\s*true
+    - disk_encryption_enabled\s*=\s*true
+    - double_encryption_enabled\s*=\s*true
+    - encryption_state\s*=\s*"Enabled"
+    - infrastructure_encryption_enabled\s*=\s*true
+  message: $SINK does not turn on disk, double or infrastructure encryption.
+  fix: Set enable_disk_encryption, double_encryption_enabled, encryption_state = "Enabled" or infrastructure_encryption_enabled = true.
+  tests:
+    bad: tests/bad/tf.azure.data-encryption.tf
+    good: tests/good/tf.azure.data-encryption.tf
+- id: tf.azure.datafactory-git
+  title: A Data Factory is not connected to source control
+  severity: low
+  confidence: medium
+  cwe:
+  - 693
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_data_factory"
+    report: block
+    missing:
+    - (github|vsts)_configuration\s*\{
+  message: $SINK has no Git repository, so pipeline changes are not reviewed or tracked.
+  fix: Add github_configuration or vsts_configuration.
+  tests:
+    bad: tests/bad/tf.azure.datafactory-git.tf
+    good: tests/good/tf.azure.datafactory-git.tf
+- id: tf.azure.vm-extensions
+  title: A VM allows extension operations
+  severity: low
+  confidence: low
+  cwe:
+  - 250
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_linux_virtual_machine"
+    - resource\s+"azurerm_windows_virtual_machine"
+    report: block
+    missing:
+    - allow_extension_operations\s*=\s*false
+  message: $SINK lets extensions run code on the VM as root or SYSTEM.
+  fix: Set allow_extension_operations = false if the VM needs no extensions.
+  tests:
+    bad: tests/bad/tf.azure.vm-extensions.tf
+    good: tests/good/tf.azure.vm-extensions.tf
+- id: tf.azure.keyvault-items
+  title: A Key Vault key or secret never expires, or a key is not in an HSM
+  severity: low
+  confidence: medium
+  cwe:
+  - 320
+  - 798
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_key_vault_key"
+    - resource\s+"azurerm_key_vault_secret"
+    report: block
+    regexes:
+    - key_type\s*=\s*"(RSA|EC)"
+    missing:
+    - expiration_date\s*=
+  message: $SINK has no expiration_date, or is a software key.
+  fix: Set expiration_date, and key_type = "RSA-HSM" or "EC-HSM" for keys.
+  tests:
+    bad: tests/bad/tf.azure.keyvault-items.tf
+    good: tests/good/tf.azure.keyvault-items.tf
+- id: tf.azure.keyvault-protection
+  title: A Key Vault lacks purge protection or network rules
+  severity: medium
+  confidence: medium
+  cwe:
+  - 693
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_key_vault"
+    report: block
+    missing:
+    - purge_protection_enabled\s*=\s*true[\s\S]*network_acls\s*\{|network_acls\s*\{[\s\S]*purge_protection_enabled\s*=\s*true
+  message: $SINK can be purged right after deletion, or accepts connections from any network.
+  fix: Set purge_protection_enabled = true and add network_acls { default_action = "Deny" }.
+  tests:
+    bad: tests/bad/tf.azure.keyvault-protection.tf
+    good: tests/good/tf.azure.keyvault-protection.tf
+- id: tf.azure.db-tls
+  title: A database server allows old TLS or no SSL
+  severity: high
+  confidence: high
+  cwe:
+  - 326
+  - 319
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_mssql_server"
+    - resource\s+"azurerm_mysql_server"
+    - resource\s+"azurerm_postgresql_server"
+    - resource\s+"azurerm_mariadb_server"
+    report: block
+    regexes:
+    - (minimum_tls_version|ssl_minimal_tls_version_enforced)\s*=\s*"(1\.0|1\.1|TLS1_0|TLS1_1|TLSEnforcementDisabled)"
+    - ssl_enforcement_enabled\s*=\s*false
+  message: $SINK accepts TLS 1.0 or 1.1, or connections without SSL.
+  fix: Set minimum_tls_version or ssl_minimal_tls_version_enforced to 1.2 and ssl_enforcement_enabled = true.
+  tests:
+    bad: tests/bad/tf.azure.db-tls.tf
+    good: tests/good/tf.azure.db-tls.tf
+- id: tf.azure.redis-non-ssl
+  title: Azure Cache for Redis opens the non-SSL port
+  severity: medium
+  confidence: high
+  cwe:
+  - 319
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_redis_cache"
+    report: block
+    regexes:
+    - (enable_)?non_ssl_port(_enabled)?\s*=\s*true
+  message: $SINK accepts unencrypted connections on port 6379.
+  fix: Set enable_non_ssl_port = false.
+  tests:
+    bad: tests/bad/tf.azure.redis-non-ssl.tf
+    good: tests/good/tf.azure.redis-non-ssl.tf
+- id: tf.azure.scale-set-password
+  title: A Linux scale set allows password login
+  severity: medium
+  confidence: high
+  cwe:
+  - 287
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_linux_virtual_machine_scale_set"
+    - resource\s+"azurerm_linux_virtual_machine"
+    report: block
+    regexes:
+    - disable_password_authentication\s*=\s*false
+  message: $SINK allows SSH logins with passwords.
+  fix: Set disable_password_authentication = true and use SSH keys.
+  tests:
+    bad: tests/bad/tf.azure.scale-set-password.tf
+    good: tests/good/tf.azure.scale-set-password.tf
+- id: tf.azure.service-fabric-protection
+  title: Service Fabric cluster traffic is not encrypted and signed
+  severity: medium
+  confidence: medium
+  cwe:
+  - 319
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_service_fabric_cluster"
+    report: block
+    missing:
+    - '"?ClusterProtectionLevel"?\s*=\s*"EncryptAndSign"'
+  message: $SINK does not set ClusterProtectionLevel to EncryptAndSign.
+  fix: Add a Security fabric setting with ClusterProtectionLevel = "EncryptAndSign".
+  tests:
+    bad: tests/bad/tf.azure.service-fabric-protection.tf
+    good: tests/good/tf.azure.service-fabric-protection.tf
+- id: tf.azure.sql-firewall-open
+  title: A database firewall rule allows the whole internet
+  severity: high
+  confidence: high
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_mysql_firewall_rule"
+    - resource\s+"azurerm_postgresql_firewall_rule"
+    - resource\s+"azurerm_mariadb_firewall_rule"
+    - resource\s+"azurerm_mssql_firewall_rule"
+    - resource\s+"azurerm_sql_firewall_rule"
+    report: block
+    regexes:
+    - start_ip_address\s*=\s*"0\.0\.0\.0"[\s\S]*end_ip_address\s*=\s*"255\.255\.255\.255"
+  message: $SINK allows connections from every address.
+  fix: Limit the rule to known address ranges.
+  tests:
+    bad: tests/bad/tf.azure.sql-firewall-open.tf
+    good: tests/good/tf.azure.sql-firewall-open.tf
+- id: tf.azure.storage-hardening
+  title: A storage account allows HTTP, old TLS, public blobs or open network access
+  severity: high
+  confidence: high
+  cwe:
+  - 319
+  - 326
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_storage_account"
+    - resource\s+"azurerm_storage_account_network_rules"
+    - resource\s+"azurerm_storage_container"
+    report: block
+    regexes:
+    - (enable_https_traffic_only|https_traffic_only_enabled)\s*=\s*false
+    - min_tls_version\s*=\s*"TLS1_[01]"
+    - (allow_blob_public_access|allow_nested_items_to_be_public)\s*=\s*true
+    - default_action\s*=\s*"Allow"
+    - container_access_type\s*=\s*"(blob|container)"
+    - bypass\s*=\s*\[\s*\]
+  message: $SINK accepts HTTP or TLS below 1.2, allows public blob access, or lets any network in.
+  fix: Set enable_https_traffic_only / https_traffic_only_enabled = true, min_tls_version = "TLS1_2", allow_nested_items_to_be_public = false, and network rules with default_action = "Deny".
+  tests:
+    bad: tests/bad/tf.azure.storage-hardening.tf
+    good: tests/good/tf.azure.storage-hardening.tf
+- id: tf.azure.storage-queue-logging
+  title: Storage queue logging is not configured
+  severity: low
+  confidence: low
+  cwe:
+  - 778
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"azurerm_storage_account"
+    report: block
+    missing:
+    - queue_properties\s*\{[\s\S]*logging\s*\{
+  message: $SINK keeps no logs for queue reads, writes and deletes.
+  fix: Add queue_properties { logging { read = true write = true delete = true } }.
+  tests:
+    bad: tests/bad/tf.azure.storage-queue-logging.tf
+    good: tests/good/tf.azure.storage-queue-logging.tf

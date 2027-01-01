@@ -1,0 +1,11 @@
+on: issues
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: some-org/labeler@0123456789abcdef0123456789abcdef01234567
+      - env:
+          TITLE: ${{ github.event.issue.title }}
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: echo "$TITLE"

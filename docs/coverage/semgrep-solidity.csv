@@ -1,0 +1,51 @@
+semgrep_file,semgrep_rule,category,cwe,bloodfang_rule_or_reason
+solidity/best-practice/use-abi-encodecall-instead-of-encodewithselector.yaml,use-abi-encodecall-instead-of-encodewithselector,best-practice,,"skip: code-quality rule, not a security finding"
+solidity/best-practice/use-ownable2step.yaml,use-ownable2step,best-practice,,"skip: code-quality rule, not a security finding"
+solidity/performance/array-length-outside-loop.yaml,array-length-outside-loop,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/inefficient-state-variable-increment.yaml,inefficient-state-variable-increment,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/init-variables-with-default-value.yaml,init-variables-with-default-value,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/non-optimal-variables-swap.yaml,non-optimal-variables-swap,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/non-payable-constructor.yaml,non-payable-constructor,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/state-variable-read-in-a-loop.yaml,state-variable-read-in-a-loop,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/unnecessary-checked-arithmetic-in-loop.yaml,unnecessary-checked-arithmetic-in-loop,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/use-custom-error-not-require.yaml,use-custom-error-not-require,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/use-multiple-require.yaml,use-multiple-require,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/use-nested-if.yaml,use-nested-if,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/use-prefix-decrement-not-postfix.yaml,use-prefix-decrement-not-postfix,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/use-prefix-increment-not-postfix.yaml,use-prefix-increment-not-postfix,performance,,"skip: code-quality rule, not a security finding"
+solidity/performance/use-short-revert-string.yaml,use-short-revert-string,performance,,"skip: code-quality rule, not a security finding"
+solidity/security/accessible-selfdestruct.yaml,accessible-selfdestruct,security,CWE-284,sol.unprotected-selfdestruct
+solidity/security/arbitrary-low-level-call.yaml,arbitrary-low-level-call,security,CWE-20,sol.call-with-caller-data
+solidity/security/arbitrary-send-erc20.yaml,arbitrary-send-erc20,security,CWE-285,sol.transferfrom-any-owner
+solidity/security/balancer-readonly-reentrancy-getpooltokens.yaml,balancer-readonly-reentrancy-getpooltokens,security,CWE-841,sol.spot-price-oracle
+solidity/security/balancer-readonly-reentrancy-getrate.yaml,balancer-readonly-reentrancy-getrate,security,CWE-841,sol.spot-price-oracle
+solidity/security/basic-arithmetic-underflow.yaml,basic-arithmetic-underflow,security,CWE-191,sol.old-compiler-arithmetic
+solidity/security/basic-oracle-manipulation.yaml,basic-oracle-manipulation,security,CWE-682,sol.spot-price-oracle
+solidity/security/compound-borrowfresh-reentrancy.yaml,compound-borrowfresh-reentrancy,security,CWE-841,sol.receiver-hook-reentrancy
+solidity/security/compound-sweeptoken-not-restricted.yaml,compound-sweeptoken-not-restricted,security,CWE-284,sol.unprotected-sensitive-function
+solidity/security/curve-readonly-reentrancy.yaml,curve-readonly-reentrancy,security,CWE-841,sol.spot-price-oracle
+solidity/security/delegatecall-to-arbitrary-address.yaml,delegatecall-to-arbitrary-address,security,CWE-20,sol.delegatecall-to-param
+solidity/security/encode-packed-collision.yaml,encode-packed-collision,security,CWE-20,sol.encodepacked-collision
+solidity/security/erc20-public-burn.yaml,erc20-public-burn,security,CWE-284,sol.unprotected-sensitive-function
+solidity/security/erc20-public-transfer.yaml,erc20-public-transfer,security,CWE-284,sol.unprotected-sensitive-function
+solidity/security/erc677-reentrancy.yaml,erc677-reentrancy,security,CWE-841,sol.receiver-hook-reentrancy
+solidity/security/erc721-arbitrary-transferfrom.yaml,erc721-arbitrary-transferfrom,security,CWE-284,skip: one ERC721A release's missing approval check; needs knowledge of that library's internals
+solidity/security/erc721-reentrancy.yaml,erc721-reentrancy,security,CWE-841,sol.receiver-hook-reentrancy
+solidity/security/erc777-reentrancy.yaml,erc777-reentrancy,security,CWE-841,sol.receiver-hook-reentrancy
+solidity/security/gearbox-tokens-path-confusion.yaml,gearbox-tokens-path-confusion,security,CWE-1285,skip: one protocol's path-encoding bug; no general pattern behind it
+solidity/security/incorrect-use-of-blockhash.yaml,incorrect-use-of-blockhash,security,CWE-341,sol.blockhash-of-current-block
+solidity/security/keeper-network-oracle-manipulation.yaml,keeper-network-oracle-manipulation,security,CWE-682,sol.spot-price-oracle
+solidity/security/missing-self-transfer-check-ercx.yaml,missing-self-transfer-check-ercx,security,CWE-682,sol.self-transfer-balance
+solidity/security/msg-value-multicall.yaml,msg-value-multicall,security,CWE-837,sol.msg-value-in-batch
+solidity/security/no-bidi-characters.yaml,no-bidi-characters,security,CWE-837,sol.bidi-characters
+solidity/security/no-slippage-check.yaml,no-slippage-check,security,CWE-682,sol.swap-without-slippage
+solidity/security/openzeppelin-ecdsa-recover-malleable.yaml,openzeppelin-ecdsa-recover-malleable,security,CWE-347,sol.signature-replay
+solidity/security/oracle-price-update-not-restricted.yaml,oracle-price-update-not-restricted,security,CWE-284,sol.unprotected-sensitive-function
+solidity/security/proxy-storage-collision.yaml,proxy-storage-collision,security,CWE-787,sol.proxy-storage-collision
+solidity/security/redacted-cartel-custom-approval-bug.yaml,redacted-cartel-custom-approval-bug,security,CWE-688,sol.allowance-order
+solidity/security/rigoblock-missing-access-control.yaml,rigoblock-missing-access-control,security,CWE-284,sol.unprotected-sensitive-function
+solidity/security/sense-missing-oracle-access-control.yaml,sense-missing-oracle-access-control,security,CWE-284,skip: one protocol's hook layout; general access checks are in sol.unprotected-sensitive-function
+solidity/security/superfluid-ctx-injection.yaml,superfluid-ctx-injection,security,CWE-20,skip: one protocol's context-encoding bug; no general pattern behind it
+solidity/security/tecra-coin-burnfrom-bug.yaml,tecra-coin-burnfrom-bug,security,CWE-688,sol.allowance-order
+solidity/security/uniswap-callback-not-protected.yaml,uniswap-callback-not-protected,security,CWE-284,sol.unverified-callback
+solidity/security/unrestricted-transferownership.yaml,unrestricted-transferownership,security,CWE-284,sol.unprotected-sensitive-function

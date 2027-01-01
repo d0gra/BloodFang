@@ -1,0 +1,46 @@
+model: python.web.request-input
+languages: [python]
+# Request data in Flask, Django, FastAPI, Pyramid, Bottle and Tornado handlers.
+patterns:
+  - request.args
+  - request.form
+  - request.values
+  - request.json
+  - request.get_json(...)
+  - request.data
+  - request.get_data(...)
+  - request.cookies
+  - request.headers
+  - request.files
+  - request.stream
+  - request.environ
+  - request.full_path
+  - request.url
+  - request.GET
+  - request.POST
+  - request.FILES
+  - request.COOKIES
+  - request.META
+  - request.body
+  - request.query_params
+  - request.path_params
+  - request.params
+  - request.matchdict
+  - request.json_body
+  - request.query_string
+  - self.get_argument(...)
+  - self.get_query_argument(...)
+  - self.get_body_argument(...)
+  - input(...)
+  - sys.argv
+# Route handler parameters come from the URL.
+param_decorators:
+  - '@$APP.route(...)'
+  - '@$APP.get(...)'
+  - '@$APP.post(...)'
+  - '@$APP.put(...)'
+  - '@$APP.patch(...)'
+  - '@$APP.delete(...)'
+  - '@$APP.api_route(...)'
+  - '@view_config(...)'
+  - '@api_view(...)'

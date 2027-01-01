@@ -1,0 +1,114 @@
+# OCaml: commands, deserialization, weak hashes, paths, temp files and unchecked memory access.
+rules:
+  - id: ocaml.command-exec
+    title: A command is run from a string that is not fixed
+    severity: high
+    confidence: low
+    languages: [ocaml]
+    cwe: [78]
+    regex:
+      regexes:
+        - '\b(Sys\.command|Unix\.system|Unix\.open_process(_in|_out|_full)?)\s+[^"\s(]'
+        - '\b(Sys\.command|Unix\.system|Unix\.open_process(_in|_out|_full)?)\s*\(\s*[^"\s)]'
+        - '\b(Sys\.command|Unix\.system|Unix\.open_process(_in|_out|_full)?)\s*\(\s*"[^"]*"\s*\^'
+        - '\bUnix\.(execv|execve|execvp|execvpe|create_process(_env)?)\s+[^"\s(]'
+    message: If any part of the command comes from input, it can run other commands.
+    fix: Call Unix.create_process with a fixed program and an argument array, and check every argument.
+    tests:
+      bad: tests/bad.ml
+      good: tests/good.ml
+
+  - id: ocaml.unsafe-unmarshal
+    title: Data is read with Marshal, which is not type-safe
+    severity: high
+    confidence: medium
+    languages: [ocaml]
+    cwe: [502]
+    regex:
+      regexes:
+        - '\b(Marshal\.from_(channel|bytes|string)|input_value)\b'
+    message: Marshal trusts the bytes completely, so crafted input can crash the program or corrupt memory.
+    fix: Read untrusted data with a typed format such as JSON or S-expressions and validate it.
+    tests:
+      bad: tests/bad.ml
+      good: tests/good.ml
+
+  - id: ocaml.weak-hash
+    title: Digest uses MD5
+    severity: medium
+    confidence: medium
+    languages: [ocaml]
+    cwe: [328]
+    regex:
+      regexes:
+        - '\bDigest\.(string|bytes|substring|subbytes|channel|file)\b'
+    message: The Digest module is MD5, which has known collisions.
+    fix: Use SHA-256 from a library such as digestif or mirage-crypto for anything security related.
+    tests:
+      bad: tests/bad.ml
+      good: tests/good.ml
+
+  - id: ocaml.path-concat
+    title: A path is built with Filename.concat
+    severity: low
+    confidence: low
+    languages: [ocaml]
+    cwe: [35]
+    regex:
+      regexes:
+        - '\bFilename\.concat\s+[^"\s]+\s+[^"\s]'
+    message: Filename.concat keeps "../" and absolute paths, so a name from input can point outside the folder.
+    fix: Reject names that contain "..", "/" or start at the root before joining them.
+    tests:
+      bad: tests/bad.ml
+      good: tests/good.ml
+
+  - id: ocaml.predictable-tempfile
+    title: A temporary file is created by name and opened later
+    severity: low
+    confidence: low
+    languages: [ocaml]
+    cwe: [367]
+    regex:
+      regexes:
+        - '\bFilename\.temp_file\b'
+    message: Between creating the name and opening it, another process can swap the file.
+    fix: Use Filename.open_temp_file, which creates and opens the file in one step.
+    tests:
+      bad: tests/bad.ml
+      good: tests/good.ml
+
+  - id: ocaml.hashtable-dos
+    title: A hash table is not randomized
+    severity: low
+    confidence: low
+    languages: [ocaml]
+    cwe: [400]
+    regex:
+      regexes:
+        - '(?m)\bHashtbl\.create\s+[^~\s]+\s*$'
+        - '\bHashtbl\.create\s+[^~\s]+\s+(in\b|;)'
+        - '\bHashtbl\.create\s+~random:\s*false'
+      unless_file:
+        - 'Hashtbl\.randomize\s*\(\s*\)'
+    message: With predictable hashing, crafted keys can all land in one bucket and slow the program to a crawl.
+    fix: Create the table with ~random:true, or call Hashtbl.randomize () at start-up.
+    tests:
+      bad: tests/bad.ml
+      good: tests/good.ml
+
+  - id: ocaml.unchecked-access
+    title: An unsafe_ function skips bounds checks
+    severity: low
+    confidence: low
+    languages: [ocaml]
+    cwe: [242]
+    regex:
+      regexes:
+        - '\.unsafe_(get|set|blit|blit_string|fill|to_string|of_string)\b'
+        - '\bObj\.magic\b'
+    message: These functions trust the index or type, so one mistake corrupts memory.
+    fix: Use the checked versions unless profiling shows the check matters, and prove the bounds first.
+    tests:
+      bad: tests/bad.ml
+      good: tests/good.ml
