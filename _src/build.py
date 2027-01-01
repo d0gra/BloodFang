@@ -156,14 +156,14 @@ PIPELINE = """<ol class="pipeline">
 <li><b>Walk</b><span>Walks the repository, hidden files included, and skips binary files, copied libraries and tests.</span></li>
 <li><b>Tokenize</b><span>One lexer reads 18 languages into tokens and statements, with exact positions.</span></li>
 <li><b>Match</b><span>Token-level structural patterns with <code>$X</code> placeholders, <code>...</code> and filters.</span></li>
-<li><b>Trace taint</b><span>Follows request input to sinks, past sanitizers, and through simple calls across files.</span></li>
+<li><b>Trace taint</b><span>Follows request input to sinks, past sanitizers, and through named calls across files.</span></li>
 <li><b>Find secrets</b><span>Keyword-prefiltered regex rules with placeholder filtering, in any file.</span></li>
 <li><b>Report</b><span>Red TUI, text, JSON and SARIF 2.1.0 with code flows, plus CI exit codes.</span></li>
 </ol>"""
 
 STATUS_NOTE = ('<div class="note"><b>Honest status:</b> BloodFang 0.1 is an early release. You build it from source with '
-               'Blood, which is itself pre-alpha, and it scans today with 762 rules across 18 languages. Matching works on '
-               'tokens rather than a full syntax tree, and taint crosses functions only through simple calls. Anything marked Planned is a '
+               'Blood, which is itself pre-alpha, and it scans today with 804 rules across 18 languages. Matching works on '
+               'tokens rather than a full syntax tree, and taint crosses functions only through named calls. Anything marked Planned is a '
                'goal, not a feature you can use today.</div>')
 
 BENCH_JSON = json.loads((ROOT / "_src" / "data" / "benchmark.json").read_text(encoding="utf-8"))
@@ -246,7 +246,7 @@ FAQ = [
      "There are no prebuilt binaries yet. BloodFang 0.1 is an early release and Blood is pre-alpha, so expect rough "
      "edges."),
     ("Which languages does BloodFang scan?",
-     "Version 0.1 has 762 rules and reads 18 languages: Python, JavaScript and TypeScript, PHP, Java, Go, Ruby, C#, "
+     "Version 0.1 has 804 rules and reads 18 languages: Python, JavaScript and TypeScript, PHP, Java, Go, Ruby, C#, "
      "Kotlin, Scala, Swift, C and C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure and Bash, plus Terraform, "
      "Kubernetes, Dockerfiles, CI workflows and other config files. Taint tracking is deepest for Python and "
      "JavaScript."),
@@ -254,7 +254,7 @@ FAQ = [
      f"On {BENCH_APPS} deliberately vulnerable apps, with every finding checked against each app's documented bugs, "
      f"BloodFang found {BF_FOUND} of {KB_DET} bugs a scanner can see and Semgrep found {SG_FOUND}. {pct(BF_NOW['prec'])} "
      f"of BloodFang's findings in app code were real against {pct(SG['prec'])} for Semgrep, and BloodFang finished all "
-     f"scans {BENCH_SPEEDUP} times faster. Some BloodFang fixes came from studying these same apps, so it may do less "
+     f"scans {BENCH_SPEEDUP} times faster. Most BloodFang fixes came from studying these same apps, so it may do less "
      "well on code it has not seen. The benchmark page has the method, every bug and the caveats."),
     ("What does exploit-aware mean?",
      "Every finding carries a CWE, the standard ID for a kind of weakness. BloodFang is designed to link that CWE to real "
@@ -275,8 +275,8 @@ FAQ = [
     ("How is BloodFang different from a linter?",
      "A linter mostly checks one line or one expression at a time. BloodFang's taint engine follows data from where it "
      "enters a function, such as a web request, to where it becomes dangerous, such as a shell call or SQL query, and "
-     "stays quiet when the data passes through a sanitizer on the way. It also follows simple calls across functions and "
-     "files; deeper call chains are planned."),
+     "stays quiet when the data passes through a sanitizer on the way. It also follows calls to named functions and "
+     "methods across files; values kept in the session and functions passed under another name are not followed yet."),
     ("How does BloodFang keep false positives down?",
      "Each rule has a severity and a separate confidence rating, rules can say where a pattern must and must not appear, "
      "sanitizers break taint paths, secret rules filter placeholders, minified and vendored files are skipped, and every "
@@ -337,13 +337,13 @@ HOME_HERO = f"""<div class="hero"><div class="wrap hero-grid">
 <span class="eyebrow">Open-source SAST · written in Blood</span>
 <h1><span class="grad">BloodFang</span>, the exploit-aware SAST scanner</h1>
 <p class="lead">Static application security testing with its own rule language, taint tracking, built-in secret
-scanning, SARIF output and a red terminal interface. 762 rules across 18 languages in one small binary, built to
+scanning, SARIF output and a red terminal interface. 804 rules across 18 languages in one small binary, built to
 grow into telling you which findings attackers actually exploit.</p>
 <div class="actions">
 <a class="btn btn-red" href="{REPO}">{GH_ICON} Star on GitHub</a>
 <a class="btn btn-ghost" href="__P__benchmark/">See the benchmark</a>
 </div>
-<ul class="meta-row"><li>GPL-3.0</li><li>762 rules</li><li>18 languages</li><li>SARIF 2.1.0</li><li>Version 0.1</li></ul>
+<ul class="meta-row"><li>GPL-3.0</li><li>804 rules</li><li>18 languages</li><li>SARIF 2.1.0</li><li>Version 0.1</li></ul>
 </div>
 <div>{TUI}</div>
 </div></div>"""
@@ -366,9 +366,9 @@ built around a different question: which of these bugs do attackers actually go 
 <section class="tight">
 <div class="wrap">
 <div class="stats" role="list">
-<div role="listitem"><b>762</b><span>rules in version 0.1</span></div>
+<div role="listitem"><b>804</b><span>rules in version 0.1</span></div>
 <div role="listitem"><b>18</b><span>languages the lexer reads</span></div>
-<div role="listitem"><b>150</b><span>secret rules</span></div>
+<div role="listitem"><b>151</b><span>secret rules</span></div>
 <div role="listitem"><b>{BENCH_APPS}</b><span>vulnerable apps benchmarked</span></div>
 </div>
 </div>
@@ -385,7 +385,7 @@ against each app's documented bugs.</p>
 <li><b>More known bugs found:</b> {BF_FOUND} of {KB_DET} for BloodFang, {SG_FOUND} for Semgrep.</li>
 <li><b>Fewer false alarms:</b> {pct(BF_NOW['prec'])} of BloodFang's findings in app code were real, against {pct(SG['prec'])}.</li>
 <li><b>{BENCH_SPEEDUP}× faster in total:</b> {BF_SECONDS/60:.1f} minutes against {SG_SECONDS/60:.1f}.</li>
-<li><b>Tuned on these apps:</b> some BloodFang fixes came from studying them, so expect less on unseen code.</li>
+<li><b>Tuned on these apps:</b> most BloodFang fixes came from studying them, so expect less on unseen code.</li>
 </ul>
 <p style="margin-top:22px"><a class="btn btn-ghost btn-sm" href="__P__benchmark/">Read the full benchmark</a></p>
 </div>
@@ -411,9 +411,9 @@ against each app's documented bugs.</p>
 <p>A structural pattern matcher, taint tracking, secret detection and machine-readable output, with exploit
 intelligence to come. Each card shows where that feature stands today.</p></div>
 <div class="grid g4">
-{card("flow", "Taint tracking", "Follows request input to sinks, through simple calls across files, and respects sanitizers.", "__P__how-it-works/", "ok")}
+{card("flow", "Taint tracking", "Follows request input to sinks, through named calls across files, and respects sanitizers.", "__P__how-it-works/", "ok")}
 {card("file", "Own rule language", "YAML rules with placeholders, filters and tests beside each rule.", "__P__rules/", "ok")}
-{card("key", "Secret scanning", "150 keyword-prefiltered regex rules with placeholder filtering.", "__P__secret-scanning/", "ok")}
+{card("key", "Secret scanning", "151 keyword-prefiltered regex rules with placeholder filtering.", "__P__secret-scanning/", "ok")}
 {card("term", "Red terminal UI", "Code and secrets tabs, a findings list and the taint path, in the terminal.", "__P__terminal/", "ok")}
 {card("box", "SARIF, JSON and CI", "SARIF 2.1.0 with code flows, JSON, text and exit codes for CI.", "__P__sarif-ci/", "ok")}
 {card("chart", "Evaluation runner", "Compare SAST scanners on any git repo, with precision and recall.", "__P__benchmarks/", "ok")}
@@ -484,9 +484,9 @@ used. BloodFang is designed to use both.</p>
 <p>Version 0.1 reads 18 languages and the config formats around them. Taint tracking is deepest for Python and
 JavaScript.</p></div>
 <div class="grid g3">
-{card("drop", "Python", "88 rules for Flask, Django, Pyramid, aiohttp and Lambda: injection, XSS, SSRF, deserialization and more.", "__P__python/", "ok")}
-{card("drop", "JavaScript and TypeScript", "76 rules for Express, Koa, NestJS, Next.js, React and the browser.", "__P__javascript-typescript/", "ok")}
-{card("key", "Secrets in any file", "150 rules for cloud, Git hosting, payment, chat, CI and AI provider tokens.", "__P__secret-scanning/", "ok")}
+{card("drop", "Python", "92 rules for Flask, Django, Pyramid, aiohttp and Lambda: injection, XSS, SSRF, deserialization and more.", "__P__python/", "ok")}
+{card("drop", "JavaScript and TypeScript", "84 rules for Express, Koa, NestJS, Next.js, React and the browser.", "__P__javascript-typescript/", "ok")}
+{card("key", "Secrets in any file", "151 rules for cloud, Git hosting, payment, chat, CI and AI provider tokens.", "__P__secret-scanning/", "ok")}
 {card("box", "Infrastructure as code", "86 Terraform rules for AWS, Google Cloud and Azure, plus Kubernetes, Docker and CI config.", "__P__features/#languages", "ok")}
 {card("file", "Java, Go, PHP, Ruby, C#", "Rule packs for Spring, net/http, Laravel, Rails, ASP.NET and more.", "__P__features/#languages", "ok")}
 {card("bot", "AI apps and agents", "28 rules for prompt injection paths, code-running agent tools and risky MCP setups.", "__P__features/#languages", "ok")}
@@ -504,29 +504,29 @@ JavaScript.</p></div>
 """
 
 page("", "BloodFang: open-source SAST scanner written in Blood",
-     "Open-source SAST scanner written in Blood: 762 rules across 18 languages, taint tracking, secret scanning, "
+     "Open-source SAST scanner written in Blood: 804 rules across 18 languages, taint tracking, secret scanning, "
      "SARIF output and a red terminal UI. Benchmarked against Semgrep.",
      None, HOME, hero_html=HOME_HERO, priority="1.0",
      ld=["home"], keywords="SAST scanner, static application security testing, open source SAST, taint analysis, secret scanning, Python security scanner, JavaScript security scanner, Terraform security, SARIF, Semgrep comparison, Blood language")
 
 # ---- languages table (features page)
 PACKS = [
-    ("Python", 88, "Injection (SQL, NoSQL, shell, code, templates, XML), XSS, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings"),
-    ("JavaScript and TypeScript", 76, "Express, Koa, NestJS, Next.js and the browser: injection, DOM and jQuery XSS, postMessage, prototype pollution, React, Angular, Vue, Node crypto, JWT, CORS"),
-    ("PHP", 40, "Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection, file inclusion, XSS, SSRF, unserialize, sessions, weak crypto"),
-    ("Java", 54, "Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, expression languages, LDAP, XPath), XSS, SSRF, XXE, deserialization, weak crypto, trust-all TLS"),
+    ("Python", 92, "Injection (SQL, NoSQL, shell, code, templates, XML), XSS, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings"),
+    ("JavaScript and TypeScript", 84, "Express, Koa, NestJS, Next.js and the browser: injection, DOM and jQuery XSS, postMessage, prototype pollution, React, Angular, Vue, Node crypto, JWT, CORS"),
+    ("PHP", 49, "Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection, file inclusion, XSS, SSRF, unserialize, sessions, weak crypto"),
+    ("Java", 57, "Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, expression languages, LDAP, XPath), XSS, SSRF, XXE, deserialization, weak crypto, trust-all TLS"),
     ("Go", 33, "net/http, gin, echo, chi, gorilla, gorm: injection, XSS, SSRF, path traversal, zip slip, weak crypto and TLS, pprof"),
-    ("Ruby", 31, "Rails and Sinatra: injection, XSS and ERB, SSRF, deserialization, mass assignment, CSRF, settings"),
-    ("C#", 33, "ASP.NET Core and MVC: injection, SSRF, path traversal, unsafe deserializers, weak crypto, XXE, antiforgery"),
+    ("Ruby", 32, "Rails and Sinatra: injection, XSS and ERB, SSRF, deserialization, mass assignment, CSRF, settings"),
+    ("C#", 43, "ASP.NET Core and MVC: injection, SSRF, path traversal, unsafe deserializers, weak crypto, XXE, antiforgery"),
     ("Kotlin, Scala, Swift, C", 19, "JVM checks plus Gradle, Play and sbt; Swift SQLite and WebView; C string and format functions"),
     ("Terraform", 86, "AWS, Google Cloud and Azure: public exposure, missing encryption, old TLS, logging, IAM wildcards, metadata service v1"),
-    ("Config files", 53, "Kubernetes, docker-compose, Dockerfiles, GitHub Actions, OpenAPI, nginx, shell scripts, package manager settings"),
-    ("Solidity", 23, "Re-entrancy through call.value, unchecked send and call, unprotected selfdestruct and admin functions, delegatecall, reentrancy, weak randomness, signature replay"),
+    ("Config files", 57, "Kubernetes, docker-compose, Dockerfiles, GitHub Actions, OpenAPI, nginx, shell scripts, package manager settings"),
+    ("Solidity", 25, "Re-entrancy through call.value, unchecked send and call, unprotected selfdestruct and admin functions, delegatecall, reentrancy, weak randomness, signature replay"),
     ("Rust, OCaml, Clojure, Apex", 24, "TLS checks off, weak hashes and unsafe blocks; Apex SOQL injection and sharing"),
     ("AI apps and agents", 28, "Request data in system prompts, model output run as code, MCP tools that reach shells, secrets in MCP configs"),
     ("Templates", 13, "Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, forms without CSRF tokens"),
     ("Cleartext transport", 9, "Plain HTTP, FTP and telnet clients, and unsafe TLS renegotiation"),
-    ("Secrets", 150, "Tokens with a known shape, vendor keys found next to the vendor's name, 64-character hex keys, passwords in .properties, .env, .ini, JSON and YAML config files, and secrets hidden in base64 text, with placeholder filtering"),
+    ("Secrets", 151, "Tokens with a known shape, vendor keys found next to the vendor's name, 64-character hex keys, passwords in .properties, .env, .ini, JSON and YAML config files, and secrets hidden in base64 text, with placeholder filtering"),
     ("Any file", 1, "Hidden text-direction characters (Trojan Source)"),
 ]
 PACK_ROWS = "\n".join(f"<tr><td>{esc(n)}</td><td>{c}</td><td>{esc(d)}</td></tr>" for n, c, d in PACKS)
@@ -554,16 +554,17 @@ events) through assignments, loops and interpolated strings to <b>sinks</b> (she
 and drops the path when the value passes a <b>sanitizer</b>.</p>
 <ul>
 <li>Taint inside each function. {badge("ok")}</li>
-<li>Taint across functions and files through summaries, for plainly named calls to functions defined once in the
-project and for high-confidence rules. {badge("ok")}</li>
-<li>Deeper call chains, calls on other objects, and framework models for Django, Express and FastAPI. {badge("plan")}</li>
+<li>Taint across functions and files through summaries, for calls to named functions and to methods with longer
+names such as <code>dao.findByUser(...)</code>, when every definition of the name agrees. High-confidence rules, and rules
+that opt in with <code>follow_calls</code>, are followed into calls. {badge("ok")}</li>
+<li>Values kept in the session, framework callbacks with no request object, functions passed under another name, and framework models for Django, Express and FastAPI. {badge("plan")}</li>
 </ul>
 
 <h2 id="rules">Own rule language {badge("ok")}</h2>
 <p>Rules are YAML files with an ID, title, severity, confidence, CWE tags, a match, taint, regex or secret spec, a
 message, a fix and test files. <a href="__P__rules/">Read the rule format</a>.</p>
 
-<h2 id="languages">762 rules across 18 languages {badge("ok")}</h2>
+<h2 id="languages">804 rules across 18 languages {badge("ok")}</h2>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Pack</th><th scope="col">Rules</th><th scope="col">Covers</th></tr></thead>
 <tbody>
@@ -571,7 +572,7 @@ message, a fix and test files. <a href="__P__rules/">Read the rule format</a>.</
 </tbody></table></div>
 
 <h2 id="secrets">Secret scanning {badge("ok")}</h2>
-<p>150 secret rules pair a fast keyword check with a regex, plus allow lists and placeholder filtering, so a leaked
+<p>151 secret rules pair a fast keyword check with a regex, plus allow lists and placeholder filtering, so a leaked
 cloud key is caught without flagging every example value. <a href="__P__secret-scanning/">More on secret scanning</a>.</p>
 
 <h2 id="tui">Red terminal interface {badge("ok")}</h2>
@@ -604,8 +605,8 @@ directly, so code an AI writes can be scanned before a human reviews it.</p>
 sandboxed mode possible.</p>
 </div></section>
 """
-page("features/", "BloodFang features: taint tracking, secret scanning, SARIF, 762 rules",
-     "Every BloodFang feature and its status: 762 rules in 18 languages, taint tracking, secret scanning, SARIF and "
+page("features/", "BloodFang features: taint tracking, secret scanning, SARIF, 804 rules",
+     "Every BloodFang feature and its status: 804 rules in 18 languages, taint tracking, secret scanning, SARIF and "
      "JSON output, a red TUI, and planned exploit-aware ranking.",
      "Features", FEATURES, crumb="Features", kicker="Features",
      lead="What BloodFang does today, how each part works, and what is still planned.")
@@ -636,8 +637,10 @@ parameters such as a Lambda <code>event</code>. Taint flows through assignments,
 at sanitizers, and is reported when it reaches a sink. A sink can name a <code>focus</code>, so only tainted data in the
 dangerous argument counts.</p>
 <p>BloodFang scans in two passes. The first records which functions return request input or pass a parameter to a
-sink, so the second can follow taint through plainly named calls to functions defined once in the project, across
-files. This only applies to high-confidence rules, and calls on other objects are not followed yet.</p>
+sink, so the second can follow taint across files through calls to named functions, and to methods with longer names
+such as <code>dao.findByUser(...)</code>, when every definition of the name agrees. This applies to high-confidence rules
+and to rules that opt in with <code>follow_calls</code>. Values kept in the session, framework callbacks with no request
+object, and functions passed around under another name are not followed yet.</p>
 <h2>Where the engine is going {badge("plan")}</h2>
 <ul>
 <li><b>Syntax trees:</b> tree-sitter grammars and a shared node set, in place of token matching.</li>
@@ -823,7 +826,7 @@ SECRETS = f"""
 <section><div class="wrap split">
 <div class="prose">
 <h2>Catch leaked keys before they reach a commit {badge("ok")}</h2>
-<p>Secret scanning is part of every BloodFang scan. 150 secret rules run on every text file next to the code rules and
+<p>Secret scanning is part of every BloodFang scan. 151 secret rules run on every text file next to the code rules and
 report hard-coded credentials under CWE-798.</p>
 <ul>
 <li><b>Known token shapes:</b> cloud, Git hosting, payment, chat, CI and AI provider tokens.</li>
@@ -847,7 +850,7 @@ secret handling, against {WS['semgrep']['verdicts'].get('fp', 0)} for Semgrep. P
 </div></section>
 """
 page("secret-scanning/", "Secret scanning in BloodFang: find hard-coded API keys and tokens",
-     "BloodFang's 150 secret rules find hard-coded credentials such as cloud access keys and API tokens, using keyword "
+     "BloodFang's 151 secret rules find hard-coded credentials such as cloud access keys and API tokens, using keyword "
      "prefilters, precise regexes and placeholder filtering.",
      "Secret scanning", SECRETS, crumb="Secret scanning", kicker="Secrets",
      lead="Hard-coded credentials, found in the same scan as your code bugs.", priority="0.7")
@@ -856,7 +859,7 @@ page("secret-scanning/", "Secret scanning in BloodFang: find hard-coded API keys
 PY = f"""
 <section><div class="wrap prose">
 <h2>Python security scanning with taint tracking {badge("ok")}</h2>
-<p>BloodFang's Python pack has 88 rules, and taint tracking follows request input from web frameworks into the places
+<p>BloodFang's Python pack has 92 rules, and taint tracking follows request input from web frameworks into the places
 where Python code most often goes wrong.</p>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
@@ -881,15 +884,15 @@ where Python code most often goes wrong.</p>
 """
 page("python/", "Python SAST scanner: injection, pickle and secrets | BloodFang",
      "BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and "
-     "hard-coded secrets, with 88 rules for Flask, Django and more.",
+     "hard-coded secrets, with 92 rules for Flask, Django and more.",
      "Python security scanner", PY, crumb="Python", kicker="Python",
-     lead="Taint tracking for Flask, Django and plain Python, with 88 rules.", priority="0.7")
+     lead="Taint tracking for Flask, Django and plain Python, with 92 rules.", priority="0.7")
 
 # ---- js/ts
 JS = f"""
 <section><div class="wrap prose">
 <h2>JavaScript and TypeScript security scanning {badge("ok")}</h2>
-<p>BloodFang's JavaScript and TypeScript pack has 76 rules, covering Node.js servers, frameworks and browser code.</p>
+<p>BloodFang's JavaScript and TypeScript pack has 84 rules, covering Node.js servers, frameworks and browser code.</p>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
 <tbody>
@@ -914,9 +917,9 @@ sessions, CORS, headless browsers and AWS CDK.</p>
 """
 page("javascript-typescript/", "JavaScript and TypeScript SAST for Node and Express | BloodFang",
      "BloodFang scans JavaScript and TypeScript for command injection, eval, DOM XSS, SQL and NoSQL injection, "
-     "prototype pollution and open redirects, with 76 rules.",
+     "prototype pollution and open redirects, with 84 rules.",
      "JavaScript and TypeScript security scanner", JS, crumb="JavaScript & TypeScript", kicker="JavaScript · TypeScript",
-     lead="Taint tracking for Node.js, Express and browser code, with 76 rules.", priority="0.7")
+     lead="Taint tracking for Node.js, Express and browser code, with 84 rules.", priority="0.7")
 
 # ---- sarif / ci
 SARIF = f"""
@@ -1088,7 +1091,7 @@ ROAD = f"""
 <li class="now"><h3>Foundations {badge("ok")}</h3><p>Plan, terminal interface design, rule format and the evaluation
 runner.</p></li>
 <li class="now"><h3>Version 0.1 {badge("ok")}</h3><p>The Blood engine: a lexer for 18 languages, token-level structural
-matching, taint inside and across functions, 762 rules with tests, 150 secret rules, text, JSON and SARIF output, CI exit codes
+matching, taint inside and across functions, 804 rules with tests, 151 secret rules, text, JSON and SARIF output, CI exit codes
 and the red interface. Benchmarked against Semgrep on {BENCH_APPS} vulnerable apps.</p></li>
 <li class="now"><h3>Fewer false alarms {badge("ok")}</h3><p>Every benchmark finding mapped to each app's documented bugs,
 then fixed: copied libraries and test code skipped by default, comments ignored, taint through callbacks and simple
@@ -1106,7 +1109,7 @@ releases and rule packs, a WebAssembly playground and an IDE extension.</p></li>
 </div></section>
 """
 page("roadmap/", "BloodFang roadmap: from 0.1 to exploit-aware SAST",
-     "BloodFang's public roadmap: version 0.1 with 762 rules, fewer false alarms, syntax trees and cross-file taint, "
+     "BloodFang's public roadmap: version 0.1 with 804 rules, fewer false alarms, syntax trees and cross-file taint, "
      "exploit-aware ranking, MCP server and CI integrations.",
      "Roadmap", ROAD, crumb="Roadmap", kicker="Roadmap",
      lead="Where BloodFang stands, and what comes next.", priority="0.7")
@@ -1143,7 +1146,7 @@ def jsonld(p):
             "@type": "SoftwareSourceCode",
             "name": NAME,
             "description": "Open-source static application security testing (SAST) scanner written in the Blood "
-                           "programming language, with 762 rules across 18 languages, taint tracking, secret scanning, "
+                           "programming language, with 804 rules across 18 languages, taint tracking, secret scanning, "
                            "SARIF output and a red terminal interface. Early release 0.1.",
             "version": "0.1",
             "url": SITE + "/",
@@ -1219,7 +1222,7 @@ def footer(P):
     return f"""<footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="{P or './'}">{logo}<span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 762 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 804 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="{P}features/">Features</a></li><li><a href="{P}how-it-works/">How it works</a></li>

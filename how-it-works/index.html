@@ -57,7 +57,7 @@
 <li><b>Walk</b><span>Walks the repository, hidden files included, and skips binary files, copied libraries and tests.</span></li>
 <li><b>Tokenize</b><span>One lexer reads 18 languages into tokens and statements, with exact positions.</span></li>
 <li><b>Match</b><span>Token-level structural patterns with <code>$X</code> placeholders, <code>...</code> and filters.</span></li>
-<li><b>Trace taint</b><span>Follows request input to sinks, past sanitizers, and through simple calls across files.</span></li>
+<li><b>Trace taint</b><span>Follows request input to sinks, past sanitizers, and through named calls across files.</span></li>
 <li><b>Find secrets</b><span>Keyword-prefiltered regex rules with placeholder filtering, in any file.</span></li>
 <li><b>Report</b><span>Red TUI, text, JSON and SARIF 2.1.0 with code flows, plus CI exit codes.</span></li>
 </ol>
@@ -81,8 +81,10 @@ parameters such as a Lambda <code>event</code>. Taint flows through assignments,
 at sanitizers, and is reported when it reaches a sink. A sink can name a <code>focus</code>, so only tainted data in the
 dangerous argument counts.</p>
 <p>BloodFang scans in two passes. The first records which functions return request input or pass a parameter to a
-sink, so the second can follow taint through plainly named calls to functions defined once in the project, across
-files. This only applies to high-confidence rules, and calls on other objects are not followed yet.</p>
+sink, so the second can follow taint across files through calls to named functions, and to methods with longer names
+such as <code>dao.findByUser(...)</code>, when every definition of the name agrees. This applies to high-confidence rules
+and to rules that opt in with <code>follow_calls</code>. Values kept in the session, framework callbacks with no request
+object, and functions passed around under another name are not followed yet.</p>
 <h2>Where the engine is going <span class="badge b-plan">Planned</span></h2>
 <ul>
 <li><b>Syntax trees:</b> tree-sitter grammars and a shared node set, in place of token matching.</li>
@@ -108,7 +110,7 @@ parsing and continuous fuzzing. Signed, immutable releases are planned too.</p>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 762 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 804 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>

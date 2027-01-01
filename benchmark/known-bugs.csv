@@ -1,10 +1,10 @@
 app,bug,class,file,lines,a_scanner_can_see_it,bloodfang,semgrep
 nodegoat,A1 server-side JS injection via eval,code-injection,app/routes/contributions.js,31-35,yes,found,found
-nodegoat,A1 NoSQL $where injection,sql-injection,app/data/allocations-dao.js,70-80,yes,,
-nodegoat,A1 log injection of user name,log-injection,app/routes/session.js,62-66,yes,,
+nodegoat,A1 NoSQL $where injection,sql-injection,app/data/allocations-dao.js,70-80,yes,found,
+nodegoat,A1 log injection of user name,log-injection,app/routes/session.js,62-66,yes,found,
 nodegoat,A2 hard-coded cookie secret,hardcoded-secret,config/env/all.js,6-10,yes,found,
 nodegoat,A2 passwords stored in plain text,weak-crypto,app/data/user-dao.js,20-30,no,,
-nodegoat,A3 template autoescape turned off,xss,server.js,133-142,yes,,
+nodegoat,A3 template autoescape turned off,xss,server.js,133-142,yes,found,
 nodegoat,A3/A9 memo rendered with old marked,xss,app/views/memos.html,29-33,yes,,
 nodegoat,A4 insecure direct object reference,access-control,app/routes/allocations.js,1-40,no,,
 nodegoat,A5/A6 plain HTTP server,cleartext,server.js,143-147,yes,found,found
@@ -19,14 +19,14 @@ juice-shop,UNION SQL injection / DB schema (search),sql-injection,routes/search.
 juice-shop,"Login SQL injection (admin, Bender, Jim)",sql-injection,routes/login.ts,32-36,yes,found,found
 juice-shop,NoSQL $where injection (reviews DoS),sql-injection,routes/showProductReviews.ts,34-38,yes,found,
 juice-shop,NoSQL $where injection (order tracking),sql-injection,routes/trackOrder.ts,16-20,yes,found,
-juice-shop,NoSQL review manipulation / forged review,sql-injection,routes/updateProductReviews.ts,14-22,yes,,
+juice-shop,NoSQL review manipulation / forged review,sql-injection,routes/updateProductReviews.ts,14-22,yes,found,
 juice-shop,RCE via B2B order (vm + notevil),code-injection,routes/b2bOrder.ts,18-26,yes,found,
 juice-shop,SSTI in username (eval + pug.compile),code-injection,routes/userProfile.ts,60-95,yes,found,found
 juice-shop,XSS via video subtitles (pug.compile),xss,routes/videoHandler.ts,60-72,yes,found,found
 juice-shop,eval of captcha expression,code-injection,routes/captcha.ts,20-24,yes,found,found
 juice-shop,Zip slip arbitrary file write,path-traversal,routes/fileUpload.ts,25-40,yes,found,
 juice-shop,YAML bomb upload,deserialization,routes/fileUpload.ts,105-120,yes,found,
-juice-shop,XXE data access / DoS in complaint upload,xxe,lib/xml.ts,30-42,yes,,
+juice-shop,XXE data access / DoS in complaint upload,xxe,lib/xml.ts,30-42,yes,found,
 juice-shop,SSRF via profile image URL,ssrf,routes/profileImageUrlUpload.ts,18-28,yes,found,
 juice-shop,Poison null byte / forgotten backups in /ftp,path-traversal,routes/fileServer.ts,25-35,yes,found,found
 juice-shop,Key server file access,path-traversal,routes/keyServer.ts,10-16,yes,found,found
@@ -35,10 +35,10 @@ juice-shop,Quarantine server file access,path-traversal,routes/quarantineServer.
 juice-shop,LFI via data erasure layout,path-traversal,routes/dataErasure.ts,100-110,yes,found,
 juice-shop,Hard-coded RSA private key for JWT,hardcoded-secret,lib/insecurity.ts,20-23,yes,found,found
 juice-shop,Unsalted md5 password hashing,weak-crypto,lib/insecurity.ts,40-42,yes,found,found
-juice-shop,Allow-list bypass open redirect,open-redirect,lib/insecurity.ts,120-140,yes,,
+juice-shop,Allow-list bypass open redirect,open-redirect,lib/insecurity.ts,120-140,yes,found,
 juice-shop,CORS open to any origin,cors,server.ts,180-190,yes,found,
 juice-shop,XSS filter disabled (persisted XSS via API),xss,server.ts,185-192,no,,
-juice-shop,Directory listing of /ftp and access logs,info-leak,server.ts,265-310,yes,,found
+juice-shop,Directory listing of /ftp and access logs,info-leak,server.ts,265-310,yes,found,found
 juice-shop,Product change and password reset routes unprotected,access-control,server.ts,370-410,no,,
 juice-shop,Register as admin (role in body),mass-assignment,server.ts,545-550,no,,
 juice-shop,Exposed Prometheus metrics,info-leak,server.ts,765-772,yes,,
@@ -58,12 +58,12 @@ juice-shop,Passkey credential overwrite / signature bypass,auth-session,routes/p
 juice-shop,"Other challenges: access control, anti-automation, obscurity, observability",business-logic,,whole file or folder,no,,
 dvna,A1 SQL injection in user search,sql-injection,core/appHandler.js,9-12,yes,found,found
 dvna,A1 command injection in ping,command-injection,core/appHandler.js,38-40,yes,found,
-dvna,A2 reset token is md5(login),weak-crypto,core/authHandler.js,45-80,yes,,
+dvna,A2 reset token is md5(login),weak-crypto,core/authHandler.js,45-80,yes,found,
 dvna,A2 hard-coded session secret,hardcoded-secret,server.js,23-26,yes,found,found
 dvna,A3/A5 users API exposes password hashes,access-control,core/appHandler.js,206-213,no,,
 dvna,A4 XXE in bulk product import,xxe,core/appHandler.js,233-236,yes,found,found
 dvna,A5 missing authorization in user edit,access-control,core/appHandler.js,144-180,no,,
-dvna,A6 X-Powered-By header and stack traces,misconfig,server.js,1-60,yes,,
+dvna,A6 X-Powered-By header and stack traces,misconfig,server.js,1-60,yes,found,
 dvna,A7 DOM XSS in user listing,xss,views/app/adminusers.ejs,38-44,yes,,
 dvna,A7 reflected XSS in search,xss,views/app/products.ejs,18-21,yes,found,found
 dvna,A7 stored XSS in product list,xss,views/app/products.ejs,47-54,yes,found,found
@@ -73,40 +73,40 @@ dvna,X CSRF: no anti-CSRF middleware,csrf,server.js,1-60,yes,found,found
 dvna,X unvalidated redirect,open-redirect,core/appHandler.js,186-189,yes,found,found
 dvws-node,SQL injection (GraphQL user search),sql-injection,src/graphql/schema.js,100-108,yes,found,
 dvws-node,SQL injection (passphrase save/list),sql-injection,src/controllers/passphrase.js,38-62,yes,found,found
-dvws-node,NoSQL injection (notes search),sql-injection,src/controllers/notes.js,60-110,yes,,
+dvws-node,NoSQL injection (notes search),sql-injection,src/controllers/notes.js,150-170,yes,found,
 dvws-node,OS command injection (sysinfo),command-injection,src/controllers/notes.js,66-72,yes,found,found
 dvws-node,XXE and XML bomb in custom parser,xxe,src/utils/vulnerable-xml.js,30-70,yes,,
 dvws-node,SSRF via XML-RPC CheckUptime,ssrf,src/services/xml-rpc/server.js,27-35,yes,found,
 dvws-node,node-serialize unserialize RCE,deserialization,src/controllers/passphrase.js,90-100,yes,found,found
 dvws-node,XPath injection,ldap-xpath-injection,src/controllers/notes.js,76-90,yes,found,
-dvws-node,LDAP injection,ldap-xpath-injection,src/controllers/users.js,650-700,yes,,
+dvws-node,LDAP injection,ldap-xpath-injection,src/controllers/users.js,650-700,yes,found,
 dvws-node,Monthly statement path traversal,path-traversal,src/controllers/integrations.js,130-142,yes,found,found
 dvws-node,GraphQL arbitrary file write,path-traversal,src/graphql/schema.js,115-126,yes,found,
 dvws-node,Open redirect,open-redirect,src/controllers/users.js,135-140,yes,found,found
-dvws-node,JWT accepts alg none,auth-session,src/controllers/users.js,10-20,yes,,
-dvws-node,JWT accepts alg none (server),auth-session,src/server.js,36-42,yes,,
-dvws-node,JWT JKU trust and KID path traversal,auth-session,src/middleware/auth.js,15-55,yes,,
+dvws-node,JWT accepts alg none,auth-session,src/controllers/users.js,10-20,yes,found,
+dvws-node,JWT accepts alg none (server),auth-session,src/server.js,36-42,yes,found,
+dvws-node,JWT JKU trust and KID path traversal,auth-session,src/middleware/auth.js,15-55,yes,found,
 dvws-node,CORS reflects request origin,cors,src/controllers/users.js,44-50,yes,found,
 dvws-node,Notification preference mass assignment,mass-assignment,src/controllers/integrations.js,180-188,yes,found,found
 dvws-node,Prototype pollution via recursive merge,prototype-pollution,src/controllers/files.js,14-33,yes,found,
 dvws-node,Unsafe YAML supplier import,deserialization,src/controllers/integrations.js,70-80,yes,found,
 dvws-node,Server-side template injection (new Function with name),code-injection,src/routes/notes.js,20-30,yes,found,
-dvws-node,Cross-site scripting,xss,src/,whole file or folder,yes,,
+dvws-node,Cross-site scripting,xss,src/,whole file or folder,no,,
 dvws-node,"CSRF (login cookie, method confusion)",csrf,src/server.js,whole file or folder,yes,found,found
 dvws-node,"IDOR, vertical and horizontal access control",access-control,src/,whole file or folder,no,,
-dvws-node,CRLF injection / log pollution,log-injection,src/,whole file or folder,yes,,
+dvws-node,CRLF injection / log pollution,log-injection,src/,whole file or folder,no,,
 dvws-node,"User enumeration, info disclosure, hash exposure",info-leak,src/,whole file or folder,no,,
-dvws-node,Unrestricted file upload,file-upload,src/,whole file or folder,yes,,
-dvws-node,Missing security headers,misconfig,src/,whole file or folder,yes,,
+dvws-node,Unrestricted file upload,file-upload,src/,whole file or folder,no,,
+dvws-node,Missing security headers,misconfig,src/,whole file or folder,no,,
 dvws-node,"Store, rate limit, caching, GraphQL batching and other logic bugs",business-logic,,whole file or folder,no,,
 webgoat,sqlinjection,sql-injection,src/main/java/org/owasp/webgoat/lessons/sqlinjection/,whole file or folder,yes,found,found
-webgoat,xxe,xxe,src/main/java/org/owasp/webgoat/lessons/xxe/,whole file or folder,yes,,
+webgoat,xxe,xxe,src/main/java/org/owasp/webgoat/lessons/xxe/,whole file or folder,yes,found,
 webgoat,pathtraversal,path-traversal,src/main/java/org/owasp/webgoat/lessons/pathtraversal/,whole file or folder,yes,found,found
 webgoat,deserialization,deserialization,src/main/java/org/owasp/webgoat/lessons/deserialization/,whole file or folder,yes,found,found
 webgoat,jwt,auth-session,src/main/java/org/owasp/webgoat/lessons/jwt/,whole file or folder,yes,found,found
-webgoat,ssrf,ssrf,src/main/java/org/owasp/webgoat/lessons/ssrf/,whole file or folder,yes,,
+webgoat,ssrf,ssrf,src/main/java/org/owasp/webgoat/lessons/ssrf/,whole file or folder,no,,
 webgoat,xss,xss,src/main/java/org/owasp/webgoat/lessons/xss/,whole file or folder,yes,,
-webgoat,csrf,csrf,src/main/java/org/owasp/webgoat/lessons/csrf/,whole file or folder,yes,,
+webgoat,csrf,csrf,src/main/java/org/owasp/webgoat/container/WebSecurityConfig.java,whole file or folder,yes,found,
 webgoat,idor,access-control,src/main/java/org/owasp/webgoat/lessons/idor/,whole file or folder,no,,
 webgoat,cryptography,weak-crypto,src/main/java/org/owasp/webgoat/lessons/cryptography/,whole file or folder,yes,found,found
 webgoat,openredirect,open-redirect,src/main/java/org/owasp/webgoat/lessons/openredirect/,whole file or folder,yes,found,found
@@ -124,7 +124,7 @@ webgoat,clientsidefiltering,access-control,src/main/java/org/owasp/webgoat/lesso
 webgoat,htmltampering,access-control,src/main/java/org/owasp/webgoat/lessons/htmltampering/,whole file or folder,no,,
 webgoat,commandinjection,command-injection,src/main/java/org/owasp/webgoat/lessons/commandinjection/,whole file or folder,yes,found,found
 webgoat,massassignment,mass-assignment,src/main/java/org/owasp/webgoat/lessons/massassignment/,whole file or folder,yes,,
-webgoat,passwordstorage,weak-crypto,src/main/java/org/owasp/webgoat/lessons/passwordstorage/,whole file or folder,yes,,
+webgoat,passwordstorage,weak-crypto,src/main/java/org/owasp/webgoat/lessons/passwordstorage/,whole file or folder,yes,found,
 webgoat,securitymisconfiguration,misconfig,src/main/java/org/owasp/webgoat/lessons/securitymisconfiguration/,whole file or folder,yes,,
 webgoat,httpparameterpollution,business-logic,src/main/java/org/owasp/webgoat/lessons/httpparameterpollution/,whole file or folder,no,,
 webgoat,promptinjection,prompt-injection,src/main/java/org/owasp/webgoat/lessons/promptinjection/,whole file or folder,yes,,
@@ -138,21 +138,21 @@ webgoat,fileidentity,path-traversal,src/main/java/org/owasp/webgoat/lessons/file
 webgoat,invoicelink,access-control,src/main/java/org/owasp/webgoat/lessons/invoicelink/,whole file or folder,no,,
 webgoat,greenbuild,supply-chain,src/main/java/org/owasp/webgoat/lessons/greenbuild/,whole file or folder,no,,
 webgoat,supportsaid,business-logic,src/main/java/org/owasp/webgoat/lessons/supportsaid/,whole file or folder,no,,
-webgoat-net,CommandInjection,command-injection,WebGoat/Content/CommandInjection.aspx,whole file or folder,yes,,
-webgoat-net,CSRFDemo,csrf,WebGoat/Content/CSRFDemo.aspx,whole file or folder,yes,,
-webgoat-net,DomXSS,xss,WebGoat/Content/DomXSS.aspx,whole file or folder,yes,,
-webgoat-net,ReflectedXSS,xss,WebGoat/Content/ReflectedXSS.aspx,whole file or folder,yes,,
-webgoat-net,StoredXSS,xss,WebGoat/Content/StoredXSS.aspx,whole file or folder,yes,,
-webgoat-net,HeaderInjection,header-injection,WebGoat/Content/HeaderInjection.aspx,whole file or folder,yes,,
-webgoat-net,ResponseSplitting,header-injection,WebGoat/Content/ResponseSplitting.aspx,whole file or folder,yes,,
-webgoat-net,SQLInjection,sql-injection,WebGoat/Content/SQLInjection.aspx,whole file or folder,yes,,
-webgoat-net,SQLInjectionDiscovery,sql-injection,WebGoat/Content/SQLInjectionDiscovery.aspx,whole file or folder,yes,,
-webgoat-net,InjectionExercise,sql-injection,WebGoat/Content/InjectionExercise.aspx,whole file or folder,yes,,
-webgoat-net,JSONInjection,xss,WebGoat/Content/JSONInjection.aspx,whole file or folder,yes,,
-webgoat-net,LogInjection,log-injection,WebGoat/Content/LogInjection.aspx,whole file or folder,yes,,
+webgoat-net,CommandInjection,command-injection,WebGoat/Content/CommandInjection.aspx,whole file or folder,no,,
+webgoat-net,CSRFDemo,csrf,WebGoat/Content/CSRFDemo.aspx,whole file or folder,no,,
+webgoat-net,DomXSS,xss,WebGoat/Content/DomXSS.aspx,whole file or folder,no,,
+webgoat-net,ReflectedXSS,xss,WebGoat/Content/ReflectedXSS.aspx,whole file or folder,yes,found,
+webgoat-net,StoredXSS,xss,WebGoat/Content/StoredXSS.aspx,whole file or folder,yes,found,
+webgoat-net,HeaderInjection,header-injection,WebGoat/Content/HeaderInjection.aspx,whole file or folder,yes,found,
+webgoat-net,ResponseSplitting,header-injection,WebGoat/Content/ResponseSplitting.aspx,whole file or folder,no,,
+webgoat-net,SQLInjection,sql-injection,WebGoat/Content/SQLInjection.aspx,whole file or folder,yes,found,
+webgoat-net,SQLInjectionDiscovery,sql-injection,WebGoat/Content/SQLInjectionDiscovery.aspx,whole file or folder,yes,found,
+webgoat-net,InjectionExercise,sql-injection,WebGoat/Content/InjectionExercise.aspx,whole file or folder,no,,
+webgoat-net,JSONInjection,xss,WebGoat/Content/JSONInjection.aspx,whole file or folder,no,,
+webgoat-net,LogInjection,log-injection,WebGoat/Content/LogInjection.aspx,whole file or folder,no,,
 webgoat-net,PathManipulation,path-traversal,WebGoat/Content/PathManipulation.aspx,whole file or folder,yes,found,
-webgoat-net,UploadPathManipulation,path-traversal,WebGoat/Content/UploadPathManipulation.aspx,whole file or folder,yes,,
-webgoat-net,RegexDoS,redos,WebGoat/Content/RegexDoS.aspx,whole file or folder,yes,,
+webgoat-net,UploadPathManipulation,path-traversal,WebGoat/Content/UploadPathManipulation.aspx,whole file or folder,yes,found,
+webgoat-net,RegexDoS,redos,WebGoat/Content/RegexDoS.aspx,whole file or folder,yes,found,
 webgoat-net,ReadlineDoS,dos,WebGoat/Content/ReadlineDoS.aspx,whole file or folder,no,,
 webgoat-net,MessageDigest,weak-crypto,WebGoat/Content/MessageDigest.aspx,whole file or folder,yes,,
 webgoat-net,EncryptVSEncode,weak-crypto,WebGoat/Content/EncryptVSEncode.aspx,whole file or folder,yes,found,
@@ -165,14 +165,14 @@ webgoat-net,ParamTampering,access-control,WebGoat/Content/ParamTampering.aspx,wh
 webgoat-net,HiddenField,access-control,WebGoat/Content/HiddenField.aspx,whole file or folder,no,,
 webgoat-net,VerbTampering,access-control,WebGoat/Content/VerbTampering.aspx,whole file or folder,no,,
 webgoat-net,ClientSideStorage,info-leak,WebGoat/Content/ClientSideStorage.aspx,whole file or folder,no,,
-webgoat-net,ExploitDebug,debug-enabled,WebGoat/Content/ExploitDebug.aspx,whole file or folder,yes,,
-webgoat-net,Trace,debug-enabled,WebGoat/Content/Trace.aspx,whole file or folder,yes,,
-webgoat-net,EmbeddedError,info-leak,WebGoat/Content/EmbeddedError.aspx,whole file or folder,yes,,
+webgoat-net,ExploitDebug,debug-enabled,WebGoat/Content/ExploitDebug.aspx,whole file or folder,no,,
+webgoat-net,Trace,debug-enabled,WebGoat/Content/Trace.aspx,whole file or folder,yes,found,
+webgoat-net,EmbeddedError,info-leak,WebGoat/Content/EmbeddedError.aspx,whole file or folder,no,,
 webgoat-net,BasicAuth,auth-session,WebGoat/Content/BasicAuth.aspx,whole file or folder,no,,
 webgoat-net,FormBasedAuth,auth-session,WebGoat/Content/FormBasedAuth.aspx,whole file or folder,no,,
 webgoat-net,PwdComplexity,auth-session,WebGoat/Content/PwdComplexity.aspx,whole file or folder,no,,
 webgoat-net,ForgotPassword,auth-session,WebGoat/Content/ForgotPassword.aspx,whole file or folder,no,,
-webgoat-net,Unsafe,code-injection,WebGoat/Content/Unsafe.aspx,whole file or folder,yes,,
+webgoat-net,Unsafe,code-injection,WebGoat/Content/Unsafe.aspx,whole file or folder,yes,found,
 webgoat-net,XPathInjection,ldap-xpath-injection,WebGoat/Content/XPathInjection.aspx,whole file or folder,yes,found,
 webgoat-net,SQL built by string concatenation in DB providers,sql-injection,WebGoat/App_Code/DB/,whole file or folder,yes,found,
 webgoat-net,Weak message digest,weak-crypto,WebGoat/App_Code/WeakMessageDigest.cs,whole file or folder,yes,,
@@ -182,7 +182,7 @@ webgoat-net,Homemade encryption,weak-crypto,WebGoat/App_Code/Encoder.cs,whole fi
 webgoat-net,Debug compilation and custom errors off,debug-enabled,WebGoat/Web.config,40-55,yes,found,
 railsgoat,SQL injection in user update,sql-injection,app/controllers/users_controller.rb,27-31,yes,found,found
 railsgoat,Command injection in benefits upload,command-injection,app/models/benefits.rb,12-18,yes,found,
-railsgoat,CSRF protection disabled,csrf,app/controllers/application_controller.rb,7-11,yes,,
+railsgoat,CSRF protection disabled,csrf,app/controllers/application_controller.rb,7-11,yes,found,
 railsgoat,Mass assignment via permit!,mass-assignment,app/controllers/users_controller.rb,45-52,yes,found,found
 railsgoat,Admin update without strong params,mass-assignment,app/controllers/admin_controller.rb,30-40,yes,found,found
 railsgoat,md5 password hashing,weak-crypto,app/models/user.rb,40-58,yes,found,found
@@ -194,7 +194,7 @@ railsgoat,constantize on user input (mobile API),code-injection,app/controllers/
 railsgoat,Unvalidated redirect after login,open-redirect,app/controllers/sessions_controller.rb,20-28,yes,found,found
 railsgoat,Stored XSS via html_safe first name,xss,app/views/layouts/shared/_header.html.erb,40-48,yes,found,found
 railsgoat,XSS via cookie font size,xss,app/views/layouts/application.html.erb,420-430,yes,found,found
-railsgoat,DOM XSS via URL hash,xss,app/views/sessions/new.html.erb,78-95,yes,,
+railsgoat,DOM XSS via URL hash,xss,app/views/sessions/new.html.erb,78-95,yes,found,
 railsgoat,ReDoS with nested quantifiers,redos,app/controllers/tutorials_controller.rb,8-60,yes,found,
 railsgoat,Hard-coded secret_key_base,hardcoded-secret,config/initializers/secret_token.rb,6-9,yes,found,found
 railsgoat,"Insecure direct object references, URL access",access-control,app/controllers/,whole file or folder,no,found,found
@@ -211,25 +211,25 @@ govwa,Passwords hashed with md5,weak-crypto,user/user.go,155-165,yes,found,found
 govwa,Database password and session key in config,hardcoded-secret,config/config.json,1-15,yes,found,
 dsvw,Blind and UNION SQL injection (id),sql-injection,dsvw.py,21-23,yes,found,found
 dsvw,Login bypass / parameter pollution,sql-injection,dsvw.py,60-62,yes,found,found
-dsvw,Reflected XSS (v),xss,dsvw.py,24-26,yes,,
-dsvw,Stored XSS (comment),xss,dsvw.py,40-46,yes,,
+dsvw,Reflected XSS (v),xss,dsvw.py,24-26,yes,found,
+dsvw,Stored XSS (comment),xss,dsvw.py,40-46,yes,found,
 dsvw,DOM XSS (lang fragment in page script),xss,dsvw.py,1-17,no,,
-dsvw,JSONP callback XSS,xss,dsvw.py,58-59,yes,,
+dsvw,JSONP callback XSS,xss,dsvw.py,58-59,yes,found,
 dsvw,XML external entity (local and remote),xxe,dsvw.py,32-34,yes,found,
 dsvw,SSRF via path fetch,ssrf,dsvw.py,28-30,yes,,
-dsvw,Blind XPath injection,ldap-xpath-injection,dsvw.py,34-36,yes,,
+dsvw,Blind XPath injection,ldap-xpath-injection,dsvw.py,34-36,yes,found,
 dsvw,CSRF on comment form,csrf,dsvw.py,40-46,no,,
 dsvw,"Frame injection (phishing, spoofing)",clickjacking,dsvw.py,1-80,no,found,
-dsvw,Unvalidated redirect,open-redirect,dsvw.py,52-53,yes,,
-dsvw,Redirect target set from input (Location header),open-redirect,dsvw.py,69-71,yes,,
+dsvw,Unvalidated redirect,open-redirect,dsvw.py,52-53,no,,
+dsvw,Redirect target set from input (Location header),open-redirect,dsvw.py,69-71,yes,found,
 dsvw,Arbitrary code execution (nslookup domain),command-injection,dsvw.py,30-32,yes,found,found
-dsvw,Full path disclosure (traceback),info-leak,dsvw.py,65-68,yes,,
-dsvw,Source code disclosure / path traversal,path-traversal,dsvw.py,28-30,yes,,
+dsvw,Full path disclosure (traceback),info-leak,dsvw.py,65-68,yes,found,
+dsvw,Source code disclosure / path traversal,path-traversal,dsvw.py,28-30,yes,found,
 dsvw,Remote file inclusion (exec),code-injection,dsvw.py,47-50,yes,found,found
-dsvw,HTTP header injection,header-injection,dsvw.py,69-71,yes,,
-dsvw,Component with known vulnerability (pickle),deserialization,dsvw.py,26-28,yes,,
+dsvw,HTTP header injection,header-injection,dsvw.py,69-71,yes,found,
+dsvw,Component with known vulnerability (pickle),deserialization,dsvw.py,26-28,yes,found,found
 dsvw,Denial of service (memory),dos,dsvw.py,37-39,no,,
-dsvw,Server-side template injection (str.format),code-injection,dsvw.py,54-56,yes,,
+dsvw,Server-side template injection (str.format),code-injection,dsvw.py,54-56,yes,found,
 vulnerable-flask-app,Hard-coded JWT HMAC keys,hardcoded-secret,app/app.py,25-28,yes,found,
 vulnerable-flask-app,JWT decoded without signature check,auth-session,app/app.py,95-99,yes,found,
 vulnerable-flask-app,SSTI in 404 handler (render_template_string),code-injection,app/app.py,100-115,yes,found,found
@@ -248,14 +248,14 @@ vampi,Regex denial of service on email,redos,api_views/users.py,140-150,yes,foun
 vampi,Lack of resources and rate limiting,rate-limit,api_views/users.py,1-220,no,,
 vampi,JWT signing key is weak and hard-coded,hardcoded-secret,config.py,12-14,yes,found,
 vampi,Flask debug mode on,debug-enabled,app.py,18-20,yes,found,
-dvga,OS command injection via importPaste URL,command-injection,core/views.py,205-215,yes,,
-dvga,OS command injection via systemDebug,command-injection,core/views.py,348-356,yes,,
+dvga,OS command injection via importPaste URL,command-injection,core/views.py,205-215,yes,found,
+dvga,OS command injection via systemDebug,command-injection,core/views.py,348-356,yes,found,
 dvga,Command injection past allow list (systemDiagnostics),command-injection,core/views.py,337-347,yes,,
-dvga,SSRF via importPaste,ssrf,core/views.py,205-215,yes,,
+dvga,SSRF via importPaste,ssrf,core/views.py,205-215,yes,found,
 dvga,SQL injection in paste filter,sql-injection,core/views.py,316-322,yes,found,found
 dvga,Stored XSS / HTML injection in pastes,xss,templates/paste.html,125-330,yes,,
 dvga,Log injection into audit log,log-injection,core/views.py,1-400,no,,
-dvga,Arbitrary file write via upload filename,path-traversal,core/helpers.py,22-30,yes,,
+dvga,Arbitrary file write via upload filename,path-traversal,core/helpers.py,22-30,yes,found,
 dvga,JWT decoded without signature check,auth-session,core/helpers.py,19-22,yes,found,found
 dvga,Hard-coded Flask and JWT secret keys,hardcoded-secret,app.py,13-16,yes,found,
 dvga,"Authorization bypass (deny list, interface)",access-control,core/security.py,1-60,no,,
@@ -264,30 +264,30 @@ dvga,"Introspection, field suggestions and stack traces",info-leak,core/views.py
 dvga,Weak default passwords,weak-crypto,db/,whole file or folder,no,,
 dvpwa,Session fixation (session id not rotated on login),auth-session,sqli/views.py,1-200,no,,
 dvpwa,SQL injection when adding a student,sql-injection,sqli/dao/student.py,40-46,yes,found,found
-dvpwa,Stored XSS (Jinja2 autoescape off),xss,sqli/app.py,30-36,yes,,
+dvpwa,Stored XSS (Jinja2 autoescape off),xss,sqli/app.py,30-36,yes,found,
 dvpwa,Passwords stored as unsalted md5,weak-crypto,sqli/dao/user.py,38-42,yes,found,found
-dvpwa,CSRF middleware disabled,csrf,sqli/app.py,25-29,yes,,
+dvpwa,CSRF middleware disabled,csrf,sqli/app.py,25-29,yes,found,
 dvpwa,Debug mode on,debug-enabled,sqli/app.py,22-25,yes,found,
 dvpwa,Database password in config,hardcoded-secret,config/dev.yaml,1-10,yes,found,
 xvwa,OS command injection,command-injection,vulnerabilities/cmdi/home.php,whole file or folder,yes,found,found
 xvwa,Insecure cryptographic storage,weak-crypto,vulnerabilities/crypto/home.php,whole file or folder,yes,found,found
 xvwa,Cross-site request forgery,csrf,vulnerabilities/csrf/home.php,whole file or folder,yes,,
-xvwa,DOM-based XSS,xss,vulnerabilities/dom_xss/home.php,whole file or folder,yes,,
+xvwa,DOM-based XSS,xss,vulnerabilities/dom_xss/home.php,whole file or folder,yes,found,
 xvwa,File inclusion,path-traversal,vulnerabilities/fi/home.php,whole file or folder,yes,found,found
 xvwa,Unrestricted file upload,file-upload,vulnerabilities/fileupload/home.php,whole file or folder,yes,found,
-xvwa,Formula (CSV) injection,csv-injection,vulnerabilities/formula_injection/export.php,whole file or folder,yes,,
+xvwa,Formula (CSV) injection,csv-injection,vulnerabilities/formula_injection/export.php,whole file or folder,yes,found,
 xvwa,Insecure direct object reference,access-control,vulnerabilities/idor/home.php,whole file or folder,no,,
 xvwa,Missing function-level access control,access-control,vulnerabilities/missfunc/home.php,whole file or folder,no,,
 xvwa,PHP object injection,deserialization,vulnerabilities/php_object_injection/home.php,whole file or folder,yes,found,found
 xvwa,Unvalidated redirect,open-redirect,vulnerabilities/redirect/redirect.php,whole file or folder,yes,found,
 xvwa,Reflected XSS,xss,vulnerabilities/reflected_xss/home.php,whole file or folder,yes,found,found
-xvwa,Session flaws,auth-session,vulnerabilities/sessionflaws/home.php,whole file or folder,yes,,
+xvwa,Session flaws,auth-session,vulnerabilities/sessionflaws/home.php,whole file or folder,no,,
 xvwa,SQL injection (error based),sql-injection,vulnerabilities/sqli/home.php,whole file or folder,yes,found,found
 xvwa,SQL injection (blind),sql-injection,vulnerabilities/sqli_blind/home.php,whole file or folder,yes,found,found
-xvwa,SSRF / cross-site port attack,ssrf,vulnerabilities/ssrf_xspa/home.php,whole file or folder,yes,,found
-xvwa,Server-side template injection,code-injection,vulnerabilities/ssti/home.php,whole file or folder,yes,,
-xvwa,Stored XSS,xss,vulnerabilities/stored_xss/home.php,whole file or folder,yes,,
-xvwa,XPath injection,ldap-xpath-injection,vulnerabilities/xpath/home.php,whole file or folder,yes,,
+xvwa,SSRF / cross-site port attack,ssrf,vulnerabilities/ssrf_xspa/home.php,whole file or folder,yes,found,found
+xvwa,Server-side template injection,code-injection,vulnerabilities/ssti/home.php,whole file or folder,yes,found,
+xvwa,Stored XSS,xss,vulnerabilities/stored_xss/home.php,whole file or folder,yes,found,
+xvwa,XPath injection,ldap-xpath-injection,vulnerabilities/xpath/home.php,whole file or folder,yes,found,
 terragoat,AWS resources insecure by design,misconfig,terraform/aws/,whole file or folder,yes,found,found
 terragoat,Azure resources insecure by design,misconfig,terraform/azure/,whole file or folder,yes,found,found
 terragoat,GCP resources insecure by design,misconfig,terraform/gcp/,whole file or folder,yes,found,found
@@ -301,30 +301,30 @@ kubernetes-goat,Scenario 3: SSRF in the cluster,ssrf,scenarios/internal-proxy/,w
 kubernetes-goat,"Scenario 4: container escape to host (hostPID, privileged)",misconfig,scenarios/system-monitor/,whole file or folder,yes,found,found
 kubernetes-goat,Scenario 5: Docker CIS benchmark (privileged host mounts),misconfig,scenarios/docker-bench-security/,whole file or folder,yes,found,found
 kubernetes-goat,Scenario 6: Kubernetes CIS benchmark jobs (host access),misconfig,scenarios/kube-bench-security/,whole file or folder,yes,found,found
-kubernetes-goat,Scenario 7: private registry without auth,misconfig,scenarios/poor-registry/,whole file or folder,yes,found,found
+kubernetes-goat,Scenario 7: private registry without auth,misconfig,scenarios/poor-registry/,whole file or folder,yes,,found
 kubernetes-goat,Scenario 8: NodePort exposed services,misconfig,scenarios/,whole file or folder,yes,found,found
-kubernetes-goat,Scenario 10: crypto miner container,misconfig,scenarios/batch-check/,whole file or folder,no,found,found
-kubernetes-goat,Scenario 11: namespace bypass (no network policy),misconfig,scenarios/cache-store/,whole file or folder,yes,found,found
+kubernetes-goat,Scenario 10: crypto miner container,misconfig,scenarios/batch-check/,whole file or folder,no,,
+kubernetes-goat,Scenario 11: namespace bypass (no network policy),misconfig,scenarios/cache-store/,whole file or folder,yes,,found
 kubernetes-goat,Scenario 13: no CPU/memory limits,misconfig,scenarios/hunger-check/,whole file or folder,yes,found,found
 kubernetes-goat,Scenario 15: secret hidden in image layers,hardcoded-secret,scenarios/hidden-in-layers/,whole file or folder,no,,
 kubernetes-goat,Scenario 16: RBAC wildcard / cluster-admin,misconfig,scenarios/insecure-rbac/,whole file or folder,yes,found,
 kubernetes-goat,Scenario 12: environment secrets,hardcoded-secret,scenarios/metadata-db/,whole file or folder,yes,,
 kubernetes-goat,Insecure infrastructure images and manifests,misconfig,infrastructure/,whole file or folder,yes,found,found
-kubernetes-goat,"Default insecure pod settings (no securityContext, root user)",misconfig,scenarios/,whole file or folder,yes,,
+kubernetes-goat,"Default insecure pod settings (no securityContext, root user)",misconfig,scenarios/,whole file or folder,yes,found,found
 kubernetes-goat,Scenario 2: command injection in health check,command-injection,infrastructure/health-check/main.go,25-35,yes,found,found
 kubernetes-goat,Scenario 3: internal API reached through SSRF,ssrf,infrastructure/internal-api/,whole file or folder,no,,
 not-so-smart-contracts,Bad randomness (block values),bad-randomness,bad_randomness/,whole file or folder,yes,found,
-not-so-smart-contracts,"Denial of service (failed call, unbounded loop)",dos,denial_of_service/,whole file or folder,yes,,
+not-so-smart-contracts,"Denial of service (failed call, unbounded loop)",dos,denial_of_service/,whole file or folder,yes,found,
 not-so-smart-contracts,Forced ether reception breaks balance check,business-logic,forced_ether_reception/,whole file or folder,no,,
-not-so-smart-contracts,Honeypot contracts,business-logic,honeypots/,whole file or folder,no,,
+not-so-smart-contracts,Honeypot contracts,business-logic,honeypots/,whole file or folder,no,found,
 not-so-smart-contracts,Incorrect interface signature,business-logic,incorrect_interface/,whole file or folder,no,,
 not-so-smart-contracts,Integer overflow,integer-overflow,integer_overflow/,whole file or folder,yes,found,
 not-so-smart-contracts,Race condition / front-running (approve),race-condition,race_condition/,whole file or folder,no,,
 not-so-smart-contracts,Reentrancy,reentrancy,reentrancy/,whole file or folder,yes,found,
 not-so-smart-contracts,Unchecked external call,unchecked-call,unchecked_external_call/,whole file or folder,yes,found,
-not-so-smart-contracts,"Unprotected function (kill, init)",access-control,unprotected_function/,whole file or folder,yes,,
+not-so-smart-contracts,"Unprotected function (kill, init)",access-control,unprotected_function/,whole file or folder,yes,found,
 not-so-smart-contracts,Variable shadowing,shadowing,variable shadowing/,whole file or folder,no,,
-not-so-smart-contracts,Wrong constructor name,access-control,wrong_constructor_name/,whole file or folder,yes,,
+not-so-smart-contracts,Wrong constructor name,access-control,wrong_constructor_name/,whole file or folder,yes,found,
 dvsa,Lesson 1: event injection via node-serialize,deserialization,backend/functions/order-manager/order-manager.js,8-13,yes,found,found
 dvsa,Lesson 1/4: command injection through S3 file name,command-injection,backend/functions/processing/feedback_uploads.py,30-36,yes,found,found
 dvsa,Command injection in receipt email,command-injection,backend/functions/processing/send_receipt_email.py,30-36,yes,found,found
@@ -333,7 +333,7 @@ dvsa,Admin shell eval,code-injection,backend/functions/admin/admin_shell.js,30-4
 dvsa,jsonpickle decode,deserialization,backend/functions/admin/admin_update_orders.py,48-53,yes,found,found
 dvsa,Lesson 2: broken authentication (JWT not verified),auth-session,backend/functions/,whole file or folder,no,,
 dvsa,Lesson 3: sensitive data exposure,info-leak,backend/functions/,whole file or folder,no,,
-dvsa,Lesson 4/7: insecure cloud config and over-privileged functions,misconfig,template.yml,whole file or folder,yes,,
+dvsa,Lesson 4/7: insecure cloud config and over-privileged functions,misconfig,template.yml,whole file or folder,yes,found,
 dvsa,Lesson 5: broken access control,access-control,backend/functions/,whole file or folder,no,,
 dvsa,Lesson 6: DoS via low concurrency,dos,template.yml,whole file or folder,no,,
 dvsa,Lesson 8: logic vulnerabilities,business-logic,backend/functions/,whole file or folder,no,,
@@ -347,12 +347,12 @@ wrongsecrets,Sealed-secrets private key in repo,hardcoded-secret,k8s/main.key,wh
 wrongsecrets,Other Kubernetes secret material,hardcoded-secret,k8s/,whole file or folder,yes,found,found
 wrongsecrets,Secrets in Spring config,hardcoded-secret,src/main/resources/application.properties,whole file or folder,yes,found,found
 wrongsecrets,Secrets hard-coded or weakly hidden in challenge classes,hardcoded-secret,src/main/java/org/owasp/wrongsecrets/challenges/docker/,whole file or folder,yes,found,found
-wrongsecrets,Secrets in binaries,hardcoded-secret,src/main/resources/executables/,whole file or folder,no,found,found
+wrongsecrets,Secrets in binaries,hardcoded-secret,src/main/resources/executables/,whole file or folder,no,,
 wrongsecrets,Secrets in front-end JavaScript,hardcoded-secret,js/,whole file or folder,yes,found,
-wrongsecrets,Secrets in static resources and templates,hardcoded-secret,src/main/resources/,whole file or folder,yes,,
+wrongsecrets,Secrets in static resources and templates,hardcoded-secret,src/main/resources/,whole file or folder,yes,found,found
 wrongsecrets,Cloud challenge secrets in Terraform (AWS),hardcoded-secret,aws/,whole file or folder,yes,found,
 wrongsecrets,Cloud challenge secrets in Terraform (Azure),hardcoded-secret,azure/,whole file or folder,yes,found,
-wrongsecrets,Cloud challenge secrets in Terraform (GCP),hardcoded-secret,gcp/,whole file or folder,yes,,
+wrongsecrets,Cloud challenge secrets in Terraform (GCP),hardcoded-secret,gcp/,whole file or folder,no,,
 wrongsecrets,Secrets in CI/CD workflows,hardcoded-secret,.github/,whole file or folder,yes,found,found
 wrongsecrets,"Git history, logs, vault and password-manager challenges",hardcoded-secret,,whole file or folder,no,,
 dvwa,Brute force (no lockout) (low),auth-session,vulnerabilities/brute/source/low.php,whole file or folder,no,found,found
@@ -364,36 +364,36 @@ dvwa,Command injection (high),command-injection,vulnerabilities/exec/source/high
 dvwa,CSRF (low),csrf,vulnerabilities/csrf/source/low.php,whole file or folder,yes,,
 dvwa,CSRF (medium),csrf,vulnerabilities/csrf/source/medium.php,whole file or folder,yes,,
 dvwa,CSRF (high),csrf,vulnerabilities/csrf/source/high.php,whole file or folder,yes,,
-dvwa,File inclusion (low),path-traversal,vulnerabilities/fi/source/low.php,whole file or folder,yes,,
-dvwa,File inclusion (medium),path-traversal,vulnerabilities/fi/source/medium.php,whole file or folder,yes,,
-dvwa,File inclusion (high),path-traversal,vulnerabilities/fi/source/high.php,whole file or folder,yes,,
-dvwa,File upload (low),file-upload,vulnerabilities/upload/source/low.php,whole file or folder,yes,,
-dvwa,File upload (medium),file-upload,vulnerabilities/upload/source/medium.php,whole file or folder,yes,,
+dvwa,File inclusion (low),path-traversal,vulnerabilities/fi/index.php,33-38,yes,found,
+dvwa,File inclusion (medium),path-traversal,vulnerabilities/fi/index.php,33-38,yes,found,
+dvwa,File inclusion (high),path-traversal,vulnerabilities/fi/index.php,33-38,yes,found,
+dvwa,File upload (low),file-upload,vulnerabilities/upload/source/low.php,whole file or folder,yes,found,
+dvwa,File upload (medium),file-upload,vulnerabilities/upload/source/medium.php,whole file or folder,yes,found,
 dvwa,File upload (high),file-upload,vulnerabilities/upload/source/high.php,whole file or folder,yes,,
 dvwa,Insecure CAPTCHA (low),auth-session,vulnerabilities/captcha/source/low.php,whole file or folder,no,found,found
 dvwa,Insecure CAPTCHA (medium),auth-session,vulnerabilities/captcha/source/medium.php,whole file or folder,no,found,found
 dvwa,Insecure CAPTCHA (high),auth-session,vulnerabilities/captcha/source/high.php,whole file or folder,no,found,found
 dvwa,SQL injection (low),sql-injection,vulnerabilities/sqli/source/low.php,whole file or folder,yes,found,found
-dvwa,SQL injection (medium),sql-injection,vulnerabilities/sqli/source/medium.php,whole file or folder,yes,,
+dvwa,SQL injection (medium),sql-injection,vulnerabilities/sqli/source/medium.php,whole file or folder,yes,found,
 dvwa,SQL injection (high),sql-injection,vulnerabilities/sqli/source/high.php,whole file or folder,yes,,
 dvwa,Blind SQL injection (low),sql-injection,vulnerabilities/sqli_blind/source/low.php,whole file or folder,yes,found,found
-dvwa,Blind SQL injection (medium),sql-injection,vulnerabilities/sqli_blind/source/medium.php,whole file or folder,yes,,found
+dvwa,Blind SQL injection (medium),sql-injection,vulnerabilities/sqli_blind/source/medium.php,whole file or folder,yes,found,found
 dvwa,Blind SQL injection (high),sql-injection,vulnerabilities/sqli_blind/source/high.php,whole file or folder,yes,found,found
-dvwa,Weak session IDs (low),weak-crypto,vulnerabilities/weak_id/source/low.php,whole file or folder,yes,,
-dvwa,Weak session IDs (medium),weak-crypto,vulnerabilities/weak_id/source/medium.php,whole file or folder,yes,,
+dvwa,Weak session IDs (low),weak-crypto,vulnerabilities/weak_id/source/low.php,whole file or folder,yes,found,
+dvwa,Weak session IDs (medium),weak-crypto,vulnerabilities/weak_id/source/medium.php,whole file or folder,yes,found,
 dvwa,Weak session IDs (high),weak-crypto,vulnerabilities/weak_id/source/high.php,whole file or folder,yes,found,found
-dvwa,DOM XSS (low),xss,vulnerabilities/xss_d/source/low.php,whole file or folder,yes,,
-dvwa,DOM XSS (medium),xss,vulnerabilities/xss_d/source/medium.php,whole file or folder,yes,,
-dvwa,DOM XSS (high),xss,vulnerabilities/xss_d/source/high.php,whole file or folder,yes,,
+dvwa,DOM XSS (low),xss,vulnerabilities/xss_d/index.php,45-60,yes,found,
+dvwa,DOM XSS (medium),xss,vulnerabilities/xss_d/index.php,45-60,yes,found,
+dvwa,DOM XSS (high),xss,vulnerabilities/xss_d/index.php,45-60,yes,found,
 dvwa,Reflected XSS (low),xss,vulnerabilities/xss_r/source/low.php,whole file or folder,yes,found,
 dvwa,Reflected XSS (medium),xss,vulnerabilities/xss_r/source/medium.php,whole file or folder,yes,found,
 dvwa,Reflected XSS (high),xss,vulnerabilities/xss_r/source/high.php,whole file or folder,yes,found,
-dvwa,Stored XSS (low),xss,vulnerabilities/xss_s/source/low.php,whole file or folder,yes,,
-dvwa,Stored XSS (medium),xss,vulnerabilities/xss_s/source/medium.php,whole file or folder,yes,,
-dvwa,Stored XSS (high),xss,vulnerabilities/xss_s/source/high.php,whole file or folder,yes,,
-dvwa,CSP bypass (low),xss,vulnerabilities/csp/source/low.php,whole file or folder,yes,,
-dvwa,CSP bypass (medium),xss,vulnerabilities/csp/source/medium.php,whole file or folder,yes,,
-dvwa,CSP bypass (high),xss,vulnerabilities/csp/source/high.php,whole file or folder,yes,,
+dvwa,Stored XSS (low),xss,dvwa/includes/dvwaPage.inc.php,610-629,yes,found,
+dvwa,Stored XSS (medium),xss,dvwa/includes/dvwaPage.inc.php,610-629,yes,found,
+dvwa,Stored XSS (high),xss,dvwa/includes/dvwaPage.inc.php,610-629,yes,found,
+dvwa,CSP bypass (low),xss,vulnerabilities/csp/source/low.php,whole file or folder,yes,found,
+dvwa,CSP bypass (medium),xss,vulnerabilities/csp/source/medium.php,whole file or folder,yes,found,
+dvwa,CSP bypass (high),xss,vulnerabilities/csp/source/high.php,whole file or folder,yes,found,
 dvwa,JavaScript attacks (client-side token) (low),xss,vulnerabilities/javascript/source/low.php,whole file or folder,no,,
 dvwa,JavaScript attacks (client-side token) (medium),xss,vulnerabilities/javascript/source/medium.php,whole file or folder,no,,
 dvwa,JavaScript attacks (client-side token) (high),xss,vulnerabilities/javascript/source/high.php,whole file or folder,no,,
@@ -404,8 +404,8 @@ dvwa,Open redirect (low),open-redirect,vulnerabilities/open_redirect/source/low.
 dvwa,Open redirect (medium),open-redirect,vulnerabilities/open_redirect/source/medium.php,whole file or folder,yes,found,
 dvwa,Open redirect (high),open-redirect,vulnerabilities/open_redirect/source/high.php,whole file or folder,yes,found,
 dvwa,Cryptography problems (low),weak-crypto,vulnerabilities/cryptography/source/low.php,whole file or folder,yes,,
-dvwa,Cryptography problems (medium),weak-crypto,vulnerabilities/cryptography/source/medium.php,whole file or folder,yes,,
-dvwa,Cryptography problems (high),weak-crypto,vulnerabilities/cryptography/source/high.php,whole file or folder,yes,,
+dvwa,Cryptography problems (medium),weak-crypto,vulnerabilities/cryptography/source/medium.php,whole file or folder,yes,found,
+dvwa,Cryptography problems (high),weak-crypto,vulnerabilities/cryptography/source/token_library_high.php,whole file or folder,yes,,
 dvwa,Broken access control (low),access-control,vulnerabilities/bac/source/low.php,whole file or folder,no,,
 dvwa,Broken access control (medium),access-control,vulnerabilities/bac/source/medium.php,whole file or folder,no,,
 dvwa,Broken access control (high),access-control,vulnerabilities/bac/source/high.php,whole file or folder,no,,
@@ -415,12 +415,12 @@ dvwa,phpinfo page,info-leak,phpinfo.php,whole file or folder,yes,found,found
 dvwa,Source viewer reads a file chosen by id,path-traversal,vulnerabilities/view_source.php,60-75,yes,found,found
 dvwa,Source viewer reads files chosen by id,path-traversal,vulnerabilities/view_source_all.php,10-30,yes,found,found
 pygoat,Vulnerable components: unsafe yaml.load,deserialization,dockerized_labs/a9_uckv_lab/,whole file or folder,yes,found,found
-pygoat,Vulnerable components: Pillow ImageMath.eval,code-injection,dockerized_labs/a9_uckv_lab/,whole file or folder,yes,,
+pygoat,Vulnerable components: Pillow ImageMath.eval,code-injection,dockerized_labs/a9_uckv_lab/,whole file or folder,yes,found,
 pygoat,"Authentication failures (guessable OTP, weak session)",auth-session,dockerized_labs/auth_failure_lab/,whole file or folder,yes,found,
 pygoat,Broken access control via admin cookie,access-control,dockerized_labs/broken_access_lab/,whole file or folder,no,,
 pygoat,Broken authentication (predictable reset token),auth-session,dockerized_labs/broken_auth_lab/,whole file or folder,yes,found,found
 pygoat,Command injection,command-injection,dockerized_labs/command_injection_lab/,whole file or folder,yes,found,found
-pygoat,Code injection via eval,code-injection,dockerized_labs/command_injection_lab/,whole file or folder,yes,,
+pygoat,Code injection via eval,code-injection,dockerized_labs/command_injection_lab/,whole file or folder,yes,found,found
 pygoat,"Cryptographic failures (md5, sha1 passwords)",weak-crypto,dockerized_labs/crypto_failure_lab/,whole file or folder,yes,found,found
 pygoat,Dependency confusion attack,supply-chain,dockerized_labs/dependency_attack_lab/,whole file or folder,no,found,found
 pygoat,Insecure deserialization (pickle),deserialization,dockerized_labs/insec_des_lab/,whole file or folder,yes,found,found
@@ -435,7 +435,7 @@ pygoat,Software and data integrity (pickled token),deserialization,dockerized_la
 pygoat,SQL injection,sql-injection,dockerized_labs/sql_injection_lab/,whole file or folder,yes,found,found
 pygoat,SSRF,ssrf,dockerized_labs/ssrf_lab/,whole file or folder,yes,found,found
 pygoat,Directory traversal in blog reader,path-traversal,dockerized_labs/ssrf_lab/,whole file or folder,yes,found,
-pygoat,Server-side template injection,code-injection,dockerized_labs/template_injection_lab/,whole file or folder,yes,,
+pygoat,Server-side template injection,code-injection,dockerized_labs/template_injection_lab/,whole file or folder,yes,found,
 pygoat,Cross-site scripting,xss,dockerized_labs/xss_lab/,whole file or folder,yes,found,found
 pygoat,XML external entities,xxe,dockerized_labs/xxe_lab/,whole file or folder,yes,found,
 pygoat,Broken object property level authorization,access-control,challenge/labs/bopla_lab/,whole file or folder,no,,

@@ -1,6 +1,8 @@
 app,tool,rule,file,line,verdict,reason,known_bug
 nodegoat,bloodfang,js.process.non-literal-command,Gruntfile.js,165,fp,"build or setup script, fixed arguments",
 nodegoat,bloodfang,js.audit.param-to-shell,Gruntfile.js,165,fp,regex or code from a fixed source,
+nodegoat,bloodfang,js.injection.nosql-where,app/data/allocations-dao.js,77,known,A1 NoSQL $where injection,A1 NoSQL $where injection
+nodegoat,bloodfang,js.injection.nosql-where,app/routes/allocations.js,23,real,request input passed into the DAO that builds a $where query,
 nodegoat,bloodfang,js.injection.code,app/routes/contributions.js,32,known,A1 server-side JS injection via eval,A1 server-side JS injection via eval
 nodegoat,bloodfang,js.exec.dynamic-code,app/routes/contributions.js,32,known,A1 server-side JS injection via eval,A1 server-side JS injection via eval
 nodegoat,bloodfang,js.audit.param-to-code,app/routes/contributions.js,32,known,A1 server-side JS injection via eval,A1 server-side JS injection via eval
@@ -13,6 +15,7 @@ nodegoat,bloodfang,js.audit.param-to-code,app/routes/contributions.js,34,known,A
 nodegoat,bloodfang,js.open-redirect,app/routes/index.js,72,known,A10 unvalidated redirect,A10 unvalidated redirect
 nodegoat,bloodfang,js.redos,app/routes/profile.js,59,known,ReDoS in bank routing check,ReDoS in bank routing check
 nodegoat,bloodfang,js.ssrf,app/routes/research.js,16,known,SSRF in stock research,SSRF in stock research
+nodegoat,bloodfang,js.log-injection,app/routes/session.js,64,known,A1 log injection of user name,A1 log injection of user name
 nodegoat,bloodfang,tpl.form-without-csrf,app/views/benefits.html,54,real,form without CSRF token,
 nodegoat,bloodfang,tpl.form-without-csrf,app/views/memos.html,15,real,form without CSRF token,
 nodegoat,bloodfang,tpl.var-in-href,app/views/profile.html,78,fp,server-side base URL,
@@ -66,6 +69,7 @@ nodegoat,bloodfang,npm.unpinned-dependency,package.json,61,known,A9 known-vulner
 nodegoat,bloodfang,js.express.no-csrf-middleware,server.js,15,known,A8 CSRF protection not enabled,A8 CSRF protection not enabled
 nodegoat,bloodfang,js.express.session-cookie-not-secure,server.js,78,known,A5 session cookie and header settings,A5 session cookie and header settings
 nodegoat,bloodfang,js.session.insecure-cookie,server.js,78,known,A5 session cookie and header settings,A5 session cookie and header settings
+nodegoat,bloodfang,js.template.escape-disabled,server.js,135,known,A3 template autoescape turned off,A3 template autoescape turned off
 nodegoat,bloodfang,js.transport.cleartext-protocol,server.js,145,known,A5/A6 plain HTTP server,A5/A6 plain HTTP server
 nodegoat,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/e2e-test.yml,16,test,test code,
 nodegoat,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/e2e-test.yml,21,test,test code,
@@ -144,15 +148,46 @@ juice-shop,bloodfang,shell.curl-pipe,.github/workflows/ci.yml,352,hygiene,curl p
 juice-shop,bloodfang,gha.unpinned-action,.github/workflows/image_actions.yml,33,hygiene,"GitHub Action pinned to a tag, not a commit",
 juice-shop,bloodfang,gha.unpinned-action,.github/workflows/image_actions.yml,42,hygiene,"GitHub Action pinned to a tag, not a commit",
 juice-shop,bloodfang,secret.google-oauth-client,config/default.yml,65,fp,OAuth client id is public,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_1_correct.ts,2,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_1_correct.ts,6,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_1_correct.ts,10,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_2.ts,2,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_2.ts,6,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_2.ts,10,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_2.ts,14,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_3.ts,2,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_3.ts,6,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_3.ts,10,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_3.ts,14,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_4.ts,2,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_4.ts,6,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/accessLogDisclosureChallenge_4.ts,10,samples,challenge answer snippets,
 juice-shop,bloodfang,js.injection.sql,data/static/codefixes/dbSchemaChallenge_1.ts,5,samples,challenge answer snippets,
 juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/dbSchemaChallenge_1.ts,5,samples,challenge answer snippets,
 juice-shop,bloodfang,js.audit.param-to-sql,data/static/codefixes/dbSchemaChallenge_1.ts,5,samples,challenge answer snippets,
 juice-shop,bloodfang,js.injection.sql,data/static/codefixes/dbSchemaChallenge_3.ts,11,samples,challenge answer snippets,
 juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/dbSchemaChallenge_3.ts,11,samples,challenge answer snippets,
 juice-shop,bloodfang,js.audit.param-to-sql,data/static/codefixes/dbSchemaChallenge_3.ts,11,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_1_correct.ts,1,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_1_correct.ts,5,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_1_correct.ts,9,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_2.ts,5,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_2.ts,9,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_2.ts,13,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_3.ts,2,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_3.ts,4,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_3.ts,8,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_3.ts,12,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_4.ts,2,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_4.ts,6,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_4.ts,10,samples,challenge answer snippets,
+juice-shop,bloodfang,js.express.directory-listing,data/static/codefixes/directoryListingChallenge_4.ts,14,samples,challenge answer snippets,
 juice-shop,bloodfang,js.html-in-template-string,data/static/codefixes/exposedMetricsChallenge_1.ts,5,samples,challenge answer snippets,
 juice-shop,bloodfang,js.html-in-template-string,data/static/codefixes/exposedMetricsChallenge_2.ts,4,samples,challenge answer snippets,
 juice-shop,bloodfang,js.html-in-template-string,data/static/codefixes/exposedMetricsChallenge_3_correct.ts,5,samples,challenge answer snippets,
+juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/forgedReviewChallenge_1.ts,4,samples,challenge answer snippets,
+juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/forgedReviewChallenge_2_correct.ts,4,samples,challenge answer snippets,
+juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/forgedReviewChallenge_3.ts,4,samples,challenge answer snippets,
 juice-shop,bloodfang,tf.aws.public-ip,data/static/codefixes/iacLeakedKeyChallenge_1.tf,17,samples,challenge answer snippets,
 juice-shop,bloodfang,tf.aws.sg-inline-open-ingress,data/static/codefixes/iacLeakedKeyChallenge_1.tf,67,samples,challenge answer snippets,
 juice-shop,bloodfang,tf.aws.sg-inline-open-ingress,data/static/codefixes/iacLeakedKeyChallenge_1.tf,74,samples,challenge answer snippets,
@@ -186,6 +221,14 @@ juice-shop,bloodfang,js.audit.param-to-sql,data/static/codefixes/loginJimChallen
 juice-shop,bloodfang,js.injection.sql,data/static/codefixes/loginJimChallenge_4.ts,18,samples,challenge answer snippets,
 juice-shop,bloodfang,js.audit.param-to-sql,data/static/codefixes/loginJimChallenge_4.ts,18,samples,challenge answer snippets,
 juice-shop,bloodfang,sol.weak-randomness,data/static/codefixes/nftUnlockChallenge_2_correct.sol,16,samples,challenge answer snippets,
+juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/noSqlReviewsChallenge_1.ts,10,samples,challenge answer snippets,
+juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/noSqlReviewsChallenge_2.ts,4,samples,challenge answer snippets,
+juice-shop,bloodfang,js.injection.nosql,data/static/codefixes/noSqlReviewsChallenge_3_correct.ts,10,samples,challenge answer snippets,
+juice-shop,bloodfang,js.redirect.substring-allowlist,data/static/codefixes/redirectChallenge_2.ts,15,samples,challenge answer snippets,
+juice-shop,bloodfang,js.redirect.substring-allowlist,data/static/codefixes/redirectCryptoCurrencyChallenge_1.ts,14,samples,challenge answer snippets,
+juice-shop,bloodfang,js.redirect.substring-allowlist,data/static/codefixes/redirectCryptoCurrencyChallenge_2.ts,14,samples,challenge answer snippets,
+juice-shop,bloodfang,js.redirect.substring-allowlist,data/static/codefixes/redirectCryptoCurrencyChallenge_3_correct.ts,12,samples,challenge answer snippets,
+juice-shop,bloodfang,js.redirect.substring-allowlist,data/static/codefixes/redirectCryptoCurrencyChallenge_4.ts,14,samples,challenge answer snippets,
 juice-shop,bloodfang,js.manual-html-escaping,data/static/codefixes/restfulXssChallenge_2.ts,48,samples,challenge answer snippets,
 juice-shop,bloodfang,js.angular.bypass-security,data/static/codefixes/restfulXssChallenge_3.ts,48,samples,challenge answer snippets,
 juice-shop,bloodfang,js.angular.bypass-security,data/static/codefixes/restfulXssChallenge_4.ts,48,samples,challenge answer snippets,
@@ -342,10 +385,12 @@ juice-shop,bloodfang,js.jwt.hardcoded-secret,lib/insecurity.ts,42,known,Unsalted
 juice-shop,bloodfang,js.crypto.insecure-random,lib/insecurity.ts,53,real,non-cryptographic random used for a secret,
 juice-shop,bloodfang,js.jwt.sensitive-payload,lib/insecurity.ts,54,fp,payload holds no secret,
 juice-shop,bloodfang,js.jwt.decode-without-verify,lib/insecurity.ts,56,real,"JWT decoded without verifying, used for trust",
+juice-shop,bloodfang,js.redirect.substring-allowlist,lib/insecurity.ts,136,known,Allow-list bypass open redirect,Allow-list bypass open redirect
 juice-shop,bloodfang,js.session.insecure-cookie,lib/insecurity.ts,192,fp,"token creation, not a cookie",
 juice-shop,bloodfang,js.html-in-template-string,lib/startup/customizeApplication.ts,90,fp,config value in HTML,
 juice-shop,bloodfang,js.non-literal-regexp,lib/utils.ts,142,fp,regex or code from a fixed source,
 juice-shop,bloodfang,js.exec.dynamic-code,lib/xml.ts,12,real,XXE parser,
+juice-shop,bloodfang,js.xxe.libxml2-noent,lib/xml.ts,35,known,XXE data access / DoS in complaint upload,XXE data access / DoS in complaint upload
 juice-shop,bloodfang,js.exec.dynamic-code,lib/xml.ts,38,real,XXE parser,
 juice-shop,bloodfang,npm.unpinned-dependency,package.json,94,hygiene,version range in package.json,
 juice-shop,bloodfang,npm.unpinned-dependency,package.json,95,hygiene,version range in package.json,
@@ -452,12 +497,16 @@ juice-shop,bloodfang,js.path-traversal,routes/fileUpload.ts,34,known,Zip slip ar
 juice-shop,bloodfang,js.exec.dynamic-code,routes/fileUpload.ts,114,known,YAML bomb upload,YAML bomb upload
 juice-shop,bloodfang,js.express.sendfile-variable,routes/keyServer.ts,14,known,Key server file access,Key server file access
 juice-shop,bloodfang,js.injection.nosql,routes/likeProductReviews.ts,25,real,NoSQL lookup with id from body,
+juice-shop,bloodfang,js.injection.nosql,routes/likeProductReviews.ts,35,real,NoSQL lookup with id from body,
 juice-shop,bloodfang,js.injection.nosql,routes/likeProductReviews.ts,43,real,NoSQL lookup with id from body,
+juice-shop,bloodfang,js.injection.nosql,routes/likeProductReviews.ts,50,real,NoSQL lookup with id from body,
 juice-shop,bloodfang,js.express.sendfile-variable,routes/logfileServer.ts,14,known,Log file server access,Log file server access
 juice-shop,bloodfang,js.injection.sql,routes/login.ts,34,known,"Login SQL injection (admin, Bender, Jim)","Login SQL injection (admin, Bender, Jim)"
 juice-shop,bloodfang,js.audit.param-to-sql,routes/login.ts,34,known,"Login SQL injection (admin, Bender, Jim)","Login SQL injection (admin, Bender, Jim)"
 juice-shop,bloodfang,js.injection.nosql,routes/orderHistory.ts,17,fp,Sequelize or trusted value in the filter,
+juice-shop,bloodfang,js.injection.nosql,routes/orderHistory.ts,36,real,order id from the URL used as a MongoDB filter,
 juice-shop,bloodfang,js.path-traversal,routes/profileImageFileUpload.ts,42,fp,path built from fixed parts or the logged-in user,
+juice-shop,bloodfang,js.injection.nosql,routes/profileImageFileUpload.ts,50,fp,Sequelize or trusted value in the filter,
 juice-shop,bloodfang,js.ssrf,routes/profileImageUrlUpload.ts,24,known,SSRF via profile image URL,SSRF via profile image URL
 juice-shop,bloodfang,js.path-traversal,routes/profileImageUrlUpload.ts,29,known,SSRF via profile image URL,SSRF via profile image URL
 juice-shop,bloodfang,js.express.sendfile-variable,routes/quarantineServer.ts,14,known,Quarantine server file access,Quarantine server file access
@@ -465,8 +514,12 @@ juice-shop,bloodfang,js.prototype-pollution,routes/saveLoginIp.ts,20,fp,fixed ke
 juice-shop,bloodfang,js.injection.sql,routes/search.ts,23,known,UNION SQL injection / DB schema (search),UNION SQL injection / DB schema (search)
 juice-shop,bloodfang,js.injection.nosql,routes/search.ts,23,known,UNION SQL injection / DB schema (search),UNION SQL injection / DB schema (search)
 juice-shop,bloodfang,js.audit.param-to-sql,routes/search.ts,23,known,UNION SQL injection / DB schema (search),UNION SQL injection / DB schema (search)
+juice-shop,bloodfang,js.injection.nosql-where,routes/showProductReviews.ts,36,known,NoSQL $where injection (reviews DoS),NoSQL $where injection (reviews DoS)
 juice-shop,bloodfang,js.injection.nosql,routes/showProductReviews.ts,36,known,NoSQL $where injection (reviews DoS),NoSQL $where injection (reviews DoS)
+juice-shop,bloodfang,js.injection.nosql-where,routes/trackOrder.ts,18,known,NoSQL $where injection (order tracking),NoSQL $where injection (order tracking)
 juice-shop,bloodfang,js.injection.nosql,routes/trackOrder.ts,18,known,NoSQL $where injection (order tracking),NoSQL $where injection (order tracking)
+juice-shop,bloodfang,js.injection.nosql,routes/updateProductReviews.ts,17,known,NoSQL review manipulation / forged review,NoSQL review manipulation / forged review
+juice-shop,bloodfang,js.injection.nosql,routes/updateUserProfile.ts,38,fp,Sequelize or trusted value in the filter,
 juice-shop,bloodfang,js.session.insecure-cookie,routes/updateUserProfile.ts,40,fp,"token creation, not a cookie",
 juice-shop,bloodfang,js.injection.code,routes/userProfile.ts,65,known,SSTI in username (eval + pug.compile),SSTI in username (eval + pug.compile)
 juice-shop,bloodfang,js.exec.dynamic-code,routes/userProfile.ts,65,known,SSTI in username (eval + pug.compile),SSTI in username (eval + pug.compile)
@@ -489,8 +542,13 @@ juice-shop,bloodfang,js.crypto.weak-hash,scripts/package.mjs,122,fp,md5 used as 
 juice-shop,bloodfang,js.express.no-csrf-middleware,server.ts,131,real,form posts with no CSRF middleware,
 juice-shop,bloodfang,js.transport.cleartext-protocol,server.ts,132,hygiene,HTTP server without TLS,
 juice-shop,bloodfang,js.cors.permissive,server.ts,184,known,CORS open to any origin,CORS open to any origin
+juice-shop,bloodfang,js.express.directory-listing,server.ts,271,known,Directory listing of /ftp and access logs,Directory listing of /ftp and access logs
 juice-shop,bloodfang,js.path-traversal,server.ts,274,fp,path built from fixed parts or the logged-in user,
 juice-shop,bloodfang,js.xss.reflected,server.ts,283,fp,"JSON or rendered template, not raw input",
+juice-shop,bloodfang,js.express.directory-listing,server.ts,292,known,Directory listing of /ftp and access logs,Directory listing of /ftp and access logs
+juice-shop,bloodfang,js.express.directory-listing,server.ts,296,known,Directory listing of /ftp and access logs,Directory listing of /ftp and access logs
+juice-shop,bloodfang,js.express.directory-listing,server.ts,300,known,Directory listing of /ftp and access logs,Directory listing of /ftp and access logs
+juice-shop,bloodfang,js.express.directory-listing,server.ts,304,known,Directory listing of /ftp and access logs,Directory listing of /ftp and access logs
 juice-shop,bloodfang,js.xss.reflected,server.ts,350,fp,"JSON or rendered template, not raw input",
 juice-shop,bloodfang,js.xss.reflected,server.ts,353,fp,"JSON or rendered template, not raw input",
 juice-shop,bloodfang,js.html-in-template-string,server.ts,770,fp,config value in HTML,
@@ -773,6 +831,8 @@ dvna,bloodfang,js.audit.param-to-code,core/appHandler.js,197,known,A9 mathjs eva
 dvna,bloodfang,js.deserialization,core/appHandler.js,218,known,A8 node-serialize unserialize,A8 node-serialize unserialize
 dvna,bloodfang,js.xxe,core/appHandler.js,235,known,A4 XXE in bulk product import,A4 XXE in bulk product import
 dvna,bloodfang,js.xml.entity-expansion,core/appHandler.js,235,known,A4 XXE in bulk product import,A4 XXE in bulk product import
+dvna,bloodfang,js.crypto.token-from-public-data,core/authHandler.js,49,known,A2 reset token is md5(login),A2 reset token is md5(login)
+dvna,bloodfang,js.crypto.token-from-public-data,core/authHandler.js,78,known,A2 reset token is md5(login),A2 reset token is md5(login)
 dvna,bloodfang,compose.hardening-missing,docker-compose.yml,19,hygiene,container hardening flag missing,
 dvna,bloodfang,secret.generic-api-key,docs/solution/a2-broken-auth.md,7,docs,documentation,
 dvna,bloodfang,npm.unpinned-dependency,package.json,16,hygiene,version range in package.json,
@@ -792,6 +852,7 @@ dvna,bloodfang,npm.unpinned-dependency,package.json,32,hygiene,version range in 
 dvna,bloodfang,npm.unpinned-dependency,package.json,33,hygiene,version range in package.json,
 dvna,bloodfang,npm.unpinned-dependency,package.json,34,hygiene,version range in package.json,
 dvna,bloodfang,js.express.no-csrf-middleware,server.js,11,known,X CSRF: no anti-CSRF middleware,X CSRF: no anti-CSRF middleware
+dvna,bloodfang,js.express.x-powered-by,server.js,11,known,A6 X-Powered-By header and stack traces,A6 X-Powered-By header and stack traces
 dvna,bloodfang,js.express.session-hardcoded-secret,server.js,23,known,A2 hard-coded session secret,A2 hard-coded session secret
 dvna,bloodfang,js.jwt.hardcoded-secret,server.js,23,known,A2 hard-coded session secret,A2 hard-coded session secret
 dvna,bloodfang,tpl.var-in-script,views/app/admin.ejs,26,fp,server-side or fixed value,
@@ -873,6 +934,7 @@ dvws-node,bloodfang,npm.unpinned-dependency,frontend/package.json,30,hygiene,ver
 dvws-node,bloodfang,npm.unpinned-dependency,frontend/package.json,31,hygiene,version range in package.json,
 dvws-node,bloodfang,js.react.token-in-localstorage,frontend/src/lib/stores/auth.ts,23,real,token kept in localStorage,
 dvws-node,bloodfang,secret.hardcoded-password,frontend/src/routes/+page.svelte,99,fp,"not a secret (query text, doc, hash, placeholder or key name)",
+dvws-node,bloodfang,js.angular.sce-disabled,index.html,37,hygiene,Angular strict contextual escaping turned off,
 dvws-node,bloodfang,npm.unpinned-dependency,package.json,28,hygiene,version range in package.json,
 dvws-node,bloodfang,npm.unpinned-dependency,package.json,29,hygiene,version range in package.json,
 dvws-node,bloodfang,npm.unpinned-dependency,package.json,30,hygiene,version range in package.json,
@@ -907,26 +969,30 @@ dvws-node,bloodfang,npm.unpinned-dependency,package.json,62,hygiene,version rang
 dvws-node,bloodfang,npm.unpinned-dependency,package.json,63,hygiene,version range in package.json,
 dvws-node,bloodfang,secret.hardcoded-password,scripts/seed-database.js,103,real,seeded user password,
 dvws-node,bloodfang,secret.hardcoded-password,scripts/seed-database.js,127,real,seeded user password,
+dvws-node,bloodfang,js.jwt.none-in-options,src/controllers/files.js,11,real,new check from the miss study: matches the documented weakness,
 dvws-node,bloodfang,js.prototype-pollution.recursive-merge,src/controllers/files.js,29,known,Prototype pollution via recursive merge,Prototype pollution via recursive merge
 dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,67,fp,path built from fixed parts or the logged-in user,
 dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,68,fp,path built from fixed parts or the logged-in user,
 dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,93,fp,path built from fixed parts or the logged-in user,
 dvws-node,bloodfang,js.path-traversal,src/controllers/files.js,108,fp,path built from fixed parts or the logged-in user,
 dvws-node,bloodfang,js.exec.dynamic-code,src/controllers/integrations.js,11,fp,fixed code string,
-dvws-node,bloodfang,js.audit.param-to-shell,src/controllers/integrations.js,29,fp,regex or code from a fixed source,
 dvws-node,bloodfang,js.deserialization,src/controllers/integrations.js,76,known,Unsafe YAML supplier import,Unsafe YAML supplier import
-dvws-node,bloodfang,js.injection.os-command,src/controllers/integrations.js,134,fp,impossible level validates the IP first,
 dvws-node,bloodfang,js.path-traversal,src/controllers/integrations.js,137,known,Monthly statement path traversal,Monthly statement path traversal
 dvws-node,bloodfang,js.mass-assignment,src/controllers/integrations.js,185,known,Notification preference mass assignment,Notification preference mass assignment
 dvws-node,bloodfang,js.header-injection,src/controllers/notes.js,20,real,CORS header reflects the request origin,
+dvws-node,bloodfang,js.jwt.none-in-options,src/controllers/notes.js,33,real,new check from the miss study: matches the documented weakness,
 dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,48,fp,Sequelize or trusted value in the filter,
 dvws-node,bloodfang,js.injection.os-command,src/controllers/notes.js,69,known,OS command injection (sysinfo),OS command injection (sysinfo)
 dvws-node,bloodfang,js.process.non-literal-command,src/controllers/notes.js,69,known,OS command injection (sysinfo),OS command injection (sysinfo)
 dvws-node,bloodfang,js.audit.param-to-shell,src/controllers/notes.js,69,known,OS command injection (sysinfo),OS command injection (sysinfo)
 dvws-node,bloodfang,js.injection.code,src/controllers/notes.js,80,known,XPath injection,XPath injection
 dvws-node,bloodfang,js.audit.param-to-code,src/controllers/notes.js,80,known,XPath injection,XPath injection
-dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,164,real,second NoSQL $where injection,
+dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,133,real,request body used as the update document,
+dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,143,fp,Sequelize or trusted value in the filter,
+dvws-node,bloodfang,js.injection.nosql-where,src/controllers/notes.js,164,known,NoSQL injection (notes search),NoSQL injection (notes search)
+dvws-node,bloodfang,js.injection.nosql,src/controllers/notes.js,164,known,NoSQL injection (notes search),NoSQL injection (notes search)
 dvws-node,bloodfang,js.header-injection,src/controllers/passphrase.js,14,real,CORS header reflects the request origin,
+dvws-node,bloodfang,js.jwt.none-in-options,src/controllers/passphrase.js,26,real,new check from the miss study: matches the documented weakness,
 dvws-node,bloodfang,js.injection.sql,src/controllers/passphrase.js,45,known,SQL injection (passphrase save/list),SQL injection (passphrase save/list)
 dvws-node,bloodfang,js.injection.nosql,src/controllers/passphrase.js,45,known,SQL injection (passphrase save/list),SQL injection (passphrase save/list)
 dvws-node,bloodfang,js.audit.param-to-sql,src/controllers/passphrase.js,45,known,SQL injection (passphrase save/list),SQL injection (passphrase save/list)
@@ -935,15 +1001,18 @@ dvws-node,bloodfang,js.injection.nosql,src/controllers/passphrase.js,58,known,SQ
 dvws-node,bloodfang,js.audit.param-to-sql,src/controllers/passphrase.js,58,known,SQL injection (passphrase save/list),SQL injection (passphrase save/list)
 dvws-node,bloodfang,js.injection.nosql,src/controllers/passphrase.js,85,real,NoSQL operator injection,
 dvws-node,bloodfang,js.deserialization,src/controllers/passphrase.js,96,known,node-serialize unserialize RCE,node-serialize unserialize RCE
+dvws-node,bloodfang,js.jwt.none-in-options,src/controllers/users.js,17,known,JWT accepts alg none,JWT accepts alg none
 dvws-node,bloodfang,js.header-injection,src/controllers/users.js,46,known,CORS reflects request origin,CORS reflects request origin
 dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,80,real,NoSQL operator injection (username from body),
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,84,fp,"JSON or rendered template, not raw input",
+dvws-node,bloodfang,js.jwt.none-in-options,src/controllers/users.js,116,real,new check from the miss study: matches the documented weakness,
 dvws-node,bloodfang,js.open-redirect,src/controllers/users.js,138,known,Open redirect,Open redirect
 dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,163,real,NoSQL operator injection,
 dvws-node,bloodfang,js.jwt.sensitive-payload,src/controllers/users.js,178,fp,payload holds no secret,
 dvws-node,bloodfang,js.jwt.sensitive-payload,src/controllers/users.js,191,fp,payload holds no secret,
 dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,238,real,NoSQL operator injection,
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,371,fp,"JSON or rendered template, not raw input",
+dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,387,fp,Sequelize or trusted value in the filter,
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,420,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,424,fp,Sequelize or trusted value in the filter,
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,447,fp,"JSON or rendered template, not raw input",
@@ -956,18 +1025,26 @@ dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,617,fp,Sequelize
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,618,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.injection.nosql,src/controllers/users.js,630,real,NoSQL operator injection from XML import,
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,631,fp,"JSON or rendered template, not raw input",
+dvws-node,bloodfang,js.injection.ldap-filter,src/controllers/users.js,656,known,LDAP injection,LDAP injection
 dvws-node,bloodfang,js.xss.reflected,src/controllers/users.js,667,fp,"JSON or rendered template, not raw input",
 dvws-node,bloodfang,js.injection.sql,src/graphql/schema.js,106,known,SQL injection (GraphQL user search),SQL injection (GraphQL user search)
 dvws-node,bloodfang,js.path-traversal,src/graphql/schema.js,124,known,GraphQL arbitrary file write,GraphQL arbitrary file write
 dvws-node,bloodfang,js.jwt.decode-without-verify,src/middleware/auth.js,7,real,read by hand in the sample: real,
+dvws-node,bloodfang,js.ssrf,src/middleware/auth.js,13,real,JWK set fetched from the token header URL,
+dvws-node,bloodfang,js.path-traversal,src/middleware/auth.js,27,real,token kid used as a key file path,
+dvws-node,bloodfang,js.jwt.none-in-options,src/middleware/auth.js,43,known,JWT JKU trust and KID path traversal,JWT JKU trust and KID path traversal
 dvws-node,bloodfang,js.injection.code,src/routes/notes.js,25,known,Server-side template injection (new Function with name),Server-side template injection (new Function with name)
 dvws-node,bloodfang,js.exec.dynamic-code,src/routes/notes.js,25,known,Server-side template injection (new Function with name),Server-side template injection (new Function with name)
 dvws-node,bloodfang,js.audit.param-to-code,src/routes/notes.js,25,known,Server-side template injection (new Function with name),Server-side template injection (new Function with name)
 dvws-node,bloodfang,js.xss.reflected,src/routes/notes.js,26,known,Server-side template injection (new Function with name),Server-side template injection (new Function with name)
 dvws-node,bloodfang,js.injection.nosql,src/routes/resource-store.js,75,fp,Sequelize or trusted value in the filter,
+dvws-node,bloodfang,js.injection.nosql,src/routes/resource-store.js,95,fp,Sequelize or trusted value in the filter,
 dvws-node,bloodfang,js.express.no-csrf-middleware,src/server.js,23,known,"CSRF (login cookie, method confusion)","CSRF (login cookie, method confusion)"
+dvws-node,bloodfang,js.express.x-powered-by,src/server.js,23,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvws-node,bloodfang,js.jwt.none-in-options,src/server.js,40,known,JWT accepts alg none (server),JWT accepts alg none (server)
 dvws-node,bloodfang,js.non-literal-regexp,src/services/account-directory.js,78,real,regex built from user pattern (ReDoS),
 dvws-node,bloodfang,js.injection.nosql,src/services/soap/user-service.js,49,real,NoSQL operator injection,
+dvws-node,bloodfang,js.jwt.none-in-options,src/services/websocket-notifications.js,8,real,new check from the miss study: matches the documented weakness,
 dvws-node,bloodfang,js.ssrf,src/services/xml-rpc/server.js,29,known,SSRF via XML-RPC CheckUptime,SSRF via XML-RPC CheckUptime
 dvws-node,bloodfang,js.manual-html-escaping,src/utils/vulnerable-xml.js,48,fp,sample code,
 dvws-node,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/ci.yml,31,hygiene,"GitHub Action pinned to a tag, not a commit",
@@ -1050,7 +1127,7 @@ dvws-node,semgrep,javascript.lang.security.html-in-template-string,src/controlle
 dvws-node,semgrep,javascript.express.security.audit.xss.direct-response-write,src/controllers/users.js,461,fp,"JSON or rendered template, not raw input",
 dvws-node,semgrep,javascript.express.security.audit.express-check-csurf-middleware-usage,src/graphql/schema.js,5,real,session cookie or CSRF middleware missing protection,
 dvws-node,semgrep,javascript.jsonwebtoken.security.audit.jwt-decode-without-verify,src/middleware/auth.js,7,fp,client-side decode or non-JWT decoder,
-dvws-node,semgrep,javascript.lang.security.audit.path-traversal.path-join-resolve-traversal,src/middleware/auth.js,27,real,read by hand in the sample: real,
+dvws-node,semgrep,javascript.lang.security.audit.path-traversal.path-join-resolve-traversal,src/middleware/auth.js,27,real,token kid used as a key file path,
 dvws-node,semgrep,javascript.lang.security.audit.detect-non-literal-fs-filename,src/middleware/auth.js,28,fp,path built from fixed parts or the logged-in user,
 dvws-node,semgrep,javascript.express.security.audit.express-check-csurf-middleware-usage,src/server.js,23,known,"CSRF (login cookie, method confusion)","CSRF (login cookie, method confusion)"
 dvws-node,semgrep,javascript.lang.security.audit.detect-non-literal-regexp,src/services/account-directory.js,78,fp,read by hand in the sample: false alarm,
@@ -1075,6 +1152,7 @@ webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,79,hygiene,"
 webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,92,hygiene,"GitHub Action pinned to a tag, not a commit",
 webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,131,hygiene,"GitHub Action pinned to a tag, not a commit",
 webgoat,bloodfang,gha.unpinned-action,.github/workflows/release.yml,139,hygiene,"GitHub Action pinned to a tag, not a commit",
+webgoat,bloodfang,java.spring.csrf-disabled-chained,src/main/java/org/owasp/webgoat/container/WebSecurityConfig.java,93,known,csrf,csrf
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/container/lessons/LessonConnectionInvocationHandler.java,31,fp,identifier from config or the user store,
 webgoat,bloodfang,java.spring.request-mapping-any-method,src/main/java/org/owasp/webgoat/container/users/AdminController.java,34,hygiene,Spring mapping accepts every HTTP method,
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/container/users/UserService.java,102,fp,"method name matched (parse, execute, search) with no injection",
@@ -1082,7 +1160,7 @@ webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/containe
 webgoat,bloodfang,secret.hardcoded-password,src/main/java/org/owasp/webgoat/lessons/challenges/SolutionConstants.java,10,known,challenges,challenges
 webgoat,bloodfang,java.crypto.weak-random,src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/ImageServlet.java,21,real,non-cryptographic random used for a secret,
 webgoat,bloodfang,java.path-traversal,src/main/java/org/owasp/webgoat/lessons/challenges/challenge2/ChainedFetchService.java,82,fp,path built from fixed parts or the logged-in user,
-webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/challenges/challenge5/Assignment5.java,44,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/challenges/challenge5/Assignment5.java,44,real,request input concatenated into SQL,
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/challenges/challenge5/Assignment5.java,44,real,read by hand in the sample: real,
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/challenges/challenge5/Assignment5.java,44,real,SQL injection in challenge 5,
 webgoat,bloodfang,java.crypto.bad-hex,src/main/java/org/owasp/webgoat/lessons/challenges/challenge7/MD5.java,568,real,non-cryptographic random used for a secret,
@@ -1096,6 +1174,7 @@ webgoat,bloodfang,secret.private-key,src/main/java/org/owasp/webgoat/lessons/cry
 webgoat,bloodfang,secret.private-key,src/main/java/org/owasp/webgoat/lessons/cryptography/CryptoUtil.java,137,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 webgoat,bloodfang,java.crypto.weak-random,src/main/java/org/owasp/webgoat/lessons/cryptography/EncodingAssignment.java,37,known,cryptography,cryptography
 webgoat,bloodfang,java.crypto.weak-random,src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java,37,known,cryptography,cryptography
+webgoat,bloodfang,java.crypto.fast-password-hash,src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java,39,known,cryptography,cryptography
 webgoat,bloodfang,java.crypto.weak-hash,src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java,39,known,cryptography,cryptography
 webgoat,bloodfang,java.crypto.weak-random,src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java,55,known,cryptography,cryptography
 webgoat,bloodfang,java.crypto.bad-hex,src/main/java/org/owasp/webgoat/lessons/cryptography/postquantum/JcaEditor.java,635,real,non-cryptographic random used for a secret,
@@ -1116,40 +1195,56 @@ webgoat,bloodfang,secret.hardcoded-password,src/main/java/org/owasp/webgoat/less
 webgoat,bloodfang,java.crypto.weak-random,src/main/java/org/owasp/webgoat/lessons/jwt/JWTSecretKeyEndpoint.java,38,known,jwt,jwt
 webgoat,bloodfang,java.ssrf,src/main/java/org/owasp/webgoat/lessons/jwt/claimmisuse/JWTHeaderJKUEndpoint.java,57,real,JWT jku URL fetched (SSRF),
 webgoat,bloodfang,secret.generic-api-key,src/main/java/org/owasp/webgoat/lessons/jwt/claimmisuse/KeyFileSystem.java,24,real,hard-coded JWT key,
+webgoat,bloodfang,java.log.secret-value,src/main/java/org/owasp/webgoat/lessons/logging/LogBleedingTask.java,31,real,new check from the miss study: matches the documented weakness,
+webgoat,bloodfang,java.crypto.fast-password-hash,src/main/java/org/owasp/webgoat/lessons/missingac/DisplayUser.java,33,real,new check from the miss study: matches the documented weakness,
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/missingac/MissingAccessControlUserRepository.java,44,fp,identifier from config or the user store,
 webgoat,bloodfang,java.open-redirect,src/main/java/org/owasp/webgoat/lessons/openredirect/OpenRedirectRealRedirect.java,21,known,openredirect,openredirect
 webgoat,bloodfang,java.redirect.param,src/main/java/org/owasp/webgoat/lessons/openredirect/OpenRedirectRealRedirect.java,21,known,openredirect,openredirect
 webgoat,bloodfang,java.open-redirect,src/main/java/org/owasp/webgoat/lessons/openredirect/OpenRedirectSecureController.java,28,fp,target picked from a fixed map,
 webgoat,bloodfang,java.redirect.param,src/main/java/org/owasp/webgoat/lessons/openredirect/OpenRedirectSecureController.java,28,fp,target picked from a fixed map,
+webgoat,bloodfang,java.crypto.fast-password-hash,src/main/java/org/owasp/webgoat/lessons/passwordstorage/PasswordStorageService.java,131,known,passwordstorage,passwordstorage
+webgoat,bloodfang,java.crypto.fast-password-hash,src/main/java/org/owasp/webgoat/lessons/passwordstorage/PasswordStorageService.java,141,known,passwordstorage,passwordstorage
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUpload.java,43,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadFix.java,43,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadRemoveUserInput.java,41,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.log.secret-value,src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadRetrieval.java,75,real,new check from the miss study: matches the documented weakness,
 webgoat,bloodfang,java.path-traversal,src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadRetrieval.java,101,known,pathtraversal,pathtraversal
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionAdvancedBlindArticle.java,32,known,sqlinjection,sqlinjection
-webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionAdvancedBlindArticle.java,35,real,read by hand in the sample: real,
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionAdvancedBlindArticle.java,35,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionAdvancedBlindArticle.java,35,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6a.java,45,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6a.java,54,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6a.java,72,fp,"method name matched (parse, execute, search) with no injection",
-webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,44,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,44,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,49,known,sqlinjection,sqlinjection
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,56,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java,56,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson2.java,43,known,sqlinjection,sqlinjection
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson2.java,49,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson2.java,49,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson3.java,38,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson3.java,47,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson4.java,39,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson4.java,46,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5.java,65,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5.java,82,known,sqlinjection,sqlinjection
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5a.java,41,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5b.java,45,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5b.java,48,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java,94,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.spring.request-mapping-any-method,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/Servers.java,21,hygiene,Spring mapping accepts every HTTP method,
-webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/Servers.java,50,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/Servers.java,50,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.sql.param-to-query,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/Servers.java,50,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.sql.string-built,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/Servers.java,50,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.regex.param-pattern,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/SqlInjectionLesson10b.java,134,fp,"method name matched (parse, execute, search) with no injection",
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/SqlOnlyInputValidation.java,35,known,sqlinjection,sqlinjection
+webgoat,bloodfang,java.injection.sql,src/main/java/org/owasp/webgoat/lessons/sqlinjection/mitigation/SqlOnlyInputValidationOnKeywords.java,41,known,sqlinjection,sqlinjection
 webgoat,bloodfang,java.deserialization,src/main/java/org/owasp/webgoat/lessons/vulnerablecomponents/VulnerableComponentsLesson.java,26,known,vulnerablecomponents,vulnerablecomponents
+webgoat,bloodfang,java.xxe.parser,src/main/java/org/owasp/webgoat/lessons/xxe/CommentsCache.java,78,known,xxe,xxe
 webgoat,bloodfang,java.spring.request-mapping-any-method,src/main/java/org/owasp/webgoat/lessons/xxe/CommentsEndpoint.java,18,hygiene,Spring mapping accepts every HTTP method,
 webgoat,bloodfang,java.header-injection,src/main/java/org/owasp/webgoat/lessons/xxe/Ping.java,31,fp,"method name matched (parse, execute, search) with no injection",
 webgoat,bloodfang,java.path-traversal,src/main/java/org/owasp/webgoat/lessons/xxe/Ping.java,32,fp,path built from fixed parts or the logged-in user,
+webgoat,bloodfang,java.spring.csrf-disabled-chained,src/main/java/org/owasp/webgoat/webwolf/WebSecurityConfig.java,47,real,new check from the miss study: matches the documented weakness,
 webgoat,bloodfang,java.spring.request-mapping-any-method,src/main/java/org/owasp/webgoat/webwolf/requests/Requests.java,28,hygiene,Spring mapping accepts every HTTP method,
 webgoat,bloodfang,java.spring.actuator-exposed,src/main/resources/application-webgoat.properties,79,real,Spring actuator endpoints exposed,
 webgoat,bloodfang,tpl.form-without-csrf,src/main/resources/lessons/audienceconfusion/html/AudienceConfusion.html,26,real,"CSRF is switched off for the whole app, so every form is exposed",
@@ -1358,12 +1453,9 @@ webgoat,bloodfang,tpl.form-without-csrf,src/main/resources/lessons/xxe/html/XXE.
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/goatApp/router.js,132,fp,regex or code from a fixed source,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/mode-html.js,573,vendored,bundled third-party library,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/mode-html.js,576,vendored,bundled third-party library,
-webgoat,bloodfang,js.audit.param-to-shell,src/main/resources/webgoat/static/js/libs/mode-html.js,686,vendored,bundled third-party library,
-webgoat,bloodfang,js.audit.param-to-shell,src/main/resources/webgoat/static/js/libs/mode-html.js,1136,vendored,bundled third-party library,
 webgoat,bloodfang,js.prototype-pollution,src/main/resources/webgoat/static/js/libs/mode-html.js,1801,vendored,bundled third-party library,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/mode-java.js,573,vendored,bundled third-party library,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/mode-java.js,576,vendored,bundled third-party library,
-webgoat,bloodfang,js.audit.param-to-shell,src/main/resources/webgoat/static/js/libs/mode-java.js,686,vendored,bundled third-party library,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/worker-html.js,1826,vendored,bundled third-party library,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/worker-html.js,1841,vendored,bundled third-party library,
 webgoat,bloodfang,js.non-literal-regexp,src/main/resources/webgoat/static/js/libs/worker-html.js,10066,vendored,bundled third-party library,
@@ -1983,14 +2075,21 @@ webgoat,semgrep,javascript.browser.security.insufficient-postmessage-origin-vali
 webgoat,semgrep,javascript.browser.security.wildcard-postmessage-configuration,src/main/resources/webgoat/static/js/libs/worker-html.js,10797,vendored,bundled third-party library,
 webgoat,semgrep,python.django.security.django-no-csrf-token,src/main/resources/webgoat/templates/login.html,19,real,"CSRF is switched off for the whole app, so every form is exposed",
 webgoat,semgrep,python.django.security.django-no-csrf-token,src/main/resources/webwolf/templates/files.html,38,real,"CSRF is switched off for the whole app, so every form is exposed",
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,123,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
+webgoat-net,bloodfang,cs.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,204,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,204,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,282,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,304,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,304,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,522,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
+webgoat-net,bloodfang,cs.injection.sql,WebGoat/App_Code/DB/MySqlDbProvider.cs,564,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
 webgoat-net,bloodfang,cs.param.path-traversal,WebGoat/App_Code/DB/SqliteDbProvider.cs,29,fp,path built from fixed parts or the logged-in user,
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/App_Code/DB/SqliteDbProvider.cs,191,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/App_Code/DB/SqliteDbProvider.cs,274,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/App_Code/DB/SqliteDbProvider.cs,298,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/App_Code/DB/SqliteDbProvider.cs,555,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/App_Code/DB/SqliteDbProvider.cs,555,known,SQL built by string concatenation in DB providers,SQL built by string concatenation in DB providers
+webgoat-net,bloodfang,cs.crypto.static-salt,WebGoat/App_Code/Encoder.cs,16,real,new check from the miss study: matches the documented weakness,
 webgoat-net,bloodfang,cs.param.path-traversal,WebGoat/App_Code/Settings.cs,49,fp,path built from fixed parts or the logged-in user,
 webgoat-net,bloodfang,cs.param.path-traversal,WebGoat/Code/DatabaseUtilities.cs,48,fp,path built from fixed parts or the logged-in user,
 webgoat-net,bloodfang,cs.param.injection.sql,WebGoat/Code/DatabaseUtilities.cs,75,fp,identifier from config or the user store,
@@ -2002,15 +2101,59 @@ webgoat-net,bloodfang,cs.deserialization.unsafe-formatter,WebGoat/Code/SQLitePro
 webgoat-net,bloodfang,cs.deserialization.unsafe-formatter,WebGoat/Code/SQLiteProfileProvider.cs,987,hygiene,BinaryFormatter serialize,
 webgoat-net,bloodfang,cs.deserialization.unsafe-formatter,WebGoat/Code/SQLiteProfileProvider.cs,1020,fp,read by hand in the sample: false alarm,
 webgoat-net,bloodfang,cs.deserialization.unsafe-formatter,WebGoat/Code/SQLiteProfileProvider.cs,1047,real,BinaryFormatter deserialization,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/EncryptVSEncode.aspx.cs,44,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/EncryptVSEncode.aspx.cs,45,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/EncryptVSEncode.aspx.cs,46,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/EncryptVSEncode.aspx.cs,47,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/EncryptVSEncode.aspx.cs,48,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/EncryptVSEncode.aspx.cs,49,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/EncryptVSEncode.aspx.cs,67,docs,documentation,
 webgoat-net,bloodfang,cs.crypto.weak,WebGoat/Content/EncryptVSEncode.aspx.cs,102,known,EncryptVSEncode,EncryptVSEncode
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/ForgotPassword.aspx.cs,37,docs,documentation,
+webgoat-net,bloodfang,cs.header-injection,WebGoat/Content/ForgotPassword.aspx.cs,46,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/ForgotPassword.aspx.cs,66,docs,documentation,
+webgoat-net,bloodfang,cs.header-injection,WebGoat/Content/HeaderInjection.aspx.cs,19,known,HeaderInjection,HeaderInjection
+webgoat-net,bloodfang,cs.header-injection,WebGoat/Content/HeaderInjection.aspx.cs,26,known,HeaderInjection,HeaderInjection
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/MessageDigest.aspx.cs,26,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/PathManipulation.aspx.cs,43,docs,documentation,
 webgoat-net,bloodfang,cs.param.path-traversal,WebGoat/Content/PathManipulation.aspx.cs,53,known,PathManipulation,PathManipulation
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/ReflectedXSS.aspx.cs,20,known,ReflectedXSS,ReflectedXSS
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/ReflectedXSS.aspx.cs,26,known,ReflectedXSS,ReflectedXSS
+webgoat-net,bloodfang,cs.webforms.regex.dos,WebGoat/Content/RegexDoS.aspx.cs,23,known,RegexDoS,RegexDoS
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/Content/SQLInjection.aspx.cs,26,known,SQLInjection,SQLInjection
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/Content/SQLInjectionDiscovery.aspx.cs,28,known,SQLInjectionDiscovery,SQLInjectionDiscovery
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/SQLInjectionDiscovery.aspx.cs,30,docs,documentation,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/StoredXSS.aspx.cs,31,known,StoredXSS,StoredXSS
+webgoat-net,bloodfang,cs.aspnet.trace-enabled,WebGoat/Content/Trace.aspx.cs,16,known,Trace,Trace
+webgoat-net,bloodfang,cs.unsafe.fixed-buffer-write,WebGoat/Content/Unsafe.aspx.cs,21,known,Unsafe,Unsafe
+webgoat-net,bloodfang,cs.upload.unrestricted,WebGoat/Content/UploadPathManipulation.aspx.cs,25,known,UploadPathManipulation,UploadPathManipulation
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/Content/UploadPathManipulation.aspx.cs,26,docs,documentation,
 webgoat-net,bloodfang,cs.param.injection.xpath,WebGoat/Content/XPathInjection.aspx.cs,28,known,XPathInjection,XPathInjection
-webgoat-net,bloodfang,js.open-redirect,WebGoat/Resources/client-scripts/menu.js,60,fp,link from the page or url_for,
+webgoat-net,bloodfang,cs.header-injection,WebGoat/Default.aspx.cs,28,fp,encoded machine name in a cookie,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/ProxySetup.aspx.cs,17,real,text box value reversed and shown in a label,
 webgoat-net,bloodfang,cs.web-config.insecure,WebGoat/Web.config,45,fp,read by hand in the sample: false alarm,Debug compilation and custom errors off
 webgoat-net,bloodfang,cs.web-config.insecure,WebGoat/Web.config,46,known,Debug compilation and custom errors off,Debug compilation and custom errors off
 webgoat-net,bloodfang,cs.web-config.insecure,WebGoat/Web.config,53,known,Debug compilation and custom errors off,Debug compilation and custom errors off
 webgoat-net,bloodfang,cs.web-config.insecure,WebGoat/Web.config,56,known,Debug compilation and custom errors off,Debug compilation and custom errors off
 webgoat-net,bloodfang,secret.hardcoded-password,WebGoat/Web.config,60,real,plain password in config,
+webgoat-net,bloodfang,cs.injection.sql,WebGoat/WebGoatCoins/Autocomplete.ashx.cs,27,real,query string concatenated into SQL in the provider,
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/WebGoatCoins/ChangePassword.aspx.cs,32,real,new password concatenated into SQL in the provider,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/ChangePassword.aspx.cs,33,fp,shows the provider result message,
+webgoat-net,bloodfang,cs.webforms.injection.sql,WebGoat/WebGoatCoins/CustomerLogin.aspx.cs,38,real,login email concatenated into SQL in the provider,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/ForgotPassword.aspx.cs,38,hygiene,stored security question shown in a label,
+webgoat-net,bloodfang,cs.header-injection,WebGoat/WebGoatCoins/ForgotPassword.aspx.cs,47,fp,encoded value in a cookie,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/ForgotPassword.aspx.cs,67,hygiene,stored password shown in a label,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/MainPage.aspx.cs,42,hygiene,database value shown in a table cell,
+webgoat-net,bloodfang,cs.upload.unrestricted,WebGoat/WebGoatCoins/MainPage.aspx.cs,59,real,new check from the miss study: matches the documented weakness,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/Orders.aspx.cs,83,real,order number from the request shown in a literal,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/Orders.aspx.cs,92,hygiene,server file path shown in a label,
+webgoat-net,bloodfang,cs.header-injection,WebGoat/WebGoatCoins/Orders.aspx.cs,100,fp,file name from the server disk,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/Orders.aspx.cs,114,hygiene,grid cell text reused as a link,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/ProductDetails.aspx.cs,42,fp,TextBox encodes its text,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/ProductDetails.aspx.cs,82,hygiene,database value shown in a label,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/ProductDetails.aspx.cs,83,real,stored comments shown in a label without encoding,
+webgoat-net,bloodfang,cs.injection.sql,WebGoat/WebGoatCoins/ProductDetails.aspx.cs,91,real,customer number concatenated into SQL in the provider,
+webgoat-net,bloodfang,cs.webforms.xss,WebGoat/WebGoatCoins/ProductDetails.aspx.cs,92,fp,TextBox encodes its text,
 webgoat-net,semgrep,csharp.lang.security.sqli.csharp-sqli,WebGoat/Code/SQLiteMembershipProvider.cs,350,fp,fixed table name with bound parameters,
 webgoat-net,semgrep,csharp.lang.security.sqli.csharp-sqli,WebGoat/Code/SQLiteMembershipProvider.cs,407,fp,fixed table name with bound parameters,
 webgoat-net,semgrep,csharp.lang.security.sqli.csharp-sqli,WebGoat/Code/SQLiteMembershipProvider.cs,551,fp,fixed table name with bound parameters,
@@ -2098,6 +2241,8 @@ railsgoat,bloodfang,ruby.rails.unscoped-find,app/controllers/admin_controller.rb
 railsgoat,bloodfang,ruby.injection.code,app/controllers/api/v1/mobile_controller.rb,10,known,constantize on user input (mobile API),constantize on user input (mobile API)
 railsgoat,bloodfang,ruby.injection.code,app/controllers/api/v1/mobile_controller.rb,17,known,constantize on user input (mobile API),constantize on user input (mobile API)
 railsgoat,bloodfang,ruby.crypto.weak-hash,app/controllers/api/v1/users_controller.rb,42,real,md5 or sha1 used for a password or token,
+railsgoat,bloodfang,ruby.rails.csrf-protection-missing,app/controllers/application_controller.rb,2,real,new check from the miss study: matches the documented weakness,
+railsgoat,bloodfang,ruby.rails.csrf-protection-missing,app/controllers/application_controller.rb,9,known,CSRF protection disabled,CSRF protection disabled
 railsgoat,bloodfang,ruby.injection.code,app/controllers/benefit_forms_controller.rb,12,known,"constantize on user input, file download","constantize on user input, file download"
 railsgoat,bloodfang,ruby.path-traversal,app/controllers/benefit_forms_controller.rb,13,known,send_file with user path,send_file with user path
 railsgoat,bloodfang,ruby.path-traversal,app/controllers/benefit_forms_controller.rb,37,fp,extension of an uploaded file name,
@@ -2135,6 +2280,8 @@ railsgoat,bloodfang,ruby.rails.reverse-tabnabbing,app/views/layouts/shared/_foot
 railsgoat,bloodfang,ruby.erb.unescaped,app/views/layouts/shared/_header.html.erb,47,known,Stored XSS via html_safe first name,Stored XSS via html_safe first name
 railsgoat,bloodfang,ruby.xss.unescaped,app/views/layouts/shared/_header.html.erb,47,known,Stored XSS via html_safe first name,Stored XSS via html_safe first name
 railsgoat,bloodfang,ruby.rails.reverse-tabnabbing,app/views/sessions/new.html.erb,73,hygiene,target=_blank without rel=noopener,
+railsgoat,bloodfang,js.xss.dom,app/views/sessions/new.html.erb,89,known,DOM XSS via URL hash,DOM XSS via URL hash
+railsgoat,bloodfang,js.xss.reflected,app/views/sessions/new.html.erb,89,known,DOM XSS via URL hash,DOM XSS via URL hash
 railsgoat,bloodfang,ruby.erb.unescaped,app/views/user_mailer/forgot_password.html.erb,16,fp,fixed or server-built value,
 railsgoat,bloodfang,ruby.rails.insecure-config,config/environments/development.rb,11,real,Rails shows detailed errors or escaping is off,
 railsgoat,bloodfang,ruby.rails.insecure-config,config/environments/mysql.rb,11,real,Rails shows detailed errors or escaping is off,
@@ -2395,6 +2542,7 @@ govwa,bloodfang,html.http-link,templates/template.sqli2.html,19,hygiene,plain ht
 govwa,bloodfang,go.cookie.insecure,user/session/session.go,31,known,Session cookies without HttpOnly,Session cookies without HttpOnly
 govwa,bloodfang,go.cookie.insecure,user/session/session.go,69,known,Session cookies without HttpOnly,Session cookies without HttpOnly
 govwa,bloodfang,go.injection.sql,user/user.go,90,fp,prepared statement inside checkUserQuery,
+govwa,bloodfang,go.injection.sql,user/user.go,154,fp,prepared statement: username and password are parameters,
 govwa,bloodfang,go.crypto.weak,user/user.go,160,known,Passwords hashed with md5,Passwords hashed with md5
 govwa,bloodfang,go.sql.string-built,util/database/database.go,24,real,read by hand in the sample: real,
 govwa,bloodfang,go.template.unescaped,util/template.go,45,real,template.HTML helper turns escaping off,
@@ -2527,16 +2675,46 @@ govwa,semgrep,go.lang.security.audit.xss.unsafe-template-type,vulnerability/xss/
 dsvw,bloodfang,py.network.http-in-dynamic-urllib,dsvw.py,7,fp,"import line, not the use",
 dsvw,bloodfang,py.xml.unsafe-parser,dsvw.py,10,fp,findtext on a trusted in-code XML string,
 dsvw,bloodfang,py.xml.unsafe-parser,dsvw.py,13,fp,findtext on a trusted in-code XML string,
+dsvw,bloodfang,py.injection.sql,dsvw.py,22,known,Blind and UNION SQL injection (id),Blind and UNION SQL injection (id)
 dsvw,bloodfang,py.injection.sql-string-format,dsvw.py,22,known,Blind and UNION SQL injection (id),Blind and UNION SQL injection (id)
-dsvw,bloodfang,py.deserialization.any,dsvw.py,27,known,Arbitrary code execution (nslookup domain),Arbitrary code execution (nslookup domain)
+dsvw,bloodfang,py.xss.reflected,dsvw.py,23,known,Reflected XSS (v),Reflected XSS (v)
+dsvw,bloodfang,py.injection.xml-string,dsvw.py,23,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.deserialization.untrusted,dsvw.py,27,known,Component with known vulnerability (pickle),Component with known vulnerability (pickle)
+dsvw,bloodfang,py.deserialization.any,dsvw.py,27,known,Component with known vulnerability (pickle),Component with known vulnerability (pickle)
+dsvw,bloodfang,py.path-traversal,dsvw.py,29,known,Source code disclosure / path traversal,Source code disclosure / path traversal
+dsvw,bloodfang,py.injection.os-command,dsvw.py,31,known,Arbitrary code execution (nslookup domain),Arbitrary code execution (nslookup domain)
 dsvw,bloodfang,py.process.shell-true,dsvw.py,31,known,Arbitrary code execution (nslookup domain),Arbitrary code execution (nslookup domain)
 dsvw,bloodfang,py.xml.unsafe-parser,dsvw.py,33,known,XML external entity (local and remote),XML external entity (local and remote)
 dsvw,bloodfang,py.xml.unsafe-parser,dsvw.py,35,known,XML external entity (local and remote),XML external entity (local and remote)
+dsvw,bloodfang,py.injection.xpath,dsvw.py,35,known,Blind XPath injection,Blind XPath injection
+dsvw,bloodfang,py.xss.reflected,dsvw.py,36,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.injection.xml-string,dsvw.py,36,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.injection.xml-string,dsvw.py,39,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.injection.sql,dsvw.py,42,real,stored XSS / SQL through comment,
 dsvw,bloodfang,py.injection.sql-string-format,dsvw.py,42,real,stored XSS / SQL through comment,
+dsvw,bloodfang,py.xss.reflected,dsvw.py,46,known,Stored XSS (comment),Stored XSS (comment)
+dsvw,bloodfang,py.injection.xml-string,dsvw.py,46,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.path-traversal,dsvw.py,48,fp,path built from fixed parts or the logged-in user,
+dsvw,bloodfang,py.injection.code,dsvw.py,49,known,Remote file inclusion (exec),Remote file inclusion (exec)
 dsvw,bloodfang,py.exec.dynamic,dsvw.py,49,known,Remote file inclusion (exec),Remote file inclusion (exec)
+dsvw,bloodfang,py.ssti,dsvw.py,55,known,Server-side template injection (str.format),Server-side template injection (str.format)
+dsvw,bloodfang,py.xss.reflected,dsvw.py,55,known,JSONP callback XSS,JSONP callback XSS
+dsvw,bloodfang,py.injection.xml-string,dsvw.py,55,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.xss.reflected,dsvw.py,59,known,JSONP callback XSS,JSONP callback XSS
 dsvw,bloodfang,py.xml.unsafe-parser,dsvw.py,59,fp,findtext on a trusted in-code XML string,
+dsvw,bloodfang,py.injection.sql,dsvw.py,61,known,Login bypass / parameter pollution,Login bypass / parameter pollution
 dsvw,bloodfang,py.injection.sql-string-format,dsvw.py,61,known,Login bypass / parameter pollution,Login bypass / parameter pollution
+dsvw,bloodfang,py.injection.nan,dsvw.py,61,real,float() accepts NaN,
 dsvw,bloodfang,py.crypto.insecure-random,dsvw.py,62,known,"Frame injection (phishing, spoofing)","Frame injection (phishing, spoofing)"
+dsvw,bloodfang,py.xss.reflected,dsvw.py,63,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.xss.reflected,dsvw.py,64,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.injection.xml-string,dsvw.py,63,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.injection.xml-string,dsvw.py,64,fp,"JSON or rendered template, not raw input",
+dsvw,bloodfang,py.info.traceback-in-response,dsvw.py,67,known,Full path disclosure (traceback),Full path disclosure (traceback)
+dsvw,bloodfang,py.header-injection,dsvw.py,70,known,HTTP header injection,HTTP header injection
+dsvw,bloodfang,py.open-redirect,dsvw.py,70,known,Redirect target set from input (Location header),Redirect target set from input (Location header)
+dsvw,bloodfang,py.header-injection,dsvw.py,74,known,HTTP header injection,HTTP header injection
+dsvw,bloodfang,py.file.write-request-data,dsvw.py,76,real,page built from request input written to the response,
 dsvw,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/tests.yml,17,hygiene,"GitHub Action pinned to a tag, not a commit",
 dsvw,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/tests.yml,19,hygiene,"GitHub Action pinned to a tag, not a commit",
 dsvw,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/tests.yml,35,hygiene,"GitHub Action pinned to a tag, not a commit",
@@ -2545,7 +2723,7 @@ dsvw,semgrep,python.lang.security.use-defused-xml,dsvw.py,2,real,read by hand in
 dsvw,semgrep,python.lang.security.audit.dynamic-urllib-use-detected,dsvw.py,7,fp,"import line, not the use",
 dsvw,semgrep,python.lang.security.deserialization.avoid-pickle,dsvw.py,10,fp,read by hand in the sample: false alarm,DOM XSS (lang fragment in page script)
 dsvw,semgrep,python.sqlalchemy.security.sqlalchemy-execute-raw-query,dsvw.py,22,known,Blind and UNION SQL injection (id),Blind and UNION SQL injection (id)
-dsvw,semgrep,python.lang.security.deserialization.avoid-pickle,dsvw.py,27,known,Arbitrary code execution (nslookup domain),Arbitrary code execution (nslookup domain)
+dsvw,semgrep,python.lang.security.deserialization.avoid-pickle,dsvw.py,27,known,Component with known vulnerability (pickle),Component with known vulnerability (pickle)
 dsvw,semgrep,python.lang.security.audit.dangerous-subprocess-use-audit,dsvw.py,31,known,Arbitrary code execution (nslookup domain),Arbitrary code execution (nslookup domain)
 dsvw,semgrep,python.lang.security.audit.subprocess-shell-true,dsvw.py,31,known,Arbitrary code execution (nslookup domain),Arbitrary code execution (nslookup domain)
 dsvw,semgrep,python.lang.security.audit.formatted-sql-query,dsvw.py,42,real,stored XSS / SQL through comment,
@@ -2566,6 +2744,7 @@ vulnerable-flask-app,bloodfang,py.ssti,app/app.py,114,known,SSTI in 404 handler 
 vulnerable-flask-app,bloodfang,py.flask.render-template-string,app/app.py,114,known,SSTI in 404 handler (render_template_string),SSTI in 404 handler (render_template_string)
 vulnerable-flask-app,bloodfang,py.crypto.md5-password,app/app.py,141,known,md5 password hashing,md5 password hashing
 vulnerable-flask-app,bloodfang,py.crypto.weak-hash,app/app.py,141,known,md5 password hashing,md5 password hashing
+vulnerable-flask-app,bloodfang,py.header-injection,app/app.py,187,fp,"signed token in the header, no line break possible",
 vulnerable-flask-app,bloodfang,py.injection.sql,app/app.py,265,known,SQL injection in /search,SQL injection in /search
 vulnerable-flask-app,bloodfang,py.injection.sql-string-format,app/app.py,265,known,SQL injection in /search,SQL injection in /search
 vulnerable-flask-app,bloodfang,py.flask.render-template-string,app/app.py,281,known,SSTI in /search error path,SSTI in /search error path
@@ -2632,15 +2811,24 @@ vampi,semgrep,generic.secrets.security.detected-jwt-token,openapi_specs/openapi3
 vampi,semgrep,generic.secrets.gitleaks.jwt,openapi_specs/openapi3.yml,193,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 dvga,bloodfang,py.flask.hardcoded-secret-key,app.py,14,known,Hard-coded Flask and JWT secret keys,Hard-coded Flask and JWT secret keys
 dvga,bloodfang,py.flask.hardcoded-secret-key,app.py,15,known,Hard-coded Flask and JWT secret keys,Hard-coded Flask and JWT secret keys
+dvga,bloodfang,py.injection.os-command,core/helpers.py,9,real,command sink of the documented injections,
 dvga,bloodfang,py.process.shell-true,core/helpers.py,9,real,command sink of the documented injections,
 dvga,bloodfang,py.jwt.unverified,core/helpers.py,21,known,JWT decoded without signature check,JWT decoded without signature check
+dvga,bloodfang,py.path-traversal,core/helpers.py,25,known,Arbitrary file write via upload filename,Arbitrary file write via upload filename
 dvga,bloodfang,secret.hardcoded-password,core/models.py,27,fp,"not a secret (query text, doc, hash, placeholder or key name)",
+dvga,bloodfang,py.path-traversal,core/views.py,186,fp,path built from fixed parts or the logged-in user,
+dvga,bloodfang,py.injection.os-command,core/views.py,211,known,OS command injection via importPaste URL,OS command injection via importPaste URL
+dvga,bloodfang,py.ssrf,core/views.py,211,known,SSRF via importPaste,SSRF via importPaste
+dvga,bloodfang,py.injection.sql,core/views.py,320,known,SQL injection in paste filter,SQL injection in paste filter
 dvga,bloodfang,py.sqlalchemy.text-formatted,core/views.py,320,known,SQL injection in paste filter,SQL injection in paste filter
+dvga,bloodfang,py.injection.os-command,core/views.py,345,known,OS command injection via systemDebug,OS command injection via systemDebug
+dvga,bloodfang,py.injection.os-command,core/views.py,352,known,OS command injection via systemDebug,OS command injection via systemDebug
 dvga,bloodfang,py.web.insecure-cookie,core/views.py,395,known,"Introspection, field suggestions and stack traces","Introspection, field suggestions and stack traces"
 dvga,bloodfang,secret.hardcoded-password,setup.py,64,real,seeded user password,
 dvga,bloodfang,secret.hardcoded-password,templates/partials/solutions/solution_11.html,25,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 dvga,bloodfang,secret.hardcoded-password,templates/partials/solutions/solution_11.html,37,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 dvga,bloodfang,tpl.var-in-script,templates/paste.html,29,fp,server-side or fixed value,
+dvga,bloodfang,js.transport.cleartext,templates/paste.html,46,hygiene,plain ws:// connection,
 dvga,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/test.yaml,33,hygiene,"GitHub Action pinned to a tag, not a commit",
 dvga,semgrep,yaml.github-actions.security.github-actions-mutable-action-tag,.github/workflows/test.yaml,34,hygiene,"GitHub Action pinned to a tag, not a commit",
 dvga,semgrep,python.flask.security.audit.avoid_hardcoded_config_SECRET_KEY,app.py,14,real,hard-coded Flask secret key or config,
@@ -2742,12 +2930,14 @@ dvga,semgrep,javascript.lang.security.audit.unsafe-dynamic-method,static/jquery/
 dvga,semgrep,javascript.jquery.security.audit.jquery-insecure-method,static/jquery/jquery.slim.js,8236,vendored,bundled third-party library,
 dvga,semgrep,javascript.jquery.security.audit.jquery-insecure-method,static/jquery/jquery.slim.js,8248,vendored,bundled third-party library,
 dvga,semgrep,javascript.jquery.security.audit.jquery-insecure-method,static/jquery/jquery.slim.js,8257,vendored,bundled third-party library,
-dvga,semgrep,javascript.lang.security.detect-insecure-websocket,templates/paste.html,46,hygiene,ws:// instead of wss://,
+dvga,semgrep,javascript.lang.security.detect-insecure-websocket,templates/paste.html,46,hygiene,plain ws:// connection,
 dvpwa,bloodfang,secret.config-json-yaml-password,config/dev.yaml,3,known,Database password in config,Database password in config
 dvpwa,bloodfang,compose.hardening-missing,docker-compose.yml,5,hygiene,container hardening flag missing,
 dvpwa,bloodfang,secret.config-json-yaml-password,docker-compose.yml,7,real,password committed in a config file,
 dvpwa,bloodfang,compose.hardening-missing,docker-compose.yml,15,hygiene,container hardening flag missing,
 dvpwa,bloodfang,py.flask.debug-enabled,sqli/app.py,23,known,Debug mode on,Debug mode on
+dvpwa,bloodfang,py.aiohttp.csrf-middleware-missing,sqli/app.py,25,known,CSRF middleware disabled,CSRF middleware disabled
+dvpwa,bloodfang,py.jinja.autoescape-off,sqli/app.py,33,known,Stored XSS (Jinja2 autoescape off),Stored XSS (Jinja2 autoescape off)
 dvpwa,bloodfang,py.injection.sql-string-format,sqli/dao/student.py,45,known,SQL injection when adding a student,SQL injection when adding a student
 dvpwa,bloodfang,py.crypto.weak-hash,sqli/dao/user.py,41,known,Passwords stored as unsalted md5,Passwords stored as unsalted md5
 dvpwa,bloodfang,tpl.form-without-csrf,sqli/templates/course.jinja2,45,real,form without CSRF token,
@@ -2921,9 +3111,16 @@ xvwa,bloodfang,php.crypto.mcrypt,vulnerabilities/crypto/home.php,62,known,Insecu
 xvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/crypto/home.php,77,known,Insecure cryptographic storage,Insecure cryptographic storage
 xvwa,bloodfang,php.crypto.md5-password,vulnerabilities/csrf/home.php,41,real,md5 or sha1 used for a password or token,
 xvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/csrf/home.php,41,real,md5 or sha1 used for a password or token,
+xvwa,bloodfang,js.xss.dom,vulnerabilities/dom_xss/home.php,30,known,DOM-based XSS,DOM-based XSS
+xvwa,bloodfang,js.xss.reflected,vulnerabilities/dom_xss/home.php,30,known,DOM-based XSS,DOM-based XSS
+xvwa,bloodfang,js.xss.dom,vulnerabilities/dom_xss/index.php,34,real,URL text written with innerHTML,
 xvwa,bloodfang,php.file-inclusion,vulnerabilities/fi/home.php,36,known,File inclusion,File inclusion
 xvwa,bloodfang,php.file.non-literal,vulnerabilities/fi/home.php,36,known,File inclusion,File inclusion
 xvwa,bloodfang,php.path-traversal,vulnerabilities/fileupload/home.php,70,known,Unrestricted file upload,Unrestricted file upload
+xvwa,bloodfang,php.upload.unrestricted,vulnerabilities/fileupload/home.php,70,known,Unrestricted file upload,Unrestricted file upload
+xvwa,bloodfang,php.injection.csv-formula,vulnerabilities/formula_injection/export.php,13,known,Formula (CSV) injection,Formula (CSV) injection
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/idor/home.php,34,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/missfunc/home.php,36,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 xvwa,bloodfang,php.exec.dynamic,vulnerabilities/php_object_injection/home.php,32,known,PHP object injection,PHP object injection
 xvwa,bloodfang,php.deserialization,vulnerabilities/php_object_injection/home.php,38,known,PHP object injection,PHP object injection
 xvwa,bloodfang,php.unserialize,vulnerabilities/php_object_injection/home.php,38,known,PHP object injection,PHP object injection
@@ -2931,15 +3128,34 @@ xvwa,bloodfang,php.xss.reflected,vulnerabilities/php_object_injection/home.php,4
 xvwa,bloodfang,php.open-redirect,vulnerabilities/redirect/home.php,31,real,redirect to a request value,
 xvwa,bloodfang,php.open-redirect,vulnerabilities/redirect/redirect.php,5,known,Unvalidated redirect,Unvalidated redirect
 xvwa,bloodfang,php.xss.reflected,vulnerabilities/reflected_xss/home.php,32,known,Reflected XSS,Reflected XSS
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/home.php,39,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 xvwa,bloodfang,php.injection.sql,vulnerabilities/sqli/home.php,57,known,SQL injection (error based),SQL injection (error based)
 xvwa,bloodfang,php.injection.sql,vulnerabilities/sqli/home.php,61,known,SQL injection (error based),SQL injection (error based)
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/home.php,67,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/home.php,68,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/home.php,69,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/home.php,70,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/home.php,71,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli_blind/home.php,37,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 xvwa,bloodfang,php.injection.sql,vulnerabilities/sqli_blind/home.php,55,known,SQL injection (blind),SQL injection (blind)
 xvwa,bloodfang,php.injection.sql,vulnerabilities/sqli_blind/home.php,62,known,SQL injection (blind),SQL injection (blind)
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli_blind/home.php,71,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli_blind/home.php,72,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli_blind/home.php,73,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli_blind/home.php,74,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli_blind/home.php,75,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 xvwa,bloodfang,php.path-traversal,vulnerabilities/ssrf_xspa/home.php,33,real,SSRF fetch,
+xvwa,bloodfang,php.ssrf,vulnerabilities/ssrf_xspa/home.php,33,known,SSRF / cross-site port attack,SSRF / cross-site port attack
 xvwa,bloodfang,php.xss.reflected,vulnerabilities/ssrf_xspa/home.php,36,real,reflected XSS of posted URL,
+xvwa,bloodfang,php.ssti.twig,vulnerabilities/ssti/home.php,50,known,Server-side template injection,Server-side template injection
 xvwa,bloodfang,php.xss.reflected,vulnerabilities/ssti/home.php,51,real,read by hand in the sample: real,
+xvwa,bloodfang,php.ssti.twig,vulnerabilities/ssti/ssti.php,21,real,new check from the miss study: matches the documented weakness,
 xvwa,bloodfang,php.xss.reflected,vulnerabilities/ssti/ssti.php,22,fp,"prints command output, encoded text or database rows",
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/stored_xss/home.php,61,known,Stored XSS,Stored XSS
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/stored_xss/home.php,62,known,Stored XSS,Stored XSS
+xvwa,bloodfang,php.xss.stored-rows,vulnerabilities/stored_xss/home.php,63,known,Stored XSS,Stored XSS
 xvwa,bloodfang,php.injection.sql,vulnerabilities/xpath/home.php,10,real,XPath query,
+xvwa,bloodfang,php.injection.xpath,vulnerabilities/xpath/home.php,10,known,XPath injection,XPath injection
 xvwa,bloodfang,php.xss.reflected,vulnerabilities/xpath/home.php,35,real,reflected XSS in search box value,
 xvwa,semgrep,generic.nginx.security.request-host-used,config.php,3,fp,"PDO host variable, not the request Host header",
 xvwa,semgrep,generic.nginx.security.request-host-used,config.php,7,fp,"PDO host variable, not the request Host header",
@@ -3364,6 +3580,7 @@ kubernetes-goat,bloodfang,k8s.rbac-wildcard,infrastructure/helm-tiller/pwnchart/
 kubernetes-goat,bloodfang,k8s.rbac-wildcard,infrastructure/helm-tiller/pwnchart/templates/clusterrole.yaml,7,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,k8s.rbac-wildcard,infrastructure/helm-tiller/pwnchart/templates/clusterrole.yaml,8,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/hidden-in-layers/Dockerfile,10,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
+kubernetes-goat,bloodfang,secret.named-secret-file,infrastructure/hidden-in-layers/secret.txt,1,docs,documentation,
 kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/hunger-check/Dockerfile,17,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/info-app/Dockerfile,10,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,py.flask.debug-enabled,infrastructure/info-app/app.py,11,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
@@ -3373,6 +3590,7 @@ kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/internal-api/Docker
 kubernetes-goat,bloodfang,html.missing-integrity,infrastructure/internal-api/code/index.html,8,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,npm.unpinned-dependency,infrastructure/internal-api/code/package.json,14,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,npm.unpinned-dependency,infrastructure/internal-api/code/package.json,15,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
+kubernetes-goat,bloodfang,js.express.x-powered-by,infrastructure/internal-api/code/server.js,7,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,js.transport.cleartext-protocol,infrastructure/internal-api/code/server.js,42,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/metadata-db/Dockerfile,16,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,go.http.directory-listing,infrastructure/metadata-db/main.go,11,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
@@ -3381,32 +3599,32 @@ kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/poor-registry/Docke
 kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/system-monitor/Dockerfile,18,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,bloodfang,secret.hardcoded-password,infrastructure/users-repo/Dockerfile,4,real,API key in image env,
 kubernetes-goat,bloodfang,docker.runs-as-root,infrastructure/users-repo/Dockerfile,8,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/batch-check/job.yaml,10,known,Scenario 10: crypto miner container,Scenario 10: crypto miner container
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/batch-check/job.yaml,10,known,Scenario 10: crypto miner container,Scenario 10: crypto miner container
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/batch-check/job.yaml,10,known,Scenario 10: crypto miner container,Scenario 10: crypto miner container
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/build-code/deployment.yaml,15,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/build-code/deployment.yaml,15,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/build-code/deployment.yaml,15,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/cache-store/deployment.yaml,35,known,Scenario 11: namespace bypass (no network policy),Scenario 11: namespace bypass (no network policy)
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/cache-store/deployment.yaml,35,known,Scenario 11: namespace bypass (no network policy),Scenario 11: namespace bypass (no network policy)
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/cache-store/deployment.yaml,35,known,Scenario 11: namespace bypass (no network policy),Scenario 11: namespace bypass (no network policy)
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/batch-check/job.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/batch-check/job.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/batch-check/job.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/build-code/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/build-code/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/build-code/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/cache-store/deployment.yaml,35,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/cache-store/deployment.yaml,35,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/cache-store/deployment.yaml,35,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/docker-bench-security/deployment.yaml,9,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
 kubernetes-goat,bloodfang,k8s.host-namespaces,scenarios/docker-bench-security/deployment.yaml,27,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
 kubernetes-goat,bloodfang,k8s.host-namespaces,scenarios/docker-bench-security/deployment.yaml,28,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
 kubernetes-goat,bloodfang,k8s.host-namespaces,scenarios/docker-bench-security/deployment.yaml,29,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/docker-bench-security/deployment.yaml,31,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/docker-bench-security/deployment.yaml,31,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/docker-bench-security/deployment.yaml,41,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/docker-bench-security/deployment.yaml,42,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
 kubernetes-goat,bloodfang,k8s.privileged,scenarios/docker-bench-security/deployment.yaml,56,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/docker-bench-security/deployment.yaml,57,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/docker-bench-security/deployment.yaml,57,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/docker-bench-security/deployment.yaml,57,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/docker-bench-security/deployment.yaml,57,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/docker-bench-security/deployment.yaml,57,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/docker-bench-security/deployment.yaml,57,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.privileged,scenarios/docker-bench-security/deployment.yaml,70,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/docker-bench-security/deployment.yaml,94,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/docker-bench-security/deployment.yaml,129,known,Scenario 5: Docker CIS benchmark (privileged host mounts),Scenario 5: Docker CIS benchmark (privileged host mounts)
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/health-check/deployment-simple-alternative.yaml,20,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/health-check/deployment-simple-alternative.yaml,20,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/health-check/deployment-simple-alternative.yaml,20,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/health-check/deployment-simple-alternative.yaml,20,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/health-check/deployment-simple-alternative.yaml,20,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/health-check/deployment-simple-alternative.yaml,20,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.privileged,scenarios/health-check/deployment-simple-alternative.yaml,30,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/health-check/deployment-simple-alternative.yaml,37,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/health-check/deployment-simple-alternative.yaml,54,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
@@ -3415,51 +3633,51 @@ kubernetes-goat,bloodfang,container.docker-socket,scenarios/health-check/deploym
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/health-check/deployment.yaml,30,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/health-check/deployment.yaml,39,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
 kubernetes-goat,bloodfang,k8s.privileged,scenarios/health-check/deployment.yaml,52,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/health-check/deployment.yaml,53,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/health-check/deployment.yaml,53,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/health-check/deployment.yaml,53,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/health-check/deployment.yaml,53,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/health-check/deployment.yaml,53,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/health-check/deployment.yaml,53,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.privileged,scenarios/health-check/deployment.yaml,64,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/health-check/deployment.yaml,71,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
 kubernetes-goat,bloodfang,container.docker-socket,scenarios/health-check/deployment.yaml,97,known,"Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)","Scenario 2/4: docker-in-docker and container escape (privileged, docker.sock)"
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/hidden-in-layers/deployment.yaml,10,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/hidden-in-layers/deployment.yaml,10,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/hidden-in-layers/deployment.yaml,10,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/hidden-in-layers/deployment.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/hidden-in-layers/deployment.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/hidden-in-layers/deployment.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.rbac-wildcard,scenarios/hunger-check/deployment.yaml,14,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
 kubernetes-goat,bloodfang,k8s.secret-in-manifest,scenarios/hunger-check/deployment.yaml,43,real,insecure cloud or cluster setting,
 kubernetes-goat,bloodfang,secret.config-json-yaml-password,scenarios/hunger-check/deployment.yaml,44,real,password committed in a config file,
 kubernetes-goat,bloodfang,k8s.secret-in-manifest,scenarios/hunger-check/deployment.yaml,52,real,insecure cloud or cluster setting,
 kubernetes-goat,bloodfang,secret.config-json-yaml-password,scenarios/hunger-check/deployment.yaml,53,real,password committed in a config file,
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/hunger-check/deployment.yaml,70,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/hunger-check/deployment.yaml,70,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/hunger-check/deployment.yaml,70,known,Scenario 13: no CPU/memory limits,Scenario 13: no CPU/memory limits
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/hunger-check/deployment.yaml,70,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/hunger-check/deployment.yaml,70,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/hunger-check/deployment.yaml,70,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.binding-cluster-admin,scenarios/insecure-rbac/setup.yaml,14,known,Scenario 16: RBAC wildcard / cluster-admin,Scenario 16: RBAC wildcard / cluster-admin
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/internal-proxy/deployment.yaml,17,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/internal-proxy/deployment.yaml,17,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/internal-proxy/deployment.yaml,17,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/internal-proxy/deployment.yaml,17,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/internal-proxy/deployment.yaml,17,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/internal-proxy/deployment.yaml,17,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.host-namespaces,scenarios/kube-bench-security/master-job.yaml,9,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/kube-bench-security/master-job.yaml,27,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/kube-bench-security/master-job.yaml,27,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/kube-bench-security/master-job.yaml,27,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/kube-bench-security/master-job.yaml,27,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/kube-bench-security/master-job.yaml,27,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/kube-bench-security/master-job.yaml,27,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.host-namespaces,scenarios/kube-bench-security/node-job.yaml,9,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/kube-bench-security/node-job.yaml,10,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/kube-bench-security/node-job.yaml,10,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/kube-bench-security/node-job.yaml,10,known,Scenario 6: Kubernetes CIS benchmark jobs (host access),Scenario 6: Kubernetes CIS benchmark jobs (host access)
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/kubernetes-goat-home/deployment.yaml,15,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/kubernetes-goat-home/deployment.yaml,15,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/kubernetes-goat-home/deployment.yaml,15,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/metadata-db/templates/deployment.yaml,22,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/metadata-db/templates/deployment.yaml,22,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/metadata-db/templates/deployment.yaml,22,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/poor-registry/deployment.yaml,15,known,Scenario 7: private registry without auth,Scenario 7: private registry without auth
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/poor-registry/deployment.yaml,15,known,Scenario 7: private registry without auth,Scenario 7: private registry without auth
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/poor-registry/deployment.yaml,15,known,Scenario 7: private registry without auth,Scenario 7: private registry without auth
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/kube-bench-security/node-job.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/kube-bench-security/node-job.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/kube-bench-security/node-job.yaml,10,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/kubernetes-goat-home/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/kubernetes-goat-home/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/kubernetes-goat-home/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/metadata-db/templates/deployment.yaml,22,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/metadata-db/templates/deployment.yaml,22,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/metadata-db/templates/deployment.yaml,22,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/poor-registry/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/poor-registry/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/poor-registry/deployment.yaml,15,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.secret-in-manifest,scenarios/system-monitor/deployment.yaml,7,real,insecure cloud or cluster setting,
 kubernetes-goat,bloodfang,k8s.host-namespaces,scenarios/system-monitor/deployment.yaml,25,known,"Scenario 4: container escape to host (hostPID, privileged)","Scenario 4: container escape to host (hostPID, privileged)"
 kubernetes-goat,bloodfang,k8s.host-namespaces,scenarios/system-monitor/deployment.yaml,26,known,"Scenario 4: container escape to host (hostPID, privileged)","Scenario 4: container escape to host (hostPID, privileged)"
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/system-monitor/deployment.yaml,32,known,"Scenario 4: container escape to host (hostPID, privileged)","Scenario 4: container escape to host (hostPID, privileged)"
-kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/system-monitor/deployment.yaml,32,known,"Scenario 4: container escape to host (hostPID, privileged)","Scenario 4: container escape to host (hostPID, privileged)"
-kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/system-monitor/deployment.yaml,32,known,"Scenario 4: container escape to host (hostPID, privileged)","Scenario 4: container escape to host (hostPID, privileged)"
-kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/system-monitor/deployment.yaml,40,known,"Scenario 4: container escape to host (hostPID, privileged)","Scenario 4: container escape to host (hostPID, privileged)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/system-monitor/deployment.yaml,32,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.run-as-root,scenarios/system-monitor/deployment.yaml,32,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.writable-root-fs,scenarios/system-monitor/deployment.yaml,32,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
+kubernetes-goat,bloodfang,k8s.privilege-escalation,scenarios/system-monitor/deployment.yaml,40,known,"Default insecure pod settings (no securityContext, root user)","Default insecure pod settings (no securityContext, root user)"
 kubernetes-goat,bloodfang,k8s.privileged,scenarios/system-monitor/deployment.yaml,41,known,"Scenario 4: container escape to host (hostPID, privileged)","Scenario 4: container escape to host (hostPID, privileged)"
 kubernetes-goat,semgrep,javascript.lang.security.html-in-template-string,guide/docusaurus.config.js,137,docs,documentation,
 kubernetes-goat,semgrep,json.npm.security.package-dependencies-check,guide/package.json,23,docs,documentation,
@@ -3509,9 +3727,9 @@ kubernetes-goat,semgrep,go.lang.security.audit.net.use-tls,infrastructure/metada
 kubernetes-goat,semgrep,dockerfile.security.missing-user,infrastructure/poor-registry/Dockerfile,12,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,semgrep,dockerfile.security.missing-user,infrastructure/system-monitor/Dockerfile,18,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
 kubernetes-goat,semgrep,dockerfile.security.missing-user,infrastructure/users-repo/Dockerfile,8,known,Insecure infrastructure images and manifests,Insecure infrastructure images and manifests
-kubernetes-goat,semgrep,yaml.kubernetes.security.run-as-non-root,scenarios/batch-check/job.yaml,9,known,Scenario 10: crypto miner container,Scenario 10: crypto miner container
-kubernetes-goat,semgrep,yaml.kubernetes.security.allow-privilege-escalation-no-securitycontext,scenarios/batch-check/job.yaml,11,known,Scenario 10: crypto miner container,Scenario 10: crypto miner container
-kubernetes-goat,semgrep,yaml.kubernetes.security.writable-filesystem-container,scenarios/batch-check/job.yaml,11,known,Scenario 10: crypto miner container,Scenario 10: crypto miner container
+kubernetes-goat,semgrep,yaml.kubernetes.security.run-as-non-root,scenarios/batch-check/job.yaml,9,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
+kubernetes-goat,semgrep,yaml.kubernetes.security.allow-privilege-escalation-no-securitycontext,scenarios/batch-check/job.yaml,11,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
+kubernetes-goat,semgrep,yaml.kubernetes.security.writable-filesystem-container,scenarios/batch-check/job.yaml,11,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
 kubernetes-goat,semgrep,yaml.kubernetes.security.run-as-non-root,scenarios/build-code/deployment.yaml,14,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
 kubernetes-goat,semgrep,yaml.kubernetes.security.allow-privilege-escalation-no-securitycontext,scenarios/build-code/deployment.yaml,16,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
 kubernetes-goat,semgrep,yaml.kubernetes.security.writable-filesystem-container,scenarios/build-code/deployment.yaml,16,known,Scenario 8: NodePort exposed services,Scenario 8: NodePort exposed services
@@ -3585,10 +3803,12 @@ not-so-smart-contracts,bloodfang,sol.unchecked-send,bad_randomness/theRun_source
 not-so-smart-contracts,bloodfang,sol.unchecked-send,bad_randomness/theRun_source_code/theRun.sol,133,real,send result ignored,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,denial_of_service/auction.sol,37,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,denial_of_service/auction.sol,51,real,send result ignored,
+not-so-smart-contracts,bloodfang,sol.unbounded-loop,denial_of_service/list_dos.sol,8,known,"Denial of service (failed call, unbounded loop)","Denial of service (failed call, unbounded loop)"
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,70,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,166,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,173,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,forced_ether_reception/coin.sol,174,hygiene,unchecked += on an old compiler,
+not-so-smart-contracts,bloodfang,sol.wrong-constructor-name,honeypots/KOTH/KOTH.sol,19,known,Honeypot contracts,Honeypot contracts
 not-so-smart-contracts,bloodfang,sol.weak-randomness,honeypots/Lottery/Lottery.sol,85,real,non-cryptographic random used for a secret,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,honeypots/PrivateBank/PrivateBank.sol,22,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,honeypots/PrivateBank/PrivateBank.sol,32,real,ether sent with call.value before state is settled,
@@ -3633,11 +3853,13 @@ not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotE
 not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,108,known,Unchecked external call,Unchecked external call
 not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,121,known,Unchecked external call,Unchecked external call
 not-so-smart-contracts,bloodfang,sol.unchecked-send,unchecked_external_call/KotET_source_code/KingOfTheEtherThrone.sol,162,known,Unchecked external call,Unchecked external call
+not-so-smart-contracts,bloodfang,sol.unprotected-sensitive-function,unprotected_function/Unprotected.sol,18,known,"Unprotected function (kill, init)","Unprotected function (kill, init)"
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,239,real,ether sent with call.value before state is settled,
 not-so-smart-contracts,bloodfang,sol.call-value-reentrancy,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,273,real,ether sent with call.value before state is settled,
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,348,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.delegatecall-to-param,unprotected_function/WalletLibrary_source_code/WalletLibrary.sol,441,fp,read by hand in the sample: false alarm,
 not-so-smart-contracts,bloodfang,sol.unprotected-selfdestruct,variable shadowing/inherited_state.sol,3,fp,read by hand in the sample: false alarm,
+not-so-smart-contracts,bloodfang,sol.wrong-constructor-name,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,16,known,Wrong constructor name,Wrong constructor name
 not-so-smart-contracts,bloodfang,sol.old-compiler-add-overflow,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,40,hygiene,unchecked += on an old compiler,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,67,real,send result ignored,
 not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,69,fp,guarded subtraction on a bit mask,
@@ -3645,7 +3867,9 @@ not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubix
 not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,88,real,send result ignored,
 not-so-smart-contracts,bloodfang,sol.unchecked-send,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,96,real,send result ignored,
 not-so-smart-contracts,bloodfang,sol.old-compiler-arithmetic,wrong_constructor_name/Rubixi_source_code/Rubixi.sol,146,fp,guarded subtraction on a bit mask,
+not-so-smart-contracts,bloodfang,sol.wrong-constructor-name,wrong_constructor_name/incorrect_constructor.sol,13,known,Wrong constructor name,Wrong constructor name
 not-so-smart-contracts,semgrep,solidity.security.arbitrary-send-erc20,reentrancy/DAO_source_code/DAO.sol,1099,fp,standard transferFrom with allowance check,
+dvsa,bloodfang,py.ssrf,backend/deployment/dvsa_init.py,24,fp,deploy script with a fixed URL,
 dvsa,bloodfang,py.ssrf,backend/deployment/dvsa_init.py,101,fp,fixed host or deploy script,
 dvsa,bloodfang,py.exec.dynamic,backend/functions/admin/admin_get_orders.py,37,known,eval of filter expression,eval of filter expression
 dvsa,bloodfang,py.exec.dynamic,backend/functions/admin/admin_get_orders.py,45,known,eval of filter expression,eval of filter expression
@@ -3694,6 +3918,47 @@ dvsa,bloodfang,npm.unpinned-dependency,package.json,38,hygiene,version range in 
 dvsa,bloodfang,py.process.shell-true,scripts/package_template.py,26,fp,"build or setup script, fixed arguments",
 dvsa,bloodfang,py.process.shell-true,scripts/package_template.py,32,fp,"build or setup script, fixed arguments",
 dvsa,bloodfang,py.process.shell-true,scripts/package_template.py,42,fp,"build or setup script, fixed arguments",
+dvsa,bloodfang,cfn.cors-any-origin,template.yml,43,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvsa,bloodfang,cfn.cors-any-origin,template.yml,53,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,457,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,458,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,459,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,460,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.cors-any-origin,template.yml,468,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,486,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,487,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,488,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,489,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.cors-any-origin,template.yml,497,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvsa,bloodfang,cfn.policy-any-principal,template.yml,517,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,539,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,540,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,541,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.s3-public-access-allowed,template.yml,542,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.cors-any-origin,template.yml,553,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvsa,bloodfang,cfn.policy-any-principal,template.yml,574,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,614,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,615,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,616,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,843,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,880,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,881,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,882,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,947,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1027,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1050,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1051,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1066,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1067,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1082,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1083,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1106,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1107,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1143,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1144,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1145,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1146,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
+dvsa,bloodfang,cfn.managed-policy-too-broad,template.yml,1147,known,Lesson 4/7: insecure cloud config and over-privileged functions,Lesson 4/7: insecure cloud config and over-privileged functions
 dvsa,semgrep,generic.secrets.security.detected-aws-session-token,CONTENT/AWS/LESSONS/LESSON_07.md,20,docs,documentation,
 dvsa,semgrep,generic.secrets.gitleaks.aws-access-token,CONTENT/AWS/LESSONS/LESSON_07.md,36,docs,documentation,
 dvsa,semgrep,generic.secrets.security.detected-aws-access-key-id-value,CONTENT/AWS/LESSONS/LESSON_07.md,36,docs,documentation,
@@ -3883,22 +4148,28 @@ wrongsecrets,bloodfang,js.non-literal-regexp,scripts/review_translate/app.js,25,
 wrongsecrets,bloodfang,js.html-in-template-string,scripts/review_translate/app.js,48,fp,config value in HTML,
 wrongsecrets,bloodfang,js.non-literal-regexp,scripts/review_translate/app.js,149,fp,regex or code from a fixed source,
 wrongsecrets,bloodfang,go.http.direct-write,scripts/sort_contibutors/main.go,239,fp,values escaped first,
+wrongsecrets,bloodfang,java.log.secret-value,src/main/java/org/owasp/wrongsecrets/canaries/CanariesController.java,37,real,new check from the miss study: matches the documented weakness,
 wrongsecrets,bloodfang,java.crypto.weak-hash,src/main/java/org/owasp/wrongsecrets/challenges/ChallengesController.java,307,real,md5 or sha1 used for a password or token,
+wrongsecrets,bloodfang,java.log.secret-value,src/main/java/org/owasp/wrongsecrets/challenges/cloud/Challenge67.java,90,real,new check from the miss study: matches the documented weakness,
 wrongsecrets,bloodfang,secret.private-key,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge29.java,59,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,bloodfang,java.crypto.static-iv,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge35.java,51,real,static IV,
 wrongsecrets,bloodfang,java.crypto.cbc-padding-oracle,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge35.java,56,real,weak cipher mode,
 wrongsecrets,bloodfang,java.crypto.weak-cipher,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge39.java,56,real,weak cipher mode,
 wrongsecrets,bloodfang,java.crypto.weak-cipher,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge40.java,57,real,weak cipher mode,
+wrongsecrets,bloodfang,java.crypto.fast-password-hash,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge41.java,52,real,new check from the miss study: matches the documented weakness,
 wrongsecrets,bloodfang,java.crypto.weak-hash,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge41.java,52,real,md5 or sha1 used for a password or token,
 wrongsecrets,bloodfang,java.crypto.weak-hash,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge49.java,68,real,md5 or sha1 used for a password or token,
 wrongsecrets,bloodfang,java.crypto.weak-cipher,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge49.java,89,real,weak cipher mode,
 wrongsecrets,bloodfang,java.crypto.cbc-padding-oracle,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge54.java,42,real,weak cipher mode,
+wrongsecrets,bloodfang,java.log.secret-value,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge61.java,86,real,new check from the miss study: matches the documented weakness,
+wrongsecrets,bloodfang,java.log.secret-value,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge62.java,113,real,new check from the miss study: matches the documented weakness,
 wrongsecrets,bloodfang,java.crypto.cbc-padding-oracle,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge63.java,41,real,weak cipher mode,
 wrongsecrets,bloodfang,secret.generic-hex-secret,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge79.java,30,known,Secrets hard-coded or weakly hidden in challenge classes,Secrets hard-coded or weakly hidden in challenge classes
 wrongsecrets,bloodfang,java.crypto.weak-cipher,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge79.java,40,real,weak cipher mode,
 wrongsecrets,bloodfang,java.crypto.weak-cipher,src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge82.java,100,real,weak cipher mode,
 wrongsecrets,bloodfang,secret.hardcoded-password,src/main/java/org/owasp/wrongsecrets/challenges/docker/WrongSecretsConstants.java,9,known,Secrets hard-coded or weakly hidden in challenge classes,Secrets hard-coded or weakly hidden in challenge classes
 wrongsecrets,bloodfang,secret.hardcoded-password,src/main/java/org/owasp/wrongsecrets/challenges/docker/authchallenge/Challenge37.java,23,known,Secrets hard-coded or weakly hidden in challenge classes,Secrets hard-coded or weakly hidden in challenge classes
+wrongsecrets,bloodfang,java.log.secret-value,src/main/java/org/owasp/wrongsecrets/challenges/docker/challenge61/TelegramWebhookController.java,107,real,new check from the miss study: matches the documented weakness,
 wrongsecrets,bloodfang,java.spring.request-mapping-any-method,src/main/java/org/owasp/wrongsecrets/challenges/kubernetes/llama/Challenge74Controller.java,9,hygiene,Spring mapping accepts every HTTP method,
 wrongsecrets,bloodfang,secret.config-file-password,src/main/resources/application.properties,9,known,Secrets in Spring config,Secrets in Spring config
 wrongsecrets,bloodfang,secret.config-file-password,src/main/resources/application.properties,11,known,Secrets in Spring config,Secrets in Spring config
@@ -3926,31 +4197,32 @@ wrongsecrets,bloodfang,secret.config-file-password,src/main/resources/applicatio
 wrongsecrets,bloodfang,secret.config-file-password,src/main/resources/application.properties,145,known,Secrets in Spring config,Secrets in Spring config
 wrongsecrets,bloodfang,secret.config-file-password,src/main/resources/application.properties,146,known,Secrets in Spring config,Secrets in Spring config
 wrongsecrets,bloodfang,docker.runs-as-root,src/main/resources/challenges/challenge-51/Dockerfile_challenge51,10,hygiene,container runs as root,
+wrongsecrets,bloodfang,secret.named-secret-file,src/main/resources/challenges/challenge-51/secretfiles/db_password.txt,1,known,Secrets in static resources and templates,Secrets in static resources and templates
 wrongsecrets,bloodfang,docker.runs-as-root,src/main/resources/challenges/challenge-64/Dockerfile_challenge64,13,hygiene,container runs as root,
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,1,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,2,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,3,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,4,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,5,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,6,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,7,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,8,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,9,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,10,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,11,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,12,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,13,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,14,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,15,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,16,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,17,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,18,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,19,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,20,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.generic-api-key,src/main/resources/executables/decrypt/lib/aes.c,18,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.config-json-yaml-password,src/main/resources/executables/secrchallenge.json,3,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.generic-api-key,src/main/resources/executables/secrchallenge.json,3,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,bloodfang,secret.hardcoded-password,src/main/resources/executables/secrchallenge.json,3,known,Secrets in binaries,Secrets in binaries
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,1,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,2,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,3,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,4,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,5,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,6,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,7,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,8,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,9,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,10,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,11,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,12,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,13,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,14,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,15,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,16,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,17,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,18,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,19,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,20,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.generic-api-key,src/main/resources/executables/decrypt/lib/aes.c,18,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.config-json-yaml-password,src/main/resources/executables/secrchallenge.json,3,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.generic-api-key,src/main/resources/executables/secrchallenge.json,3,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,bloodfang,secret.hardcoded-password,src/main/resources/executables/secrchallenge.json,3,known,Secrets in static resources and templates,Secrets in static resources and templates
 wrongsecrets,bloodfang,secret.slack-webhook,src/main/resources/explanations/challenge59_hint.adoc,22,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,bloodfang,secret.slack-webhook,src/main/resources/explanations/challenge59_hint_de.adoc,22,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,bloodfang,secret.slack-webhook,src/main/resources/explanations/challenge59_hint_es.adoc,22,fp,"not a secret (image tag, docs or placeholder)",
@@ -4266,30 +4538,30 @@ wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources
 wrongsecrets,semgrep,java.spring.security.audit.spring-actuator-dangerous-endpoints-enabled,src/main/resources/application.properties,94,real,Spring actuator endpoints exposed,
 wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/challenges/challenge-72/codex-session-transcript.md,27,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/challenges/challenge-72/codex-session-transcript.md,180,fp,"not a secret (image tag, docs or placeholder)",
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,1,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,2,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,3,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,4,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,5,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,6,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,7,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,8,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,9,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,10,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,11,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,12,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,13,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,14,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,15,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,16,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,17,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,18,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,19,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,20,known,Secrets in binaries,Secrets in binaries
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,1,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,2,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,3,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,4,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,5,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,6,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,7,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,8,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,9,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,10,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,11,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,12,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,13,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,14,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,15,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,16,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,17,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,18,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,19,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.security.detected-bcrypt-hash,src/main/resources/executables/db-dumps/db-dump-2.txt,20,known,Secrets in static resources and templates,Secrets in static resources and templates
 wrongsecrets,semgrep,c.lang.security.insecure-use-memset,src/main/resources/executables/decrypt/decrypt.c,48,fp,clears a 2-byte buffer,
-wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/executables/decrypt/lib/aes.c,19,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/executables/secrchallenge.json,2,known,Secrets in binaries,Secrets in binaries
-wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/executables/secrchallenge.json,3,known,Secrets in binaries,Secrets in binaries
+wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/executables/decrypt/lib/aes.c,19,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/executables/secrchallenge.json,2,known,Secrets in static resources and templates,Secrets in static resources and templates
+wrongsecrets,semgrep,generic.secrets.gitleaks.generic-api-key,src/main/resources/executables/secrchallenge.json,3,known,Secrets in static resources and templates,Secrets in static resources and templates
 wrongsecrets,semgrep,generic.secrets.gitleaks.slack-webhook-url,src/main/resources/explanations/challenge59_hint.adoc,22,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,semgrep,generic.secrets.security.detected-slack-webhook,src/main/resources/explanations/challenge59_hint.adoc,22,fp,"not a secret (image tag, docs or placeholder)",
 wrongsecrets,semgrep,generic.secrets.gitleaks.slack-webhook-url,src/main/resources/explanations/challenge59_hint_de.adoc,22,fp,"not a secret (image tag, docs or placeholder)",
@@ -4317,12 +4589,19 @@ dvwa,bloodfang,compose.hardening-missing,compose.yml,33,hygiene,container harden
 dvwa,bloodfang,php.sql.string-built,dvwa/includes/DBMS/MySQL.php,37,fp,identifier from config or the user store,
 dvwa,bloodfang,php.crypto.md5-password,dvwa/includes/DBMS/MySQL.php,55,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.md5-password,dvwa/includes/DBMS/MySQL.php,59,real,md5 or sha1 used for a password or token,
+dvwa,bloodfang,php.injection.sql,dvwa/includes/DBMS/MySQL.php,60,real,SQL built from request input,
+dvwa,bloodfang,js.injection.code,dvwa/includes/DBMS/MySQL.php,176,fp,fixed code string,
 dvwa,bloodfang,php.crypto.md5-password,dvwa/includes/DBMS/PGSQL.php,61,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.md5-password,dvwa/includes/DBMS/PGSQL.php,65,real,md5 or sha1 used for a password or token,
+dvwa,bloodfang,php.injection.sql,dvwa/includes/DBMS/PGSQL.php,66,real,SQL built from request input,
 dvwa,bloodfang,php.exec.dynamic,dvwa/includes/Parsedown.php,1639,fp,library callback,
 dvwa,bloodfang,php.exec.dynamic,dvwa/includes/Parsedown.php,1664,fp,library callback,
 dvwa,bloodfang,php.session.tainted-key,dvwa/includes/dvwaPage.inc.php,103,real,session id taken from cookie (fixation),
+dvwa,bloodfang,php.xss.reflected,dvwa/includes/dvwaPage.inc.php,389,hygiene,theme cookie printed into the page (self-XSS),
+dvwa,bloodfang,php.xss.reflected,dvwa/includes/dvwaPage.inc.php,461,hygiene,theme cookie printed into the page (self-XSS),
+dvwa,bloodfang,php.xss.reflected,dvwa/includes/dvwaPage.inc.php,497,hygiene,theme cookie printed into the page (self-XSS),
 dvwa,bloodfang,php.sql.string-built,dvwa/includes/dvwaPage.inc.php,571,fp,identifier from config or the user store,
+dvwa,bloodfang,php.xss.stored-rows,dvwa/includes/dvwaPage.inc.php,626,known,Stored XSS (low),Stored XSS (low)
 dvwa,bloodfang,php.crypto.weak-hash,dvwa/includes/dvwaPage.inc.php,651,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.md5-password,login.php,27,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.weak-hash,login.php,27,real,md5 or sha1 used for a password or token,
@@ -4334,25 +4613,40 @@ dvwa,bloodfang,php.xss.reflected,vulnerabilities/ai/source/medium.php,25,fp,"pri
 dvwa,bloodfang,php.cors.permissive,vulnerabilities/api/gen_openapi.php,6,real,CORS allows any origin,
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/api/help/help.php,39,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.cors.permissive,vulnerabilities/api/public/index.php,11,real,CORS allows any origin,
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/api/source/low.php,18,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/api/source/medium.php,6,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/api/source/medium.php,78,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/api/src/HealthController.php,88,known,API command injection,API command injection
 dvwa,bloodfang,php.exec.command,vulnerabilities/api/src/HealthController.php,88,known,API command injection,API command injection
 dvwa,bloodfang,php.injection.sql,vulnerabilities/authbypass/change_user_details.php,48,real,SQL injection in user update,
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/bac/index.php,68,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/bac/index.php,69,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/bac/index.php,70,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/bac/index.php,71,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/bac/index.php,72,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/bac/source/low.php,40,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
+dvwa,bloodfang,php.injection.sql,vulnerabilities/bac/source/low.php,81,real,SQL injection in access-control module,
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/bac/source/low.php,90,real,SQL injection in access-control module,
 dvwa,bloodfang,php.injection.sql,vulnerabilities/bac/source/medium.php,22,real,SQL injection in access-control module,
 dvwa,bloodfang,php.injection.sql,vulnerabilities/bac/source/medium.php,29,real,SQL injection in access-control module,
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/bac/source/medium.php,33,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/bac/source/medium.php,43,real,SQL injection in access-control module,
+dvwa,bloodfang,php.injection.sql,vulnerabilities/bac/source/medium.php,73,real,SQL injection in access-control module,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/high.php,16,known,Brute force (no lockout) (high),Brute force (no lockout) (high)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/high.php,16,known,Brute force (no lockout) (high),Brute force (no lockout) (high)
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/high.php,28,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/high.php,28,hygiene,user name printed after a successful login,
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/brute/source/high.php,29,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/impossible.php,16,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/impossible.php,16,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/low.php,9,known,Brute force (no lockout) (low),Brute force (no lockout) (low)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/low.php,9,known,Brute force (no lockout) (low),Brute force (no lockout) (low)
 dvwa,bloodfang,php.injection.sql,vulnerabilities/brute/source/low.php,13,real,SQL injection in login query,
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/low.php,21,real,SQL injection in login query,
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/brute/source/low.php,22,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/brute/source/medium.php,11,known,Brute force (no lockout) (medium),Brute force (no lockout) (medium)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/brute/source/medium.php,11,known,Brute force (no lockout) (medium),Brute force (no lockout) (medium)
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/medium.php,23,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/brute/source/medium.php,23,hygiene,user name printed after a successful login,
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/brute/source/medium.php,24,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/high.php,27,known,Insecure CAPTCHA (high),Insecure CAPTCHA (high)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/captcha/source/high.php,27,known,Insecure CAPTCHA (high),Insecure CAPTCHA (high)
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/impossible.php,14,real,md5 or sha1 used for a password or token,
@@ -4361,11 +4655,30 @@ dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/impossible
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/captcha/source/impossible.php,19,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/impossible.php,24,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/captcha/source/impossible.php,24,real,md5 or sha1 used for a password or token,
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/captcha/source/low.php,28,real,posted password printed back into a hidden field unescaped,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/low.php,57,known,Insecure CAPTCHA (low),Insecure CAPTCHA (low)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/captcha/source/low.php,57,known,Insecure CAPTCHA (low),Insecure CAPTCHA (low)
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/captcha/source/medium.php,28,real,posted password printed back into a hidden field unescaped,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/captcha/source/medium.php,65,known,Insecure CAPTCHA (medium),Insecure CAPTCHA (medium)
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/captcha/source/medium.php,65,known,Insecure CAPTCHA (medium),Insecure CAPTCHA (medium)
+dvwa,bloodfang,php.crypto.ecb-mode,vulnerabilities/cryptography/source/ecb_attack.php,3,real,new check from the miss study: matches the documented weakness,
+dvwa,bloodfang,php.crypto.ecb-mode,vulnerabilities/cryptography/source/ecb_attack.php,10,real,new check from the miss study: matches the documented weakness,
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/cryptography/source/low.php,72,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/cryptography/source/low.php,79,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/cryptography/source/low.php,90,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/cryptography/source/low.php,94,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/cryptography/source/low.php,98,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/cryptography/source/low.php,101,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.crypto.ecb-mode,vulnerabilities/cryptography/source/medium.php,3,known,Cryptography problems (medium),Cryptography problems (medium)
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/cryptography/source/medium.php,99,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.crypto.constant-key-or-iv,vulnerabilities/cryptography/source/token_library_high.php,3,real,new check from the miss study: matches the documented weakness,
+dvwa,bloodfang,php.crypto.constant-key-or-iv,vulnerabilities/cryptography/source/token_library_high.php,5,real,new check from the miss study: matches the documented weakness,
+dvwa,bloodfang,php.crypto.constant-key-or-iv,vulnerabilities/cryptography/source/token_library_impossible.php,3,real,new check from the miss study: matches the documented weakness,
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/csp/source/high.php,9,known,CSP bypass (high),CSP bypass (high)
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/csp/source/impossible.php,10,hygiene,posted text printed; the level relies on its CSP header,
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/csp/source/jsonp.php,12,real,JSONP callback reflected,
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/csp/source/low.php,14,known,CSP bypass (low),CSP bypass (low)
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/csp/source/medium.php,15,known,CSP bypass (medium),CSP bypass (medium)
 dvwa,bloodfang,secret.generic-api-key,vulnerabilities/csrf/help/help.php,54,fp,"not a secret (query text, doc, hash, placeholder or key name)",
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/csrf/source/high.php,39,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/csrf/source/high.php,39,real,md5 or sha1 used for a password or token,
@@ -4379,6 +4692,7 @@ dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/csrf/source/medium.php,14
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/csrf/source/medium.php,14,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.md5-password,vulnerabilities/csrf/test_credentials.php,19,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/csrf/test_credentials.php,19,real,md5 or sha1 used for a password or token,
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/csrf/test_credentials.php,35,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/high.php,26,known,Command injection (high),Command injection (high)
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/high.php,26,known,Command injection (high),Command injection (high)
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/high.php,30,known,Command injection (high),Command injection (high)
@@ -4395,38 +4709,62 @@ dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/medium.php,1
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/medium.php,19,known,Command injection (medium),Command injection (medium)
 dvwa,bloodfang,php.injection.os-command,vulnerabilities/exec/source/medium.php,23,known,Command injection (medium),Command injection (medium)
 dvwa,bloodfang,php.exec.command,vulnerabilities/exec/source/medium.php,23,known,Command injection (medium),Command injection (medium)
-dvwa,bloodfang,php.file.non-literal,vulnerabilities/fi/index.php,36,real,file inclusion sink,
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/fi/file3.php,12,real,X-Forwarded-For header printed into the page,
+dvwa,bloodfang,php.file.non-literal,vulnerabilities/fi/index.php,36,known,File inclusion (low),File inclusion (low)
 dvwa,bloodfang,php.crypto.loose-hash-compare,vulnerabilities/javascript/index.php,43,real,"hash compared with ==, open to type juggling",
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/javascript/index.php,43,real,md5 or sha1 used for a password or token,
 dvwa,bloodfang,php.crypto.loose-hash-compare,vulnerabilities/javascript/index.php,57,real,"hash compared with ==, open to type juggling",
 dvwa,bloodfang,php.open-redirect,vulnerabilities/open_redirect/source/high.php,5,known,Open redirect (high),Open redirect (high)
 dvwa,bloodfang,php.open-redirect,vulnerabilities/open_redirect/source/low.php,4,known,Open redirect (low),Open redirect (low)
 dvwa,bloodfang,php.open-redirect,vulnerabilities/open_redirect/source/medium.php,11,known,Open redirect (medium),Open redirect (medium)
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/source/high.php,20,hygiene,"hardening gap: default headers, raw logging or stored values printed unescaped",
 dvwa,bloodfang,php.injection.sql,vulnerabilities/sqli/source/low.php,11,known,SQL injection (low),SQL injection (low)
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/sqli/source/low.php,20,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/sqli/source/low.php,20,real,requested id printed back unescaped,
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/source/low.php,20,real,requested id printed back unescaped,
 dvwa,bloodfang,php.injection.sql,vulnerabilities/sqli/source/low.php,34,known,SQL injection (low),SQL injection (low)
-dvwa,bloodfang,php.xss.reflected,vulnerabilities/sqli/source/medium.php,21,fp,"prints command output, encoded text or database rows",
+dvwa,bloodfang,php.sql.escaped-but-unquoted,vulnerabilities/sqli/source/medium.php,11,known,SQL injection (medium),SQL injection (medium)
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/sqli/source/medium.php,21,real,posted id printed back unescaped,
+dvwa,bloodfang,php.xss.stored-rows,vulnerabilities/sqli/source/medium.php,21,real,posted id printed back unescaped,
+dvwa,bloodfang,php.sql.escaped-but-unquoted,vulnerabilities/sqli/source/medium.php,27,known,SQL injection (medium),SQL injection (medium)
 dvwa,bloodfang,secret.hardcoded-password,vulnerabilities/sqli/test.php,4,real,database password in code,
 dvwa,bloodfang,php.injection.sql,vulnerabilities/sqli_blind/source/high.php,13,known,Blind SQL injection (high),Blind SQL injection (high)
 dvwa,bloodfang,php.injection.sql,vulnerabilities/sqli_blind/source/high.php,35,known,Blind SQL injection (high),Blind SQL injection (high)
 dvwa,bloodfang,php.injection.sql,vulnerabilities/sqli_blind/source/low.php,13,known,Blind SQL injection (low),Blind SQL injection (low)
 dvwa,bloodfang,php.injection.sql,vulnerabilities/sqli_blind/source/low.php,34,known,Blind SQL injection (low),Blind SQL injection (low)
+dvwa,bloodfang,php.sql.escaped-but-unquoted,vulnerabilities/sqli_blind/source/medium.php,13,known,Blind SQL injection (medium),Blind SQL injection (medium)
+dvwa,bloodfang,php.sql.escaped-but-unquoted,vulnerabilities/sqli_blind/source/medium.php,34,known,Blind SQL injection (medium),Blind SQL injection (medium)
 dvwa,bloodfang,php.path-traversal,vulnerabilities/upload/source/impossible.php,43,fp,path built from fixed parts or the logged-in user,
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/upload/source/impossible.php,45,fp,"prints command output, encoded text or database rows",
 dvwa,bloodfang,php.file.non-literal,vulnerabilities/upload/source/impossible.php,54,fp,temporary file the code made,
+dvwa,bloodfang,php.upload.unrestricted,vulnerabilities/upload/source/low.php,9,known,File upload (low),File upload (low)
+dvwa,bloodfang,php.upload.unrestricted,vulnerabilities/upload/source/medium.php,18,known,File upload (medium),File upload (medium)
 dvwa,bloodfang,php.injection.code,vulnerabilities/view_help.php,20,fp,library callback,
 dvwa,bloodfang,php.exec.dynamic,vulnerabilities/view_help.php,20,fp,library callback,
 dvwa,bloodfang,php.injection.code,vulnerabilities/view_help.php,22,fp,library callback,
 dvwa,bloodfang,php.exec.dynamic,vulnerabilities/view_help.php,22,fp,library callback,
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_help.php,20,known,Help page reads a file chosen by id,Help page reads a file chosen by id
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_help.php,22,known,Help page reads a file chosen by id,Help page reads a file chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_help.php,20,known,Help page reads a file chosen by id,Help page reads a file chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_help.php,22,known,Help page reads a file chosen by id,Help page reads a file chosen by id
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_source.php,66,known,Source viewer reads a file chosen by id,Source viewer reads a file chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_source.php,66,known,Source viewer reads a file chosen by id,Source viewer reads a file chosen by id
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_source.php,71,known,Source viewer reads a file chosen by id,Source viewer reads a file chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_source.php,71,known,Source viewer reads a file chosen by id,Source viewer reads a file chosen by id
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/view_source.php,84,hygiene,page name from the URL printed in a heading,
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_source_all.php,14,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_source_all.php,14,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_source_all.php,18,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_source_all.php,18,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_source_all.php,22,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_source_all.php,22,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
 dvwa,bloodfang,php.path-traversal,vulnerabilities/view_source_all.php,26,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
+dvwa,bloodfang,php.ssrf,vulnerabilities/view_source_all.php,26,known,Source viewer reads files chosen by id,Source viewer reads files chosen by id
+dvwa,bloodfang,php.xss.reflected,vulnerabilities/view_source_all.php,77,hygiene,page name from the URL printed in a heading,
 dvwa,bloodfang,php.crypto.weak-hash,vulnerabilities/weak_id/source/high.php,10,known,Weak session IDs (high),Weak session IDs (high)
+dvwa,bloodfang,php.session.predictable-id,vulnerabilities/weak_id/source/low.php,11,known,Weak session IDs (low),Weak session IDs (low)
+dvwa,bloodfang,php.session.predictable-id,vulnerabilities/weak_id/source/medium.php,7,known,Weak session IDs (medium),Weak session IDs (medium)
+dvwa,bloodfang,js.xss.dom,vulnerabilities/xss_d/index.php,53,known,DOM XSS (low),DOM XSS (low)
+dvwa,bloodfang,js.xss.reflected,vulnerabilities/xss_d/index.php,53,known,DOM XSS (low),DOM XSS (low)
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/xss_r/source/high.php,11,known,Reflected XSS (high),Reflected XSS (high)
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/xss_r/source/low.php,8,known,Reflected XSS (low),Reflected XSS (low)
 dvwa,bloodfang,php.xss.reflected,vulnerabilities/xss_r/source/medium.php,11,known,Reflected XSS (medium),Reflected XSS (medium)
@@ -4584,7 +4922,9 @@ pygoat,bloodfang,tpl.var-in-script,challenge/labs/security_headers_lab/templates
 pygoat,bloodfang,tpl.form-without-csrf,challenge/labs/security_headers_lab/templates/login.html,23,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,html.script-sinks,challenge/labs/security_headers_lab/templates/malicious.html,149,hygiene,server data written with innerHTML,
 pygoat,bloodfang,tpl.form-without-csrf,challenge/labs/security_headers_lab/templates/transfer.html,41,real,Flask lab form with no CSRF protection,
-pygoat,bloodfang,html.script-sinks,challenge/labs/security_headers_lab/templates/transfer.html,135,hygiene,server data written with innerHTML,
+pygoat,bloodfang,js.xss.dom,challenge/labs/security_headers_lab/templates/transfer.html,135,fp,writes a fixed test page into a popup,
+pygoat,bloodfang,js.xss.reflected,challenge/labs/security_headers_lab/templates/transfer.html,135,fp,writes a fixed test page into a popup,
+pygoat,bloodfang,html.script-sinks,challenge/labs/security_headers_lab/templates/transfer.html,135,fp,writes a fixed test page into a popup,
 pygoat,bloodfang,tpl.var-in-script,challenge/templates/challenge.html,47,fp,server-side or fixed value,
 pygoat,bloodfang,py.docker.privileged-or-arbitrary,challenge/views.py,99,real,runs containers on request,
 pygoat,bloodfang,container.docker-socket,docker-compose.yml,14,real,host docker socket or host network exposed to a container,
@@ -4595,8 +4935,8 @@ pygoat,bloodfang,docker.runs-as-root,dockerized_labs/a9_uckv_lab/Dockerfile,24,h
 pygoat,bloodfang,py.deserialization.untrusted,dockerized_labs/a9_uckv_lab/app.py,62,known,Vulnerable components: unsafe yaml.load,Vulnerable components: unsafe yaml.load
 pygoat,bloodfang,py.deserialization.yaml-load,dockerized_labs/a9_uckv_lab/app.py,62,known,Vulnerable components: unsafe yaml.load,Vulnerable components: unsafe yaml.load
 pygoat,bloodfang,py.path-traversal,dockerized_labs/a9_uckv_lab/app.py,89,fp,path built from fixed parts or the logged-in user,
-pygoat,bloodfang,py.injection.code,dockerized_labs/a9_uckv_lab/app.py,94,known,Vulnerable components: unsafe yaml.load,Vulnerable components: unsafe yaml.load
-pygoat,bloodfang,py.exec.dynamic,dockerized_labs/a9_uckv_lab/app.py,94,known,Vulnerable components: unsafe yaml.load,Vulnerable components: unsafe yaml.load
+pygoat,bloodfang,py.injection.code,dockerized_labs/a9_uckv_lab/app.py,94,known,Vulnerable components: Pillow ImageMath.eval,Vulnerable components: Pillow ImageMath.eval
+pygoat,bloodfang,py.exec.dynamic,dockerized_labs/a9_uckv_lab/app.py,94,known,Vulnerable components: Pillow ImageMath.eval,Vulnerable components: Pillow ImageMath.eval
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/a9_uckv_lab/app.py,124,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/a9_uckv_lab/app.py,124,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/a9_uckv_lab/app.py,124,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4648,8 +4988,8 @@ pygoat,bloodfang,docker.runs-as-root,dockerized_labs/command_injection_lab/Docke
 pygoat,bloodfang,py.flask.hardcoded-secret-key,dockerized_labs/command_injection_lab/app.py,6,real,hard-coded Flask secret key,
 pygoat,bloodfang,py.injection.os-command,dockerized_labs/command_injection_lab/app.py,29,known,Command injection,Command injection
 pygoat,bloodfang,py.process.shell-true,dockerized_labs/command_injection_lab/app.py,29,known,Command injection,Command injection
-pygoat,bloodfang,py.injection.code,dockerized_labs/command_injection_lab/app.py,49,known,Command injection,Command injection
-pygoat,bloodfang,py.exec.dynamic,dockerized_labs/command_injection_lab/app.py,49,known,Command injection,Command injection
+pygoat,bloodfang,py.injection.code,dockerized_labs/command_injection_lab/app.py,49,known,Code injection via eval,Code injection via eval
+pygoat,bloodfang,py.exec.dynamic,dockerized_labs/command_injection_lab/app.py,49,known,Code injection via eval,Code injection via eval
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/command_injection_lab/app.py,60,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/command_injection_lab/app.py,60,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,bloodfang,py.network.bind-all-interfaces,dockerized_labs/command_injection_lab/app.py,60,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4804,6 +5144,8 @@ pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/ssrf_lab/templates/lab1.h
 pygoat,bloodfang,tpl.form-without-csrf,dockerized_labs/ssrf_lab/templates/lab2.html,16,real,Flask lab form with no CSRF protection,
 pygoat,bloodfang,tpl.safe-filter,dockerized_labs/ssrf_lab/templates/lab2.html,26,real,fetched response rendered with |safe,
 pygoat,bloodfang,docker.runs-as-root,dockerized_labs/template_injection_lab/Dockerfile,12,hygiene,container runs as root,
+pygoat,bloodfang,py.ssti,dockerized_labs/template_injection_lab/app.py,27,known,Server-side template injection,Server-side template injection
+pygoat,bloodfang,py.ssti,dockerized_labs/template_injection_lab/app.py,101,known,Server-side template injection,Server-side template injection
 pygoat,bloodfang,py.open-redirect,dockerized_labs/template_injection_lab/app.py,102,fp,link from the page or url_for,
 pygoat,bloodfang,py.flask.debug-enabled,dockerized_labs/template_injection_lab/app.py,123,real,Flask debug mode on,
 pygoat,bloodfang,py.flask.run-exposed,dockerized_labs/template_injection_lab/app.py,123,hygiene,server bound to 0.0.0.0 (normal inside a container),
@@ -4906,9 +5248,9 @@ pygoat,semgrep,python.flask.security.injection.subprocess-injection,dockerized_l
 pygoat,semgrep,python.lang.security.audit.dangerous-subprocess-use-audit,dockerized_labs/command_injection_lab/app.py,29,known,Command injection,Command injection
 pygoat,semgrep,python.lang.security.dangerous-subprocess-use,dockerized_labs/command_injection_lab/app.py,30,known,Command injection,Command injection
 pygoat,semgrep,python.lang.security.audit.subprocess-shell-true,dockerized_labs/command_injection_lab/app.py,30,known,Command injection,Command injection
-pygoat,semgrep,python.django.security.injection.code.user-eval,dockerized_labs/command_injection_lab/app.py,48,known,Command injection,Command injection
-pygoat,semgrep,python.flask.security.injection.eval-injection,dockerized_labs/command_injection_lab/app.py,49,known,Command injection,Command injection
-pygoat,semgrep,python.lang.security.audit.eval-detected,dockerized_labs/command_injection_lab/app.py,49,known,Command injection,Command injection
+pygoat,semgrep,python.django.security.injection.code.user-eval,dockerized_labs/command_injection_lab/app.py,48,known,Code injection via eval,Code injection via eval
+pygoat,semgrep,python.flask.security.injection.eval-injection,dockerized_labs/command_injection_lab/app.py,49,known,Code injection via eval,Code injection via eval
+pygoat,semgrep,python.lang.security.audit.eval-detected,dockerized_labs/command_injection_lab/app.py,49,known,Code injection via eval,Code injection via eval
 pygoat,semgrep,python.flask.security.audit.debug-enabled,dockerized_labs/command_injection_lab/app.py,60,real,Flask debug mode on,
 pygoat,semgrep,python.flask.security.audit.avoid_app_run_with_bad_host,dockerized_labs/command_injection_lab/app.py,60,hygiene,server bound to 0.0.0.0 (normal inside a container),
 pygoat,semgrep,python.django.security.django-no-csrf-token,dockerized_labs/command_injection_lab/templates/lab1.html,10,real,Flask lab form with no CSRF protection,
