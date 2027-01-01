@@ -321,6 +321,9 @@ rules:
         - 'Handlebars.compile($T, {..., noEscape: true, ...})'
         - '$ENV.opts.autoescape = false'
         - 'nunjucks.configure(..., {..., autoescape: false, ...})'
+        - 'swig.setDefaults({..., autoescape: false, ...})'
+        - '$S.setDefaults({..., autoescape: false, ...})'
+        - 'new swig.Swig({..., autoescape: false, ...})'
         - 'new nunjucks.Environment(..., {..., autoescape: false, ...})'
         - '$S(..., {..., unsafe: true, ...})'
     message: $SINK turns template or serializer escaping off, so values become live HTML or script.
@@ -443,6 +446,8 @@ rules:
       patterns:
         - $APP.use(serveIndex(...))
         - $APP.use($P, serveIndex(...))
+        - $APP.use($P, $M, serveIndex(...))
+        - $APP.use($P, $M, $N, serveIndex(...))
         - $APP.use(require("serve-index")(...))
     message: $SINK lists every file in the folder to anyone.
     fix: Remove serve-index, or protect the route with authentication.

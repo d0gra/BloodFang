@@ -167,10 +167,10 @@ rules:
   languages:
   - solidity
   cwe:
-  - 284
+  - 862
   regex:
     blocks:
-    - function\s+(transferOwnership|setOwner|setOracleData|setAssetPrice|setPrice|sweepToken|setMultipleAllowances|_transfer|_burn|_mint|_approve|withdrawAll|updateOracle)\s*\([^)]*\)\s*(public|external)(\s+(virtual|override|payable|view|returns\s*\([^)]*\)))*\s*\{
+    - function\s+(transferOwnership|setOwner|changeOwner|initOwner|initWallet|initMultiowned|initDaylimit|kill|destroy|setAdmin|changeAdmin|setOracleData|setAssetPrice|setPrice|sweepToken|setMultipleAllowances|_transfer|_burn|_mint|_approve|withdrawAll|updateOracle)\s*\([^)]*\)\s*(public|external)(\s+(virtual|override|payable|view|returns\s*\([^)]*\)))*\s*\{
     - function\s+burn\s*\(\s*address\s+\w+[^)]*\)\s*(public|external)(\s+(virtual|override|payable|view|returns\s*\([^)]*\)))*\s*\{
     missing:
     - \brequire\s*\(\s*(msg\.sender|_msgSender\(\)|owner\s*==|hasRole)

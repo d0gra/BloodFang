@@ -21,6 +21,20 @@ rules:
           focus: $F
         - pattern: $M.aggregate($F, ...)
           focus: $F
+        - pattern: $M.update($F, ...)
+          focus: $F
+        - pattern: $M.updateMany($F, ...)
+          focus: $F
+        - pattern: $M.replaceOne($F, ...)
+          focus: $F
+        - pattern: $M.findOneAndUpdate($F, ...)
+          focus: $F
+        - pattern: $M.deleteOne($F, ...)
+          focus: $F
+        - pattern: $M.remove($F, ...)
+          focus: $F
+        - pattern: $M.countDocuments($F, ...)
+          focus: $F
         - pattern: '$M.$where($F)'
         - pattern: '{..., $where: $F, ...}'
         - pattern: $DOC.scan($P)
@@ -275,3 +289,25 @@ rules:
     tests:
       bad: tests/bad_more.js
       good: tests/good_more.js
+
+  - id: js.injection.nosql-where
+    title: User input is placed in a MongoDB $where expression
+    severity: critical
+    confidence: high
+    languages: [javascript]
+    cwe: [943]
+    taint:
+      sources:
+        - model: js.web.request-input
+        - model: js.lambda-event
+      sinks:
+        - pattern: '{..., $where: $F, ...}'
+        - pattern: '$M.$where($F)'
+      sanitizers:
+        - pattern: Number($X)
+        - pattern: parseInt($X, ...)
+        - pattern: parseFloat($X)
+    message: Input from $SOURCE is inserted into the JavaScript of a $where query at $SINK, which runs on the database server.
+    fix: Replace $where with ordinary query operators ($gt, $eq) on typed values.
+    tests:
+      bad: tests/bad_more2.js

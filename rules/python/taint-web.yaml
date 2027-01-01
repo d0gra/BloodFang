@@ -22,6 +22,9 @@ rules:
           focus: $T
         - pattern: mako.template.Template($T, ...)
         - pattern: Engine().from_string($T)
+        - pattern: $T.format(...)
+          focus: $T
+        - pattern: 'f"=~{% extends|{% block|{{% extends|{{% block|{% include|{% macro"'
     message: Input from $SOURCE is used as template text at $SINK, which runs template code on the server.
     fix: Render a fixed template file and pass the input as a variable.
     tests:
@@ -58,6 +61,10 @@ rules:
         - pattern: mark_safe($X)
         - pattern: format_html($X, ...)
           focus: $X
+        - pattern: self.wfile.write($X)
+          focus: $X
+        - pattern: '"%s(" % $X'
+        - pattern: $X + "("
         - pattern: '"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img" + $X'
         - pattern: '"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img" % $X'
         - pattern: '"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img".format(...)'

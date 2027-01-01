@@ -129,6 +129,8 @@ pub fn run_with(e: bloodfang.engine.Engine, target: str, o: Options) -> Result n
         let (shown, text) = ft
         for f in move bloodfang.engine.scan_text(e2, shown, text) { findings.push(f) }
     }
+    // a sink inside a shared helper is reported once, whichever caller's file found it
+    let findings = bloodfang.engine.dedupe(move findings)
     bloodfang.engine.sort_findings(mut findings)
     Result { findings, files, skipped_tests, skipped_vendored }
 }

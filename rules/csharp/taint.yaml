@@ -46,6 +46,20 @@ rules:
       focus: $Q
     - pattern: new SqlDataAdapter($Q, ...)
       focus: $Q
+    - pattern: new MySqlDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new SqliteDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new SQLiteDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new NpgsqlDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new OleDbDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new OracleDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new SQLiteCommand($Q, ...)
+      focus: $Q
     sanitizers:
     - pattern: int.Parse($X)
     - pattern: Int32.Parse($X)

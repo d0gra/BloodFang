@@ -11,6 +11,10 @@ taint:
     - model: python.lambda-event
   sinks:
     - pattern: 'urllib.request.Request(...)'
+    # a URL handed to curl or wget in a shell command is fetched by the server too
+    - pattern: 'f"=~curl |wget "'
+    - pattern: '"=~curl |wget " + $X'
+    - pattern: '"=~curl |wget ".format(...)'
     - pattern: 'urllib.request.urlretrieve(...)'
     - pattern: 'urllib3.PoolManager().request(...)'
     - pattern: '$POOL.request($M, $URL, ...)'

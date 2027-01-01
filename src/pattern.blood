@@ -19,6 +19,12 @@ pub struct Pattern {
     pub src: str
     /// For taint sinks: only data inside this placeholder's span counts.
     pub focus: str = ""
+    /// For a sink made from another function's summary: where the real sink is, so the finding
+    /// is reported there (with the call as its source) rather than at the call.
+    pub at_file: str = ""
+    pub at_line: u64 = 0
+    pub at_snip: str = ""
+    pub at_sink: str = ""
 }
 
 @derive(std.Eq, std.Show)

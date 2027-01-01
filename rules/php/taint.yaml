@@ -279,6 +279,10 @@ rules:
       sources:
         - model: php.web.request-input
       sinks:
+        - pattern: file_get_contents($U, ...)
+          focus: $U
+        - pattern: fopen($U, ...)
+          focus: $U
         - pattern: curl_init($U)
         - pattern: curl_setopt($C, CURLOPT_URL, $U)
           focus: $U
@@ -319,6 +323,7 @@ rules:
         - model: php.web.request-input
       sinks:
         - pattern: echo $X
+        - pattern: '$page[$K] .= $X'
         - pattern: '$html .= $X'
         - pattern: '$output .= $X'
         - pattern: echo($X)

@@ -1,0 +1,135 @@
+# Checks added after reading why BloodFang missed known bugs in the benchmark apps
+# (Jan 1, 2027). Each comes from a general weakness class, not from one app's code.
+rules:
+  - id: js.log-injection
+    title: Request input is written to a log as is
+    severity: low
+    confidence: low
+    languages: [javascript]
+    cwe: [117]
+    taint:
+      sources:
+        - model: js.web.request-input
+      sinks:
+        - pattern: console.log($X, ...)
+          focus: $X
+        - pattern: console.log($A, $X, ...)
+          focus: $X
+        - pattern: console.log($A, $B, $X, ...)
+          focus: $X
+        - pattern: console.info($X, ...)
+          focus: $X
+        - pattern: console.info($A, $X, ...)
+          focus: $X
+        - pattern: console.info($A, $B, $X, ...)
+          focus: $X
+        - pattern: console.warn($X, ...)
+          focus: $X
+        - pattern: console.warn($A, $X, ...)
+          focus: $X
+        - pattern: console.warn($A, $B, $X, ...)
+          focus: $X
+        - pattern: console.error($X, ...)
+          focus: $X
+        - pattern: console.error($A, $X, ...)
+          focus: $X
+        - pattern: console.error($A, $B, $X, ...)
+          focus: $X
+      sanitizers:
+        - pattern: $X.replace(...)
+        - pattern: JSON.stringify($X)
+        - pattern: encodeURIComponent($X)
+        - pattern: ESAPI.encoder().encodeForJavaScript($X)
+    message: Input from $SOURCE reaches the log at $SINK; a value with a newline can forge log lines.
+    fix: Strip or encode CR and LF before logging user input, or log it as a JSON field.
+    tests:
+      bad: tests/bad_more2.js
+      good: tests/good_more2.js
+
+  - id: js.xxe.libxml2-noent
+    title: XML is parsed with entity substitution or DTD loading on
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [611, 776]
+    regex:
+      regex: 'XML_PARSE_(NOENT|DTDLOAD|DTDATTR)\b'
+    message: $SINK turns on entity substitution or external DTD loading, which allows XXE and entity bombs.
+    fix: Leave XML_PARSE_NOENT and XML_PARSE_DTDLOAD off when parsing untrusted XML.
+    tests:
+      bad: tests/bad_more2.js
+
+  - id: js.redirect.substring-allowlist
+    title: A URL allow-list is checked with a substring test
+    severity: medium
+    confidence: medium
+    languages: [javascript]
+    cwe: [601, 20]
+    regex:
+      regex: '(?i)\b\w*(url|uri|href|redirect|target|link)\w*\.(includes|indexOf)\(\s*\w*(allow|trust|white|safe|permit)\w*'
+    message: $SINK accepts any URL that merely contains an allowed one, such as https://evil.example/?https://allowed.example.
+    fix: Parse the URL and compare its origin (scheme and host) with the allow-list exactly.
+    tests:
+      bad: tests/bad_more2.js
+      good: tests/good_more2.js
+
+  - id: js.crypto.token-from-public-data
+    title: A security token is a hash of data the user knows
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [330, 640]
+    regex:
+      regexes:
+        - '==\s*(md5|sha1|sha256|createHash\([^)]*\)\.update)\(\s*req\.(query|body|params)\.\w+'
+        - '\b(md5|sha1)\(\s*req\.(query|body|params)\.\w+\s*\)\s*==='
+    message: $SINK compares a token with a hash of the user's own input, so anyone can compute a valid token.
+    fix: Issue random tokens (crypto.randomBytes), store them server-side and expire them.
+    tests:
+      bad: tests/bad_more2.js
+
+  - id: js.express.x-powered-by
+    title: Express announces itself and shows default error pages
+    severity: low
+    confidence: medium
+    languages: [javascript]
+    cwe: [200, 497]
+    match:
+      patterns:
+        - $APP = express()
+      if_file: ['\.listen\(']
+      unless_file: ['helmet\(|require\([''"]helmet|from [''"]helmet|disable\(\s*[''"]x-powered-by|hidePoweredBy']
+    message: $SINK creates an app that sends X-Powered-By and, outside production, stack traces; no helmet or app.disable('x-powered-by') is set up.
+    fix: Call app.disable('x-powered-by') or use helmet, and add an error handler that hides stack traces.
+    tests:
+      bad: tests/bad_express_server.js
+      good: tests/good_more2.js
+
+  - id: js.injection.ldap-filter
+    title: An LDAP filter is built by inserting a value into the string
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [90]
+    regex:
+      regexes:
+        - '`[^`\n]*\((uid|cn|mail|sn|sAMAccountName|userPrincipalName|objectClass|memberOf|givenName)=\$\{'
+        - '["''][^"''\n]*\((uid|cn|mail|sn|sAMAccountName|userPrincipalName|memberOf|givenName)=["'']\s*\+'
+    message: $SINK puts a value straight into an LDAP filter; characters such as * ) ( | change the query.
+    fix: Escape the value with an LDAP filter escaper (ldapjs's escapeFilterValue) before inserting it.
+    tests:
+      bad: tests/bad_more2.js
+
+  - id: js.jwt.none-in-options
+    title: JWT options allow the none algorithm
+    severity: high
+    confidence: high
+    languages: [javascript]
+    cwe: [347, 327]
+    regex:
+      regex: 'algorithms\s*:\s*\[[^\]]*["'']none["'']'
+    message: $SINK lists "none" among the accepted algorithms, so an unsigned token is accepted wherever these options are used.
+    fix: List only the algorithm you sign with.
+    tests:
+      bad: tests/bad_more2.js
+      good: tests/good_more2.js

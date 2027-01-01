@@ -1,0 +1,87 @@
+# Checks added after reading why BloodFang missed known bugs in the benchmark apps
+# (Jan 1, 2027). Each covers a general weakness class.
+rules:
+  - id: py.header-injection
+    title: User input is written into a response header
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [113, 93]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: $S.send_header($N, $X)
+          focus: $X
+        - pattern: $R.headers[$N] = $X
+          focus: $X
+        - pattern: $R.set_header($N, $X)
+          focus: $X
+      sanitizers:
+        - pattern: int($X)
+        - pattern: quote($X, ...)
+        - pattern: urllib.parse.quote($X, ...)
+    message: Input from $SOURCE is put into a response header at $SINK; a line break in it adds headers or splits the response.
+    fix: Reject or strip CR and LF, or encode the value, before putting it in a header.
+    tests:
+      bad: tests/bad_more2.py
+      good: tests/good_more2.py
+
+  - id: py.injection.xpath
+    title: User input is built into an XPath query
+    severity: high
+    confidence: high
+    languages: [python]
+    cwe: [643]
+    taint:
+      sources:
+        - model: python.web.request-input
+      sinks:
+        - pattern: $T.xpath($Q, ...)
+          focus: $Q
+        - pattern: etree.XPath($Q, ...)
+          focus: $Q
+        - pattern: lxml.etree.XPath($Q, ...)
+          focus: $Q
+        - pattern: $T.findall($Q, ...)
+          focus: $Q
+      sanitizers:
+        - pattern: int($X)
+    message: Input from $SOURCE becomes part of the XPath query at $SINK, so quotes in it change what is selected.
+    fix: Pass the value as an XPath variable (tree.xpath("//user[name=$n]", n=value)).
+    tests:
+      bad: tests/bad_more2.py
+      good: tests/good_more2.py
+
+  - id: py.info.traceback-in-response
+    title: A stack trace is sent back to the client
+    severity: low
+    confidence: medium
+    languages: [python]
+    cwe: [209]
+    regex:
+      regexes:
+        - '(?m)^[ \t]*(content|body|response|resp|html|output|out|page|result)\b[^\n=]*=[^\n]*traceback\.format_exc\(\)'
+        - '(?m)^[ \t]*return\s+[^\n]*traceback\.format_exc\(\)'
+        - '\b(write|send|Response|HttpResponse|make_response|jsonify)\([^)\n]*traceback\.format_exc\(\)'
+    message: $SINK puts the full stack trace in the response, showing file paths, code and library versions.
+    fix: Log the trace on the server and return a short error message.
+    tests:
+      bad: tests/bad_more2.py
+      good: tests/good_more2.py
+
+  - id: py.aiohttp.csrf-middleware-missing
+    title: The aiohttp app has no CSRF middleware
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [352]
+    regex:
+      regex: 'middlewares\s*=\s*\['
+      if_file: ['aiohttp']
+      unless_file: ['(?m)^[ \t]*[^#\n]*(csrf_middleware|CsrfProtect|aiohttp_csrf|csrf_protect|csrf\.setup)']
+    message: $SINK builds the middleware list without any CSRF protection, so forms can be submitted from other sites.
+    fix: Add a CSRF middleware (for example aiohttp-csrf) to the application.
+    tests:
+      bad: tests/bad_aiohttp.py
+      good: tests/good_more2.py

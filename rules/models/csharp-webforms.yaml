@@ -1,0 +1,9 @@
+model: csharp.webforms-input
+languages: [csharp]
+# ASP.NET Web Forms controls that hold what the user typed or uploaded.
+patterns:
+  - $C.Text
+  - $C.SelectedValue
+  - $C.FileName
+  - $C.PostedFile.FileName
+  - Request.Url.Query

@@ -15,6 +15,8 @@ taint:
     - pattern: 'web.seeother(...)'
     - pattern: '$SELF.redirect(...)'
     - pattern: redirect(...)
+    - pattern: $S.send_header("Location", $X)
+      focus: $X
     - pattern: HttpResponseRedirect(...)
     - pattern: RedirectResponse(...)
 message: Input from $SOURCE sets the redirect at $SINK, which can send users to another site.

@@ -302,3 +302,66 @@ rules:
     tests:
       bad: tests/BadAudit.cs
       good: tests/GoodAudit.cs
+
+  - id: cs.aspnet.trace-enabled
+    title: ASP.NET tracing is switched on
+    severity: medium
+    confidence: high
+    languages: [csharp]
+    cwe: [489, 215]
+    regex:
+      regexes:
+        - 'Trace\.IsEnabled\s*=\s*true'
+        - '<trace\s+[^>]*enabled\s*=\s*"true"'
+      if_file: ['Trace|trace']
+    message: $SINK turns on tracing, which shows request details, session data and server variables to whoever asks.
+    fix: Keep tracing off outside development, or set localOnly="true".
+    tests:
+      bad: tests/BadAudit2.cs
+      good: tests/GoodAudit2.cs
+
+  - id: cs.unsafe.fixed-buffer-write
+    title: Unsafe code writes through a pointer into a fixed buffer
+    severity: high
+    confidence: medium
+    languages: [csharp]
+    cwe: [787, 120]
+    regex:
+      regex: 'fixed\s*\(\s*\w+\s*\*\s*\w+\s*=\s*\w+'
+      if_file: ['\bunsafe\b']
+    message: $SINK pins a buffer for pointer access; without a length check against the input, a long value writes past its end.
+    fix: Avoid unsafe code, or check the input length against the buffer size before copying.
+    tests:
+      bad: tests/BadAudit2.cs
+      good: tests/GoodAudit2.cs
+
+  - id: cs.crypto.static-salt
+    title: A key is derived with a fixed salt
+    severity: high
+    confidence: medium
+    languages: [csharp]
+    cwe: [760, 321]
+    regex:
+      regex: 'static\s+(readonly\s+)?byte\s*\[\s*\]\s*_?\w*[Ss]alt\w*\s*=\s*(Encoding\.\w+\.GetBytes\(\s*"|new\s+byte\s*\[\s*\]\s*\{)'
+      if_file: ['Rfc2898DeriveBytes|PasswordDeriveBytes|Pbkdf2|KeyDerivation']
+    message: $SINK fixes the salt in the code, so every key or password hash derived with it can be attacked at once.
+    fix: Generate a random salt per key or password with RandomNumberGenerator and store it alongside.
+    tests:
+      bad: tests/BadAudit2.cs
+      good: tests/GoodAudit2.cs
+
+  - id: cs.upload.unrestricted
+    title: An uploaded file is saved without checking its type
+    severity: high
+    confidence: medium
+    languages: [csharp]
+    cwe: [434]
+    regex:
+      regex: '\.SaveAs\s*\(|\.CopyTo(Async)?\s*\(\s*\w+\s*\)'
+      if_file: ['FileUpload|HttpPostedFile|IFormFile|PostedFile']
+      unless_file: ['GetExtension|\.EndsWith\s*\(|IsImage|Image\.FromStream|[Aa]llowed[A-Z]?\w*[Ee]xtensions|ContentType\s*==']
+    message: $SINK stores an upload without checking its extension or content, so a script file can be placed where the server runs it.
+    fix: Allow a short list of extensions, check the content, rename the file and store it outside the web root.
+    tests:
+      bad: tests/BadAudit2.cs
+      good: tests/GoodAudit2.cs

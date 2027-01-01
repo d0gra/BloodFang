@@ -1,0 +1,267 @@
+rules:
+- id: cs.webforms.injection.sql
+  title: Web Forms input is built into a SQL query
+  severity: critical
+  confidence: high
+  languages:
+  - csharp
+  cwe:
+  - 89
+  taint:
+    sources:
+    - model: csharp.webforms-input
+    sinks:
+    - pattern: new SqlCommand($Q, ...)
+      focus: $Q
+    - pattern: new SqliteCommand($Q, ...)
+      focus: $Q
+    - pattern: new NpgsqlCommand($Q, ...)
+      focus: $Q
+    - pattern: new MySqlCommand($Q, ...)
+      focus: $Q
+    - pattern: new OleDbCommand($Q, ...)
+      focus: $Q
+    - pattern: new OracleCommand($Q, ...)
+      focus: $Q
+    - pattern: $C.CommandText = $Q
+      focus: $Q
+    - pattern: $DB.ExecuteSqlRaw($Q, ...)
+      focus: $Q
+    - pattern: $DB.FromSqlRaw($Q, ...)
+      focus: $Q
+    - pattern: $DB.SqlQuery($Q, ...)
+      focus: $Q
+    - pattern: $DB.ExecuteSqlCommand($Q, ...)
+      focus: $Q
+    - pattern: $CONN.Query($Q, ...)
+      focus: $Q
+    - pattern: $CONN.Execute($Q, ...)
+      focus: $Q
+    - pattern: $CONN.QueryFirst($Q, ...)
+      focus: $Q
+    - pattern: $CONN.QueryFirstOrDefault($Q, ...)
+      focus: $Q
+    - pattern: $CONN.ExecuteScalar($Q, ...)
+      focus: $Q
+    - pattern: new SqlDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new MySqlDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new SqliteDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new SQLiteDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new NpgsqlDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new OleDbDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new OracleDataAdapter($Q, ...)
+      focus: $Q
+    - pattern: new SQLiteCommand($Q, ...)
+      focus: $Q
+    sanitizers:
+    - pattern: int.Parse($X)
+    - pattern: Int32.Parse($X)
+    - pattern: long.Parse($X)
+    - pattern: Guid.Parse($X)
+    - pattern: Convert.ToInt32($X)
+    - pattern: $C.Parameters.AddWithValue(...)
+    if_file:
+    - System\.Web\.UI
+  message: Input from $SOURCE is built into the query at $SINK, so a caller can read or change other data.
+  fix: Use parameters (@name with Parameters.AddWithValue, or FromSqlInterpolated).
+  tests:
+    bad: tests/BadWebForms.cs
+    good: tests/GoodWebForms.cs
+- id: cs.webforms.path-traversal
+  title: Web Forms input picks a file path
+  severity: high
+  confidence: medium
+  languages:
+  - csharp
+  cwe:
+  - 22
+  - 73
+  taint:
+    sources:
+    - model: csharp.webforms-input
+    sinks:
+    - pattern: Path.Combine(...)
+    - pattern: File.ReadAllText($X, ...)
+      focus: $X
+    - pattern: File.ReadAllBytes($X)
+      focus: $X
+    - pattern: File.OpenRead($X)
+      focus: $X
+    - pattern: File.Open($X, ...)
+      focus: $X
+    - pattern: File.WriteAllText($X, ...)
+      focus: $X
+    - pattern: File.Delete($X)
+      focus: $X
+    - pattern: File.Exists($X)
+      focus: $X
+    - pattern: new FileStream($X, ...)
+      focus: $X
+    - pattern: new StreamReader($X, ...)
+      focus: $X
+    - pattern: PhysicalFile($X, ...)
+      focus: $X
+    - pattern: File($X, ...)
+      focus: $X
+    - pattern: Directory.GetFiles($X, ...)
+      focus: $X
+    - pattern: Directory.Delete($X, ...)
+      focus: $X
+    - pattern: $F.SaveAs($P)
+      focus: $P
+    sanitizers:
+    - pattern: Path.GetFileName($X)
+    - pattern: int.Parse($X)
+    - pattern: Int32.Parse($X)
+    - pattern: long.Parse($X)
+    - pattern: Guid.Parse($X)
+    - pattern: Convert.ToInt32($X)
+    if_file:
+    - System\.Web\.UI
+  message: Input from $SOURCE picks the file at $SINK, so ../ or an absolute path can reach other files.
+  fix: Use Path.GetFileName and check the full path starts with the allowed folder.
+  tests:
+    bad: tests/BadWebForms.cs
+    good: tests/GoodWebForms.cs
+- id: cs.webforms.regex.dos
+  title: Web Forms input is used as a regular expression
+  severity: medium
+  confidence: medium
+  languages:
+  - csharp
+  cwe:
+  - 1333
+  - 400
+  taint:
+    sources:
+    - model: csharp.webforms-input
+    sinks:
+    - pattern: new Regex($X, ...)
+      focus: $X
+    - pattern: Regex.IsMatch($S, $X, ...)
+      focus: $X
+    - pattern: Regex.Match($S, $X, ...)
+      focus: $X
+    - pattern: Regex.Replace($S, $X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: Regex.Escape($X)
+    if_file:
+    - System\.Web\.UI
+  message: Input from $SOURCE is used as a pattern at $SINK; a crafted one can hang the request.
+  fix: Use Regex.Escape on input, and set a match timeout.
+  tests:
+    bad: tests/BadWebForms.cs
+    good: tests/GoodWebForms.cs
+- id: cs.webforms.injection.os-command
+  title: Web Forms input reaches a command
+  severity: critical
+  confidence: high
+  languages:
+  - csharp
+  cwe:
+  - 78
+  taint:
+    sources:
+    - model: csharp.webforms-input
+    sinks:
+    - pattern: Process.Start($X, ...)
+      focus: $X
+    - pattern: Process.Start($P, $A)
+      focus: $A
+    - pattern: new ProcessStartInfo($X, ...)
+      focus: $X
+    - pattern: $PSI.FileName = $X
+      focus: $X
+    - pattern: $PSI.Arguments = $X
+      focus: $X
+    sanitizers:
+    - pattern: int.Parse($X)
+    - pattern: Int32.Parse($X)
+    - pattern: long.Parse($X)
+    - pattern: Guid.Parse($X)
+    - pattern: Convert.ToInt32($X)
+    if_file:
+    - System\.Web\.UI
+  message: Input from $SOURCE reaches the process started at $SINK, so a caller can run programs.
+  fix: Run a fixed program and add checked arguments with ArgumentList.
+  tests:
+    bad: tests/BadWebForms.cs
+    good: tests/GoodWebForms.cs
+- id: cs.webforms.xss
+  title: Input is written into a Web Forms page without encoding
+  severity: high
+  confidence: medium
+  languages:
+  - csharp
+  cwe:
+  - 79
+  taint:
+    sources:
+    - model: csharp.webforms-input
+    - model: csharp.web.request-input
+    sinks:
+    - pattern: $L.Text = $X
+      focus: $X
+    - pattern: $L.InnerHtml = $X
+      focus: $X
+    - pattern: Response.Write($X)
+      focus: $X
+    - pattern: $L.Controls.Add(new LiteralControl($X))
+      focus: $X
+    sanitizers:
+    - pattern: Server.HtmlEncode($X)
+    - pattern: HttpUtility.HtmlEncode($X)
+    - pattern: WebUtility.HtmlEncode($X)
+    - pattern: AntiXssEncoder.HtmlEncode($X, ...)
+    - pattern: Encoder.HtmlEncode($X)
+    - pattern: int.Parse($X)
+    if_file:
+    - System\.Web\.UI
+  message: Input from $SOURCE is written into the page at $SINK without HTML encoding; Label, Literal and InnerHtml do not encode.
+  fix: Encode with HttpUtility.HtmlEncode, or use a control that encodes, such as a TextBox.
+  tests:
+    bad: tests/BadWebForms.cs
+    good: tests/GoodWebForms.cs
+- id: cs.header-injection
+  title: Input is written into a response header or cookie
+  severity: medium
+  confidence: medium
+  languages:
+  - csharp
+  cwe:
+  - 113
+  taint:
+    sources:
+    - model: csharp.web.request-input
+    - model: csharp.webforms-input
+    sinks:
+    - pattern: Response.AddHeader($N, $X)
+      focus: $X
+    - pattern: Response.AppendHeader($N, $X)
+      focus: $X
+    - pattern: $H.Add($N, $X)
+      focus: $X
+    - pattern: $C.Value = $X
+      focus: $X
+    - pattern: new HttpCookie($N, $X)
+      focus: $X
+    - pattern: Response.Headers[$N] = $X
+      focus: $X
+    - pattern: Response.Cookies.Append($N, $X, ...)
+      focus: $X
+    sanitizers:
+    - pattern: HttpUtility.UrlEncode($X)
+    - pattern: Uri.EscapeDataString($X)
+    - pattern: int.Parse($X)
+  message: Input from $SOURCE goes into a response header or cookie at $SINK; a line break in it adds headers or splits the response.
+  fix: Reject CR and LF in the value, or URL-encode it.
+  tests:
+    bad: tests/BadWebForms.cs
+    good: tests/GoodWebForms.cs

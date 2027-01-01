@@ -13,14 +13,18 @@ taint:
     - pattern: '$CTX.redirect(...)'
     - pattern: '$H.redirect(...)'
     - pattern: 'window.location.href = $X'
+      focus: $X
     - pattern: 'location.assign(...)'
     - pattern: 'location.replace(...)'
     - pattern: 'window.location.assign(...)'
     - pattern: 'window.location.replace(...)'
     - pattern: 'window.open(...)'
     - pattern: '$window.location.href = $X'
+      focus: $X
     - pattern: 'document.location = $X'
+      focus: $X
     - pattern: 'document.location.href = $X'
+      focus: $X
     - pattern: 'router.push(...)'
     - pattern: 'redirect(...)'
     - pattern: 'NextResponse.redirect(...)'

@@ -33,6 +33,17 @@ patterns:
   - self.get_body_argument(...)
   - input(...)
   - sys.argv
+  # Python's built-in http.server handlers parse the request themselves
+  - self.path.split(...)
+  - urlparse(self.path)
+  - urllib.parse.urlparse(self.path)
+  - parse_qs(...)
+  - urllib.parse.parse_qs(...)
+  - parse_qsl(...)
+  - urllib.parse.parse_qsl(...)
+  - self.rfile.read(...)
+  - self.headers[...]
+  - self.headers.get(...)
 # Route handler parameters come from the URL.
 param_decorators:
   - '@$APP.route(...)'
@@ -44,3 +55,6 @@ param_decorators:
   - '@$APP.api_route(...)'
   - '@view_config(...)'
   - '@api_view(...)'
+# GraphQL resolvers (graphene, strawberry): every argument after `info` comes from the query.
+param_names:
+  - '*+info'

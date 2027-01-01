@@ -1,0 +1,69 @@
+# AWS CloudFormation and SAM templates (Jan 1, 2027).
+rules:
+  - id: cfn.managed-policy-too-broad
+    title: A role is given a broad AWS managed policy
+    severity: high
+    confidence: medium
+    cwe: [250, 732]
+    paths:
+      include: ['\.(ya?ml|json|template)$']
+    regex:
+      regex: '(?m)^\s*-\s*["'']?(arn:aws:iam::aws:policy/)?(AdministratorAccess|PowerUserAccess|IAMFullAccess|\w+FullAccess|\w+PowerUser|AWSLambdaRole)["'']?\s*$'
+      if_file: ['AWSTemplateFormatVersion|AWS::Serverless|AWS::IAM::Role|AWS::Lambda::Function']
+    message: $SINK grants far more access than one function needs, so a bug in it reaches the whole account service.
+    fix: Write a policy that lists only the actions and resources the function uses.
+    tests:
+      bad: tests/cfn/bad-template.yaml
+      good: tests/cfn/good-template.yaml
+
+  - id: cfn.policy-any-principal
+    title: A resource policy allows anyone
+    severity: high
+    confidence: medium
+    cwe: [284, 732]
+    paths:
+      include: ['\.(ya?ml|json|template)$']
+    regex:
+      regexes:
+        - '(?m)^\s*Principal\s*:\s*["'']?\*["'']?\s*$'
+        - '"Principal"\s*:\s*"\*"'
+      if_file: ['AWSTemplateFormatVersion|AWS::Serverless|PolicyDocument']
+    message: $SINK lets any AWS account, or the public, use the actions in this statement.
+    fix: Name the accounts, roles or services that need access, or add a Condition.
+    tests:
+      bad: tests/cfn/bad-template.yaml
+      good: tests/cfn/good-template.yaml
+
+  - id: cfn.cors-any-origin
+    title: CORS allows any origin
+    severity: low
+    confidence: medium
+    cwe: [942, 346]
+    paths:
+      include: ['\.(ya?ml|json|template)$']
+    regex:
+      regexes:
+        - '(?m)^\s*AllowOrigin\s*:\s*["'']*\*["'']*\s*$'
+        - '(?m)^\s*AllowedOrigins\s*:\s*\n\s*-\s*["'']\*["'']'
+      if_file: ['AWSTemplateFormatVersion|AWS::Serverless']
+    message: $SINK lets any website call this API from a visitor's browser.
+    fix: List the origins that may call it.
+    tests:
+      bad: tests/cfn/bad-template.yaml
+      good: tests/cfn/good-template.yaml
+
+  - id: cfn.s3-public-access-allowed
+    title: S3 public access blocking is switched off
+    severity: medium
+    confidence: high
+    cwe: [284]
+    paths:
+      include: ['\.(ya?ml|json|template)$']
+    regex:
+      regex: '(?m)^\s*(BlockPublicAcls|BlockPublicPolicy|IgnorePublicAcls|RestrictPublicBuckets)\s*:\s*false\b'
+      if_file: ['AWSTemplateFormatVersion|AWS::Serverless|AWS::S3::Bucket']
+    message: $SINK turns off one of S3's public access blocks, so a policy or ACL can make the bucket public.
+    fix: Set all four public access block settings to true unless the bucket must be public.
+    tests:
+      bad: tests/cfn/bad-template.yaml
+      good: tests/cfn/good-template.yaml

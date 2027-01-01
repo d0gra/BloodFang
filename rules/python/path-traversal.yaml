@@ -2,6 +2,8 @@ id: py.path-traversal
 title: User input picks a file path
 severity: high
 confidence: medium
+# a helper that opens the path it is given is worth following into
+follow_calls: true
 languages: [python]
 cwe: [22]
 owasp: [A01]

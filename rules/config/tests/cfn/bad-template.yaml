@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  AppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      ManagedPolicyArns:
+        # expect: cfn.managed-policy-too-broad
+        - arn:aws:iam::aws:policy/AdministratorAccess
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            # expect: cfn.policy-any-principal
+            Principal: "*"
+            Action: s3:GetObject
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        # expect: cfn.s3-public-access-allowed
+        BlockPublicAcls: false
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      Cors:
+        # expect: cfn.cors-any-origin
+        AllowOrigin: "'*'"

@@ -1,0 +1,33 @@
+# Checks added after reading why BloodFang missed known bugs in the benchmark apps (Jan 1, 2027).
+rules:
+  - id: sol.wrong-constructor-name
+    title: An old-style constructor does not match the contract name
+    severity: critical
+    confidence: high
+    languages: [solidity]
+    cwe: [862]
+    regex:
+      regex: 'function\s+[A-Z]\w*\s*\([^)]*\)\s*(public\s*|payable\s*)*\{[^}]*\b(owner|creator|admin|manager)\s*=\s*msg\.sender'
+      if_file: ['pragma\s+solidity\s*[\^>=~]*\s*0\.(4\.(1?[0-9]|2[01])\b|[0-3]\.)']
+    message: $SINK looks like a constructor but is not named after the contract, so it is an ordinary public function that anyone can call to take ownership.
+    fix: Use the constructor keyword (Solidity 0.4.22 and later).
+    tests:
+      bad: tests/BadMore2.sol
+      good: tests/GoodMore2.sol
+
+  - id: sol.unbounded-loop
+    title: A public function loops over an array that can grow without limit
+    severity: medium
+    confidence: medium
+    languages: [solidity]
+    cwe: [400, 834]
+    regex:
+      blocks:
+        - 'function\s+\w+\s*\([^)]*\)\s*(public|external)[^{;]*\{'
+      regexes:
+        - 'for\s*\([^;]*;\s*\w+\s*<\s*\w+\.length\s*;'
+    message: $SINK walks a whole storage array in one transaction; once the array is long enough, the call runs out of gas and the function can never succeed.
+    fix: Process the array in batches, or let each recipient withdraw their own funds.
+    tests:
+      bad: tests/BadMore2.sol
+      good: tests/GoodMore2.sol

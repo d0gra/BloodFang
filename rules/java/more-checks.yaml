@@ -1,0 +1,45 @@
+# Checks added after reading why BloodFang missed known bugs in the benchmark apps (Jan 1, 2027).
+rules:
+  - id: java.spring.csrf-disabled-chained
+    title: CSRF protection is switched off in a security chain
+    severity: medium
+    confidence: high
+    languages: [java, kotlin]
+    cwe: [352]
+    regex:
+      regex: '(?m)^\s*\.csrf\s*\(\s*(AbstractHttpConfigurer::disable|\w+\s*->\s*\w+\s*\.\s*disable\s*\(\s*\))\s*\)'
+    message: $SINK turns off CSRF checks for the whole application; browser sessions are then open to cross-site requests.
+    fix: Keep CSRF on for cookie-based sessions; turn it off only for token-only APIs.
+    tests:
+      bad: tests/BadMore2.java
+      good: tests/GoodMore2.java
+
+  - id: java.log.secret-value
+    title: A secret is written to the log
+    severity: medium
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [532]
+    regex:
+      regex: '(?i)\blog(ger)?\s*\.\s*(info|debug|warn|error|trace)\s*\(\s*"[^"\n]*(password|passwd|secret|api ?key|token|credential)s?\s*[:=]\s*\{\}'
+    message: $SINK puts a secret into the log, where anyone who can read logs can use it.
+    fix: Never log secrets; log that the value was set, not the value.
+    tests:
+      bad: tests/BadMore2.java
+      good: tests/GoodMore2.java
+
+  - id: java.crypto.fast-password-hash
+    title: Passwords are hashed with a fast hash
+    severity: high
+    confidence: medium
+    languages: [java, kotlin]
+    cwe: [916, 759]
+    regex:
+      regex: 'MessageDigest\.getInstance\(\s*"(SHA-?1|SHA-?256|SHA-?384|SHA-?512|MD5)"\s*\)'
+      if_file: ['(?i)password']
+      unless_file: ['(?i)\bchecksum\b|\bfingerprint\b|\betag\b']
+    message: $SINK uses a general-purpose hash in code that handles passwords; fast hashes let an attacker try billions of guesses a second.
+    fix: Hash passwords with Argon2id, bcrypt or PBKDF2 with a per-user salt.
+    tests:
+      bad: tests/BadMore2.java
+      good: tests/GoodMore2.java

@@ -4,6 +4,8 @@ languages: [javascript]
 # parts of the browser (URL, referrer, window name, cookies).
 patterns:
   - req.query
+  # a token's claims and header before its signature is checked
+  - jwt.decode(...)
   - req.body
   - req.params
   - req.headers

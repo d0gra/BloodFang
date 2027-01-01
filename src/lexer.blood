@@ -171,7 +171,8 @@ priv fn three(s: str, i: u64, q: u8) -> bool {
 }
 
 /// Index just past a quoted string starting at `i` (which holds the quote).
-priv fn skip_string(s: str, i: u64, triple: bool) -> u64 {
+/// `ml`: quoted strings may run over several lines (PHP, Ruby).
+priv fn skip_string(s: str, i: u64, triple: bool, ml: bool) -> u64 {
     let q = s.byte(i)
     let n = s.len()
     if triple {
@@ -188,7 +189,7 @@ priv fn skip_string(s: str, i: u64, triple: bool) -> u64 {
         let c = s.byte(j)
         if c == '\\' { j += 2; continue }
         if c == q { return j + 1 }
-        if c == '\n' && q != '`' { return j }
+        if c == '\n' && q != '`' && !ml { return j }
         j += 1
     }
     n
@@ -371,7 +372,7 @@ pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
             let q_at: u64 = if !cs_interp { i } else if src.byte(i + 1) == '"' { i + 1 } else { i + 2 }
             let q = src.byte(q_at)
             let triple = (lang is .Python || lang is .Kotlin || lang is .Scala || lang is .Swift || lang is .Java || lang is .CSharp) && three(src, q_at, q)
-            let end = skip_string(src, q_at, triple)
+            let end = skip_string(src, q_at, triple, lang is .Php || lang is .Ruby)
             let start_line = line
             for k in i..end {
                 if src.byte(k) == '\n' { line += 1; line_start = k + 1 }
@@ -389,7 +390,7 @@ pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
             if j < n && (src.byte(j) == '"' || src.byte(j) == '\'') && is_str_prefix(word, lang) {
                 let q = src.byte(j)
                 let triple = three(src, j, q)
-                let end = skip_string(src, j, triple)
+                let end = skip_string(src, j, triple, lang is .Php || lang is .Ruby)
                 let start_line = line
                 for k in j..end {
                     if src.byte(k) == '\n' { line += 1; line_start = k + 1 }
@@ -414,8 +415,9 @@ pub fn tokenize(src: str, lang: Lang) -> Vec<Token> {
         if c == '(' || c == '[' { stack.push(c) }
         if c == '{' {
             // `{` after `(`, `,`, `:`, `=` or `return` opens an object literal: a line break inside
-            // it does not end the statement (`db.query(q, {\n model: M\n}).then(...)`)
-            let lit = out.len() > 0 && out.get_view(out.len() - 1) is .Some(pt) && ((pt.kind is .Op && (pt.text == "(" || pt.text == "," || pt.text == ":" || pt.text == "=" || pt.text == "[" || pt.text == "?" || pt.text == "||" || pt.text == "&&" || pt.text == "??")) || (pt.kind is .Ident && pt.text == "return"))
+            // it does not end the statement (`db.query(q, {\n model: M\n}).then(...)`); after `const`,
+            // `let` or `var` it is a destructuring pattern (`const {\n user\n} = req.body`)
+            let lit = out.len() > 0 && out.get_view(out.len() - 1) is .Some(pt) && ((pt.kind is .Op && (pt.text == "(" || pt.text == "," || pt.text == ":" || pt.text == "=" || pt.text == "[" || pt.text == "?" || pt.text == "||" || pt.text == "&&" || pt.text == "??")) || (pt.kind is .Ident && (pt.text == "return" || pt.text == "const" || pt.text == "let" || pt.text == "var")))
             stack.push(if lit && lang is .JavaScript { 'o' } else { '{' })
         }
         if (c == ')' || c == ']' || c == '}') && stack.len() > 0 { let _ = stack.pop() catch { _ => 0 } }

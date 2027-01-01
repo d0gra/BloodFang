@@ -60,6 +60,9 @@ pub struct TaintSpec {
     pub param_names: Vec<str>
     /// Audit mode: every function parameter is tainted.
     pub all_params: bool = false
+    /// Regexes on the whole file, as for match rules.
+    pub if_file: Vec<str> = []
+    pub unless_file: Vec<str> = []
 }
 
 @derive(std.Show)
@@ -116,6 +119,8 @@ pub struct Rule {
     /// Regexes on the file path: the rule runs only on matching files, and never on excluded ones.
     pub path_inc: Vec<str> = []
     pub path_exc: Vec<str> = []
+    /// Follow this rule's sinks into called functions even though its confidence is not high.
+    pub follow_calls: bool = false
 }
 
 @derive(std.Show)
@@ -249,6 +254,8 @@ priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], m
             param_decos: decos,
             param_names: names,
             all_params,
+            if_file: strs_of(d, t, "if_file"),
+            unless_file: strs_of(d, t, "unless_file"),
         })
     } else if d.get(root, "secret") is .Some(s) {
         .Secret(regex_spec(d, s))
@@ -300,6 +307,7 @@ priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], m
         test_good,
         path_inc,
         path_exc,
+        follow_calls: str_of(d, root, "follow_calls") is .Some("true"),
     })
 }
 

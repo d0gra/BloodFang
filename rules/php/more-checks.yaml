@@ -1,0 +1,175 @@
+# Checks added after reading why BloodFang missed known bugs in the benchmark apps
+# (Jan 1, 2027). Each covers a general weakness class.
+rules:
+  - id: php.injection.xpath
+    title: User input is built into an XPath query
+    severity: high
+    confidence: high
+    languages: [php]
+    cwe: [643]
+    taint:
+      sources:
+        - model: php.web.request-input
+      sinks:
+        - pattern: $XP->query($Q, ...)
+          focus: $Q
+        - pattern: $XP->evaluate($Q, ...)
+          focus: $Q
+        - pattern: $X->xpath($Q)
+          focus: $Q
+      sanitizers:
+        - pattern: intval($X)
+      if_file: ['new\s+DOMXPath|->xpath\(|simplexml_load']
+    message: Input from $SOURCE becomes part of the XPath query at $SINK, so quotes in it change what is selected.
+    fix: Check the value against a strict pattern, or escape quotes, before building the query.
+    tests:
+      bad: tests/bad_more2.php
+      good: tests/good_more2.php
+
+  - id: php.ssti.twig
+    title: User input is rendered as a Twig template
+    severity: critical
+    confidence: high
+    languages: [php]
+    cwe: [1336, 94]
+    taint:
+      sources:
+        - model: php.web.request-input
+      sinks:
+        - pattern: $T->createTemplate($X)
+          focus: $X
+        - pattern: $T->render($X, ...)
+          focus: $X
+      if_file: ['Twig_Loader_String|Twig\\Loader\\ArrayLoader|createTemplate|Twig_Loader_Array']
+    message: Input from $SOURCE is used as template text at $SINK, which runs template code on the server.
+    fix: Render fixed template files and pass the input as a variable.
+    tests:
+      bad: tests/bad_more2.php
+      good: tests/good_more2.php
+
+  - id: php.upload.unrestricted
+    title: An uploaded file is saved without checking its type
+    severity: high
+    confidence: medium
+    languages: [php]
+    cwe: [434]
+    regex:
+      regex: 'move_uploaded_file\s*\('
+      if_file: ['\$_FILES']
+      unless_file: ['pathinfo\s*\([^)]*PATHINFO_EXTENSION|strrpos\s*\([^)]*[''"]\.[''"]|getimagesize\s*\(|finfo_file|mime_content_type|exif_imagetype|imagecreatefrom|in_array\s*\(\s*\$\w*ext']
+    message: $SINK stores the upload under a name the client chose and never checks the file's extension or content, so a .php file can be uploaded and run.
+    fix: Allow a short list of extensions, check the content, rename the file and store it outside the web root.
+    tests:
+      bad: tests/bad_upload2.php
+      good: tests/good_more2.php
+
+  - id: php.session.predictable-id
+    title: A session cookie holds a predictable value
+    severity: high
+    confidence: medium
+    languages: [php]
+    cwe: [330, 384]
+    regex:
+      regex: '(?i)setcookie\s*\(\s*["''][^"'']*(sess|session|sid|auth|token)[^"'']*["'']\s*,\s*\$\w+'
+      if_file: ['=\s*time\s*\(\s*\)\s*;|\+\+\s*;|\+\+\s*\)|\+\+\s*$']
+      unless_file: ['random_bytes|openssl_random_pseudo_bytes|random_int|bin2hex|uniqid|md5\s*\(|sha1\s*\(|hash\s*\(|password_hash']
+    message: $SINK sets a session cookie from a counter or the clock, so other users' values can be guessed.
+    fix: Let PHP's session handling create IDs, or use bin2hex(random_bytes(32)).
+    tests:
+      bad: tests/bad_session2.php
+      good: tests/good_more2.php
+
+  - id: php.crypto.ecb-mode
+    title: Data is encrypted in ECB mode
+    severity: high
+    confidence: high
+    languages: [php]
+    cwe: [327]
+    regex:
+      regex: '(?i)["''](aes|des|des-ede3|bf|camellia)-\d*-?ecb["'']'
+    message: $SINK selects ECB mode, where equal blocks encrypt to equal output and blocks can be moved around.
+    fix: Use aes-256-gcm with a random IV.
+    tests:
+      bad: tests/bad_more2.php
+      good: tests/good_more2.php
+
+  - id: php.crypto.constant-key-or-iv
+    title: An encryption key or IV is a constant in the code
+    severity: high
+    confidence: medium
+    languages: [php]
+    cwe: [329, 321]
+    regex:
+      regex: 'define\s*\(\s*["''](\w*_)?(IV|KEY|SECRET_KEY|ENC_KEY|CIPHER_KEY|NONCE)["'']\s*,\s*["''][^"'']{4,}["'']\s*\)'
+      if_file: ['openssl_(en|de)crypt|mcrypt_']
+    message: $SINK fixes a key or IV in the source code, so every message uses the same one and anyone with the code can decrypt.
+    fix: Load keys from a secret store, and use a fresh random IV for each message.
+    tests:
+      bad: tests/bad_more2.php
+      good: tests/good_more2.php
+
+  - id: php.injection.csv-formula
+    title: Database values are written to a CSV without neutralising formulas
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [1236]
+    regex:
+      regex: 'fputcsv\s*\(\s*\$\w+\s*,\s*\$(row|rows|data|record|line|item|r)\b'
+      if_file: ['mysqli_fetch|->fetch\(|fetch_assoc|fetchAll|pg_fetch']
+      unless_file: ['[''"]=[''"]|\^\[=\+\-@\]|ltrim\s*\([^)]*=']
+    message: $SINK exports stored values as they are; a value starting with =, +, - or @ runs as a formula when the file is opened in a spreadsheet.
+    fix: Prefix values that start with =, +, - or @ with a single quote before writing them.
+    tests:
+      bad: tests/bad_csv2.php
+      good: tests/good_more2.php
+
+  - id: php.sql.escaped-but-unquoted
+    title: An escaped value is placed in SQL without quotes
+    severity: high
+    confidence: medium
+    languages: [php]
+    cwe: [89]
+    regex:
+      regex: '(?i)\b(select|update|delete)\b[^"''\n;]*\bwhere\s+`?\w+`?\s*=\s*\$\w+\s*[;)"'']'
+      if_file: ['real_escape_string|addslashes|quotemeta']
+    message: $SINK puts a variable into the query without quotes; escaping only protects values inside quotes, so input such as "1 OR 1=1" still changes the query.
+    fix: Use a prepared statement, or cast numbers with intval().
+    tests:
+      bad: tests/bad_more2.php
+      good: tests/good_more2.php
+
+  - id: php.xss.stored-rows
+    title: Stored database values are printed without escaping
+    severity: medium
+    confidence: low
+    languages: [php]
+    cwe: [79]
+    taint:
+      sources:
+        - pattern: mysqli_fetch_row(...)
+        - pattern: mysqli_fetch_array(...)
+        - pattern: mysqli_fetch_assoc(...)
+        - pattern: $R->fetch_array(...)
+        - pattern: $R->fetch_assoc(...)
+        - pattern: $R->fetch_row(...)
+        - pattern: $R->fetch(...)
+      sinks:
+        - pattern: echo $X
+        - pattern: print $X
+        - pattern: '$html .= $X'
+        - pattern: '<?= $X'
+        - pattern: '"=~<div|<td|<tr|<li|<span|<br|<p>|<a |<h1|<h2|<h3|<b>"'
+      sanitizers:
+        - pattern: htmlspecialchars($X, ...)
+        - pattern: htmlentities($X, ...)
+        - pattern: intval($X)
+        - pattern: strip_tags($X, ...)
+        - pattern: count($X)
+        - pattern: number_format($X, ...)
+        - pattern: date($F, ...)
+    message: A value read from the database at $SOURCE is printed at $SINK without escaping; if users can store it, this is stored XSS.
+    fix: Escape on output with htmlspecialchars($v, ENT_QUOTES).
+    tests:
+      bad: tests/bad_more2.php
+      good: tests/good_more2.php

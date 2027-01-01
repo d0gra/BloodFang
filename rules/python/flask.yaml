@@ -186,6 +186,7 @@ rules:
         - jinja2.Environment(..., autoescape=False, ...)
         - Environment(..., autoescape=False, ...)
         - aiohttp_jinja2.setup(..., autoescape=False, ...)
+        - $F(..., autoescape=False, ...)
         - jinja2.Environment()
         - jinja2.Template($T)
         - $ENV.autoescape = False

@@ -121,3 +121,12 @@ returns `True`).
 - `report: block` puts block findings on the header line. A header regex may include the block's opening `{`.
 - `unless_file: [...]` skips a file that matches any of these (a setting that makes it safe).
 - `if_file: [...]` runs only on files that match one of these.
+
+### File filters and call-following for taint rules
+
+- A `taint:` section also takes `if_file: [...]` and `unless_file: [...]`, with the same
+  meaning as for regex rules (for example, only files that import `System.Web.UI`).
+- `param_names: ['*+info']` in a source model taints every parameter after one named `info`
+  (GraphQL resolvers).
+- `follow_calls: true` on a rule lets its sinks be followed into calls even when its
+  confidence is not high. High-confidence rules are followed by default.

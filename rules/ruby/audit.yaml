@@ -381,3 +381,20 @@ rules:
     tests:
       bad: tests/bad_audit.rb
       good: tests/good_audit.rb
+
+  - id: ruby.rails.csrf-protection-missing
+    title: The base controller does not turn on CSRF protection
+    severity: high
+    confidence: medium
+    languages: [ruby]
+    cwe: [352]
+    paths:
+      include: ['app/controllers/application_controller\.rb$']
+    regex:
+      regex: 'class\s+ApplicationController\s*<\s*ActionController::Base'
+      unless_file: ['(?m)^[ \t]*(protect_from_forgery|skip_forgery_protection)']
+    message: $SINK has no protect_from_forgery; unless config.load_defaults 5.2 or later turns it on, no form or request is checked for a CSRF token.
+    fix: 'Add protect_from_forgery with: :exception to ApplicationController.'
+    tests:
+      bad: tests/csrf_bad/app/controllers/application_controller.rb
+      good: tests/csrf_good/app/controllers/application_controller.rb
