@@ -25,6 +25,9 @@ pub struct Pattern {
     pub at_line: u64 = 0
     pub at_snip: str = ""
     pub at_sink: str = ""
+    /// A name every match must contain (the pattern's first literal identifier), so a range
+    /// without it is skipped before trying the pattern at each token.
+    pub need: str = ""
 }
 
 @derive(std.Eq, std.Show)
@@ -79,7 +82,14 @@ pub fn compile(text: str, lang: bloodfang.lex.Lang) -> Pattern {
         if t.kind is .FStr && bloodfang.lex.str_body(t.text) == "..." { toks.push(.AnyFStr); continue }
         toks.push(.Lit { kind: t.kind, text: t.text.clone() })
     }
-    Pattern { toks, src: text.clone() }
+    let need = ""
+    for t in toks {
+        if need.is_empty() && t is .Lit { kind: .Ident, text: _ } {
+            let .Lit { kind: _, text: w } = t else { continue }
+            need = w.clone()
+        }
+    }
+    Pattern { toks, src: text.clone(), need }
 }
 
 priv fn is_open(t: str) -> bool { t == "(" || t == "[" || t == "{" }
@@ -230,6 +240,13 @@ pub fn match_at(p: Pattern, toks: [bloodfang.lex.Token], ti: u64, hi: u64) -> Op
 /// Every non-overlapping match in `[lo, hi)`, earliest first.
 pub fn find_all(p: Pattern, toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Vec<Match> {
     let out: Vec<Match> = []
+    if !p.need.is_empty() {
+        let seen = false
+        for i in lo..std.num.min(hi, toks.len()) {
+            if toks[i].text == p.need { seen = true; break }
+        }
+        if !seen { return out }
+    }
     let ti: u64 = lo
     while ti < hi {
         if toks[ti].kind is .Newline { ti += 1; continue }
@@ -242,6 +259,14 @@ pub fn find_all(p: Pattern, toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> Ve
         ti += 1
     }
     out
+}
+
+test "a range without the pattern's name is skipped" {
+    let toks = bloodfang.lex.tokenize("a = b + c\nos.system(cmd)\n", .Python)
+    let p = compile("$$M.system($$X)", .Python)
+    assert p.need == "system"
+    assert find_all(p, toks, 0, 6).len() == 0
+    assert find_all(p, toks, 0, toks.len()).len() == 1
 }
 
 test "placeholders, ellipsis and keyword args" {
