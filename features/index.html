@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BloodFang features: taint tracking, secret scanning, SARIF, 741 rules</title>
-<meta name="description" content="Every BloodFang feature and its status: 741 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.">
+<title>BloodFang features: taint tracking, secret scanning, SARIF, 752 rules</title>
+<meta name="description" content="Every BloodFang feature and its status: 752 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.">
 <meta name="keywords" content="BloodFang, SAST, static analysis, application security, Features">
 <meta name="author" content="BloodFang contributors">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0a0607">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="BloodFang">
-<meta property="og:title" content="BloodFang features: taint tracking, secret scanning, SARIF, 741 rules">
-<meta property="og:description" content="Every BloodFang feature and its status: 741 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.">
+<meta property="og:title" content="BloodFang features: taint tracking, secret scanning, SARIF, 752 rules">
+<meta property="og:description" content="Every BloodFang feature and its status: 752 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.">
 <meta property="og:url" content="https://d0gra.github.io/BloodFang/features/">
 <meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,8 +21,8 @@
 <meta property="og:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="BloodFang features: taint tracking, secret scanning, SARIF, 741 rules">
-<meta name="twitter:description" content="Every BloodFang feature and its status: 741 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.">
+<meta name="twitter:title" content="BloodFang features: taint tracking, secret scanning, SARIF, 752 rules">
+<meta name="twitter:description" content="Every BloodFang feature and its status: 752 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.">
 <meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <script src="../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://d0gra.github.io/BloodFang/features/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang features: taint tracking, secret scanning, SARIF, 741 rules", "description": "Every BloodFang feature and its status: 741 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.", "url": "https://d0gra.github.io/BloodFang/features/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang features: taint tracking, secret scanning, SARIF, 752 rules", "description": "Every BloodFang feature and its status: 752 rules in 18 languages, taint tracking, secret scanning, SARIF and JSON output, a red TUI, and planned exploit-aware ranking.", "url": "https://d0gra.github.io/BloodFang/features/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -50,12 +50,13 @@
 <h1>Features</h1>
 <p class="lead">What BloodFang does today, how each part works, and what is still planned.</p>
 </div></div>
-<section><div class="wrap"><div class="note"><b>Honest status:</b> BloodFang 0.1 is an early release. You build it from source with Blood, which is itself pre-alpha, and it scans today with 741 rules across 18 languages. Matching works on tokens rather than a full syntax tree, and taint stays inside one function. Anything marked Planned is a goal, not a feature you can use today.</div></div></section>
+<section><div class="wrap"><div class="note"><b>Honest status:</b> BloodFang 0.1 is an early release. You build it from source with Blood, which is itself pre-alpha, and it scans today with 752 rules across 18 languages. Matching works on tokens rather than a full syntax tree, and taint stays inside one function. Anything marked Planned is a goal, not a feature you can use today.</div></div></section>
 <section><div class="wrap prose">
 <h2 id="engine">The scanning engine <span class="badge b-ok">Available</span></h2>
 <p>BloodFang's engine is written in <a href="https://github.com/anomalyco/blood">Blood</a>. A single lexer reads 18
 languages into tokens and statements, and rules match on those tokens with structural patterns. It walks the repository
-on its own and skips vendored, binary and minified files.</p>
+on its own and skips binary files, copied libraries and test code by default (<code>--include-vendored</code> and
+<code>--include-tests</code> bring them back).</p>
 <ul>
 <li><b>Structural pattern matching:</b> write patterns as code. <code>$X</code> binds any expression, <code>...</code>
 skips any run of arguments, <code>"..."</code> matches any string, and <code>not</code>, <code>inside</code> and
@@ -78,12 +79,12 @@ and drops the path when the value passes a <b>sanitizer</b>.</p>
 <p>Rules are YAML files with an ID, title, severity, confidence, CWE tags, a match, taint, regex or secret spec, a
 message, a fix and test files. <a href="../rules/">Read the rule format</a>.</p>
 
-<h2 id="languages">741 rules across 18 languages <span class="badge b-ok">Available</span></h2>
+<h2 id="languages">752 rules across 18 languages <span class="badge b-ok">Available</span></h2>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Pack</th><th scope="col">Rules</th><th scope="col">Covers</th></tr></thead>
 <tbody>
-<tr><td data-l="Pack">Python</td><td data-l="Rules">86</td><td data-l="Covers">Injection (SQL, NoSQL, shell, code, templates, XML), XSS, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings</td></tr>
-<tr><td data-l="Pack">JavaScript and TypeScript</td><td data-l="Rules">69</td><td data-l="Covers">Express, Koa, NestJS, Next.js and the browser: injection, DOM and jQuery XSS, postMessage, prototype pollution, React, Angular, Vue, Node crypto, JWT, CORS</td></tr>
+<tr><td data-l="Pack">Python</td><td data-l="Rules">87</td><td data-l="Covers">Injection (SQL, NoSQL, shell, code, templates, XML), XSS, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings</td></tr>
+<tr><td data-l="Pack">JavaScript and TypeScript</td><td data-l="Rules">74</td><td data-l="Covers">Express, Koa, NestJS, Next.js and the browser: injection, DOM and jQuery XSS, postMessage, prototype pollution, React, Angular, Vue, Node crypto, JWT, CORS</td></tr>
 <tr><td data-l="Pack">PHP</td><td data-l="Rules">40</td><td data-l="Covers">Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection, file inclusion, XSS, SSRF, unserialize, sessions, weak crypto</td></tr>
 <tr><td data-l="Pack">Java</td><td data-l="Rules">54</td><td data-l="Covers">Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, expression languages, LDAP, XPath), XSS, SSRF, XXE, deserialization, weak crypto, trust-all TLS</td></tr>
 <tr><td data-l="Pack">Go</td><td data-l="Rules">33</td><td data-l="Covers">net/http, gin, echo, chi, gorilla, gorm: injection, XSS, SSRF, path traversal, zip slip, weak crypto and TLS, pprof</td></tr>
@@ -92,17 +93,17 @@ message, a fix and test files. <a href="../rules/">Read the rule format</a>.</p>
 <tr><td data-l="Pack">Kotlin, Scala, Swift, C</td><td data-l="Rules">19</td><td data-l="Covers">JVM checks plus Gradle, Play and sbt; Swift SQLite and WebView; C string and format functions</td></tr>
 <tr><td data-l="Pack">Terraform</td><td data-l="Rules">82</td><td data-l="Covers">AWS, Google Cloud and Azure: public exposure, missing encryption, old TLS, logging, IAM wildcards, metadata service v1</td></tr>
 <tr><td data-l="Pack">Config files</td><td data-l="Rules">52</td><td data-l="Covers">Kubernetes, docker-compose, Dockerfiles, GitHub Actions, OpenAPI, nginx, shell scripts, package manager settings</td></tr>
-<tr><td data-l="Pack">Solidity</td><td data-l="Rules">20</td><td data-l="Covers">Unprotected selfdestruct and admin functions, delegatecall, reentrancy, weak randomness, signature replay</td></tr>
+<tr><td data-l="Pack">Solidity</td><td data-l="Rules">23</td><td data-l="Covers">Re-entrancy through call.value, unchecked send and call, unprotected selfdestruct and admin functions, delegatecall, reentrancy, weak randomness, signature replay</td></tr>
 <tr><td data-l="Pack">Rust, OCaml, Clojure, Apex</td><td data-l="Rules">24</td><td data-l="Covers">TLS checks off, weak hashes and unsafe blocks; Apex SOQL injection and sharing</td></tr>
 <tr><td data-l="Pack">AI apps and agents</td><td data-l="Rules">28</td><td data-l="Covers">Request data in system prompts, model output run as code, MCP tools that reach shells, secrets in MCP configs</td></tr>
 <tr><td data-l="Pack">Templates</td><td data-l="Rules">13</td><td data-l="Covers">Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, forms without CSRF tokens</td></tr>
 <tr><td data-l="Pack">Cleartext transport</td><td data-l="Rules">9</td><td data-l="Covers">Plain HTTP, FTP and telnet clients, and unsafe TLS renegotiation</td></tr>
-<tr><td data-l="Pack">Secrets</td><td data-l="Rules">147</td><td data-l="Covers">Tokens with a known shape and vendor keys found next to the vendor&#x27;s name, with placeholder filtering</td></tr>
+<tr><td data-l="Pack">Secrets</td><td data-l="Rules">149</td><td data-l="Covers">Tokens with a known shape, vendor keys found next to the vendor&#x27;s name, 64-character hex keys and passwords in .properties, .env and .ini files, with placeholder filtering</td></tr>
 <tr><td data-l="Pack">Any file</td><td data-l="Rules">1</td><td data-l="Covers">Hidden text-direction characters (Trojan Source)</td></tr>
 </tbody></table></div>
 
 <h2 id="secrets">Secret scanning <span class="badge b-ok">Available</span></h2>
-<p>147 secret rules pair a fast keyword check with a regex, plus allow lists and placeholder filtering, so a leaked
+<p>149 secret rules pair a fast keyword check with a regex, plus allow lists and placeholder filtering, so a leaked
 cloud key is caught without flagging every example value. <a href="../secret-scanning/">More on secret scanning</a>.</p>
 
 <h2 id="tui">Red terminal interface <span class="badge b-ok">Available</span></h2>
@@ -145,7 +146,7 @@ sandboxed mode possible.</p>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 752 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>

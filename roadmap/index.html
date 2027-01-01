@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BloodFang roadmap: from 0.1 to exploit-aware SAST</title>
-<meta name="description" content="BloodFang&#x27;s public roadmap: version 0.1 with 741 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.">
+<meta name="description" content="BloodFang&#x27;s public roadmap: version 0.1 with 752 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.">
 <meta name="keywords" content="BloodFang, SAST, static analysis, application security, Roadmap">
 <meta name="author" content="BloodFang contributors">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="BloodFang">
 <meta property="og:title" content="BloodFang roadmap: from 0.1 to exploit-aware SAST">
-<meta property="og:description" content="BloodFang&#x27;s public roadmap: version 0.1 with 741 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.">
+<meta property="og:description" content="BloodFang&#x27;s public roadmap: version 0.1 with 752 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.">
 <meta property="og:url" content="https://d0gra.github.io/BloodFang/roadmap/">
 <meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BloodFang roadmap: from 0.1 to exploit-aware SAST">
-<meta name="twitter:description" content="BloodFang&#x27;s public roadmap: version 0.1 with 741 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.">
+<meta name="twitter:description" content="BloodFang&#x27;s public roadmap: version 0.1 with 752 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.">
 <meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <script src="../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Roadmap", "item": "https://d0gra.github.io/BloodFang/roadmap/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang roadmap: from 0.1 to exploit-aware SAST", "description": "BloodFang's public roadmap: version 0.1 with 741 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.", "url": "https://d0gra.github.io/BloodFang/roadmap/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "BloodFang roadmap: from 0.1 to exploit-aware SAST", "description": "BloodFang's public roadmap: version 0.1 with 752 rules, fewer false alarms, syntax trees and cross-file taint, exploit-aware ranking, MCP server and CI integrations.", "url": "https://d0gra.github.io/BloodFang/roadmap/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,10 +55,13 @@
 <li class="now"><h3>Foundations <span class="badge b-ok">Available</span></h3><p>Plan, terminal interface design, rule format and the evaluation
 runner.</p></li>
 <li class="now"><h3>Version 0.1 <span class="badge b-ok">Available</span></h3><p>The Blood engine: a lexer for 18 languages, token-level structural
-matching, taint inside each function, 741 rules with tests, 147 secret rules, text, JSON and SARIF output, CI exit codes
+matching, taint inside each function, 752 rules with tests, 149 secret rules, text, JSON and SARIF output, CI exit codes
 and the red interface. Benchmarked against Semgrep on 22 vulnerable apps.</p></li>
-<li><h3>Fewer false alarms <span class="badge b-wip">In progress</span></h3><p>Fixes for the weak spots the benchmark found: vendored library copies,
-reflected-XSS and test-file findings, Solidity arithmetic, and SQL with bound parameters.</p></li>
+<li class="now"><h3>Fewer false alarms <span class="badge b-ok">Available</span></h3><p>Every benchmark finding mapped to each app's documented bugs,
+then fixed: copied libraries and test code skipped by default, comments ignored, taint through callbacks, 30 rules
+tightened and 11 added. False alarms on the benchmark fell from 549 to 251.</p></li>
+<li><h3>Still noisy <span class="badge b-wip">In progress</span></h3><p>Safe code paths in DVWA, WebGoat lesson code, Juice Shop and the older Solidity
+arithmetic rule, plus the 144 documented bugs neither tool finds yet.</p></li>
 <li><h3>Deeper analysis <span class="badge b-plan">Planned</span></h3><p>Syntax trees instead of tokens, taint across functions and files,
 framework models for Django, Express and FastAPI, and TypeScript-specific syntax.</p></li>
 <li><h3>Exploit-aware <span class="badge b-plan">Planned</span></h3><p>Ranking findings with CVE, known-exploited and exploit data from cvefeed,
@@ -79,7 +82,7 @@ releases and rule packs, a WebAssembly playground and an IDE extension.</p></li>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 752 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>

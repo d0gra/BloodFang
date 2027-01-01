@@ -5,7 +5,9 @@ Run from anywhere:  python3 _src/build.py
 Output goes to the branch root (index.html, <page>/index.html, sitemap.xml, ...).
 Only the Python standard library is used.
 """
+import csv
 import html
+import io
 import json
 import os
 from pathlib import Path
@@ -151,7 +153,7 @@ SECRET_YAML = """<span class="k">id</span>: <span class="s">secret.aws.access-ke
 <span class="k">fix</span>: <span class="s">Remove the key, rotate it in AWS, and load credentials from the environment.</span>"""
 
 PIPELINE = """<ol class="pipeline">
-<li><b>Walk</b><span>Walks the repository and skips vendored, binary and minified files.</span></li>
+<li><b>Walk</b><span>Walks the repository and skips binary files, copied libraries and test code by default.</span></li>
 <li><b>Tokenize</b><span>One lexer reads 18 languages into tokens and statements, with exact positions.</span></li>
 <li><b>Match</b><span>Token-level structural patterns with <code>$X</code> placeholders, <code>...</code> and filters.</span></li>
 <li><b>Trace taint</b><span>Follows request input to sinks inside each function, past sanitizers.</span></li>
@@ -160,16 +162,30 @@ PIPELINE = """<ol class="pipeline">
 </ol>"""
 
 STATUS_NOTE = ('<div class="note"><b>Honest status:</b> BloodFang 0.1 is an early release. You build it from source with '
-               'Blood, which is itself pre-alpha, and it scans today with 741 rules across 18 languages. Matching works on '
+               'Blood, which is itself pre-alpha, and it scans today with 752 rules across 18 languages. Matching works on '
                'tokens rather than a full syntax tree, and taint stays inside one function. Anything marked Planned is a '
                'goal, not a feature you can use today.</div>')
 
-BENCH_DATA = json.loads((ROOT / "_src" / "data" / "benchmark.json").read_text(encoding="utf-8"))
-_B = {k: round(sum(r[k] for r in BENCH_DATA), 1) for k in
-      ["bf_findings", "sg_security", "bf_bugs", "sg_bugs", "shared", "bf_only", "sg_only",
-       "bf_sample", "bf_tp", "sg_sample", "sg_tp", "bf_seconds", "sg_seconds"]}
+BENCH_JSON = json.loads((ROOT / "_src" / "data" / "benchmark.json").read_text(encoding="utf-8"))
+BENCH_DATA = BENCH_JSON["apps"]
 BENCH_APPS = len(BENCH_DATA)
-BENCH_SPEEDUP = round(_B["sg_seconds"] / _B["bf_seconds"], 1)
+NOISE_KINDS = ("vendored", "test", "docs", "samples")
+REAL_KINDS = ("known", "real", "hygiene")
+
+
+def _verdicts(tool, key="verdicts"):
+    total = {}
+    for a in BENCH_DATA:
+        for k, v in (a[tool].get(key) or {}).items():
+            total[k] = total.get(k, 0) + v
+    return total
+
+
+def _summary(v):
+    real = sum(v.get(k, 0) for k in REAL_KINDS)
+    fp = v.get("fp", 0)
+    noise = sum(v.get(k, 0) for k in NOISE_KINDS)
+    return {"real": real, "fp": fp, "noise": noise, "prec": real / (real + fp)}
 
 
 def wilson(k, n, z=1.96):
@@ -182,8 +198,39 @@ def wilson(k, n, z=1.96):
     return f"{round((c - h) * 100)}–{round((c + h) * 100)}%"
 
 
-BF_CI = wilson(_B["bf_tp"], _B["bf_sample"])
-SG_CI = wilson(_B["sg_tp"], _B["sg_sample"])
+BF_NOW = _summary(_verdicts("bloodfang"))
+BF_OLD = _summary(_verdicts("bloodfang", "verdicts_before"))
+SG = _summary(_verdicts("semgrep"))
+BF_CI = wilson(BF_NOW["real"], BF_NOW["real"] + BF_NOW["fp"])
+SG_CI = wilson(SG["real"], SG["real"] + SG["fp"])
+
+_KB = list(csv.DictReader(io.StringIO((ROOT / "_src" / "data" / "known-bugs.csv").read_text(encoding="utf-8"))))
+KB_ALL = len(_KB)
+_KBD = [r for r in _KB if r["a_scanner_can_see_it"] == "yes"]
+KB_DET = len(_KBD)
+KB_BOTH = sum(1 for r in _KBD if r["bloodfang_after"] and r["semgrep"])
+KB_BF_ONLY = sum(1 for r in _KBD if r["bloodfang_after"] and not r["semgrep"])
+KB_SG_ONLY = sum(1 for r in _KBD if not r["bloodfang_after"] and r["semgrep"])
+KB_NONE = KB_DET - KB_BOTH - KB_BF_ONLY - KB_SG_ONLY
+BF_FOUND = sum(a["bloodfang"]["found_known"] for a in BENCH_DATA)
+BF_FOUND_OLD = sum(a["bloodfang"]["found_known_before"] for a in BENCH_DATA)
+SG_FOUND = sum(a["semgrep"]["found_known"] for a in BENCH_DATA)
+assert BF_FOUND == KB_BOTH + KB_BF_ONLY and SG_FOUND == KB_BOTH + KB_SG_ONLY and KB_DET == sum(
+    a["known_detectable"] for a in BENCH_DATA)
+BF_SECONDS = sum(a["bloodfang"]["seconds"] for a in BENCH_DATA)
+SG_SECONDS = sum(a["semgrep"]["seconds"] for a in BENCH_DATA)
+BENCH_SPEEDUP = round(SG_SECONDS / BF_SECONDS)
+HAND_CHECKED = [a["name"] for a in BENCH_DATA if a["hand_checked"]]
+
+
+def pct(x):
+    return f"{100 * x:.0f}%"
+
+
+def app_line(app_id):
+    a = next(x for x in BENCH_DATA if x["id"] == app_id)
+    return (f"<li><b>{esc(a['name'])}:</b> BloodFang found {a['bloodfang']['found_known']} and Semgrep "
+            f"{a['semgrep']['found_known']} of {a['known_detectable']} documented bugs a scanner can see.</li>")
 
 # ---------------------------------------------------------------- FAQ (used on home and /faq/)
 
@@ -199,15 +246,16 @@ FAQ = [
      "There are no prebuilt binaries yet. BloodFang 0.1 is an early release and Blood is pre-alpha, so expect rough "
      "edges."),
     ("Which languages does BloodFang scan?",
-     "Version 0.1 has 741 rules and reads 18 languages: Python, JavaScript and TypeScript, PHP, Java, Go, Ruby, C#, "
+     "Version 0.1 has 752 rules and reads 18 languages: Python, JavaScript and TypeScript, PHP, Java, Go, Ruby, C#, "
      "Kotlin, Scala, Swift, C and C++, Rust, Solidity, Apex, OCaml, Elixir, Clojure and Bash, plus Terraform, "
      "Kubernetes, Dockerfiles, CI workflows and other config files. Taint tracking is deepest for Python and "
      "JavaScript."),
     ("How does BloodFang compare with Semgrep?",
-     f"On {BENCH_APPS} deliberately vulnerable apps, about half of each tool's randomly sampled findings were real "
-     f"problems (BloodFang {_B['bf_tp']:.0f} of {_B['bf_sample']:.0f}, Semgrep {_B['sg_tp']:.0f} of "
-     f"{_B['sg_sample']:.0f}), BloodFang finished all scans {BENCH_SPEEDUP} times faster, and the two tools found "
-     "largely different issues. The benchmark page has the method, the per-app numbers and the caveats."),
+     f"On {BENCH_APPS} deliberately vulnerable apps, with every finding checked against each app's documented bugs, "
+     f"BloodFang found {BF_FOUND} of {KB_DET} bugs a scanner can see and Semgrep found {SG_FOUND}. {pct(BF_NOW['prec'])} "
+     f"of BloodFang's findings in app code were real against {pct(SG['prec'])} for Semgrep, and BloodFang finished all "
+     f"scans {BENCH_SPEEDUP} times faster. Some BloodFang fixes came from studying these same apps, so it may do less "
+     "well on code it has not seen. The benchmark page has the method, every bug and the caveats."),
     ("What does exploit-aware mean?",
      "Every finding carries a CWE, the standard ID for a kind of weakness. BloodFang is designed to link that CWE to real "
      "CVE data, including whether bugs of that kind are on the known-exploited list and whether public exploit code "
@@ -288,13 +336,13 @@ HOME_HERO = f"""<div class="hero"><div class="wrap hero-grid">
 <span class="eyebrow">Open-source SAST · written in Blood</span>
 <h1><span class="grad">BloodFang</span>, the exploit-aware SAST scanner</h1>
 <p class="lead">Static application security testing with its own rule language, taint tracking, built-in secret
-scanning, SARIF output and a red terminal interface. 741 rules across 18 languages in one small binary, built to
+scanning, SARIF output and a red terminal interface. 752 rules across 18 languages in one small binary, built to
 grow into telling you which findings attackers actually exploit.</p>
 <div class="actions">
 <a class="btn btn-red" href="{REPO}">{GH_ICON} Star on GitHub</a>
 <a class="btn btn-ghost" href="__P__benchmark/">See the benchmark</a>
 </div>
-<ul class="meta-row"><li>GPL-3.0</li><li>741 rules</li><li>18 languages</li><li>SARIF 2.1.0</li><li>Version 0.1</li></ul>
+<ul class="meta-row"><li>GPL-3.0</li><li>752 rules</li><li>18 languages</li><li>SARIF 2.1.0</li><li>Version 0.1</li></ul>
 </div>
 <div>{TUI}</div>
 </div></div>"""
@@ -317,9 +365,9 @@ built around a different question: which of these bugs do attackers actually go 
 <section class="tight">
 <div class="wrap">
 <div class="stats" role="list">
-<div role="listitem"><b>741</b><span>rules in version 0.1</span></div>
+<div role="listitem"><b>752</b><span>rules in version 0.1</span></div>
 <div role="listitem"><b>18</b><span>languages the lexer reads</span></div>
-<div role="listitem"><b>147</b><span>secret rules</span></div>
+<div role="listitem"><b>149</b><span>secret rules</span></div>
 <div role="listitem"><b>{BENCH_APPS}</b><span>vulnerable apps benchmarked</span></div>
 </div>
 </div>
@@ -330,23 +378,27 @@ built around a different question: which of these bugs do attackers actually go 
 <div>
 <span class="kicker">Benchmark</span>
 <h2>Measured against Semgrep on {BENCH_APPS} vulnerable apps</h2>
-<p class="lead">We ran BloodFang and Semgrep on {BENCH_APPS} deliberately vulnerable apps in 9 languages and config
-formats, then read a random sample of each tool's findings by hand.</p>
+<p class="lead">We ran BloodFang and Semgrep on {BENCH_APPS} deliberately vulnerable apps and checked every finding
+against each app's documented bugs.</p>
 <ul class="checks">
-<li><b>About as precise:</b> {_B['bf_tp']:.0f} of {_B['bf_sample']:.0f} sampled BloodFang findings were real problems, against {_B['sg_tp']:.0f} of {_B['sg_sample']:.0f} for Semgrep.</li>
-<li><b>{BENCH_SPEEDUP}× faster in total:</b> {_B['bf_seconds']/60:.1f} minutes against {_B['sg_seconds']/60:.1f}, much of it Semgrep loading its rules.</li>
-<li><b>Different strengths:</b> fewer than half of either tool's issues were found by the other.</li>
+<li><b>More known bugs found:</b> {BF_FOUND} of {KB_DET} for BloodFang, {SG_FOUND} for Semgrep.</li>
+<li><b>Fewer false alarms:</b> {pct(BF_NOW['prec'])} of BloodFang's findings in app code were real, against {pct(SG['prec'])}.</li>
+<li><b>{BENCH_SPEEDUP}× faster in total:</b> {BF_SECONDS/60:.1f} minutes against {SG_SECONDS/60:.1f}.</li>
+<li><b>Tuned on these apps:</b> some BloodFang fixes came from studying them, so expect less on unseen code.</li>
 </ul>
 <p style="margin-top:22px"><a class="btn btn-ghost btn-sm" href="__P__benchmark/">Read the full benchmark</a></p>
 </div>
 <div class="card">
-<h3>Share of sampled findings that were real</h3>
-{bar("BloodFang", _B['bf_tp'], _B['bf_sample'], f"{100*_B['bf_tp']/_B['bf_sample']:.0f}%")}
-{bar("Semgrep", _B['sg_tp'], _B['sg_sample'], f"{100*_B['sg_tp']/_B['sg_sample']:.0f}%", "dim")}
+<h3>Documented bugs found, of {KB_DET}</h3>
+{bar("BloodFang", BF_FOUND, KB_DET, str(BF_FOUND))}
+{bar("Semgrep", SG_FOUND, KB_DET, str(SG_FOUND), "dim")}
+<h3 style="margin-top:24px">Findings in app code that are real</h3>
+{bar("BloodFang", BF_NOW['prec'], 1, pct(BF_NOW['prec']))}
+{bar("Semgrep", SG['prec'], 1, pct(SG['prec']), "dim")}
 <h3 style="margin-top:24px">Total scan time, {BENCH_APPS} apps</h3>
-{bar("BloodFang", _B['bf_seconds'], _B['sg_seconds'], f"{_B['bf_seconds']/60:.1f} min")}
-{bar("Semgrep", _B['sg_seconds'], _B['sg_seconds'], f"{_B['sg_seconds']/60:.1f} min", "dim")}
-<p class="caption" style="text-align:left">Deliberately vulnerable apps, 10 findings sampled per app and tool. Results on ordinary code will differ.</p>
+{bar("BloodFang", BF_SECONDS, SG_SECONDS, f"{BF_SECONDS/60:.1f} min")}
+{bar("Semgrep", SG_SECONDS, SG_SECONDS, f"{SG_SECONDS/60:.1f} min", "dim")}
+<p class="caption" style="text-align:left">Deliberately vulnerable apps, every finding checked by hand. Results on ordinary code will differ.</p>
 </div>
 </div>
 </section>
@@ -360,7 +412,7 @@ intelligence to come. Each card shows where that feature stands today.</p></div>
 <div class="grid g4">
 {card("flow", "Taint tracking", "Follows request input to sinks inside each function, and respects sanitizers.", "__P__how-it-works/", "ok")}
 {card("file", "Own rule language", "YAML rules with placeholders, filters and tests beside each rule.", "__P__rules/", "ok")}
-{card("key", "Secret scanning", "147 keyword-prefiltered regex rules with placeholder filtering.", "__P__secret-scanning/", "ok")}
+{card("key", "Secret scanning", "149 keyword-prefiltered regex rules with placeholder filtering.", "__P__secret-scanning/", "ok")}
 {card("term", "Red terminal UI", "Code and secrets tabs, a findings list and the taint path, in the terminal.", "__P__terminal/", "ok")}
 {card("box", "SARIF, JSON and CI", "SARIF 2.1.0 with code flows, JSON, text and exit codes for CI.", "__P__sarif-ci/", "ok")}
 {card("chart", "Evaluation runner", "Compare SAST scanners on any git repo, with precision and recall.", "__P__benchmarks/", "ok")}
@@ -431,9 +483,9 @@ used. BloodFang is designed to use both.</p>
 <p>Version 0.1 reads 18 languages and the config formats around them. Taint tracking is deepest for Python and
 JavaScript.</p></div>
 <div class="grid g3">
-{card("drop", "Python", "86 rules for Flask, Django, Pyramid, aiohttp and Lambda: injection, XSS, SSRF, deserialization and more.", "__P__python/", "ok")}
-{card("drop", "JavaScript and TypeScript", "69 rules for Express, Koa, NestJS, Next.js, React and the browser.", "__P__javascript-typescript/", "ok")}
-{card("key", "Secrets in any file", "147 rules for cloud, Git hosting, payment, chat, CI and AI provider tokens.", "__P__secret-scanning/", "ok")}
+{card("drop", "Python", "87 rules for Flask, Django, Pyramid, aiohttp and Lambda: injection, XSS, SSRF, deserialization and more.", "__P__python/", "ok")}
+{card("drop", "JavaScript and TypeScript", "74 rules for Express, Koa, NestJS, Next.js, React and the browser.", "__P__javascript-typescript/", "ok")}
+{card("key", "Secrets in any file", "149 rules for cloud, Git hosting, payment, chat, CI and AI provider tokens.", "__P__secret-scanning/", "ok")}
 {card("box", "Infrastructure as code", "82 Terraform rules for AWS, Google Cloud and Azure, plus Kubernetes, Docker and CI config.", "__P__features/#languages", "ok")}
 {card("file", "Java, Go, PHP, Ruby, C#", "Rule packs for Spring, net/http, Laravel, Rails, ASP.NET and more.", "__P__features/#languages", "ok")}
 {card("bot", "AI apps and agents", "28 rules for prompt injection paths, code-running agent tools and risky MCP setups.", "__P__features/#languages", "ok")}
@@ -451,15 +503,15 @@ JavaScript.</p></div>
 """
 
 page("", "BloodFang: open-source SAST scanner written in Blood",
-     "Open-source SAST scanner written in Blood: 741 rules across 18 languages, taint tracking, secret scanning, "
+     "Open-source SAST scanner written in Blood: 752 rules across 18 languages, taint tracking, secret scanning, "
      "SARIF output and a red terminal UI. Benchmarked against Semgrep.",
      None, HOME, hero_html=HOME_HERO, priority="1.0",
      ld=["home"], keywords="SAST scanner, static application security testing, open source SAST, taint analysis, secret scanning, Python security scanner, JavaScript security scanner, Terraform security, SARIF, Semgrep comparison, Blood language")
 
 # ---- languages table (features page)
 PACKS = [
-    ("Python", 86, "Injection (SQL, NoSQL, shell, code, templates, XML), XSS, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings"),
-    ("JavaScript and TypeScript", 69, "Express, Koa, NestJS, Next.js and the browser: injection, DOM and jQuery XSS, postMessage, prototype pollution, React, Angular, Vue, Node crypto, JWT, CORS"),
+    ("Python", 87, "Injection (SQL, NoSQL, shell, code, templates, XML), XSS, SSRF, path traversal, redirects, deserialization, weak crypto and TLS, JWT, Flask, Django and Pyramid settings"),
+    ("JavaScript and TypeScript", 74, "Express, Koa, NestJS, Next.js and the browser: injection, DOM and jQuery XSS, postMessage, prototype pollution, React, Angular, Vue, Node crypto, JWT, CORS"),
     ("PHP", 40, "Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection, file inclusion, XSS, SSRF, unserialize, sessions, weak crypto"),
     ("Java", 54, "Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, expression languages, LDAP, XPath), XSS, SSRF, XXE, deserialization, weak crypto, trust-all TLS"),
     ("Go", 33, "net/http, gin, echo, chi, gorilla, gorm: injection, XSS, SSRF, path traversal, zip slip, weak crypto and TLS, pprof"),
@@ -468,12 +520,12 @@ PACKS = [
     ("Kotlin, Scala, Swift, C", 19, "JVM checks plus Gradle, Play and sbt; Swift SQLite and WebView; C string and format functions"),
     ("Terraform", 82, "AWS, Google Cloud and Azure: public exposure, missing encryption, old TLS, logging, IAM wildcards, metadata service v1"),
     ("Config files", 52, "Kubernetes, docker-compose, Dockerfiles, GitHub Actions, OpenAPI, nginx, shell scripts, package manager settings"),
-    ("Solidity", 20, "Unprotected selfdestruct and admin functions, delegatecall, reentrancy, weak randomness, signature replay"),
+    ("Solidity", 23, "Re-entrancy through call.value, unchecked send and call, unprotected selfdestruct and admin functions, delegatecall, reentrancy, weak randomness, signature replay"),
     ("Rust, OCaml, Clojure, Apex", 24, "TLS checks off, weak hashes and unsafe blocks; Apex SOQL injection and sharing"),
     ("AI apps and agents", 28, "Request data in system prompts, model output run as code, MCP tools that reach shells, secrets in MCP configs"),
     ("Templates", 13, "Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, forms without CSRF tokens"),
     ("Cleartext transport", 9, "Plain HTTP, FTP and telnet clients, and unsafe TLS renegotiation"),
-    ("Secrets", 147, "Tokens with a known shape and vendor keys found next to the vendor's name, with placeholder filtering"),
+    ("Secrets", 149, "Tokens with a known shape, vendor keys found next to the vendor's name, 64-character hex keys and passwords in .properties, .env and .ini files, with placeholder filtering"),
     ("Any file", 1, "Hidden text-direction characters (Trojan Source)"),
 ]
 PACK_ROWS = "\n".join(f"<tr><td>{esc(n)}</td><td>{c}</td><td>{esc(d)}</td></tr>" for n, c, d in PACKS)
@@ -484,7 +536,8 @@ FEATURES = f"""
 <h2 id="engine">The scanning engine {badge("ok")}</h2>
 <p>BloodFang's engine is written in <a href="https://github.com/anomalyco/blood">Blood</a>. A single lexer reads 18
 languages into tokens and statements, and rules match on those tokens with structural patterns. It walks the repository
-on its own and skips vendored, binary and minified files.</p>
+on its own and skips binary files, copied libraries and test code by default (<code>--include-vendored</code> and
+<code>--include-tests</code> bring them back).</p>
 <ul>
 <li><b>Structural pattern matching:</b> write patterns as code. <code>$X</code> binds any expression, <code>...</code>
 skips any run of arguments, <code>"..."</code> matches any string, and <code>not</code>, <code>inside</code> and
@@ -507,7 +560,7 @@ and drops the path when the value passes a <b>sanitizer</b>.</p>
 <p>Rules are YAML files with an ID, title, severity, confidence, CWE tags, a match, taint, regex or secret spec, a
 message, a fix and test files. <a href="__P__rules/">Read the rule format</a>.</p>
 
-<h2 id="languages">741 rules across 18 languages {badge("ok")}</h2>
+<h2 id="languages">752 rules across 18 languages {badge("ok")}</h2>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Pack</th><th scope="col">Rules</th><th scope="col">Covers</th></tr></thead>
 <tbody>
@@ -515,7 +568,7 @@ message, a fix and test files. <a href="__P__rules/">Read the rule format</a>.</
 </tbody></table></div>
 
 <h2 id="secrets">Secret scanning {badge("ok")}</h2>
-<p>147 secret rules pair a fast keyword check with a regex, plus allow lists and placeholder filtering, so a leaked
+<p>149 secret rules pair a fast keyword check with a regex, plus allow lists and placeholder filtering, so a leaked
 cloud key is caught without flagging every example value. <a href="__P__secret-scanning/">More on secret scanning</a>.</p>
 
 <h2 id="tui">Red terminal interface {badge("ok")}</h2>
@@ -548,8 +601,8 @@ directly, so code an AI writes can be scanned before a human reviews it.</p>
 sandboxed mode possible.</p>
 </div></section>
 """
-page("features/", "BloodFang features: taint tracking, secret scanning, SARIF, 741 rules",
-     "Every BloodFang feature and its status: 741 rules in 18 languages, taint tracking, secret scanning, SARIF and "
+page("features/", "BloodFang features: taint tracking, secret scanning, SARIF, 752 rules",
+     "Every BloodFang feature and its status: 752 rules in 18 languages, taint tracking, secret scanning, SARIF and "
      "JSON output, a red TUI, and planned exploit-aware ranking.",
      "Features", FEATURES, crumb="Features", kicker="Features",
      lead="What BloodFang does today, how each part works, and what is still planned.")
@@ -570,7 +623,7 @@ HOW = f"""
 <tr><td>Patterns</td><td><code>src/pattern.blood</code></td><td>Token-level structural matching with placeholders, <code>...</code> and string patterns</td></tr>
 <tr><td>Rules</td><td><code>src/rules.blood</code></td><td>Loads YAML rules and shared source models</td></tr>
 <tr><td>Engine</td><td><code>src/engine.blood</code></td><td>Match rules with statement and function filters, taint inside each function, regex and secret rules</td></tr>
-<tr><td>Scan</td><td><code>src/scan.blood</code></td><td>Walks the tree and skips vendored, binary and minified files</td></tr>
+<tr><td>Scan</td><td><code>src/scan.blood</code></td><td>Walks the tree and skips binary files, copied libraries and test code by default</td></tr>
 <tr><td>Output</td><td><code>src/output.blood</code></td><td>Text, JSON and SARIF 2.1.0 with code flows</td></tr>
 <tr><td>Interface</td><td><code>src/ui.blood</code></td><td>The red full-screen interface</td></tr>
 </tbody></table></div>
@@ -764,7 +817,7 @@ SECRETS = f"""
 <section><div class="wrap split">
 <div class="prose">
 <h2>Catch leaked keys before they reach a commit {badge("ok")}</h2>
-<p>Secret scanning is part of every BloodFang scan. 147 secret rules run on every text file next to the code rules and
+<p>Secret scanning is part of every BloodFang scan. 149 secret rules run on every text file next to the code rules and
 report hard-coded credentials under CWE-798.</p>
 <ul>
 <li><b>Known token shapes:</b> cloud, Git hosting, payment, chat, CI and AI provider tokens.</li>
@@ -782,13 +835,13 @@ repositories stay fast.</li>
 secret rule's fix line says what to do: remove it, rotate it with the provider, and load credentials from the environment
 or a secret store.</p>
 <h2>Known noise</h2>
-<p>In the <a href="__P__benchmark/">benchmark</a>, BloodFang still reported some placeholder webhooks and test tokens in
-an app built to teach secret handling. Placeholder filtering keeps improving with each rule.</p>
+<p>In the <a href="__P__benchmark/">benchmark</a>, BloodFang raised 14 false alarms on WrongSecrets, an app built to teach
+secret handling, against 84 for Semgrep. Placeholder filtering keeps improving with each rule.</p>
 <p>Browse the rules in <a href="{START}/rules/secrets">rules/secrets</a>.</p>
 </div></section>
 """
 page("secret-scanning/", "Secret scanning in BloodFang: find hard-coded API keys and tokens",
-     "BloodFang's 147 secret rules find hard-coded credentials such as cloud access keys and API tokens, using keyword "
+     "BloodFang's 149 secret rules find hard-coded credentials such as cloud access keys and API tokens, using keyword "
      "prefilters, precise regexes and placeholder filtering.",
      "Secret scanning", SECRETS, crumb="Secret scanning", kicker="Secrets",
      lead="Hard-coded credentials, found in the same scan as your code bugs.", priority="0.7")
@@ -797,7 +850,7 @@ page("secret-scanning/", "Secret scanning in BloodFang: find hard-coded API keys
 PY = f"""
 <section><div class="wrap prose">
 <h2>Python security scanning with taint tracking {badge("ok")}</h2>
-<p>BloodFang's Python pack has 86 rules, and taint tracking follows request input from web frameworks into the places
+<p>BloodFang's Python pack has 87 rules, and taint tracking follows request input from web frameworks into the places
 where Python code most often goes wrong.</p>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
@@ -813,22 +866,24 @@ where Python code most often goes wrong.</p>
 <h2>Frameworks</h2>
 <p>Flask, Django, Pyramid, aiohttp and AWS Lambda handlers, plus templates such as Jinja and Django templates.</p>
 <h2>How it did in the benchmark</h2>
-<p>Python apps made up 7 of the {BENCH_APPS} apps in the <a href="__P__benchmark/">Semgrep comparison</a>. BloodFang did
-well on DSVW and its own Flask demo, and less well on VAmPI and PyGoat, where some reflected-XSS and test-file findings
-were wrong. On DVGA and DVPWA both tools were misled by full copies of JavaScript libraries checked into the apps.</p>
+<p>Documented bugs found in the Python apps of the <a href="__P__benchmark/">Semgrep comparison</a>:</p>
+<ul>
+{app_line("pygoat")}{app_line("dsvw")}{app_line("vulnerable-flask-app")}{app_line("dvga")}{app_line("dvpwa")}{app_line("vampi")}{app_line("fdemo")}
+</ul>
+<p>The Flask demo is BloodFang's own test app, so treat it as a sanity check.</p>
 </div></section>
 """
 page("python/", "Python SAST scanner: injection, pickle and secrets | BloodFang",
      "BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and "
-     "hard-coded secrets, with 86 rules for Flask, Django and more.",
+     "hard-coded secrets, with 87 rules for Flask, Django and more.",
      "Python security scanner", PY, crumb="Python", kicker="Python",
-     lead="Taint tracking for Flask, Django and plain Python, with 86 rules.", priority="0.7")
+     lead="Taint tracking for Flask, Django and plain Python, with 87 rules.", priority="0.7")
 
 # ---- js/ts
 JS = f"""
 <section><div class="wrap prose">
 <h2>JavaScript and TypeScript security scanning {badge("ok")}</h2>
-<p>BloodFang's JavaScript and TypeScript pack has 69 rules, covering Node.js servers, frameworks and browser code.</p>
+<p>BloodFang's JavaScript and TypeScript pack has 74 rules, covering Node.js servers, frameworks and browser code.</p>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
 <tbody>
@@ -845,16 +900,17 @@ sessions, CORS, headless browsers and AWS CDK.</p>
 <h2>TypeScript today</h2>
 <p>TypeScript is read by the same tokenizer as JavaScript. Parsing TypeScript-specific syntax is {badge("plan")}</p>
 <h2>How it did in the benchmark</h2>
-<p>On NodeGoat and DVSA nearly every sampled BloodFang finding was real. On DVNA and DVWS-Node, Semgrep's sampled findings
-were more often right. On Juice Shop, BloodFang reported more issues than Semgrep with similar precision. See the
-<a href="__P__benchmark/">full benchmark</a>.</p>
+<p>Documented bugs found in the JavaScript and TypeScript apps of the <a href="__P__benchmark/">Semgrep comparison</a>:</p>
+<ul>
+{app_line("juice-shop")}{app_line("dvws-node")}{app_line("nodegoat")}{app_line("dvna")}{app_line("dvsa")}
+</ul>
 </div></section>
 """
 page("javascript-typescript/", "JavaScript and TypeScript SAST for Node and Express | BloodFang",
      "BloodFang scans JavaScript and TypeScript for command injection, eval, DOM XSS, SQL and NoSQL injection, "
-     "prototype pollution and open redirects, with 69 rules.",
+     "prototype pollution and open redirects, with 74 rules.",
      "JavaScript and TypeScript security scanner", JS, crumb="JavaScript & TypeScript", kicker="JavaScript · TypeScript",
-     lead="Taint tracking for Node.js, Express and browser code, with 69 rules.", priority="0.7")
+     lead="Taint tracking for Node.js, Express and browser code, with 74 rules.", priority="0.7")
 
 # ---- sarif / ci
 SARIF = f"""
@@ -958,35 +1014,46 @@ page("benchmarks/", "Compare SAST scanners on any git repo: BloodFang evaluation
 
 # ---- benchmark report
 
-
-def frac(k, n):
-    return f"{k}/{n}" if n else "–"
-
-
 BENCH_ROWS = []
 for r in BENCH_DATA:
     name = esc(r["name"])
     if r.get("url"):
         name = f'<a href="{esc(r["url"])}">{name}</a>'
-    if r.get("truth"):
-        t = r["truth"]
-        bf_real = f"{t['bloodfang']['tp']}/{t['bloodfang']['tp'] + t['bloodfang']['fp']} (all)"
-        sg_real = f"{t['semgrep']['tp']}/{t['semgrep']['tp'] + t['semgrep']['fp']} (all)"
-    else:
-        bf_real, sg_real = frac(r["bf_tp"], r["bf_sample"]), frac(r["sg_tp"], r["sg_sample"])
+    b, s = r["bloodfang"], r["semgrep"]
+    bn = sum(b["verdicts"].get(k, 0) for k in NOISE_KINDS)
+    sn = sum(s["verdicts"].get(k, 0) for k in NOISE_KINDS)
     BENCH_ROWS.append(
-        f"<tr><td>{name}</td><td>{esc(r['lang'])}</td><td>{r['bf_findings']}</td><td>{r['sg_security']}</td>"
-        f"<td>{r['shared']}</td><td>{r['bf_only']}</td><td>{r['sg_only']}</td><td>{bf_real}</td><td>{sg_real}</td>"
-        f"<td>{r['bf_seconds']:.1f}</td><td>{r['sg_seconds']:.1f}</td></tr>")
-FDEMO = next((r for r in BENCH_DATA if r.get("truth")), None)
+        f"<tr><td>{name}<span class=\"sub\">{esc(r['lang'])}{' · hand-checked' if r['hand_checked'] else ''}</span></td>"
+        f"<td>{r['known_detectable']}</td><td><span>{b['found_known_before']} → <b>{b['found_known']}</b></span></td>"
+        f"<td>{s['found_known']}</td><td>{b['verdicts'].get('fp', 0)}</td><td>{s['verdicts'].get('fp', 0)}</td>"
+        f"<td>{bn}</td><td>{sn}</td><td>{b['seconds']:.1f}</td><td>{s['seconds']:.1f}</td></tr>")
+
+MARK = {"found": '<span class="yes" aria-label="found">✓</span>', "": '<span class="no" aria-label="missed">✗</span>'}
+KB_DETAILS = []
+for a in BENCH_DATA:
+    rows = [r for r in _KB if r["app"] == a["id"]]
+    trs = []
+    for r in rows:
+        see = r["a_scanner_can_see_it"] == "yes"
+        cells = "".join(f"<td>{MARK[r[k]] if see else ''}</td>" for k in ("bloodfang_before", "bloodfang_after", "semgrep"))
+        where = esc(r["file"]) + (f":{esc(r['lines'])}" if r["lines"] else "")
+        trs.append(f"<tr><td>{esc(r['bug'])}</td><td class=\"src\">{where}</td><td>{'yes' if see else 'no'}</td>{cells}</tr>")
+    KB_DETAILS.append(
+        f"<details><summary>{esc(a['name'])}: BloodFang {a['bloodfang']['found_known']}, Semgrep "
+        f"{a['semgrep']['found_known']} of {a['known_detectable']} findable known bugs</summary><div class=\"a\">"
+        f"<p>Source: {esc(a['known_source'])}{' (hand-checked)' if a['hand_checked'] else ''}.</p>"
+        f"<div class=\"table-wrap\"><table class=\"stack kb\"><thead><tr><th scope=\"col\">Known bug</th>"
+        f"<th scope=\"col\">Where</th><th scope=\"col\">Scanner can see it</th><th scope=\"col\">BloodFang before</th>"
+        f"<th scope=\"col\">BloodFang now</th><th scope=\"col\">Semgrep</th></tr></thead><tbody>{''.join(trs)}"
+        f"</tbody></table></div></div></details>")
 
 REPORT = f"""
 <section class="tight"><div class="wrap">
 <div class="stats" role="list">
-<div role="listitem"><b>{BENCH_APPS}</b><span>deliberately vulnerable apps, 9 languages and config formats</span></div>
-<div role="listitem"><b>{100*_B['bf_tp']/_B['bf_sample']:.0f}% vs {100*_B['sg_tp']/_B['sg_sample']:.0f}%</b><span>sampled findings that were real, BloodFang vs Semgrep</span></div>
-<div role="listitem"><b>{BENCH_SPEEDUP}×</b><span>faster in total, {_B['bf_seconds']/60:.1f} vs {_B['sg_seconds']/60:.1f} minutes</span></div>
-<div role="listitem"><b>{_B['shared']:.0f}</b><span>issues both report; {_B['bf_only']:.0f} only BloodFang, {_B['sg_only']:.0f} only Semgrep</span></div>
+<div role="listitem"><b>{BF_FOUND} vs {SG_FOUND}</b><span>of {KB_DET} documented bugs a scanner can see, found by BloodFang (was {BF_FOUND_OLD}) and Semgrep</span></div>
+<div role="listitem"><b>{pct(BF_NOW['prec'])} vs {pct(SG['prec'])}</b><span>of findings in app code that are real, BloodFang (was {pct(BF_OLD['prec'])}) and Semgrep</span></div>
+<div role="listitem"><b>{BF_NOW['fp']} vs {SG['fp']}</b><span>false alarms in app code, BloodFang (was {BF_OLD['fp']}) and Semgrep</span></div>
+<div role="listitem"><b>{BENCH_SPEEDUP}×</b><span>faster in total, {BF_SECONDS/60:.1f} vs {SG_SECONDS/60:.1f} minutes for all {BENCH_APPS} apps</span></div>
 </div>
 </div></section>
 
@@ -994,102 +1061,124 @@ REPORT = f"""
 <div class="prose">
 <h2>What this shows</h2>
 <ul>
-<li><b>About equally precise.</b> About half of each tool's findings, picked at random, were real problems: BloodFang
-{_B['bf_tp']:.0f} of {_B['bf_sample']:.0f} ({BF_CI} at 95% confidence), Semgrep {_B['sg_tp']:.0f} of
-{_B['sg_sample']:.0f} ({SG_CI}). The difference is within the noise.</li>
-<li><b>BloodFang is much faster here.</b> {_B['bf_seconds']:.0f} seconds for all {BENCH_APPS} apps against
-{_B['sg_seconds']:.0f} seconds for Semgrep. Semgrep spent about 50 seconds of each run loading its rules, so on one large
-repository the gap would be smaller.</li>
-<li><b>They find different things.</b> Fewer than half of either tool's issues were found by the other, so running both
-catches the most.</li>
-<li><b>Known bugs:</b> on the one app with a list of its planted bugs, both found all 5. BloodFang raised no false alarms
-there and Semgrep raised {FDEMO['truth']['semgrep']['fp'] if FDEMO else 0}, but that app is BloodFang's own test app, so
-treat this as a sanity check, not independent evidence.</li>
-<li><b>Shared weak spot:</b> both tools lose most of their precision on unminified copies of jQuery, Bootstrap and
-similar libraries checked into an app (DVGA, DVPWA, WebGoat). That is the clearest next fix for BloodFang.</li>
+<li><b>BloodFang finds more of the documented bugs.</b> {BF_FOUND} of the {KB_DET} bugs a scanner can see, up from
+{BF_FOUND_OLD} before the fixes; Semgrep finds {SG_FOUND}. They share {KB_BOTH}; {KB_BF_ONLY} are found only by BloodFang
+and {KB_SG_ONLY} only by Semgrep.</li>
+<li><b>Many bugs are still missed by both.</b> {KB_NONE} findable bugs are found by neither tool, mostly XSS that passes
+through a template or another file (DVWA, WebGoat.NET), weak crypto and secrets spread over lesson code, and DVWA's CSRF
+and file upload modules.</li>
+<li><b>Fewer false alarms.</b> {pct(BF_NOW['prec'])} of BloodFang's findings in app code are real ({BF_CI} at 95%
+confidence), up from {pct(BF_OLD['prec'])}; Semgrep's figure is {pct(SG['prec'])} ({SG_CI}). BloodFang's false alarms fell
+from {BF_OLD['fp']} to {BF_NOW['fp']}; Semgrep has {SG['fp']}, most of them on WebGoat lesson pages, WrongSecrets and
+WebGoat.NET.</li>
+<li><b>Less noise.</b> BloodFang now skips copied libraries and test code by default: {BF_NOW['noise']} findings of that
+kind remain, down from {BF_OLD['noise']}. Semgrep reports {SG['noise']}.</li>
+<li><b>Faster.</b> BloodFang scanned all {BENCH_APPS} apps in {BF_SECONDS:.0f} seconds; Semgrep took
+{SG_SECONDS:.0f}. Semgrep spends most of each run loading every open rule, so on one large repository the gap would be
+smaller.</li>
+<li><b>Where BloodFang is still noisy:</b> DVWA (31 false alarms, mostly on the safe "impossible" level, where it does not
+see the input checks), WebGoat (36), Juice Shop (33) and its older Solidity arithmetic rule (22 on guarded
+subtractions).</li>
 </ul>
 </div>
 <div class="card">
-<h3>Sampled findings that were real</h3>
-{bar("BloodFang", _B['bf_tp'], _B['bf_sample'], f"{_B['bf_tp']:.0f}/{_B['bf_sample']:.0f}")}
-{bar("Semgrep", _B['sg_tp'], _B['sg_sample'], f"{_B['sg_tp']:.0f}/{_B['sg_sample']:.0f}", "dim")}
+<h3>Documented bugs found, of {KB_DET}</h3>
+{bar("BloodFang", BF_FOUND, KB_DET, str(BF_FOUND))}
+{bar("Before fixes", BF_FOUND_OLD, KB_DET, str(BF_FOUND_OLD), "both")}
+{bar("Semgrep", SG_FOUND, KB_DET, str(SG_FOUND), "dim")}
+<h3 style="margin-top:24px">Findings in app code that are real</h3>
+{bar("BloodFang", BF_NOW['prec'], 1, pct(BF_NOW['prec']))}
+{bar("Before fixes", BF_OLD['prec'], 1, pct(BF_OLD['prec']), "both")}
+{bar("Semgrep", SG['prec'], 1, pct(SG['prec']), "dim")}
 <h3 style="margin-top:24px">Total scan time</h3>
-{bar("BloodFang", _B['bf_seconds'], _B['sg_seconds'], f"{_B['bf_seconds']:.0f} s")}
-{bar("Semgrep", _B['sg_seconds'], _B['sg_seconds'], f"{_B['sg_seconds']:.0f} s", "dim")}
-<h3 style="margin-top:24px">Distinct issues reported</h3>
-{bar("Both", _B['shared'], max(_B['bf_only'], _B['sg_only']), f"{_B['shared']:.0f}", "both")}
-{bar("Only BloodFang", _B['bf_only'], max(_B['bf_only'], _B['sg_only']), f"{_B['bf_only']:.0f}")}
-{bar("Only Semgrep", _B['sg_only'], max(_B['bf_only'], _B['sg_only']), f"{_B['sg_only']:.0f}", "dim")}
+{bar("BloodFang", BF_SECONDS, SG_SECONDS, f"{BF_SECONDS:.0f} s")}
+{bar("Semgrep", SG_SECONDS, SG_SECONDS, f"{SG_SECONDS:.0f} s", "dim")}
 </div>
 </div></section>
 
 <section><div class="wrap">
-<div class="sec-head"><span class="kicker">Results by app</span><h2>All {BENCH_APPS} apps</h2>
-<p>"Real (sample)" is how many of 10 randomly picked findings were real problems when read by hand (fewer where a tool
-reported fewer). Small samples: read per-app numbers as rough.</p></div>
+<div class="sec-head"><span class="kicker">Results by app</span><h2>Known bugs found, false alarms and noise</h2>
+<p>"Before → now" is BloodFang at {BENCH_JSON['bloodfang_before']} and at {BENCH_JSON['bloodfang_after']}. Noise is findings in
+copied libraries, test code, documentation and challenge answer files. Where each app's known bugs come from is listed
+with its bugs below.</p></div>
 <div class="table-wrap"><table class="stack bench">
-<thead><tr><th scope="col">App</th><th scope="col">Language</th><th scope="col">BloodFang findings</th><th scope="col">Semgrep security findings</th><th scope="col">Issues both find</th><th scope="col">Only BloodFang</th><th scope="col">Only Semgrep</th><th scope="col">BloodFang real (sample)</th><th scope="col">Semgrep real (sample)</th><th scope="col">BloodFang seconds</th><th scope="col">Semgrep seconds</th></tr></thead>
+<thead><tr><th scope="col">App</th><th scope="col">Findable known bugs</th><th scope="col">BloodFang found</th><th scope="col">Semgrep found</th><th scope="col">BloodFang false alarms</th><th scope="col">Semgrep false alarms</th><th scope="col">BloodFang noise</th><th scope="col">Semgrep noise</th><th scope="col">BloodFang seconds</th><th scope="col">Semgrep seconds</th></tr></thead>
 <tbody>
 {''.join(BENCH_ROWS)}
-<tr class="total"><td>Total</td><td></td><td>{_B['bf_findings']:.0f}</td><td>{_B['sg_security']:.0f}</td><td>{_B['shared']:.0f}</td><td>{_B['bf_only']:.0f}</td><td>{_B['sg_only']:.0f}</td><td>{_B['bf_tp']:.0f}/{_B['bf_sample']:.0f}</td><td>{_B['sg_tp']:.0f}/{_B['sg_sample']:.0f}</td><td>{_B['bf_seconds']:.0f}</td><td>{_B['sg_seconds']:.0f}</td></tr>
+<tr class="total"><td>Total</td><td>{KB_DET}</td><td><span>{BF_FOUND_OLD} → <b>{BF_FOUND}</b></span></td><td>{SG_FOUND}</td><td>{BF_NOW['fp']}</td><td>{SG['fp']}</td><td>{BF_NOW['noise']}</td><td>{SG['noise']}</td><td>{BF_SECONDS:.0f}</td><td>{SG_SECONDS:.0f}</td></tr>
 </tbody></table></div>
-<p class="caption" style="text-align:left">Download the per-app numbers as <a href="benchmark.json">benchmark.json</a> and every hand-checked finding with its verdict as <a href="sampled-verdicts.csv">sampled-verdicts.csv</a>.</p>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="kicker">Every known bug</span><h2>App by app</h2>
+<p>{KB_ALL} documented bugs in all. "Scanner can see it" is no for bugs that need a running app, such as access control
+or business logic; those are listed but not counted.</p></div>
+<div class="faq">
+{''.join(KB_DETAILS)}
+</div>
 </div></section>
 
 <section><div class="wrap prose">
-<h2>Where each tool is strong and weak</h2>
+<h2>What changed in BloodFang</h2>
 <ul>
-<li><b>Infrastructure:</b> both tools were accurate on TerraGoat and Kubernetes Goat (19 or 20 of 20 sampled findings
-real), and BloodFang scanned each in under a second.</li>
-<li><b>Web apps:</b> on DVWA, DSVW, NodeGoat, DVSA and RailsGoat most sampled BloodFang findings were real. Semgrep did
-better on PyGoat, DVNA, DVWS-Node and VAmPI, where BloodFang's reflected-XSS and test-file findings missed.</li>
-<li><b>Vendored libraries:</b> DVGA and DVPWA ship full copies of jQuery and Materialize; almost every sampled finding from
-both tools sat in that code.</li>
-<li><b>Solidity:</b> BloodFang's old-compiler arithmetic rule flagged guarded subtractions (0 of 10 sampled real), and its
-selfdestruct rule missed an owner check written inside the function body.</li>
-<li><b>C#:</b> on WebGoat.NET both tools flagged SQL built from constant table names with bound parameters; none of those
-were injectable.</li>
-<li><b>Secrets:</b> BloodFang reported placeholder webhooks and test tokens in WrongSecrets; Semgrep reported them too,
-along with more generic key matches.</li>
+<li><b>Skips what is not the app's own code:</b> copied libraries such as jquery.js and bootstrap.js, vendor folders and
+test code are left out by default; <code>--include-vendored</code> and <code>--include-tests</code> bring them back.</li>
+<li><b>Reads code, not comments:</b> rules ignore commented-out code, so a commented-out setting no longer hides a missing
+one.</li>
+<li><b>Follows data through callbacks and multi-line calls:</b> a query passed into <code>db.query(q, ...).then(...)</code>
+stays tainted, which is how DVNA's SQL injection is now found.</li>
+<li><b>30 noisy rules tightened,</b> for example C# SQL with constant table names and bound parameters is now quiet, and
+SQL text or key names are no longer read as passwords.</li>
+<li><b>11 rules added,</b> including Express session secrets, cookie flags, missing CSRF middleware, SQLAlchemy
+<code>text()</code> built with formatting, passwords in .properties and .env files, and Solidity re-entrancy through
+<code>call.value</code>.</li>
+<li><b>Fixed a crash</b> on interpolated strings that contain non-ASCII text.</li>
 </ul>
 
 <h2>How it was measured</h2>
 <ul>
-<li>Run on December 31, 2026, on one machine, through BloodFang's <a href="__P__benchmarks/">evaluation runner</a>.
-BloodFang at commit <code>ec2887d</code> with 741 rules; Semgrep OSS 1.190.0; Bandit 1.9.4 on Python apps (not compared
-here).</li>
-<li>Each app was cloned at its latest commit, shown in <a href="benchmark.json">benchmark.json</a>.</li>
-<li>Semgrep ran every rule from its open rules repository (2,067 rule files across all languages), because its registry
-could not be reached from the test machine. Pro-only rules did not run. Semgrep findings from style, correctness and
-performance rules are left out.</li>
-<li>An issue is one location after merging a tool's findings within 3 lines and in the same vulnerability class. "Both
-find" means both tools have an issue there.</li>
-<li>Precision: for each app and tool, 10 findings (fewer where a tool reported fewer) were picked at random with a fixed
-seed, and the code around each was read to decide whether the weakness is real. All {_B['bf_sample'] + _B['sg_sample']:.0f}
-verdicts are in <a href="sampled-verdicts.csv">sampled-verdicts.csv</a>. Low-severity hygiene, such as a container running as root or a script
-from a CDN without an integrity hash, counts as real.</li>
-<li>Recall was measured only on the Flask demo, which has a list of its planted bugs.</li>
+<li>Each app's known bugs come from its own documentation: solution pages, challenge lists, lesson folders, vulnerability
+specs or in-code markers, named per app above. {len(HAND_CHECKED)} apps publish no complete list
+({', '.join(HAND_CHECKED)}), so their bugs were listed by reading the code and are marked hand-checked.</li>
+<li>Every finding from both tools, {sum(_verdicts('bloodfang').values())} from BloodFang and
+{sum(_verdicts('semgrep').values())} from Semgrep, was put in one group: a documented bug, another real problem, hygiene
+(true but low risk, such as a container running as root or an unpinned dependency), a false alarm, or noise. A finding
+counts as a documented bug when it sits on that bug's lines, or in its file or folder with the same kind of weakness.</li>
+<li>"Real" means a documented bug, another real problem or hygiene. Precision is measured on app code only, so noise is
+left out of it.</li>
+<li>Both tools scanned the same app commits. Semgrep OSS 1.190.0 ran once on January 1, 2027 with every rule in its open
+rules repository, because its registry could not be reached; Pro-only rules did not run, and its style, correctness and
+performance findings are left out. BloodFang's final build ({BENCH_JSON['bloodfang_after']}, 752 rules) ran on the same commits
+later that morning.</li>
+<li>This replaces the December 31 report, which estimated precision from 10 random findings per tool per app.</li>
 </ul>
 
 <h2>Read this with care</h2>
 <ul>
-<li><b>Vulnerable on purpose.</b> These apps are full of real bugs, so most flagged code really is unsafe. Precision on
-ordinary code will be different, likely lower for both tools.</li>
-<li><b>Not independent.</b> BloodFang's team ran the benchmark and judged the findings. BloodFang's rules were written to
-cover the same bug types as Semgrep's open rules, and some of these apps are well known, so BloodFang may be better tuned
-to them than to new code.</li>
-<li><b>Not Semgrep at its best.</b> Semgrep's own registry rule sets and Pro engine were not used, and loading every open
-rule at once slows it down.</li>
-<li><b>Small samples.</b> 10 findings per app and tool is enough for overall rates, not for firm per-app verdicts.</li>
+<li><b>Tuned on these apps.</b> Some of BloodFang's fixes came from studying these same apps, so its "now" numbers are
+better than it would do on code it has not seen. Semgrep's rules were not tuned to them. The "before" column is the fairer
+comparison for unseen code.</li>
+<li><b>Vulnerable on purpose.</b> These apps are full of real bugs, so precision on ordinary code will be lower for both
+tools.</li>
+<li><b>Not independent.</b> BloodFang's team ran the benchmark and judged every finding. BloodFang's rules were written to
+cover the same bug types as Semgrep's open rules.</li>
+<li><b>Not Semgrep at its best.</b> Semgrep's registry rule sets and Pro engine were not used, and loading every open rule
+at once slows it down.</li>
 </ul>
+
+<h2>Data</h2>
+<p>Download the per-app numbers as <a href="benchmark.json">benchmark.json</a>, every documented bug with who found it as
+<a href="known-bugs.csv">known-bugs.csv</a>, and every finding from both tools with its verdict and reason as
+<a href="all-findings.csv">all-findings.csv</a>.</p>
 <p>Semgrep is a trademark of its owner. This is our own measurement; it is not endorsed by or affiliated with Semgrep.</p>
 </div></section>
 """
-page("benchmark/", "BloodFang vs Semgrep: benchmark on 22 vulnerable apps",
-     f"BloodFang and Semgrep on {BENCH_APPS} deliberately vulnerable apps: precision from hand-checked samples, scan "
-     "time, overlap, per-app results, method and caveats.",
-     f"BloodFang vs Semgrep on {BENCH_APPS} vulnerable apps", REPORT, crumb="Benchmark", kicker="Benchmark · Dec 31, 2026",
-     lead="Both tools, the same apps, the same machine, and a random sample of findings read by hand.", priority="0.9",
+page("benchmark/", f"BloodFang vs Semgrep: {BENCH_APPS} vulnerable apps, every finding checked",
+     f"BloodFang and Semgrep on {BENCH_APPS} deliberately vulnerable apps, every finding checked against documented bugs: "
+     f"{BF_FOUND} vs {SG_FOUND} of {KB_DET} known bugs found, precision, false alarms and scan time.",
+     f"BloodFang vs Semgrep on {BENCH_APPS} vulnerable apps", REPORT, crumb="Benchmark",
+     kicker="Benchmark · Jan 1, 2027",
+     lead="Every finding from both tools, checked against each app's documented bugs.", priority="0.9",
      ld=["dataset"])
 
 # ---- why blood
@@ -1129,10 +1218,13 @@ ROAD = f"""
 <li class="now"><h3>Foundations {badge("ok")}</h3><p>Plan, terminal interface design, rule format and the evaluation
 runner.</p></li>
 <li class="now"><h3>Version 0.1 {badge("ok")}</h3><p>The Blood engine: a lexer for 18 languages, token-level structural
-matching, taint inside each function, 741 rules with tests, 147 secret rules, text, JSON and SARIF output, CI exit codes
+matching, taint inside each function, 752 rules with tests, 149 secret rules, text, JSON and SARIF output, CI exit codes
 and the red interface. Benchmarked against Semgrep on {BENCH_APPS} vulnerable apps.</p></li>
-<li><h3>Fewer false alarms {badge("wip")}</h3><p>Fixes for the weak spots the benchmark found: vendored library copies,
-reflected-XSS and test-file findings, Solidity arithmetic, and SQL with bound parameters.</p></li>
+<li class="now"><h3>Fewer false alarms {badge("ok")}</h3><p>Every benchmark finding mapped to each app's documented bugs,
+then fixed: copied libraries and test code skipped by default, comments ignored, taint through callbacks, 30 rules
+tightened and 11 added. False alarms on the benchmark fell from {BF_OLD['fp']} to {BF_NOW['fp']}.</p></li>
+<li><h3>Still noisy {badge("wip")}</h3><p>Safe code paths in DVWA, WebGoat lesson code, Juice Shop and the older Solidity
+arithmetic rule, plus the {KB_NONE} documented bugs neither tool finds yet.</p></li>
 <li><h3>Deeper analysis {badge("plan")}</h3><p>Syntax trees instead of tokens, taint across functions and files,
 framework models for Django, Express and FastAPI, and TypeScript-specific syntax.</p></li>
 <li><h3>Exploit-aware {badge("plan")}</h3><p>Ranking findings with CVE, known-exploited and exploit data from cvefeed,
@@ -1144,7 +1236,7 @@ releases and rule packs, a WebAssembly playground and an IDE extension.</p></li>
 </div></section>
 """
 page("roadmap/", "BloodFang roadmap: from 0.1 to exploit-aware SAST",
-     "BloodFang's public roadmap: version 0.1 with 741 rules, fewer false alarms, syntax trees and cross-file taint, "
+     "BloodFang's public roadmap: version 0.1 with 752 rules, fewer false alarms, syntax trees and cross-file taint, "
      "exploit-aware ranking, MCP server and CI integrations.",
      "Roadmap", ROAD, crumb="Roadmap", kicker="Roadmap",
      lead="Where BloodFang stands, and what comes next.", priority="0.7")
@@ -1181,7 +1273,7 @@ def jsonld(p):
             "@type": "SoftwareSourceCode",
             "name": NAME,
             "description": "Open-source static application security testing (SAST) scanner written in the Blood "
-                           "programming language, with 741 rules across 18 languages, taint tracking, secret scanning, "
+                           "programming language, with 752 rules across 18 languages, taint tracking, secret scanning, "
                            "SARIF output and a red terminal interface. Early release 0.1.",
             "version": "0.1",
             "url": SITE + "/",
@@ -1203,12 +1295,14 @@ def jsonld(p):
             "description": p["description"],
             "url": url,
             "creator": {"@type": "Person", "name": "d0gra", "url": "https://github.com/d0gra"},
-            "datePublished": "2026-12-31",
+            "datePublished": "2027-01-01",
             "license": "https://www.gnu.org/licenses/gpl-3.0.html",
             "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
                               "contentUrl": url + "benchmark.json"},
                              {"@type": "DataDownload", "encodingFormat": "text/csv",
-                              "contentUrl": url + "sampled-verdicts.csv"}],
+                              "contentUrl": url + "known-bugs.csv"},
+                             {"@type": "DataDownload", "encodingFormat": "text/csv",
+                              "contentUrl": url + "all-findings.csv"}],
         })
     if "faq" in p["ld"]:
         blocks.append(faq_ld(FAQ))
@@ -1255,7 +1349,7 @@ def footer(P):
     return f"""<footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="{P or './'}">{logo}<span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 752 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="{P}features/">Features</a></li><li><a href="{P}how-it-works/">How it works</a></li>
@@ -1395,8 +1489,9 @@ def main():
                   {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"}]}, indent=2) + "\n")
     write(".nojekyll", "")
-    write("benchmark/benchmark.json", json.dumps(BENCH_DATA, indent=1, ensure_ascii=False) + "\n")
-    write("benchmark/sampled-verdicts.csv", (ROOT / "_src" / "data" / "sampled-verdicts.csv").read_text(encoding="utf-8"))
+    write("benchmark/benchmark.json", json.dumps(BENCH_JSON, indent=1, ensure_ascii=False) + "\n")
+    for name in ("known-bugs.csv", "all-findings.csv"):
+        write("benchmark/" + name, (ROOT / "_src" / "data" / name).read_text(encoding="utf-8"))
     print(f"built {len(PAGES)} pages + 404, sitemap, robots, manifest")
 
 

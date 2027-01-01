@@ -54,7 +54,7 @@
 <div class="sec-head"><span class="kicker">Architecture</span><h2>From source file to finding</h2>
 <p>Version 0.1 works in six steps. Rules and shared source models feed the matcher and the taint engine.</p></div>
 <ol class="pipeline">
-<li><b>Walk</b><span>Walks the repository and skips vendored, binary and minified files.</span></li>
+<li><b>Walk</b><span>Walks the repository and skips binary files, copied libraries and test code by default.</span></li>
 <li><b>Tokenize</b><span>One lexer reads 18 languages into tokens and statements, with exact positions.</span></li>
 <li><b>Match</b><span>Token-level structural patterns with <code>$X</code> placeholders, <code>...</code> and filters.</span></li>
 <li><b>Trace taint</b><span>Follows request input to sinks inside each function, past sanitizers.</span></li>
@@ -71,7 +71,7 @@
 <tr><td data-l="Part">Patterns</td><td data-l="File"><code>src/pattern.blood</code></td><td data-l="What it does">Token-level structural matching with placeholders, <code>...</code> and string patterns</td></tr>
 <tr><td data-l="Part">Rules</td><td data-l="File"><code>src/rules.blood</code></td><td data-l="What it does">Loads YAML rules and shared source models</td></tr>
 <tr><td data-l="Part">Engine</td><td data-l="File"><code>src/engine.blood</code></td><td data-l="What it does">Match rules with statement and function filters, taint inside each function, regex and secret rules</td></tr>
-<tr><td data-l="Part">Scan</td><td data-l="File"><code>src/scan.blood</code></td><td data-l="What it does">Walks the tree and skips vendored, binary and minified files</td></tr>
+<tr><td data-l="Part">Scan</td><td data-l="File"><code>src/scan.blood</code></td><td data-l="What it does">Walks the tree and skips binary files, copied libraries and test code by default</td></tr>
 <tr><td data-l="Part">Output</td><td data-l="File"><code>src/output.blood</code></td><td data-l="What it does">Text, JSON and SARIF 2.1.0 with code flows</td></tr>
 <tr><td data-l="Part">Interface</td><td data-l="File"><code>src/ui.blood</code></td><td data-l="What it does">The red full-screen interface</td></tr>
 </tbody></table></div>
@@ -105,7 +105,7 @@ parsing and continuous fuzzing. Signed, immutable releases are planned too.</p>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 752 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>

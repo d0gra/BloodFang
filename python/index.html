@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Python SAST scanner: injection, pickle and secrets | BloodFang</title>
-<meta name="description" content="BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 86 rules for Flask, Django and more.">
+<meta name="description" content="BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 87 rules for Flask, Django and more.">
 <meta name="keywords" content="BloodFang, SAST, static analysis, application security, Python">
 <meta name="author" content="BloodFang contributors">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="BloodFang">
 <meta property="og:title" content="Python SAST scanner: injection, pickle and secrets | BloodFang">
-<meta property="og:description" content="BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 86 rules for Flask, Django and more.">
+<meta property="og:description" content="BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 87 rules for Flask, Django and more.">
 <meta property="og:url" content="https://d0gra.github.io/BloodFang/python/">
 <meta property="og:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Python SAST scanner: injection, pickle and secrets | BloodFang">
-<meta name="twitter:description" content="BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 86 rules for Flask, Django and more.">
+<meta name="twitter:description" content="BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 87 rules for Flask, Django and more.">
 <meta name="twitter:image" content="https://d0gra.github.io/BloodFang/assets/img/og.png">
 <meta name="twitter:image:alt" content="BloodFang, the exploit-aware SAST scanner written in Blood">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="../assets/css/site.css">
 <script src="../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BloodFang", "item": "https://d0gra.github.io/BloodFang/"}, {"@type": "ListItem", "position": 2, "name": "Python", "item": "https://d0gra.github.io/BloodFang/python/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Python SAST scanner: injection, pickle and secrets | BloodFang", "description": "BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 86 rules for Flask, Django and more.", "url": "https://d0gra.github.io/BloodFang/python/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Python SAST scanner: injection, pickle and secrets | BloodFang", "description": "BloodFang scans Python for command injection, SQL injection, pickle deserialization, SSRF, path traversal and hard-coded secrets, with 87 rules for Flask, Django and more.", "url": "https://d0gra.github.io/BloodFang/python/", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "WebSite", "name": "BloodFang", "url": "https://d0gra.github.io/BloodFang/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -48,11 +48,11 @@
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../">BloodFang</a></li><li aria-current="page">Python</li></ol></nav>
 <span class="kicker">Python</span>
 <h1>Python security scanner</h1>
-<p class="lead">Taint tracking for Flask, Django and plain Python, with 86 rules.</p>
+<p class="lead">Taint tracking for Flask, Django and plain Python, with 87 rules.</p>
 </div></div>
 <section><div class="wrap prose">
 <h2>Python security scanning with taint tracking <span class="badge b-ok">Available</span></h2>
-<p>BloodFang's Python pack has 86 rules, and taint tracking follows request input from web frameworks into the places
+<p>BloodFang's Python pack has 87 rules, and taint tracking follows request input from web frameworks into the places
 where Python code most often goes wrong.</p>
 <div class="table-wrap"><table class="stack">
 <thead><tr><th scope="col">Bug class</th><th scope="col">CWE</th><th scope="col">Typical sink</th></tr></thead>
@@ -68,9 +68,11 @@ where Python code most often goes wrong.</p>
 <h2>Frameworks</h2>
 <p>Flask, Django, Pyramid, aiohttp and AWS Lambda handlers, plus templates such as Jinja and Django templates.</p>
 <h2>How it did in the benchmark</h2>
-<p>Python apps made up 7 of the 22 apps in the <a href="../benchmark/">Semgrep comparison</a>. BloodFang did
-well on DSVW and its own Flask demo, and less well on VAmPI and PyGoat, where some reflected-XSS and test-file findings
-were wrong. On DVGA and DVPWA both tools were misled by full copies of JavaScript libraries checked into the apps.</p>
+<p>Documented bugs found in the Python apps of the <a href="../benchmark/">Semgrep comparison</a>:</p>
+<ul>
+<li><b>PyGoat:</b> BloodFang found 16 and Semgrep 11 of 20 documented bugs a scanner can see.</li><li><b>DSVW:</b> BloodFang found 5 and Semgrep 4 of 17 documented bugs a scanner can see.</li><li><b>Vulnerable Flask App:</b> BloodFang found 6 and Semgrep 5 of 7 documented bugs a scanner can see.</li><li><b>DVGA:</b> BloodFang found 2 and Semgrep 2 of 9 documented bugs a scanner can see.</li><li><b>DVPWA:</b> BloodFang found 2 and Semgrep 2 of 6 documented bugs a scanner can see.</li><li><b>VAmPI:</b> BloodFang found 2 and Semgrep 0 of 5 documented bugs a scanner can see.</li><li><b>Flask demo (BloodFang repo):</b> BloodFang found 5 and Semgrep 5 of 5 documented bugs a scanner can see.</li>
+</ul>
+<p>The Flask demo is BloodFang's own test app, so treat it as a sanity check.</p>
 </div></section>
 
 <div class="cta"><div class="wrap">
@@ -83,7 +85,7 @@ were wrong. On DVGA and DVPWA both tools were misled by full copies of JavaScrip
 <footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="../"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b52"/><stop offset="1" stop-color="#9e0016"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg2)"/><path d="M9 15c7 4 15 6 23 6s16-2 23-6v6c-4 2-7 3-10 4l-4 21-5-20c-3 .3-5 .3-8 0l-5 20-4-21c-3-1-6-2-10-4z" fill="#140406"/><path d="M44 49c0 2.6-1.6 4.4-3.6 4.4S36.8 51.6 36.8 49c0-2.3 3.6-6.6 3.6-6.6S44 46.7 44 49z" fill="#140406"/></svg><span>Blood<b>Fang</b></span></a>
-<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 741 rules, 18 languages, taint
+<p style="margin-top:14px;max-width:30em">An open-source SAST scanner written in Blood: 752 rules, 18 languages, taint
 tracking, secrets and SARIF.</p></div>
 <div><h2>Product</h2><ul>
 <li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li>

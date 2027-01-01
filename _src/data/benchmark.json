@@ -1,537 +1,886 @@
-[
- {
-  "id": "nodegoat",
-  "name": "NodeGoat",
-  "lang": "JavaScript",
-  "url": "https://github.com/OWASP/NodeGoat",
-  "commit": "c5cb68a",
-  "folder": "nodegoat-c5cb68a-20261231-182155",
-  "bf_findings": 67,
-  "bf_seconds": 1.5,
-  "sg_findings": 79,
-  "sg_security": 71,
-  "sg_seconds": 57.4,
-  "bf_bugs": 28,
-  "sg_bugs": 34,
-  "shared": 23,
-  "bf_only": 5,
-  "sg_only": 11,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 10,
-  "sg_sample": 10,
-  "sg_tp": 10
- },
- {
-  "id": "juice-shop",
-  "name": "OWASP Juice Shop",
-  "lang": "TypeScript",
-  "url": "https://github.com/juice-shop/juice-shop",
-  "commit": "2ce4a9b",
-  "folder": "juice-shop-2ce4a9b-20261231-182255",
-  "bf_findings": 521,
-  "bf_seconds": 24.4,
-  "sg_findings": 422,
-  "sg_security": 254,
-  "sg_seconds": 121.2,
-  "bf_bugs": 358,
-  "sg_bugs": 155,
-  "shared": 51,
-  "bf_only": 307,
-  "sg_only": 104,
-  "bandit": 0,
-  "bf_sample": 10,
-  "bf_tp": 5,
-  "sg_sample": 10,
-  "sg_tp": 4
- },
- {
-  "id": "dvna",
-  "name": "DVNA",
-  "lang": "JavaScript",
-  "url": "https://github.com/appsecco/dvna",
-  "commit": "9ba473a",
-  "folder": "dvna-9ba473a-20261231-182521",
-  "bf_findings": 41,
-  "bf_seconds": 0.6,
-  "sg_findings": 55,
-  "sg_security": 42,
-  "sg_seconds": 53.4,
-  "bf_bugs": 22,
-  "sg_bugs": 20,
-  "shared": 14,
-  "bf_only": 8,
-  "sg_only": 6,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 6,
-  "sg_sample": 10,
-  "sg_tp": 9
- },
- {
-  "id": "dvws-node",
-  "name": "DVWS-Node",
-  "lang": "JavaScript",
-  "url": "https://github.com/snoopysecurity/dvws-node",
-  "commit": "4221c04",
-  "folder": "dvws-node-4221c04-20261231-182615",
-  "bf_findings": 146,
-  "bf_seconds": 3.1,
-  "sg_findings": 104,
-  "sg_security": 92,
-  "sg_seconds": 53.2,
-  "bf_bugs": 97,
-  "sg_bugs": 46,
-  "shared": 29,
-  "bf_only": 68,
-  "sg_only": 17,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 4,
-  "sg_sample": 10,
-  "sg_tp": 7
- },
- {
-  "id": "webgoat",
-  "name": "WebGoat",
-  "lang": "Java",
-  "url": "https://github.com/WebGoat/WebGoat",
-  "commit": "c46537e",
-  "folder": "webgoat-c46537e-20261231-182712",
-  "bf_findings": 522,
-  "bf_seconds": 96.6,
-  "sg_findings": 699,
-  "sg_security": 608,
-  "sg_seconds": 159.1,
-  "bf_bugs": 464,
-  "sg_bugs": 480,
-  "shared": 209,
-  "bf_only": 255,
-  "sg_only": 271,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 4,
-  "sg_sample": 10,
-  "sg_tp": 1
- },
- {
-  "id": "webgoat-net",
-  "name": "WebGoat.NET",
-  "lang": "C#",
-  "url": "https://github.com/jerryhoff/WebGoat.NET",
-  "commit": "1c6cab1",
-  "folder": "webgoat-net-1c6cab1-20261231-183128",
-  "bf_findings": 84,
-  "bf_seconds": 2.2,
-  "sg_findings": 74,
-  "sg_security": 74,
-  "sg_seconds": 52.5,
-  "bf_bugs": 79,
-  "sg_bugs": 72,
-  "shared": 57,
-  "bf_only": 22,
-  "sg_only": 15,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 3,
-  "sg_sample": 10,
-  "sg_tp": 0
- },
- {
-  "id": "railsgoat",
-  "name": "RailsGoat",
-  "lang": "Ruby",
-  "url": "https://github.com/OWASP/railsgoat",
-  "commit": "f5951f1",
-  "folder": "railsgoat-f5951f1-20261231-183223",
-  "bf_findings": 88,
-  "bf_seconds": 16.9,
-  "sg_findings": 238,
-  "sg_security": 225,
-  "sg_seconds": 57.0,
-  "bf_bugs": 71,
-  "sg_bugs": 142,
-  "shared": 32,
-  "bf_only": 39,
-  "sg_only": 110,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 6,
-  "sg_sample": 10,
-  "sg_tp": 3
- },
- {
-  "id": "govwa",
-  "name": "GoVWA",
-  "lang": "Go",
-  "url": "https://github.com/0c34/govwa",
-  "commit": "4058f79",
-  "folder": "govwa-4058f79-20261231-183337",
-  "bf_findings": 43,
-  "bf_seconds": 1.6,
-  "sg_findings": 126,
-  "sg_security": 117,
-  "sg_seconds": 67.0,
-  "bf_bugs": 34,
-  "sg_bugs": 73,
-  "shared": 22,
-  "bf_only": 12,
-  "sg_only": 51,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 7,
-  "sg_sample": 10,
-  "sg_tp": 2
- },
- {
-  "id": "dsvw",
-  "name": "DSVW",
-  "lang": "Python",
-  "url": "https://github.com/stamparm/DSVW",
-  "commit": "9ca3c9a",
-  "folder": "dsvw-9ca3c9a-20261231-183446",
-  "bf_findings": 14,
-  "bf_seconds": 0.7,
-  "sg_findings": 23,
-  "sg_security": 15,
-  "sg_seconds": 51.8,
-  "bf_bugs": 12,
-  "sg_bugs": 11,
-  "shared": 6,
-  "bf_only": 6,
-  "sg_only": 5,
-  "bandit": 23,
-  "bf_sample": 10,
-  "bf_tp": 8,
-  "sg_sample": 10,
-  "sg_tp": 9
- },
- {
-  "id": "vulnerable-flask-app",
-  "name": "Vulnerable Flask App",
-  "lang": "Python",
-  "url": "https://github.com/we45/Vulnerable-Flask-App",
-  "commit": "b6a4f97",
-  "folder": "vulnerable-flask-app-b6a4f97-20261231-183539",
-  "bf_findings": 20,
-  "bf_seconds": 0.3,
-  "sg_findings": 52,
-  "sg_security": 38,
-  "sg_seconds": 68.3,
-  "bf_bugs": 16,
-  "sg_bugs": 26,
-  "shared": 7,
-  "bf_only": 9,
-  "sg_only": 19,
-  "bandit": 18,
-  "bf_sample": 10,
-  "bf_tp": 6,
-  "sg_sample": 10,
-  "sg_tp": 6
- },
- {
-  "id": "vampi",
-  "name": "VAmPI",
-  "lang": "Python",
-  "url": "https://github.com/erev0s/VAmPI",
-  "commit": "9d79f9d",
-  "folder": "vampi-9d79f9d-20261231-183649",
-  "bf_findings": 15,
-  "bf_seconds": 0.3,
-  "sg_findings": 17,
-  "sg_security": 9,
-  "sg_seconds": 52.3,
-  "bf_bugs": 14,
-  "sg_bugs": 7,
-  "shared": 3,
-  "bf_only": 11,
-  "sg_only": 4,
-  "bandit": 7,
-  "bf_sample": 10,
-  "bf_tp": 3,
-  "sg_sample": 9,
-  "sg_tp": 7
- },
- {
-  "id": "dvga",
-  "name": "DVGA",
-  "lang": "Python (GraphQL)",
-  "url": "https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application",
-  "commit": "a961308",
-  "folder": "dvga-a961308-20261231-183742",
-  "bf_findings": 113,
-  "bf_seconds": 11.6,
-  "sg_findings": 120,
-  "sg_security": 101,
-  "sg_seconds": 108.5,
-  "bf_bugs": 93,
-  "sg_bugs": 90,
-  "shared": 28,
-  "bf_only": 65,
-  "sg_only": 62,
-  "bandit": 208,
-  "bf_sample": 10,
-  "bf_tp": 0,
-  "sg_sample": 10,
-  "sg_tp": 0
- },
- {
-  "id": "dvpwa",
-  "name": "DVPWA",
-  "lang": "Python (aiohttp)",
-  "url": "https://github.com/anxolerd/dvpwa",
-  "commit": "4a8f4a4",
-  "folder": "dvpwa-4a8f4a4-20261231-183943",
-  "bf_findings": 16,
-  "bf_seconds": 7.6,
-  "sg_findings": 174,
-  "sg_security": 155,
-  "sg_seconds": 87.5,
-  "bf_bugs": 16,
-  "sg_bugs": 112,
-  "shared": 4,
-  "bf_only": 12,
-  "sg_only": 108,
-  "bandit": 2,
-  "bf_sample": 10,
-  "bf_tp": 1,
-  "sg_sample": 10,
-  "sg_tp": 0
- },
- {
-  "id": "xvwa",
-  "name": "XVWA",
-  "lang": "PHP",
-  "url": "https://github.com/s4n7h0/xvwa",
-  "commit": "fb30fa5",
-  "folder": "xvwa-fb30fa5-20261231-184118",
-  "bf_findings": 66,
-  "bf_seconds": 2.7,
-  "sg_findings": 121,
-  "sg_security": 116,
-  "sg_seconds": 70.5,
-  "bf_bugs": 57,
-  "sg_bugs": 81,
-  "shared": 24,
-  "bf_only": 33,
-  "sg_only": 57,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 4,
-  "sg_sample": 10,
-  "sg_tp": 5
- },
- {
-  "id": "terragoat",
-  "name": "TerraGoat",
-  "lang": "Terraform",
-  "url": "https://github.com/bridgecrewio/terragoat",
-  "commit": "729f8da",
-  "folder": "terragoat-729f8da-20261231-184232",
-  "bf_findings": 135,
-  "bf_seconds": 0.3,
-  "sg_findings": 204,
-  "sg_security": 137,
-  "sg_seconds": 57.2,
-  "bf_bugs": 87,
-  "sg_bugs": 84,
-  "shared": 26,
-  "bf_only": 61,
-  "sg_only": 58,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 9,
-  "sg_sample": 10,
-  "sg_tp": 10
- },
- {
-  "id": "kubernetes-goat",
-  "name": "Kubernetes Goat",
-  "lang": "Kubernetes YAML",
-  "url": "https://github.com/madhuakula/kubernetes-goat",
-  "commit": "723a0db",
-  "folder": "kubernetes-goat-723a0db-20261231-184329",
-  "bf_findings": 132,
-  "bf_seconds": 0.9,
-  "sg_findings": 208,
-  "sg_security": 115,
-  "sg_seconds": 55.0,
-  "bf_bugs": 107,
-  "sg_bugs": 89,
-  "shared": 66,
-  "bf_only": 41,
-  "sg_only": 23,
-  "bandit": 3,
-  "bf_sample": 10,
-  "bf_tp": 10,
-  "sg_sample": 10,
-  "sg_tp": 10
- },
- {
-  "id": "not-so-smart-contracts",
-  "name": "Not So Smart Contracts",
-  "lang": "Solidity",
-  "url": "https://github.com/crytic/not-so-smart-contracts",
-  "commit": "020dbdb",
-  "folder": "not-so-smart-contracts-020dbdb-20261231-184426",
-  "bf_findings": 22,
-  "bf_seconds": 0.2,
-  "sg_findings": 194,
-  "sg_security": 1,
-  "sg_seconds": 51.3,
-  "bf_bugs": 19,
-  "sg_bugs": 1,
-  "shared": 1,
-  "bf_only": 18,
-  "sg_only": 0,
-  "bandit": null,
-  "bf_sample": 10,
-  "bf_tp": 0,
-  "sg_sample": 1,
-  "sg_tp": 0
- },
- {
-  "id": "dvsa",
-  "name": "DVSA",
-  "lang": "JavaScript (serverless)",
-  "url": "https://github.com/OWASP/DVSA",
-  "commit": "c04e0a5",
-  "folder": "dvsa-c04e0a5-20261231-221417",
-  "bf_findings": 47,
-  "bf_seconds": 11.1,
-  "sg_findings": 170,
-  "sg_security": 43,
-  "sg_seconds": 69.3,
-  "bf_bugs": 34,
-  "sg_bugs": 27,
-  "shared": 22,
-  "bf_only": 12,
-  "sg_only": 5,
-  "bandit": 31,
-  "bf_sample": 10,
-  "bf_tp": 9,
-  "sg_sample": 10,
-  "sg_tp": 9
- },
- {
-  "id": "wrongsecrets",
-  "name": "WrongSecrets",
-  "lang": "Java (secrets)",
-  "url": "https://github.com/OWASP/wrongsecrets",
-  "commit": "a551c23",
-  "folder": "wrongsecrets-a551c23-20261231-221538",
-  "bf_findings": 171,
-  "bf_seconds": 24.5,
-  "sg_findings": 567,
-  "sg_security": 349,
-  "sg_seconds": 77.3,
-  "bf_bugs": 125,
-  "sg_bugs": 249,
-  "shared": 40,
-  "bf_only": 85,
-  "sg_only": 209,
-  "bandit": 2,
-  "bf_sample": 10,
-  "bf_tp": 7,
-  "sg_sample": 10,
-  "sg_tp": 5
- },
- {
-  "id": "dvwa",
-  "name": "DVWA",
-  "lang": "PHP",
-  "url": "https://github.com/digininja/DVWA",
-  "commit": "5c41a21",
-  "folder": "dvwa-5c41a21-20261231-221720",
-  "bf_findings": 116,
-  "bf_seconds": 2.4,
-  "sg_findings": 159,
-  "sg_security": 127,
-  "sg_seconds": 63.9,
-  "bf_bugs": 86,
-  "sg_bugs": 98,
-  "shared": 46,
-  "bf_only": 40,
-  "sg_only": 52,
-  "bandit": 1,
-  "bf_sample": 10,
-  "bf_tp": 8,
-  "sg_sample": 10,
-  "sg_tp": 7
- },
- {
-  "id": "pygoat",
-  "name": "PyGoat",
-  "lang": "Python (Django, Flask)",
-  "url": "https://github.com/adeyosemanputra/pygoat",
-  "commit": "2aa4cc1",
-  "folder": "pygoat-2aa4cc1-20261231-221827",
-  "bf_findings": 287,
-  "bf_seconds": 2.1,
-  "sg_findings": 358,
-  "sg_security": 239,
-  "sg_seconds": 66.9,
-  "bf_bugs": 255,
-  "sg_bugs": 198,
-  "shared": 169,
-  "bf_only": 86,
-  "sg_only": 29,
-  "bandit": 130,
-  "bf_sample": 10,
-  "bf_tp": 6,
-  "sg_sample": 10,
-  "sg_tp": 9
- },
- {
-  "id": "fdemo",
-  "name": "Flask demo (BloodFang repo)",
-  "lang": "Python (Flask, ground truth)",
-  "url": "",
-  "commit": "519e8ca",
-  "folder": "fdemo-519e8ca-20261231-221937",
-  "bf_findings": 8,
-  "bf_seconds": 0.3,
-  "sg_findings": 17,
-  "sg_security": 14,
-  "sg_seconds": 61.0,
-  "bf_bugs": 5,
-  "sg_bugs": 8,
-  "shared": 5,
-  "bf_only": 0,
-  "sg_only": 3,
-  "bandit": 6,
-  "bf_sample": 0,
-  "bf_tp": 0,
-  "sg_sample": 0,
-  "sg_tp": 0,
-  "truth": {
+{
+ "generated": "2027-01-01",
+ "bloodfang_before": "ec2887d",
+ "bloodfang_after": "14a96b7",
+ "apps": [
+  {
+   "id": "nodegoat",
+   "name": "NodeGoat",
+   "lang": "JavaScript",
+   "url": "https://github.com/OWASP/NodeGoat",
+   "commit": "c5cb68a",
+   "folder": "nodegoat-c5cb68a-20270101-074136",
+   "known_source": "app/views/tutorial/a1-a10, redos and ssrf pages in the NodeGoat repository",
+   "hand_checked": false,
+   "known_bugs": 16,
+   "known_detectable": 13,
    "bloodfang": {
-    "tp": 8,
-    "fp": 0,
-    "fn": 0,
-    "bugs_found": 5,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
+    "found_known": 7,
+    "found_known_before": 5,
+    "verdicts": {
+     "fp": 4,
+     "known": 45,
+     "real": 9,
+     "docs": 5,
+     "hygiene": 1
+    },
+    "verdicts_before": {
+     "fp": 4,
+     "vendored": 2,
+     "known": 42,
+     "real": 12,
+     "docs": 6,
+     "hygiene": 1
+    },
+    "seconds": 0.5
    },
    "semgrep": {
-    "tp": 11,
-    "fp": 6,
-    "fn": 0,
-    "bugs_found": 5,
-    "precision": 0.6470588235294118,
-    "recall": 1.0,
-    "f1": 0.7857142857142858
+    "found_known": 5,
+    "verdicts": {
+     "test": 4,
+     "hygiene": 36,
+     "known": 10,
+     "real": 15,
+     "fp": 1,
+     "docs": 5
+    },
+    "seconds": 46.4
+   }
+  },
+  {
+   "id": "juice-shop",
+   "name": "OWASP Juice Shop",
+   "lang": "TypeScript",
+   "url": "https://github.com/juice-shop/juice-shop",
+   "commit": "2ce4a9b",
+   "folder": "juice-shop-2ce4a9b-20270101-074136",
+   "known_source": "Juice Shop data/static/challenges.yml (118 challenges) and its vuln-code-snippet vuln-line markers; unmarked server sinks located by hand",
+   "hand_checked": false,
+   "known_bugs": 41,
+   "known_detectable": 33,
+   "bloodfang": {
+    "found_known": 26,
+    "found_known_before": 19,
+    "verdicts": {
+     "fp": 33,
+     "samples": 56,
+     "real": 46,
+     "hygiene": 164,
+     "known": 41
+    },
+    "verdicts_before": {
+     "fp": 106,
+     "samples": 61,
+     "real": 47,
+     "test": 110,
+     "hygiene": 164,
+     "known": 33
+    },
+    "seconds": 9.5
    },
-   "bandit": {
-    "tp": 3,
-    "fp": 3,
-    "fn": 2,
-    "bugs_found": 3,
-    "precision": 0.5,
-    "recall": 0.6,
-    "f1": 0.5454545454545454
+   "semgrep": {
+    "found_known": 15,
+    "verdicts": {
+     "hygiene": 113,
+     "fp": 19,
+     "samples": 38,
+     "real": 23,
+     "known": 24,
+     "test": 18,
+     "vendored": 19
+    },
+    "seconds": 98.5
+   }
+  },
+  {
+   "id": "dvna",
+   "name": "DVNA",
+   "lang": "JavaScript",
+   "url": "https://github.com/appsecco/dvna",
+   "commit": "9ba473a",
+   "folder": "dvna-9ba473a-20270101-074146",
+   "known_source": "docs/solution/*.md in the DVNA repository",
+   "hand_checked": false,
+   "known_bugs": 15,
+   "known_detectable": 13,
+   "bloodfang": {
+    "found_known": 10,
+    "found_known_before": 7,
+    "verdicts": {
+     "hygiene": 23,
+     "known": 19,
+     "docs": 1,
+     "fp": 2
+    },
+    "verdicts_before": {
+     "hygiene": 23,
+     "known": 14,
+     "docs": 1,
+     "fp": 3
+    },
+    "seconds": 0.4
+   },
+   "semgrep": {
+    "found_known": 8,
+    "verdicts": {
+     "hygiene": 20,
+     "known": 20,
+     "docs": 1,
+     "fp": 1
+    },
+    "seconds": 47.3
+   }
+  },
+  {
+   "id": "dvws-node",
+   "name": "DVWS-Node",
+   "lang": "JavaScript",
+   "url": "https://github.com/snoopysecurity/dvws-node",
+   "commit": "4221c04",
+   "folder": "dvws-node-4221c04-20270101-074146",
+   "known_source": "DVWS-Node README 'Security issues covered' (about 60 items); code sites located by hand in src/",
+   "hand_checked": false,
+   "known_bugs": 28,
+   "known_detectable": 25,
+   "bloodfang": {
+    "found_known": 11,
+    "found_known_before": 10,
+    "verdicts": {
+     "hygiene": 52,
+     "real": 16,
+     "fp": 26,
+     "known": 21
+    },
+    "verdicts_before": {
+     "hygiene": 52,
+     "real": 16,
+     "fp": 54,
+     "known": 20,
+     "test": 4
+    },
+    "seconds": 1.6
+   },
+   "semgrep": {
+    "found_known": 7,
+    "verdicts": {
+     "hygiene": 48,
+     "docs": 2,
+     "real": 3,
+     "fp": 26,
+     "known": 13
+    },
+    "seconds": 49.2
+   }
+  },
+  {
+   "id": "webgoat",
+   "name": "WebGoat",
+   "lang": "Java",
+   "url": "https://github.com/WebGoat/WebGoat",
+   "commit": "c46537e",
+   "folder": "webgoat-c46537e-20270101-074148",
+   "known_source": "WebGoat lesson packages (src/main/java/org/owasp/webgoat/lessons/<lesson>); each lesson exists to show its vulnerability. Lesson code also holds secure examples, so hits there were read by hand",
+   "hand_checked": false,
+   "known_bugs": 39,
+   "known_detectable": 23,
+   "bloodfang": {
+    "found_known": 10,
+    "found_known_before": 10,
+    "verdicts": {
+     "fp": 36,
+     "hygiene": 9,
+     "known": 23,
+     "real": 210,
+     "docs": 6,
+     "vendored": 15
+    },
+    "verdicts_before": {
+     "test": 72,
+     "fp": 122,
+     "hygiene": 9,
+     "known": 24,
+     "real": 210,
+     "docs": 6,
+     "vendored": 79
+    },
+    "seconds": 42.5
+   },
+   "semgrep": {
+    "found_known": 10,
+    "verdicts": {
+     "hygiene": 32,
+     "docs": 19,
+     "test": 6,
+     "real": 172,
+     "known": 39,
+     "fp": 134,
+     "vendored": 206
+    },
+    "seconds": 154.2
+   }
+  },
+  {
+   "id": "webgoat-net",
+   "name": "WebGoat.NET",
+   "lang": "C#",
+   "url": "https://github.com/jerryhoff/WebGoat.NET",
+   "commit": "1c6cab1",
+   "folder": "webgoat-net-1c6cab1-20270101-074230",
+   "known_source": "WebGoat.NET lesson pages (WebGoat/Content/*.aspx, one page per vulnerability) and its weak helpers in App_Code",
+   "hand_checked": false,
+   "known_bugs": 42,
+   "known_detectable": 29,
+   "bloodfang": {
+    "found_known": 5,
+    "found_known_before": 5,
+    "verdicts": {
+     "known": 13,
+     "fp": 12,
+     "real": 3,
+     "hygiene": 1
+    },
+    "verdicts_before": {
+     "known": 13,
+     "fp": 62,
+     "real": 4,
+     "hygiene": 1,
+     "vendored": 4
+    },
+    "seconds": 1.5
+   },
+   "semgrep": {
+    "found_known": 0,
+    "verdicts": {
+     "fp": 62,
+     "real": 2,
+     "hygiene": 1,
+     "vendored": 9
+    },
+    "seconds": 48.0
+   }
+  },
+  {
+   "id": "railsgoat",
+   "name": "RailsGoat",
+   "lang": "Ruby",
+   "url": "https://github.com/OWASP/railsgoat",
+   "commit": "f5951f1",
+   "folder": "railsgoat-f5951f1-20270101-074232",
+   "known_source": "RailsGoat spec/vulnerabilities/*_spec.rb (OWASP Top 10 tutorials) plus VULNERABILITY comments in app/",
+   "hand_checked": false,
+   "known_bugs": 21,
+   "known_detectable": 18,
+   "bloodfang": {
+    "found_known": 15,
+    "found_known_before": 15,
+    "verdicts": {
+     "hygiene": 12,
+     "vendored": 3,
+     "fp": 10,
+     "known": 27,
+     "real": 17
+    },
+    "verdicts_before": {
+     "hygiene": 12,
+     "vendored": 10,
+     "fp": 18,
+     "known": 27,
+     "real": 17,
+     "test": 4
+    },
+    "seconds": 6.7
+   },
+   "semgrep": {
+    "found_known": 13,
+    "verdicts": {
+     "hygiene": 2,
+     "vendored": 183,
+     "fp": 10,
+     "known": 19,
+     "real": 8,
+     "test": 3
+    },
+    "seconds": 52.8
+   }
+  },
+  {
+   "id": "govwa",
+   "name": "GoVWA",
+   "lang": "Go",
+   "url": "https://github.com/0c34/govwa",
+   "commit": "4058f79",
+   "folder": "govwa-4058f79-20270101-074239",
+   "known_source": "GoVWA README and its vulnerability/ modules (sqli, xss, idor, csa, xxe placeholder)",
+   "hand_checked": false,
+   "known_bugs": 8,
+   "known_detectable": 7,
+   "bloodfang": {
+    "found_known": 6,
+    "found_known_before": 6,
+    "verdicts": {
+     "hygiene": 8,
+     "fp": 7,
+     "real": 4,
+     "known": 9
+    },
+    "verdicts_before": {
+     "hygiene": 8,
+     "fp": 22,
+     "real": 4,
+     "known": 9
+    },
+    "seconds": 0.4
+   },
+   "semgrep": {
+    "found_known": 6,
+    "verdicts": {
+     "hygiene": 12,
+     "vendored": 72,
+     "fp": 7,
+     "real": 7,
+     "known": 19
+    },
+    "seconds": 60.0
+   }
+  },
+  {
+   "id": "dsvw",
+   "name": "DSVW",
+   "lang": "Python",
+   "url": "https://github.com/stamparm/DSVW",
+   "commit": "9ca3c9a",
+   "folder": "dsvw-9ca3c9a-20270101-074239",
+   "known_source": "DSVW's built-in CASES list (26 attacks, all in dsvw.py)",
+   "hand_checked": false,
+   "known_bugs": 21,
+   "known_detectable": 17,
+   "bloodfang": {
+    "found_known": 5,
+    "found_known_before": 5,
+    "verdicts": {
+     "fp": 4,
+     "known": 8,
+     "real": 1
+    },
+    "verdicts_before": {
+     "fp": 4,
+     "known": 8,
+     "real": 1,
+     "test": 1
+    },
+    "seconds": 0.3
+   },
+   "semgrep": {
+    "found_known": 4,
+    "verdicts": {
+     "hygiene": 4,
+     "real": 3,
+     "fp": 2,
+     "known": 6
+    },
+    "seconds": 47.5
+   }
+  },
+  {
+   "id": "vulnerable-flask-app",
+   "name": "Vulnerable Flask App",
+   "lang": "Python",
+   "url": "https://github.com/we45/Vulnerable-Flask-App",
+   "commit": "b6a4f97",
+   "folder": "vulnerable-flask-app-b6a4f97-20270101-074240",
+   "known_source": "No published list (README only says it is a ZAP test app); hand-checked from app/app.py",
+   "hand_checked": true,
+   "known_bugs": 8,
+   "known_detectable": 7,
+   "bloodfang": {
+    "found_known": 6,
+    "found_known_before": 6,
+    "verdicts": {
+     "hygiene": 2,
+     "real": 2,
+     "known": 11,
+     "fp": 1
+    },
+    "verdicts_before": {
+     "hygiene": 2,
+     "real": 2,
+     "known": 11,
+     "fp": 1,
+     "test": 4
+    },
+    "seconds": 0.2
+   },
+   "semgrep": {
+    "found_known": 5,
+    "verdicts": {
+     "test": 4,
+     "hygiene": 5,
+     "known": 11,
+     "real": 2,
+     "vendored": 15,
+     "fp": 1
+    },
+    "seconds": 58.8
+   }
+  },
+  {
+   "id": "vampi",
+   "name": "VAmPI",
+   "lang": "Python",
+   "url": "https://github.com/erev0s/VAmPI",
+   "commit": "9d79f9d",
+   "folder": "vampi-9d79f9d-20270101-074240",
+   "known_source": "VAmPI README 'List of Vulnerabilities' and the `if vuln:` branches in api_views/",
+   "hand_checked": false,
+   "known_bugs": 10,
+   "known_detectable": 5,
+   "bloodfang": {
+    "found_known": 2,
+    "found_known_before": 2,
+    "verdicts": {
+     "hygiene": 2,
+     "known": 4,
+     "real": 1,
+     "fp": 1
+    },
+    "verdicts_before": {
+     "hygiene": 2,
+     "fp": 8,
+     "known": 4,
+     "real": 1
+    },
+    "seconds": 0.3
+   },
+   "semgrep": {
+    "found_known": 0,
+    "verdicts": {
+     "hygiene": 6,
+     "real": 1,
+     "fp": 2
+    },
+    "seconds": 46.1
+   }
+  },
+  {
+   "id": "dvga",
+   "name": "DVGA",
+   "lang": "Python",
+   "url": "https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application",
+   "commit": "a961308",
+   "folder": "dvga-a961308-20270101-074240",
+   "known_source": "DVGA's solution pages (templates/partials/solutions/solution_1-22.html)",
+   "hand_checked": false,
+   "known_bugs": 14,
+   "known_detectable": 9,
+   "bloodfang": {
+    "found_known": 2,
+    "found_known_before": 1,
+    "verdicts": {
+     "real": 3,
+     "known": 3,
+     "fp": 4
+    },
+    "verdicts_before": {
+     "real": 3,
+     "known": 2,
+     "fp": 5,
+     "vendored": 96,
+     "test": 7
+    },
+    "seconds": 0.4
+   },
+   "semgrep": {
+    "found_known": 2,
+    "verdicts": {
+     "hygiene": 3,
+     "real": 2,
+     "known": 3,
+     "vendored": 94
+    },
+    "seconds": 87.6
+   }
+  },
+  {
+   "id": "dvpwa",
+   "name": "DVPWA",
+   "lang": "Python",
+   "url": "https://github.com/anxolerd/dvpwa",
+   "commit": "4a8f4a4",
+   "folder": "dvpwa-4a8f4a4-20270101-074241",
+   "known_source": "DVPWA README.rst 'Vulnerabilities' section (session fixation, SQL injection, stored XSS, password storage, CSRF)",
+   "hand_checked": false,
+   "known_bugs": 7,
+   "known_detectable": 6,
+   "bloodfang": {
+    "found_known": 2,
+    "found_known_before": 0,
+    "verdicts": {
+     "hygiene": 2,
+     "known": 2,
+     "real": 1
+    },
+    "verdicts_before": {
+     "hygiene": 2,
+     "vendored": 13,
+     "real": 1
+    },
+    "seconds": 0.3
+   },
+   "semgrep": {
+    "found_known": 2,
+    "verdicts": {
+     "hygiene": 4,
+     "known": 4,
+     "vendored": 147
+    },
+    "seconds": 73.8
+   }
+  },
+  {
+   "id": "xvwa",
+   "name": "XVWA",
+   "lang": "PHP",
+   "url": "https://github.com/s4n7h0/xvwa",
+   "commit": "fb30fa5",
+   "folder": "xvwa-fb30fa5-20270101-074241",
+   "known_source": "XVWA's vulnerabilities/ modules (one folder per documented vulnerability)",
+   "hand_checked": false,
+   "known_bugs": 19,
+   "known_detectable": 17,
+   "bloodfang": {
+    "found_known": 9,
+    "found_known_before": 9,
+    "verdicts": {
+     "hygiene": 1,
+     "real": 12,
+     "fp": 4,
+     "known": 20
+    },
+    "verdicts_before": {
+     "hygiene": 1,
+     "real": 12,
+     "fp": 8,
+     "known": 20,
+     "vendored": 25
+    },
+    "seconds": 0.3
+   },
+   "semgrep": {
+    "found_known": 8,
+    "verdicts": {
+     "fp": 23,
+     "hygiene": 1,
+     "vendored": 65,
+     "real": 10,
+     "known": 17
+    },
+    "seconds": 60.8
+   }
+  },
+  {
+   "id": "terragoat",
+   "name": "TerraGoat",
+   "lang": "Terraform",
+   "url": "https://github.com/bridgecrewio/terragoat",
+   "commit": "729f8da",
+   "folder": "terragoat-729f8da-20270101-074241",
+   "known_source": "TerraGoat README: every resource is misconfigured by design; no per-resource list, so findings were hand-checked",
+   "hand_checked": true,
+   "known_bugs": 7,
+   "known_detectable": 7,
+   "bloodfang": {
+    "found_known": 6,
+    "found_known_before": 6,
+    "verdicts": {
+     "hygiene": 80,
+     "known": 49,
+     "fp": 1,
+     "real": 5
+    },
+    "verdicts_before": {
+     "hygiene": 80,
+     "known": 49,
+     "fp": 1,
+     "real": 5
+    },
+    "seconds": 0.2
+   },
+   "semgrep": {
+    "found_known": 6,
+    "verdicts": {
+     "hygiene": 76,
+     "known": 51,
+     "real": 10
+    },
+    "seconds": 50.3
+   }
+  },
+  {
+   "id": "kubernetes-goat",
+   "name": "Kubernetes Goat",
+   "lang": "Kubernetes",
+   "url": "https://github.com/madhuakula/kubernetes-goat",
+   "commit": "723a0db",
+   "folder": "kubernetes-goat-723a0db-20270101-074242",
+   "known_source": "Kubernetes Goat guide (guide/docs/scenarios, 22 scenarios); manifests under scenarios/ and infrastructure/ are insecure by design",
+   "hand_checked": true,
+   "known_bugs": 18,
+   "known_detectable": 14,
+   "bloodfang": {
+    "found_known": 10,
+    "found_known_before": 10,
+    "verdicts": {
+     "docs": 16,
+     "hygiene": 1,
+     "known": 101,
+     "real": 5,
+     "fp": 3
+    },
+    "verdicts_before": {
+     "docs": 16,
+     "hygiene": 1,
+     "known": 104,
+     "real": 5,
+     "fp": 6
+    },
+    "seconds": 0.5
+   },
+   "semgrep": {
+    "found_known": 10,
+    "verdicts": {
+     "docs": 20,
+     "known": 78,
+     "real": 12,
+     "hygiene": 2,
+     "fp": 3
+    },
+    "seconds": 48.2
+   }
+  },
+  {
+   "id": "not-so-smart-contracts",
+   "name": "Not So Smart Contracts",
+   "lang": "Solidity",
+   "url": "https://github.com/crytic/not-so-smart-contracts",
+   "commit": "020dbdb",
+   "folder": "not-so-smart-contracts-020dbdb-20270101-074242",
+   "known_source": "not-so-smart-contracts: one folder per vulnerability class, each with a README describing the flaw",
+   "hand_checked": false,
+   "known_bugs": 12,
+   "known_detectable": 7,
+   "bloodfang": {
+    "found_known": 4,
+    "found_known_before": 0,
+    "verdicts": {
+     "real": 15,
+     "known": 41,
+     "hygiene": 8,
+     "fp": 22
+    },
+    "verdicts_before": {
+     "fp": 22
+    },
+    "seconds": 0.2
+   },
+   "semgrep": {
+    "found_known": 0,
+    "verdicts": {
+     "fp": 1
+    },
+    "seconds": 44.7
+   }
+  },
+  {
+   "id": "dvsa",
+   "name": "DVSA",
+   "lang": "JavaScript, Python",
+   "url": "https://github.com/OWASP/DVSA",
+   "commit": "c04e0a5",
+   "folder": "dvsa-c04e0a5-20270101-074242",
+   "known_source": "DVSA CONTENT/AWS/LESSONS (10 lessons, OWASP Serverless Top 10)",
+   "hand_checked": false,
+   "known_bugs": 15,
+   "known_detectable": 8,
+   "bloodfang": {
+    "found_known": 6,
+    "found_known_before": 6,
+    "verdicts": {
+     "fp": 8,
+     "known": 10,
+     "real": 6,
+     "hygiene": 21
+    },
+    "verdicts_before": {
+     "fp": 9,
+     "known": 10,
+     "real": 7,
+     "hygiene": 21
+    },
+    "seconds": 7.1
+   },
+   "semgrep": {
+    "found_known": 7,
+    "verdicts": {
+     "docs": 3,
+     "known": 12,
+     "fp": 5,
+     "real": 3,
+     "hygiene": 20
+    },
+    "seconds": 46.8
+   }
+  },
+  {
+   "id": "wrongsecrets",
+   "name": "WrongSecrets",
+   "lang": "Java, config",
+   "url": "https://github.com/OWASP/wrongsecrets",
+   "commit": "a551c23",
+   "folder": "wrongsecrets-a551c23-20270101-074250",
+   "known_source": "OWASP WrongSecrets src/main/resources/wrong-secrets-configuration.yaml (about 60 challenges, each a secret hidden in one place); locations grouped by where the secret lives",
+   "hand_checked": true,
+   "known_bugs": 15,
+   "known_detectable": 13,
+   "bloodfang": {
+    "found_known": 8,
+    "found_known_before": 7,
+    "verdicts": {
+     "known": 62,
+     "hygiene": 48,
+     "real": 30,
+     "fp": 14
+    },
+    "verdicts_before": {
+     "known": 36,
+     "hygiene": 48,
+     "real": 30,
+     "fp": 21,
+     "test": 36
+    },
+    "seconds": 7.3
+   },
+   "semgrep": {
+    "found_known": 5,
+    "verdicts": {
+     "fp": 84,
+     "hygiene": 181,
+     "known": 31,
+     "test": 23,
+     "real": 21,
+     "docs": 9
+    },
+    "seconds": 56.4
+   }
+  },
+  {
+   "id": "dvwa",
+   "name": "DVWA",
+   "lang": "PHP",
+   "url": "https://github.com/digininja/DVWA",
+   "commit": "5c41a21",
+   "folder": "dvwa-5c41a21-20270101-074257",
+   "known_source": "DVWA's vulnerabilities/ modules: low, medium and high levels are vulnerable by design, impossible is the safe reference",
+   "hand_checked": false,
+   "known_bugs": 59,
+   "known_detectable": 44,
+   "bloodfang": {
+    "found_known": 18,
+    "found_known_before": 15,
+    "verdicts": {
+     "hygiene": 2,
+     "fp": 31,
+     "real": 44,
+     "known": 48
+    },
+    "verdicts_before": {
+     "hygiene": 2,
+     "fp": 29,
+     "real": 40,
+     "known": 45
+    },
+    "seconds": 1.7
+   },
+   "semgrep": {
+    "found_known": 13,
+    "verdicts": {
+     "hygiene": 14,
+     "real": 43,
+     "fp": 26,
+     "known": 44
+    },
+    "seconds": 46.8
+   }
+  },
+  {
+   "id": "pygoat",
+   "name": "PyGoat",
+   "lang": "Python",
+   "url": "https://github.com/adeyosemanputra/pygoat",
+   "commit": "2aa4cc1",
+   "folder": "pygoat-2aa4cc1-20270101-074259",
+   "known_source": "PyGoat's lab list (dockerized_labs/ and challenge/labs/, one lab per OWASP category)",
+   "hand_checked": false,
+   "known_bugs": 28,
+   "known_detectable": 20,
+   "bloodfang": {
+    "found_known": 16,
+    "found_known_before": 16,
+    "verdicts": {
+     "hygiene": 110,
+     "real": 83,
+     "fp": 28,
+     "known": 49
+    },
+    "verdicts_before": {
+     "hygiene": 110,
+     "real": 83,
+     "fp": 44,
+     "known": 50
+    },
+    "seconds": 1.5
+   },
+   "semgrep": {
+    "found_known": 11,
+    "verdicts": {
+     "hygiene": 94,
+     "real": 70,
+     "fp": 35,
+     "known": 40
+    },
+    "seconds": 49.0
+   }
+  },
+  {
+   "id": "fdemo",
+   "name": "Flask demo (BloodFang repo)",
+   "lang": "Python",
+   "url": "",
+   "commit": "519e8ca",
+   "folder": "fdemo-519e8ca-20270101-074300",
+   "known_source": "truth.csv written with the demo app",
+   "hand_checked": false,
+   "known_bugs": 5,
+   "known_detectable": 5,
+   "bloodfang": {
+    "found_known": 5,
+    "found_known_before": 5,
+    "verdicts": {
+     "known": 8
+    },
+    "verdicts_before": {
+     "known": 8
+    },
+    "seconds": 0.2
+   },
+   "semgrep": {
+    "found_known": 5,
+    "verdicts": {
+     "hygiene": 1,
+     "known": 10,
+     "real": 3
+    },
+    "seconds": 45.6
    }
   }
- }
-]
+ ]
+}
