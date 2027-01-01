@@ -64,6 +64,11 @@ rules:
         - pattern: 'f"=~<html|<div|<p>|<span|<a |<script|<body|<h1|<td|<li|<b>|<img"'
         - pattern: '{..., "body": $X, ...}'
       sanitizers:
+        - pattern: '$R($X, ..., content_type="application/json", ...)'
+        - pattern: '$R($X, ..., mimetype="application/json", ...)'
+        - pattern: 'render(...)'
+        - pattern: 'render_template_string("...", ...)'
+        - pattern: 'render_template(...)'
         - pattern: escape($X)
         - pattern: html.escape($X)
         - pattern: markupsafe.escape($X)

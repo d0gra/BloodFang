@@ -27,8 +27,11 @@ rules:
     regex:
       regexes:
         - '<script\b[^>]*>[^<]*\beval\s*\('
-        - '<script\b[^>]*>[^<]*\.(inner|outer)HTML\s*='
+        - '<script\b[^>]*>[^<]*\.(inner|outer)HTML\s*=[^\n]*'
         - '<script\b[^>]*>[^<]*document\.write(ln)?\s*\('
+      allow:
+        - regex: 'HTML\s*=\s*(""|''''|''[^''$`\n]*''|"[^"$`\n]*")\s*;?\s*$'
+        - regex: 'HTML\s*=\s*[\w.]+\s*===?\s*''[^'']*''\s*\?\s*''[^'']*''\s*:\s*''[^'']*''\s*;?\s*$'
       anchor: '\beval\b|\.(inner|outer)HTML|document\.write'
     message: $SINK runs a string as code or writes it as HTML, which is unsafe if any of it comes from the URL or user data.
     fix: Use JSON.parse, textContent or DOM methods instead.

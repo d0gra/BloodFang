@@ -87,7 +87,8 @@ rules:
       sources:
         - model: php.web.request-input
       sinks:
-        - pattern: new $X
+        - pattern: new $X(...)
+          focus: $X
         - pattern: ReflectionClass($X)
     message: Input from $SOURCE chooses the class built at $SINK, which can run a class's constructor or destructor code.
     fix: Map allowed names to class names in an array.
@@ -318,6 +319,8 @@ rules:
         - model: php.web.request-input
       sinks:
         - pattern: echo $X
+        - pattern: '$html .= $X'
+        - pattern: '$output .= $X'
         - pattern: echo($X)
         - pattern: print $X
         - pattern: print($X)
@@ -334,6 +337,12 @@ rules:
         - pattern: new Response($X, ...)
           focus: $X
       sanitizers:
+        - pattern: 'intval($X)'
+        - pattern: 'create_hash($X)'
+        - pattern: 'hash($A, $X, ...)'
+        - pattern: 'sha1($X)'
+        - pattern: 'md5($X)'
+        - pattern: 'base64_encode($X)'
         - pattern: htmlspecialchars($X, ...)
         - pattern: htmlentities($X, ...)
         - pattern: strip_tags($X, ...)
@@ -367,8 +376,6 @@ rules:
       sinks:
         - pattern: header("=~location:" . $X, ...)
         - pattern: 'header("Location: $X", ...)'
-        - pattern: header($X, ...)
-          focus: $X
         - pattern: wp_redirect($X, ...)
           focus: $X
         - pattern: $this->redirect($X, ...)

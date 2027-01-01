@@ -574,7 +574,6 @@ rules:
         - $J.parseUnsecuredClaims(...)
         - Jwts.parser().parse(...)
         - $B.signWith(SignatureAlgorithm.NONE, ...)
-        - Jwts.builder()
       not_in_function:
         - $B.signWith(...)
         - JWT.require(...)
@@ -650,14 +649,18 @@ rules:
     match:
       patterns:
         - Class.forName($X, ...)
-        - $SHELL.evaluate($X, ...)
-        - $SHELL.parse($X, ...)
+        - shell.evaluate($X, ...)
+        - groovyShell.evaluate($X, ...)
+        - new GroovyShell().evaluate($X, ...)
+        - shell.parse($X, ...)
+        - groovyShell.parse($X, ...)
+        - new GroovyShell().parse($X, ...)
         - $SHELL.parseClass($X, ...)
         - $ENGINE.eval($X, ...)
         - AccessController.doPrivileged(...)
       not:
         - Class.forName("...", ...)
-        - $SHELL.evaluate("...", ...)
+        - shell.evaluate("...", ...)
         - $ENGINE.eval("...", ...)
     message: $SINK loads code by a name or text that is not fixed; check where it comes from.
     fix: Use a fixed table of allowed classes and avoid script engines on input.

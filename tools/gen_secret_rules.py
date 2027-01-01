@@ -158,7 +158,11 @@ KEYWORD = [
     ("yandex", "Yandex key or token", ["yandex"], r"(AQVN[A-Za-z0-9_-]{35,38}|YC[a-zA-Z0-9_-]{38}|t1\.[A-Za-z0-9_-]+=*\.[A-Za-z0-9_-]{86}=*)"),
     ("zendesk", "Zendesk secret", ["zendesk"], r"[a-z0-9]{40}"),
     ("generic-api-key", "API key or secret assigned in code", ["key", "secret", "token", "KEY", "SECRET", "TOKEN"], r"[0-9a-zA-Z]{32,45}"),
+    ("generic-hex-secret", "Hex key or secret assigned in code", ["key", "secret", "token", "KEY", "SECRET", "TOKEN"], r"[0-9a-fA-F]{64}"),
 ]
+
+# a value that is a camelCase name (resetPasswordChallenge) is an identifier, not a secret
+NAME_VALUE = r"[:=]\s*[\"'`]?[a-z]+([A-Z][a-z]+){2,}$"
 
 ALLOW = [r"(?i)(example|sample|dummy|placeholder|your[_-]|xxxx|0000000000|changeme|redacted|\*\*\*|<|\$\{|\{\{)"]
 
@@ -204,7 +208,7 @@ def main():
             f"      regex: {q(rx)}",
             "      min_distinct: 8",
             "      allow:",
-            *[f"        - regex: {q(a)}" for a in ALLOW],
+            *[f"        - regex: {q(a)}" for a in ALLOW + [NAME_VALUE]],
             "        - path: '(\\.lock|package-lock\\.json|yarn\\.lock|go\\.sum|\\.min\\.js|\\.map|\\.svg)$'",
             f"    message: {q(title + ' found at $LOCATION ($SINK).')}",
             "    fix: Revoke the credential, remove it from the code and its history, and load it from a secret store.",

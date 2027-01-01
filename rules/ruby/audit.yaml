@@ -349,9 +349,13 @@ rules:
         - '<%=\s*raw\b'
         - '<%=\s*content_tag\b'
         - '<a\b[^>]*href\s*=\s*["'']?<%='
-        - '<script\b[^>]*>[^<]*<%=\s*[^jes\s]'
+        - '<script\b[^>]*>[^<\n]*<%=\s*[^jes\s]'
         - '<\w+\b[^>]*\s[\w-]+=<%='
         - '<%=\s*link_to\b[^%]*@\w+'
+      allow:
+        - regex: '\.inspect\.html_safe'
+        - regex: '''[^''\n]*''\.html_safe'
+        - regex: '<%=\s*\w+_(path|url)\b'
     message: $SINK prints a value without HTML escaping, inside a script, in an unquoted attribute or in a link.
     fix: Use <%= value %> in quoted attributes, escape_javascript in scripts, and check link URLs.
     tests:

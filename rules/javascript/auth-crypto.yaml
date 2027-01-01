@@ -53,9 +53,9 @@ rules:
     cwe: [345, 347]
     match:
       patterns:
-        - $JWT.decode($T, ...)
-        - jwt_decode($T, ...)
-        - jwtDecode($T, ...)
+        - jwt.decode($T, ...)
+        - jws.decode($T, ...)
+        - jsonwebtoken.decode($T, ...)
         - jwt.decode($T, $K, true, ...)
         - jwt.decode($T, $K, "...", ...)
       not_in_function:

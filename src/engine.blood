@@ -174,6 +174,15 @@ priv fn word_char(c: u8) -> bool {
     (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'
 }
 
+/// True when `text` holds the bytes of `word` at byte offset `at` (safe for any UTF-8 text).
+priv fn bytes_at(text: str, at: u64, word: str) -> bool {
+    if at + word.len() > text.len() { return false }
+    for j in 0..word.len() {
+        if text.byte(at + j) != word.byte(j) { return false }
+    }
+    true
+}
+
 /// True when an interpolated string uses `name`: `{name}`, `${name}`, `#{name}`, `$name`,
 /// `\(name)` and the like.
 priv fn fstr_uses(text: str, name: str) -> bool {
@@ -182,7 +191,7 @@ priv fn fstr_uses(text: str, name: str) -> bool {
     let k = name.len()
     let i: u64 = 0
     while i + k <= n {
-        if text.byte(i) == name.byte(0) && text[i..i + k] == name {
+        if text.byte(i) == name.byte(0) && bytes_at(text, i, name) {
             let before: u8 = if i > 0 { text.byte(i - 1) } else { ' ' }
             let after: u8 = if i + k < n { text.byte(i + k) } else { ' ' }
             let opens = before == '{' || before == '$' || before == '(' || name.byte(0) == '$'
@@ -317,6 +326,26 @@ pub fn starts_function(toks: [bloodfang.lex.Token], lo: u64, hi: u64, lang: bloo
         if toks[i].kind is .Op && toks[i].text == ")" { paren = true }
     }
     paren && !(first.kind is .Ident && (first.text == "class" || first.text == "interface" || first.text == "struct" || first.text == "namespace" || first.text == "enum"))
+}
+
+/// A JavaScript statement that opens an inline callback: it starts with a call chain such as
+/// `db.query(q, opts).then(rows => {` rather than with a declaration.
+priv fn is_callback(toks: [bloodfang.lex.Token], lo: u64, hi: u64, lang: bloodfang.lex.Lang) -> bool {
+    if !(lang is .JavaScript) { return false }
+    let first = toks[lo]
+    if !(first.kind is .Ident) { return false }
+    for w in ["function", "async", "export", "const", "let", "var", "module", "exports", "static", "public", "private", "protected", "get", "set", "constructor", "class"] {
+        if first.text == w { return false }
+    }
+    if hi > lo + 1 && toks[lo + 1].kind is .Op && toks[lo + 1].text == "=" { return false }
+    let seen_paren = false
+    for i in lo..hi {
+        let t = toks[i]
+        if t.kind is .Op && t.text == "(" { seen_paren = true }
+        if t.kind is .Ident && t.text == "function" { return seen_paren }
+        if t.kind is .Op && t.text == "=>" { return seen_paren && i > lo + 2 }
+    }
+    false
 }
 
 /// Parameter names of the function header in `[lo, hi)`: the words just inside the first
@@ -454,7 +483,9 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
         let (lo, hi) = stmts[si]
         // a new function starts a new scope
         if starts_function(toks, lo, hi, lang) {
-            tainted.clear()
+            // a callback written inside a call (`db.query(q).then(rows => {`) is a closure: it keeps
+            // what is tainted around it, and the call on the same line still needs checking
+            if !is_callback(toks, lo, hi, lang) { tainted.clear() }
             if ts.param_decos.len() > 0 || ts.param_names.len() > 0 || ts.all_params { param_taint(ts, toks, stmts, si, mut tainted) }
         }
 
@@ -649,6 +680,8 @@ priv fn run_regex(e: Engine, ri: u64, file: str, text: str, lines: [str], secret
             if allowed { continue }
             if s.min_distinct > 0 && value_variety(found) < s.min_distinct { continue }
             let at: u64 = sp.lo
+            // a match that starts with blank lines is reported where its text starts
+            while at + 1 < sp.hi && (text.byte(at) == ' ' || text.byte(at) == '\t' || text.byte(at) == '\n' || text.byte(at) == '\r') { at += 1 }
             for am in e.anchor_res[ri] {
                 let inner = regex.find_all(am, found)
                 if inner.len() > 0 { at = sp.lo + inner.get(0).lo; break }
@@ -764,6 +797,7 @@ pub fn scan_text(e: Engine, file: str, text: str) -> Vec<Finding> {
     let code = !(lang is .Other)
     let toks: Vec<bloodfang.lex.Token> = if code { bloodfang.lex.tokenize(text, lang) } else { [] }
     let stmts = statements(toks)
+    let plain: str = ""
     for ri in 0..e.rules.len() {
         let r = e.rules[ri]
         if !path_ok(e, ri, file) { continue }
@@ -771,10 +805,63 @@ pub fn scan_text(e: Engine, file: str, text: str) -> Vec<Finding> {
             .Match(m) => { if code && r.applies(lang) { run_match(r, m, lang, file, toks, stmts, lines, mut out) } }
             .Taint(t) => { if code && r.applies(lang) { run_taint(r, t, lang, file, toks, stmts, lines, mut out) } }
             .Secret(_) => run_regex(e, ri, file, text, lines, true, mut out),
-            .Regex(_) => { if r.applies(lang) || r.path_inc.len() > 0 { run_regex(e, ri, file, text, lines, false, mut out) } }
+            .Regex(_) => {
+                if r.applies(lang) || r.path_inc.len() > 0 {
+                    // a language rule reads code, so commented-out code neither matches nor counts as a fix
+                    if r.langs.len() > 0 && c_comments(lang) {
+                        if plain.is_empty() { plain = blank_comments(text) }
+                        run_regex(e, ri, file, plain, lines, false, mut out)
+                    } else {
+                        run_regex(e, ri, file, text, lines, false, mut out)
+                    }
+                }
+            }
         }
     }
     dedupe(move out)
+}
+
+priv fn c_comments(lang: bloodfang.lex.Lang) -> bool {
+    match lang {
+        .JavaScript | .Java | .CSharp | .Go | .Php | .Kotlin | .Scala | .Swift | .C | .Rust => true,
+        _ => false,
+    }
+}
+
+/// `text` with every // and /* */ comment replaced by spaces (newlines kept), so offsets and
+/// line numbers stay the same. Strings are skipped so "http://x" is left alone.
+pub fn blank_comments(text: str) -> str {
+    let n = text.len()
+    let out: Vec<u8> = []
+    let i: u64 = 0
+    let quote: u8 = 0
+    while i < n {
+        let c = text.byte(i)
+        if quote != 0 {
+            out.push(c)
+            if c == '\\' && i + 1 < n { out.push(text.byte(i + 1)); i += 2; continue }
+            if c == quote || (c == '\n' && quote != '`') { quote = 0 }
+            i += 1
+            continue
+        }
+        if c == '"' || c == '\'' || c == '`' { quote = c; out.push(c); i += 1; continue }
+        if c == '/' && i + 1 < n && text.byte(i + 1) == '/' {
+            while i < n && text.byte(i) != '\n' { out.push(' '); i += 1 }
+            continue
+        }
+        if c == '/' && i + 1 < n && text.byte(i + 1) == '*' {
+            out.push(' '); out.push(' '); i += 2
+            while i < n && !(text.byte(i) == '*' && i + 1 < n && text.byte(i + 1) == '/') {
+                out.push(if text.byte(i) == '\n' { '\n' } else { ' ' })
+                i += 1
+            }
+            if i < n { out.push(' '); out.push(' '); i += 2 }
+            continue
+        }
+        out.push(c)
+        i += 1
+    }
+    std.text.from_utf8(out) catch { _ => text.clone() }
 }
 
 /// One finding per rule and line.
@@ -815,6 +902,29 @@ test "taint flows through an assignment into a shell" {
     let fs = scan_text(e, "a.py", src)
     assert fs.len() == 1
     assert fs[0].rule_id == "py.cmd" && fs[0].line == 3 && fs[0].source_line == 2
+}
+
+test "interpolated strings with non-ASCII text are safe to search" {
+    assert fstr_uses("`Preis: $${p} été $${q}`", "q")
+    assert !fstr_uses("`ééé`", "q")
+}
+
+test "comments are blanked, strings kept" {
+    let t = "a = 1; // csrf()\nb = \"http://x\"; /* secure: true\n */ c"
+    let p = blank_comments(t)
+    assert p.len() == t.len()
+    assert !p.contains("csrf")
+    assert !p.contains("secure")
+    assert p.contains("http://x")
+    assert p.lines().len() == t.lines().len()
+}
+
+test "a callback on the sink line keeps the taint" {
+    let js = "id: js.sql\nseverity: high\nlanguages: [javascript]\ncwe: [89]\ntaint:\n  sources:\n    - pattern: req.body\n  sinks:\n    - pattern: $$D.query($$Q, ...)\n      focus: $$Q\nmessage: Input reaches $$SINK.\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("j.yaml", js)]))
+    let code = "function h(req, res) {\n  var q = \"SELECT \" + req.body.id\n  db.query(q, {}).then(rows => {\n    res.send(rows)\n  })\n}\n"
+    let fs = scan_text(e, "a.js", code)
+    assert fs.len() == 1
 }
 
 test "sanitized and constant commands are quiet" {

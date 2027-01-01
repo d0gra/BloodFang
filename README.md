@@ -24,21 +24,26 @@ python3 tools/test_secret_rules.py ./bloodfang   # every secret rule against a g
 ./bloodfang scan path/to/repo --format text         # red text report
 ./bloodfang scan . --format sarif -o bloodfang.sarif
 ./bloodfang scan . --format json --min-severity high --fail-on critical
+./bloodfang scan . --include-tests --include-vendored # also scan test code and copied libraries
 ./bloodfang rules                                   # list the loaded rules
 ```
 
 Rules load from `--rules DIR`, then `$BLOODFANG_RULES`, then `./rules`.
 
+By default a scan leaves out test code (`test/`, `spec/`, `*_test.go`, `*.spec.ts`, `FooTest.java`
+and the like), copied third-party libraries (`vendor/`, `jquery*.js`, `bootstrap*.js` and other
+well-known files) and minified bundles. Findings there are rarely the project's own problem.
+
 In the interface: `j`/`k` or the arrow keys move, `1`/`2` (or Tab) switch between code and
 secrets, `g`/`G` jump to the top or end, `q` quits. The detail pane shows the taint path from
 source to sink, the fix and the CWE.
 
-## What it finds (741 rules)
+## What it finds (752 rules)
 
 | Pack | Rules | Covers |
 | --- | --- | --- |
-| Python | 86 | Injection (SQL, NoSQL, shell, code, templates, XML, CSV, email), XSS, SSRF, path traversal, open redirect, deserialization, weak crypto and TLS, cleartext protocols, JWT, Flask, Django and Pyramid settings, files, logging, processes |
-| JavaScript and TypeScript | 69 | The same injection families for Express, Koa, NestJS, Next.js and the browser (DOM and jQuery XSS, postMessage, prototype pollution), React, Angular, Vue, headless browsers, Node crypto, JWT and sessions, CORS, AWS CDK |
+| Python | 87 | Injection (SQL, NoSQL, shell, code, templates, XML, CSV, email), XSS, SSRF, path traversal, open redirect, deserialization, weak crypto and TLS, cleartext protocols, JWT, Flask, Django and Pyramid settings, files, logging, processes |
+| JavaScript and TypeScript | 74 | The same injection families for Express, Koa, NestJS, Next.js and the browser (DOM and jQuery XSS, postMessage, prototype pollution), React, Angular, Vue, headless browsers, Node crypto, JWT and sessions, session secrets and cookie flags, missing CSRF middleware, files served from variable paths, templates compiled from variables, CORS, AWS CDK |
 | PHP | 40 | Plain PHP, Laravel, Symfony, Doctrine and WordPress: injection (SQL, shell, code, file inclusion, object creation, extract), XSS, SSRF, path traversal, redirects, unserialize, sessions, weak crypto, cURL TLS, CORS, Blade CSRF, Laravel session cookies and debug mode |
 | Java | 54 | Servlets, Spring, JAX-RS and Lambda: injection (SQL, shell, SpEL/EL/OGNL/scripts, LDAP, XPath, NoSQL, regex, reflection), XSS, SSRF, redirects, header and log splitting, XXE, deserialization, weak ciphers, hashes, keys and IVs, trust-all TLS, cookies, CORS, CSRF, Actuator, JSP, web.xml, Android manifest, JWT |
 | Go | 33 | net/http, gin, echo, chi, gorilla, gorm and Lambda: injection (SQL, shell, templates), XSS, SSRF, path traversal, zip slip, redirects, weak crypto and TLS, gRPC without TLS, cookies, WebSocket origin, pprof, unsafe, JWT, decompression bombs |
@@ -47,12 +52,12 @@ source to sink, the fix and the CWE.
 | Kotlin, Scala, Swift, C | 19 | Kotlin and Scala reuse the JVM checks and add Gradle passwords, Play, Slick, Twirl, sys.process and sbt checks; Swift SQLite, random, UserDefaults and WebView; C unsafe string functions, format strings and secret wiping |
 | Terraform | 82 | AWS, Google Cloud and Azure: public exposure (security groups, firewalls, buckets, databases, clusters), missing encryption and customer-managed keys, old TLS, logging, IAM wildcards and privilege-escalation actions, metadata service v1, static credentials |
 | Config files | 52 | Kubernetes, docker-compose, Dockerfiles, GitHub Actions, Argo, OpenAPI, nginx, Visualforce pages, Bicep, Gradle, HTML pages, shell scripts (eval of variables, reverse shells), package.json and package manager release-age settings |
-| Solidity | 20 | Unprotected selfdestruct and admin functions, delegatecall and low-level calls to caller-chosen addresses, transferFrom from any owner, spot-price oracles, receiver-hook reentrancy, weak randomness, swaps without slippage limits, signature replay, proxy storage collisions, unchecked swap and flash-loan callbacks, allowance and self-transfer bugs |
+| Solidity | 23 | Re-entrancy through call.value, unchecked send and call, overflow on old compilers, unprotected selfdestruct and admin functions, delegatecall and low-level calls to caller-chosen addresses, transferFrom from any owner, spot-price oracles, receiver-hook reentrancy, weak randomness, swaps without slippage limits, signature replay, proxy storage collisions, unchecked swap and flash-loan callbacks, allowance and self-transfer bugs |
 | Rust, OCaml, Clojure, Apex | 24 | Rust TLS checks off, weak hashes, unsafe blocks; OCaml commands, Marshal, Digest, temp files, hash tables; Clojure shell, read-string, XML entities, weak hashes; Apex SOQL injection, sharing, DML in constructors and without access checks, fixed IVs, plain HTTP and Authorization headers in code |
 | AI apps and agents | 28 | Request data in system prompts, model output run as code, code-running agent tools, MCP tools that reach shells or fetch any URL, poisoned or look-alike MCP tools, secrets in MCP configs and responses, LLM keys in code, provider safety filters off, risky agent settings and hooks, malicious skill files, invisible characters in instruction files |
 | Cleartext transport | 9 | Plain HTTP, FTP and telnet clients in Java, Go, Ruby and JavaScript, and unsafe TLS renegotiation |
 | Templates | 13 | Jinja, Django, EJS, Handlebars, Mustache, Pug and Vue: autoescape off, unescaped output, values in scripts and links, forms without CSRF tokens |
-| Secrets | 147 | Tokens with a known shape (cloud, Git hosting, payment, chat, CI and AI providers) and vendor keys found next to the vendor's name, with placeholder filtering |
+| Secrets | 149 | Tokens with a known shape (cloud, Git hosting, payment, chat, CI and AI providers), vendor keys found next to the vendor's name, 64-character hex keys, and passwords in .properties, .env and .ini files, with placeholder filtering |
 | Any file | 1 | Hidden text-direction characters (Trojan Source) |
 
 The tokenizer reads 18 languages (Python, JavaScript/TypeScript, PHP, Java, Go, Ruby, C#,
@@ -73,8 +78,8 @@ own example files. Generated packs (Terraform, Ruby and C# taint, AI) are rebuil
 | Lexer | `src/lexer.blood` | Tokens for 18 languages, with statements split at newlines, `;` and `{` blocks |
 | Patterns | `src/pattern.blood` | Token-level structural matching: `$X` placeholders, `...`, `"..."`, `f"..."`, `"=~words"` |
 | Rules | `src/rules.blood` | Loads YAML rules and shared source models |
-| Engine | `src/engine.blood` | Match rules with statement and function filters; taint inside each function (sources, route and annotated parameters, sanitizers, sinks, assignments, loops, interpolated strings); regex and secret rules with path filters |
-| Scan | `src/scan.blood` | Walks the tree, skips vendored and binary files |
+| Engine | `src/engine.blood` | Match rules with statement and function filters; taint inside each function (sources, route and annotated parameters, sanitizers, sinks, assignments, loops, interpolated strings); regex and secret rules with path filters (language regex rules read code with comments blanked) |
+| Scan | `src/scan.blood` | Walks the tree, skips binary files, minified bundles, copied libraries and tests |
 | Output | `src/output.blood` | Text, JSON and SARIF 2.1.0 with code flows |
 | Interface | `src/ui.blood` | The red full-screen interface |
 | CLI | `src/main.blood` | Commands and options |

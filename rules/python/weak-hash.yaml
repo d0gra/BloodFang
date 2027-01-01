@@ -7,6 +7,8 @@ cwe: [327, 328]
 match:
   patterns:
     - hashlib.md5(...)
+    - md5($X.encode(...))
+    - sha1($X.encode(...))
     - hashlib.sha1(...)
     - hashlib.md4(...)
     - hashlib.sha224(...)

@@ -16,6 +16,8 @@ scan options:
   --min-severity S   hide findings below S (critical, high, medium, low, info)
   --fail-on S        exit 1 when a finding is at or above S (default: none)
   --no-color         plain text without colours (also NO_COLOR)
+  --include-tests    also scan test code (skipped by default)
+  --include-vendored also scan copied third-party libraries such as jquery.js (skipped by default)
 "
 
 @derive(std.Show)
@@ -28,10 +30,12 @@ priv struct Args {
     min_sev: str
     fail_on: str
     color: bool
+    tests: bool
+    vendored: bool
 }
 
 priv fn parse_args(a: [str]) -> Args {
-    let args = Args { cmd: "", target: ".", rules: "", format: "", output: "", min_sev: "info", fail_on: "", color: true }
+    let args = Args { cmd: "", target: ".", rules: "", format: "", output: "", min_sev: "info", fail_on: "", color: true, tests: false, vendored: false }
     let i: u64 = 0
     let positional: u64 = 0
     while i < a.len() {
@@ -44,6 +48,8 @@ priv fn parse_args(a: [str]) -> Args {
             "--min-severity" => { args.min_sev = next; i += 2; continue }
             "--fail-on" => { args.fail_on = next; i += 2; continue }
             "--no-color" => { args.color = false; i += 1; continue }
+            "--include-tests" => { args.tests = true; i += 1; continue }
+            "--include-vendored" => { args.vendored = true; i += 1; continue }
             "-h" | "--help" => { args.cmd = "help"; i += 1; continue }
             _ => {}
         }
@@ -84,7 +90,7 @@ priv fn cmd_scan(a: Args) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, 
         return 2
     }
     let t0 = std.sys.Clock.now()
-    let res = bloodfang.scan.run(e, a.target)
+    let res = bloodfang.scan.run_with(e, a.target, bloodfang.scan.Options { tests: a.tests, vendored: a.vendored })
     let ms = (std.sys.Clock.now() - t0) / 1_000_000
     let min_rank = bloodfang.rules.severity_from(a.min_sev).rank()
     let shown: Vec<bloodfang.engine.Finding> = []

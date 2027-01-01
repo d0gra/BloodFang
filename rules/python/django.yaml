@@ -159,8 +159,6 @@ rules:
       patterns:
         - $U.set_password("")
         - $U.set_password('')
-        - request.$W.get("password", "")
-        - request.$W.get('password', '')
     message: $SINK can give an account an empty password, which anyone can use.
     fix: Use set_unusable_password() when there is no password, and require one at sign-up.
     tests:

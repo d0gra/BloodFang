@@ -6,10 +6,10 @@ languages: [python]
 cwe: [89]
 taint:
   sources:
-    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table" % $X'
-    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table".format(...)'
-    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table" + $X'
-    - pattern: 'f"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table"'
+    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values(" % $X'
+    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values(".format(...)'
+    - pattern: '"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values(" + $X'
+    - pattern: 'f"=~select |insert |update |delete |replace into| where | from | order by|create table|drop table|values (|values("'
     - pattern: '$Q += $X'
   sinks:
     - pattern: $C.execute($Q, ...)

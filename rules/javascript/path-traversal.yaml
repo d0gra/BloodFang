@@ -17,7 +17,7 @@ taint:
     - pattern: 'path.resolve(...)'
     - pattern: '$RES.sendFile(...)'
     - pattern: '$RES.download(...)'
-    - pattern: 'send($REQ, ...)'
+    - pattern: 'send($REQ, $P, ...)'
     - pattern: 'new File(...)'
     - pattern: 'Deno.readTextFile(...)'
     - pattern: 'Deno.readFile(...)'

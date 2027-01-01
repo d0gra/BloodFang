@@ -63,8 +63,6 @@ rules:
           focus: $X
         - pattern: $PAGE.setContent($X, ...)
           focus: $X
-        - pattern: $PAGE.open($X, ...)
-          focus: $X
         - pattern: '$PAGE.property("content", $X, ...)'
         - pattern: '$CDP.navigate({..., url: $X, ...})'
         - pattern: wkhtmltopdf($X, ...)

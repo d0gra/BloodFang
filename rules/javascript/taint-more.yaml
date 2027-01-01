@@ -28,6 +28,7 @@ rules:
         - pattern: $DOC.query($P)
           focus: $P
       sanitizers:
+        - pattern: '{..., where: $X, ...}'
         - pattern: String($X)
         - pattern: Number($X)
         - pattern: parseInt($X, ...)
@@ -237,7 +238,7 @@ rules:
         - pattern: 'libxmljs.parseXmlString($X, {..., noent: true, ...})'
         - pattern: '$LIB.parseXml($X, {..., noent: true, ...})'
         - pattern: xml2json.toJson($X, ...)
-        - pattern: $P.parse($X, ...)
+        - pattern: '$XP.parseString($X, ...)'
         - pattern: new DOMParser().parseFromString($X, ...)
     message: XML from $SOURCE is parsed at $SINK with entity expansion, so a crafted document can read files or exhaust memory.
     fix: Turn off entity expansion (noent false) or use a parser that never resolves entities.

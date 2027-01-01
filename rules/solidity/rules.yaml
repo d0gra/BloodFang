@@ -198,6 +198,8 @@ rules:
     regexes:
     - keccak256\s*\(\s*abi\.encode(Packed)?\s*\([^;]*\bblock\.(timestamp|difficulty|prevrandao|number|coinbase)
     - \bblock\.(timestamp|difficulty|prevrandao)\s*%
+    - uint\d*\s*\(\s*(block\.)?blockhash\s*\(
+    - \bnow\s*%
   message: Block timestamp, difficulty and prevrandao can be predicted or nudged by block producers.
   fix: Use Chainlink VRF or a commit-reveal scheme.
   tests:

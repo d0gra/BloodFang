@@ -26,6 +26,8 @@ rules:
       include: ['\.(html|htm|jinja|jinja2|j2|djhtml|xml)$']
     regex:
       regex: '\{\{[^}\n]*\|\s*(safe|safeseq)\b[^}\n]*\}\}'
+      allow:
+        - regex: '\{\{\s*(csrf_token|form\.[\w.]+)\s*\|'
     message: $SINK prints a value without escaping.
     fix: Drop |safe unless the value is HTML you built and checked yourself.
     tests:
@@ -94,6 +96,7 @@ rules:
       regex: '<a\b[^>\n]*\bhref\s*=\s*["'']?\s*(\{\{|<%=)[^}%\n]*'
       allow:
         - regex: '(\{\{|<%=)\s*(url_for|url\b|static\b)'
+        - regex: '(\{\{|<%=)\s*\.?(weburl|base_?url|root_?url|site_?url|static_?url|STATIC_URL|BASE_URL)\b'
     message: "$SINK lets the value choose the whole link, so a javascript URL runs script on click."
     fix: Start the link with a fixed path or check the scheme is http or https.
     tests:
@@ -125,7 +128,9 @@ rules:
     paths:
       include: ['\.(html|htm|djhtml|jinja|jinja2|j2|ejs|hbs|handlebars|mustache)$']
     regex:
-      regex: '(?i)<script\b[^>]*\bsrc\s*=\s*["'']?\s*(\{\{|<%)'
+      regex: '(?i)<script\b[^>]*\bsrc\s*=\s*["'']?\s*(\{\{|<%)=?\s*\.?\w*'
+      allow:
+        - regex: '(\{\{|<%)=?\s*\.?(weburl|base_?url|root_?url|site_?url|static_?url|STATIC_URL|BASE_URL)$'
     message: $SINK lets a value choose which script loads.
     fix: Load scripts from fixed paths.
     tests:

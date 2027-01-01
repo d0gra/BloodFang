@@ -107,6 +107,7 @@ rules:
         - $RESP.set_cookie(..., secure=True, ..., httponly=True, ...)
         - $RESP.set_cookie(..., httponly=True, ..., secure=True, ...)
         - $RESP.set_cookie(..., **$OPTS)
+        - $RESP.set_cookie("=~theme|lang|locale|pref|consent|tz", ...)
     message: $SINK sets a cookie that may travel over HTTP or be read by page scripts.
     fix: Pass secure=True, httponly=True and samesite="Lax" or "Strict".
     tests:
@@ -165,6 +166,7 @@ rules:
       patterns:
         - jinja2.Environment(..., autoescape=False, ...)
         - Environment(..., autoescape=False, ...)
+        - aiohttp_jinja2.setup(..., autoescape=False, ...)
         - jinja2.Environment()
         - jinja2.Template($T)
         - $ENV.autoescape = False

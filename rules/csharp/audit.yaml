@@ -287,18 +287,17 @@ rules:
     confidence: low
     languages: [csharp]
     cwe: [89]
-    match:
-      patterns:
-        - new SqlCommand("..." + $X, ...)
-        - new SqlCommand(string.Format(...), ...)
-        - new SqlCommand(String.Format(...), ...)
-        - $C.CommandText = "..." + $X
-        - $C.CommandText = string.Format(...)
-        - $DB.ExecuteSqlRaw("..." + $X, ...)
-        - $DB.FromSqlRaw("..." + $X, ...)
-        - '$DB.ExecuteSqlRaw($"...", ...)'
-        - '$DB.FromSqlRaw($"...", ...)'
-    message: $SINK pastes values into SQL text; check each one is a constant or a number.
+    regex:
+      regexes:
+        - 'new\s+Sql(ite)?Command\s*\(\s*"[^"\n]*"\s*\+\s*[\w(][\w.]*'
+        - 'new\s+Sql(ite)?Command\s*\(\s*(string|String)\.Format\s*\('
+        - 'CommandText\s*=\s*"[^"\n]*"\s*\+\s*[\w(][\w.]*'
+        - 'CommandText\s*=\s*(string|String)\.Format\s*\('
+        - '(ExecuteSqlRaw|FromSqlRaw)\s*\(\s*"[^"\n]*"\s*\+'
+        - '(ExecuteSqlRaw|FromSqlRaw)\s*\(\s*\$"'
+      allow:
+        - regex: '"\s*\+\s*[A-Z][A-Z0-9_]{2,}$'
+    message: This line pastes values into SQL text; check each one is a constant or a number.
     fix: Use parameters, or FromSqlInterpolated which parameterizes for you.
     tests:
       bad: tests/BadAudit.cs

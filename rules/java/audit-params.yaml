@@ -18,7 +18,37 @@ rules:
       focus: $Q
     - pattern: $S.executeUpdate($Q, ...)
       focus: $Q
-    - pattern: $S.execute($Q, ...)
+    - pattern: statement.execute($Q, ...)
+      focus: $Q
+    - pattern: stmt.execute($Q, ...)
+      focus: $Q
+    - pattern: st.execute($Q, ...)
+      focus: $Q
+    - pattern: ps.execute($Q, ...)
+      focus: $Q
+    - pattern: pstmt.execute($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.execute($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.execute($Q, ...)
+      focus: $Q
+    - pattern: jdbc.execute($Q, ...)
+      focus: $Q
+    - pattern: template.execute($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.execute($Q, ...)
+      focus: $Q
+    - pattern: connection.execute($Q, ...)
+      focus: $Q
+    - pattern: conn.execute($Q, ...)
+      focus: $Q
+    - pattern: con.execute($Q, ...)
+      focus: $Q
+    - pattern: em.execute($Q, ...)
+      focus: $Q
+    - pattern: entityManager.execute($Q, ...)
+      focus: $Q
+    - pattern: session.execute($Q, ...)
       focus: $Q
     - pattern: $S.addBatch($Q)
       focus: $Q
@@ -36,17 +66,137 @@ rules:
       focus: $Q
     - pattern: $SESSION.createNativeQuery($Q, ...)
       focus: $Q
-    - pattern: $J.query($Q, ...)
+    - pattern: statement.query($Q, ...)
       focus: $Q
-    - pattern: $J.queryForObject($Q, ...)
+    - pattern: stmt.query($Q, ...)
       focus: $Q
-    - pattern: $J.queryForList($Q, ...)
+    - pattern: st.query($Q, ...)
+      focus: $Q
+    - pattern: ps.query($Q, ...)
+      focus: $Q
+    - pattern: pstmt.query($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.query($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.query($Q, ...)
+      focus: $Q
+    - pattern: jdbc.query($Q, ...)
+      focus: $Q
+    - pattern: template.query($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.query($Q, ...)
+      focus: $Q
+    - pattern: connection.query($Q, ...)
+      focus: $Q
+    - pattern: conn.query($Q, ...)
+      focus: $Q
+    - pattern: con.query($Q, ...)
+      focus: $Q
+    - pattern: em.query($Q, ...)
+      focus: $Q
+    - pattern: entityManager.query($Q, ...)
+      focus: $Q
+    - pattern: session.query($Q, ...)
+      focus: $Q
+    - pattern: statement.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: stmt.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: st.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: ps.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: pstmt.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: jdbc.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: template.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: connection.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: conn.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: con.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: em.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: entityManager.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: session.queryForObject($Q, ...)
+      focus: $Q
+    - pattern: statement.queryForList($Q, ...)
+      focus: $Q
+    - pattern: stmt.queryForList($Q, ...)
+      focus: $Q
+    - pattern: st.queryForList($Q, ...)
+      focus: $Q
+    - pattern: ps.queryForList($Q, ...)
+      focus: $Q
+    - pattern: pstmt.queryForList($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.queryForList($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.queryForList($Q, ...)
+      focus: $Q
+    - pattern: jdbc.queryForList($Q, ...)
+      focus: $Q
+    - pattern: template.queryForList($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.queryForList($Q, ...)
+      focus: $Q
+    - pattern: connection.queryForList($Q, ...)
+      focus: $Q
+    - pattern: conn.queryForList($Q, ...)
+      focus: $Q
+    - pattern: con.queryForList($Q, ...)
+      focus: $Q
+    - pattern: em.queryForList($Q, ...)
+      focus: $Q
+    - pattern: entityManager.queryForList($Q, ...)
+      focus: $Q
+    - pattern: session.queryForList($Q, ...)
       focus: $Q
     - pattern: $J.queryForMap($Q, ...)
       focus: $Q
     - pattern: $J.queryForRowSet($Q, ...)
       focus: $Q
-    - pattern: $J.update($Q, ...)
+    - pattern: statement.update($Q, ...)
+      focus: $Q
+    - pattern: stmt.update($Q, ...)
+      focus: $Q
+    - pattern: st.update($Q, ...)
+      focus: $Q
+    - pattern: ps.update($Q, ...)
+      focus: $Q
+    - pattern: pstmt.update($Q, ...)
+      focus: $Q
+    - pattern: preparedStatement.update($Q, ...)
+      focus: $Q
+    - pattern: jdbcTemplate.update($Q, ...)
+      focus: $Q
+    - pattern: jdbc.update($Q, ...)
+      focus: $Q
+    - pattern: template.update($Q, ...)
+      focus: $Q
+    - pattern: namedParameterJdbcTemplate.update($Q, ...)
+      focus: $Q
+    - pattern: connection.update($Q, ...)
+      focus: $Q
+    - pattern: conn.update($Q, ...)
+      focus: $Q
+    - pattern: con.update($Q, ...)
+      focus: $Q
+    - pattern: em.update($Q, ...)
+      focus: $Q
+    - pattern: entityManager.update($Q, ...)
+      focus: $Q
+    - pattern: session.update($Q, ...)
       focus: $Q
     - pattern: $J.batchUpdate($Q, ...)
       focus: $Q
@@ -124,12 +274,6 @@ rules:
       focus: $X
     - pattern: Pattern.matches($X, ...)
       focus: $X
-    - pattern: $S.matches($X)
-      focus: $X
-    - pattern: $S.replaceAll($X, ...)
-      focus: $X
-    - pattern: $S.split($X)
-      focus: $X
     sanitizers:
     - pattern: Pattern.quote($X)
   message: Parameter $SOURCE is used as a pattern at $SINK; a crafted pattern from a caller can hang the thread.
@@ -178,9 +322,21 @@ rules:
     sources:
     - any_param: 'true'
     sinks:
-    - pattern: $CTX.search($BASE, $F, ...)
+    - pattern: ctx.search($BASE, $F, ...)
       focus: $F
-    - pattern: $T.search($BASE, $F, ...)
+    - pattern: context.search($BASE, $F, ...)
+      focus: $F
+    - pattern: dirContext.search($BASE, $F, ...)
+      focus: $F
+    - pattern: ldapContext.search($BASE, $F, ...)
+      focus: $F
+    - pattern: ldapTemplate.search($BASE, $F, ...)
+      focus: $F
+    - pattern: ldap.search($BASE, $F, ...)
+      focus: $F
+    - pattern: conn.search($BASE, $F, ...)
+      focus: $F
+    - pattern: connection.search($BASE, $F, ...)
       focus: $F
     sanitizers:
     - pattern: LdapEncoder.filterEncode($X)
@@ -212,9 +368,17 @@ rules:
       focus: $X
     - pattern: $ENGINE.eval($X, ...)
       focus: $X
-    - pattern: $SHELL.evaluate($X, ...)
+    - pattern: shell.evaluate($X, ...)
       focus: $X
-    - pattern: $SHELL.parse($X, ...)
+    - pattern: groovyShell.evaluate($X, ...)
+      focus: $X
+    - pattern: new GroovyShell().evaluate($X, ...)
+      focus: $X
+    - pattern: shell.parse($X, ...)
+      focus: $X
+    - pattern: groovyShell.parse($X, ...)
+      focus: $X
+    - pattern: new GroovyShell().parse($X, ...)
       focus: $X
     - pattern: Ognl.getValue($X, ...)
       focus: $X

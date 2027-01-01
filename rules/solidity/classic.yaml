@@ -1,0 +1,52 @@
+# Classic contract bugs (SWC registry): re-entrancy through call.value, unchecked sends and calls,
+# unguarded += on compilers before 0.8.
+rules:
+  - id: sol.call-value-reentrancy
+    title: Ether is sent with a low-level call that can re-enter
+    severity: high
+    confidence: medium
+    languages: [solidity]
+    cwe: [841]
+    regex:
+      regexes:
+        - '\.call\.value\s*\('
+        - '\.call\s*\{\s*value\s*:'
+    message: This call hands control to the receiver, which can call back in before balances are updated.
+    fix: Update state before the call (checks-effects-interactions) and add a re-entrancy guard.
+    tests:
+      bad: tests/ClassicBad.sol
+      good: tests/ClassicGood.sol
+
+  - id: sol.unchecked-send
+    title: The result of send or call is ignored
+    severity: medium
+    confidence: medium
+    languages: [solidity]
+    cwe: [252]
+    regex:
+      regexes:
+        - '(?m)^[ \t]*[\w.\[\]]+(\([^()\n]*\))?\.send\s*\([^;\n]*\)[ \t]*;'
+        - '(?m)^[ \t]*[\w.\[\]]+\.call(\.value\([^()\n]*\))?\s*\([^;\n]*\)[ \t]*;'
+    message: A failed transfer is ignored here, so the contract carries on as if the ether was sent.
+    fix: Check the return value (require(ok)) or use transfer.
+    tests:
+      bad: tests/ClassicBad.sol
+      good: tests/ClassicGood.sol
+
+  - id: sol.old-compiler-add-overflow
+    title: An addition can overflow on a compiler before 0.8
+    severity: medium
+    confidence: low
+    languages: [solidity]
+    cwe: [190]
+    regex:
+      regex: '[\w\]]\s*\+=\s*[\w.\[\]]+\s*;'
+      allow:
+        - regex: '\+=\s*1\s*;'
+      if_file: ['pragma\s+solidity\s*[\^>=<~]*\s*0\.[4-7]\.']
+      unless_file: ['using\s+SafeMath\b']
+    message: Solidity before 0.8 wraps around on overflow, so this += can silently produce a tiny balance.
+    fix: Use SafeMath or a 0.8+ compiler.
+    tests:
+      bad: tests/ClassicBad.sol
+      good: tests/ClassicGood.sol
