@@ -23,3 +23,8 @@ function render(subtitles) {
   // expect: js.template.compile-variable
   return pug.compile(template)();
 }
+
+module.exports = {
+    // expect: js.config.hardcoded-signing-secret
+    cookieSecret: "fake_cookie_sign_value",
+};

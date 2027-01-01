@@ -18,3 +18,8 @@ app.get("/files/:name", (req, res) => {
 });
 
 const page = pug.compile("div hello");
+
+module.exports = {
+    cookieSecret: process.env.COOKIE_SECRET,
+    sessionKey: "${SESSION_KEY}",
+};

@@ -114,6 +114,30 @@ rules:
       bad: tests/bad_audit.js
       good: tests/good_audit.js
 
+  - id: js.prototype-pollution.recursive-merge
+    title: A recursive merge copies keys from data without blocking __proto__
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [1321, 915]
+    match:
+      patterns:
+        - '$T[$K] = $S[$K]'
+      in_function:
+        - '$F($T[$K], $S[$K])'
+      not_in_function:
+        - '"__proto__"'
+        - "'__proto__'"
+        - '"constructor"'
+        - hasOwnProperty
+        - Object.create(null)
+        - Object.hasOwn
+    message: $SINK copies a key from the source into the target inside a recursive merge, so a "__proto__" key changes every object.
+    fix: Skip __proto__, constructor and prototype keys, or merge into Object.create(null).
+    tests:
+      bad: tests/bad_audit.js
+      good: tests/good_audit.js
+
   - id: js.prototype-pollution
     title: Keys from data are walked into an object
     severity: high
@@ -183,7 +207,9 @@ rules:
     languages: [javascript]
     cwe: [1333]
     regex:
-      regex: '/\^?[^/\n]*\((?:[^()\n]*[+*])\)[+*][^/\n]*/[gimsuy]*'
+      regexes:
+        - '/\^?[^/\n]*\([^()\n]*[+*][^()\n]*\)[+*{][^/\n]*/[gimsuy]*'
+        - 'new RegExp\(\s*["''`][^"''`\n]*\([^()\n]*[+*][^()\n]*\)[+*{]'
       allow:
         - regex: '^//'
     message: The pattern at $SINK nests repeats, so some inputs make matching very slow.

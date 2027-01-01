@@ -81,13 +81,16 @@ pub fn Engine.new(move rs: bloodfang.rules.RuleSet) -> Engine {
             required_res.push(compile_all(x.required, mut warnings, r.id))
             path_res.push(compile_all(x.allow_path, mut warnings, r.id))
         } else {
+            let req_s: Vec<str> = []
+            let abs_s: Vec<str> = []
+            if r.body is .Match(m) { req_s = m.if_file.clone(); abs_s = m.unless_file.clone() }
             body_res.push([])
             allow_res.push([])
             anchor_res.push([])
             block_res.push([])
             missing_res.push([])
-            absent_res.push([])
-            required_res.push([])
+            absent_res.push(compile_all(abs_s, mut warnings, r.id))
+            required_res.push(compile_all(req_s, mut warnings, r.id))
             path_res.push([])
         }
         inc_res.push(compile_all(r.path_inc, mut warnings, r.id))
@@ -146,6 +149,16 @@ pub fn statements(toks: [bloodfang.lex.Token]) -> Vec<(u64, u64)> {
     }
     if lo < toks.len() { out.push((lo, toks.len())) }
     out
+}
+
+/// Strictly inside a span: a source that starts a span (`c.Query(...)` both reads input and
+/// looks like a sink call) is not hidden by it.
+priv fn within(spans: [(u64, u64)], i: u64) -> bool {
+    for s in spans {
+        let (a, b) = s
+        if i > a && i < b { return true }
+    }
+    false
 }
 
 priv fn inside(spans: [(u64, u64)], i: u64) -> bool {
@@ -306,7 +319,8 @@ priv fn is_control(t: str) -> bool {
 pub fn starts_function(toks: [bloodfang.lex.Token], lo: u64, hi: u64, lang: bloodfang.lex.Lang) -> bool {
     let first = toks[lo]
     match lang {
-        .Python => return first.kind is .Ident && (first.text == "def" || first.text == "async"),
+        // `async def` starts a function; `async with` and `async for` do not
+        .Python => return first.kind is .Ident && (first.text == "def" || (first.text == "async" && hi > lo + 1 && toks[lo + 1].kind is .Ident && toks[lo + 1].text == "def")),
         .Ruby | .Elixir => return first.kind is .Ident && (first.text == "def" || first.text == "defp"),
         .Clojure | .OCaml | .Bash | .Other => return false,
         _ => {}
@@ -441,6 +455,23 @@ priv fn param_taint(ts: bloodfang.rules.TaintSpec, toks: [bloodfang.lex.Token], 
     for pr in params {
         let (name, at) = pr
         let hit = decorated || ts.all_params || ts.param_names.contains(name)
+        // `event+context`: taint `event` only when the function also takes `context` (a cloud
+        // function's handler), so a browser `(event) =>` handler is left alone
+        for pn in ts.param_names {
+            if !pn.contains("+") { continue }
+            let parts = pn.split("+")
+            if parts.len() < 2 || parts[0] != name { continue }
+            let all = true
+            for k in 1..parts.len() {
+                let found = false
+                for pr2 in params {
+                    let (n2, _) = pr2
+                    if n2 == parts[k] { found = true }
+                }
+                if !found { all = false }
+            }
+            if all { hit = true }
+        }
         // an annotation right before this parameter, such as `@RequestParam String q`
         if !hit {
             for dp in ts.param_decos {
@@ -472,9 +503,163 @@ priv fn source_head(p: bloodfang.pat.Pattern) -> str {
     head
 }
 
-priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: bloodfang.lex.Lang, file: str, toks: [bloodfang.lex.Token], stmts: [(u64, u64)], lines: [str], mut out: Vec<Finding>) {
+/// What one function does with tainted data, learned in a first pass over every file so that
+/// taint can be followed into calls to it from anywhere: `kind` 1 means it returns data from a
+/// source; `kind` 2 means its parameter number `arg` reaches a sink of rule `rule`.
+@derive(std.Show)
+pub struct Summary {
+    pub rule: u64
+    pub name: str
+    pub kind: u64
+    pub arg: u64
+    pub lang: bloodfang.lex.Lang
+}
+
+/// The name a function header in `[lo, hi)` declares: `def f(`, `function f(`, `func f(`,
+/// `f(...) {`, `const f = (...) =>`, `f: function(`, `exports.f = function(`.
+priv fn fn_name(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> str {
+    let open: Option<u64> = .None
+    for i in lo..hi {
+        if toks[i].kind is .Op && toks[i].text == "(" { open = .Some(i); break }
+    }
+    let .Some(a) = open else { return "" }
+    if a > lo && toks[a - 1].kind is .Ident {
+        let w = toks[a - 1].text
+        if w != "function" && w != "async" && !is_control(w) { return w.clone() }
+    }
+    // `name = function (` / `name: (` / `name = async (`
+    let j: u64 = a
+    while j > lo {
+        j -= 1
+        let t = toks[j]
+        if t.kind is .Op && (t.text == "=" || t.text == ":") {
+            if j > lo && toks[j - 1].kind is .Ident { return toks[j - 1].text.clone() }
+            if j > lo && toks[j - 1].kind is .Str { return bloodfang.lex.str_body(toks[j - 1].text) }
+            return ""
+        }
+    }
+    ""
+}
+
+/// Token positions of the parameters that the function header in `[lo, hi)` declares: those of
+/// `function (...)`, of `(...) =>` or `x =>`, or of the statement itself when it is a plain
+/// header (`def f(a):`, `void f(int a) {`) rather than a call with a callback.
+priv fn header_params(toks: [bloodfang.lex.Token], lo: u64, hi: u64, lang: bloodfang.lex.Lang) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for i in lo..hi {
+        let t = toks[i]
+        if t.kind is .Ident && t.text == "function" {
+            for pr in params_of(toks, i, hi) { let (_, pa) = pr; out.push(pa) }
+            return out
+        }
+        if t.kind is .Op && t.text == "=>" && i > lo {
+            let p = toks[i - 1]
+            if p.kind is .Ident { out.push(i - 1); return out }
+            if p.kind is .Op && p.text == ")" {
+                let depth: u64 = 0
+                let j: u64 = i - 1
+                while j > lo {
+                    let u = toks[j]
+                    if u.kind is .Op && u.text == ")" { depth += 1 }
+                    if u.kind is .Op && u.text == "(" {
+                        depth -= 1
+                        if depth == 0 { break }
+                    }
+                    j -= 1
+                }
+                for pr in params_of(toks, j, i) { let (_, pa) = pr; out.push(pa) }
+            }
+            return out
+        }
+    }
+    if !is_callback(toks, lo, hi, lang) {
+        for pr in params_of(toks, lo, hi) { let (_, pa) = pr; out.push(pa) }
+    }
+    out
+}
+
+/// Which argument a parameter token is: the number of top-level commas before it in its list.
+priv fn param_slot(toks: [bloodfang.lex.Token], at: u64) -> u64 {
+    let depth: u64 = 0
+    let count: u64 = 0
+    let j: u64 = at
+    while j > 0 {
+        j -= 1
+        let t = toks[j]
+        if !(t.kind is .Op) { continue }
+        if t.text == ")" || t.text == "]" || t.text == "}" { depth += 1 }
+        if t.text == "(" || t.text == "[" || t.text == "{" {
+            if depth == 0 { break }
+            depth -= 1
+        }
+        if t.text == "," && depth == 0 { count += 1 }
+    }
+    count
+}
+
+/// Names too common to follow across files: calling any `get` or `run` would match everywhere.
+priv fn summary_name_ok(n: str) -> bool {
+    if n.len() < 5 { return false }
+    for w in ["__init__", "constructor", "toString", "render", "handle", "handler", "execute", "process", "update", "delete", "create", "insert", "select", "search", "filter", "request", "response", "callback", "resolve", "reject", "listen", "connect", "default", "module", "exports", "require", "import", "before", "after", "setup", "index", "apply", "query", "fetch", "write", "start", "value", "build", "parse", "format", "print", "error", "debug", "close", "config", "logger", "middleware", "function", "static"] {
+        if n == w { return false }
+    }
+    true
+}
+
+/// Calls whose result carries none of the taint of their arguments: counts, tests, hashes,
+/// numbers, database results and command output.
+priv fn noprop_call(name: str) -> bool {
+    match name {
+        "len" | "count" | "strlen" | "sizeof" | "intval" | "floatval" | "boolval" | "int" | "float" | "bool" | "parseInt" | "parseFloat" | "Number" | "Boolean" | "isNaN" | "is_numeric" | "is_int" | "isset" | "empty" | "in_array" | "array_key_exists" | "file_exists" | "is_file" | "is_dir" | "preg_match" | "md5" | "sha1" | "crc32" | "password_hash" | "password_verify" | "crypt" | "hash_hmac" | "shell_exec" | "system" | "passthru" | "execSync" | "spawnSync" | "check_output" | "getoutput" | "getstatusoutput" | "mysqli_query" | "mysql_query" | "pg_query" | "sqlite_query" | "mysqli_num_rows" | "mysqli_fetch_assoc" | "mysqli_fetch_array" | "mysqli_fetch_row" | "mysql_fetch_assoc" | "mysql_fetch_array" | "mysql_num_rows" | "fetchone" | "fetchall" | "fetchAll" | "rowCount" | "executeQuery" | "executeUpdate" | "isinstance" | "exists" | "isfile" | "isdir" | "includes" | "indexOf" | "startsWith" | "endsWith" | "startswith" | "endswith" | "equals" | "equalsIgnoreCase" | "compare" | "compareSync" | "checkpw" | "hashpw" | "hexdigest" | "digest" | "createHash" | "hashCode" | "parseLong" | "Atoi" | "strcmp" | "strcasecmp" => true,
+        _ => false,
+    }
+}
+
+/// When the statement `[lo, hi)` ends inside an open call (a callback body follows on the next
+/// lines: `get(url, (err, body) => {`), the index just past that call's closing `)`; else `hi`.
+priv fn open_call_end(toks: [bloodfang.lex.Token], lo: u64, hi: u64) -> u64 {
+    let depth: u64 = 0
+    let paren = false
+    for i in lo..hi {
+        let t = toks[i]
+        if t.kind is .Op && (t.text == "(" || t.text == "[" || t.text == "{") { depth += 1; if t.text == "(" { paren = true } }
+        if t.kind is .Op && (t.text == ")" || t.text == "]" || t.text == "}") && depth > 0 { depth -= 1 }
+    }
+    if depth == 0 || !paren { return hi }
+    let j: u64 = hi
+    let limit = std.num.min(toks.len(), hi + 6000)
+    while j < limit {
+        let t = toks[j]
+        if t.kind is .Op && (t.text == "(" || t.text == "[" || t.text == "{") { depth += 1 }
+        if t.kind is .Op && (t.text == ")" || t.text == "]" || t.text == "}") {
+            depth -= 1
+            if depth == 0 { return j + 1 }
+        }
+        j += 1
+    }
+    hi
+}
+
+/// The `(` at `open` and the index just past its matching `)`.
+priv fn call_end(toks: [bloodfang.lex.Token], open: u64, hi: u64) -> u64 {
+    let depth: u64 = 0
+    let j: u64 = open
+    while j < hi {
+        let t = toks[j]
+        if t.kind is .Op && (t.text == "(" || t.text == "[" || t.text == "{") { depth += 1 }
+        if t.kind is .Op && (t.text == ")" || t.text == "]" || t.text == "}") {
+            if depth <= 1 { return j + 1 }
+            depth -= 1
+        }
+        j += 1
+    }
+    hi
+}
+
+priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: bloodfang.lex.Lang, file: str, toks: [bloodfang.lex.Token], stmts: [(u64, u64)], lines: [str], mut out: Vec<Finding>, summ: bool, mut ss: Vec<Summary>) {
     let tainted: Vec<Taint> = []
     let heads: Vec<str> = []
+    let fname = ""
     for sp in ts.sources {
         let h = source_head(sp)
         if !h.is_empty() { heads.push(h) }
@@ -485,13 +670,28 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
         if starts_function(toks, lo, hi, lang) {
             // a callback written inside a call (`db.query(q).then(rows => {`) is a closure: it keeps
             // what is tainted around it, and the call on the same line still needs checking
-            if !is_callback(toks, lo, hi, lang) { tainted.clear() }
+            let cb = is_callback(toks, lo, hi, lang)
+            if !cb { tainted.clear() }
             if ts.param_decos.len() > 0 || ts.param_names.len() > 0 || ts.all_params { param_taint(ts, toks, stmts, si, mut tainted) }
+            if summ && !cb {
+                fname = fn_name(toks, lo, hi)
+                let params = params_of(toks, lo, hi)
+                for k in 0..params.len() {
+                    let (pn, pat) = params[k]
+                    let slot = param_slot(toks, pat)
+                    if find_taint(tainted, pn).is_none() { tainted.push(Taint { name: pn.clone(), line: toks[lo].line, origin: "@param:$slot" }) }
+                }
+            }
         }
+        // a call left open at the end of the line (a callback body follows) is matched whole
+        let ext = open_call_end(toks, lo, hi)
+        // the parameter names a header declares are not data flowing into a call on that line
+        let decl: Vec<u64> = []
+        if starts_function(toks, lo, hi, lang) { decl = header_params(toks, lo, hi, lang) }
 
         let clean: Vec<(u64, u64)> = []
         for sp in ts.sanitizers {
-            for m in bloodfang.pat.find_all(sp, toks, lo, hi) { clean.push((m.start, m.end)) }
+            for m in bloodfang.pat.find_all(sp, toks, lo, ext) { clean.push((m.start, m.end)) }
         }
         // where tainted data shows up in this statement: (token index, origin line, origin text)
         let hot: Vec<(u64, u64, str)> = []
@@ -515,14 +715,25 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             if !(t.kind is .Ident) || inside(clean, i) { continue }
             // `.x` is a member, not a variable, except in PHP where `.` joins strings
             if i > lo && toks[i - 1].kind is .Op && ((toks[i - 1].text == "." && !(lang is .Php)) || toks[i - 1].text == "?." || toks[i - 1].text == "->" || toks[i - 1].text == "::") { continue }
+            if decl.contains(i) { continue }
             if find_taint(tainted, t.text) is .Some(k) {
                 hot.push((i, tainted[k].line, tainted[k].origin.clone()))
             }
         }
 
+        // spans whose result is not tainted by their arguments: sink calls and `noprop` calls
+        let noprop: Vec<(u64, u64)> = []
+        for i in lo..hi {
+            if toks[i].kind is .Ident && noprop_call(toks[i].text) && i + 1 < hi && toks[i + 1].kind is .Op && toks[i + 1].text == "(" {
+                noprop.push((i, call_end(toks, i + 1, hi)))
+            }
+        }
+
         // sinks reached by tainted data
         for sp in ts.sinks {
-            for m in bloodfang.pat.find_all(sp, toks, lo, hi) {
+            for m in bloodfang.pat.find_all(sp, toks, lo, ext) {
+                if m.start >= hi { continue }
+                noprop.push((m.start, m.end))
                 let a: u64 = m.start
                 let b: u64 = m.end
                 if !sp.focus.is_empty() {
@@ -533,6 +744,16 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                 for h in hot {
                     let (at, src_line, origin) = h
                     if at >= a && at < b {
+                        if summ {
+                            // a parameter that reaches a sink makes the function a sink for that argument;
+                            // the receiver of the sink call itself (`db` in `db.query(...)`) does not count
+                            if origin.starts_with("@param:") && at != m.start && !fname.is_empty() {
+                                let k = std.text.parse_u64(origin[7..]) catch { _ => 0 }
+                                ss.push(Summary { rule: 0, name: fname.clone(), kind: 2, arg: k, lang })
+                            }
+                            continue
+                        }
+                        if origin.starts_with("@param:") { continue }
                         let t = toks[m.start]
                         let f = base(r, file, t.line, t.col, lines)
                         let sink = clip(bloodfang.pat.span_text(toks, m.start, m.end), 60)
@@ -542,6 +763,17 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
                         out.push(f)
                         break
                     }
+                }
+            }
+        }
+
+        // `return <source data>` makes the function a source for callers
+        if summ && toks[lo].kind is .Ident && toks[lo].text == "return" && !fname.is_empty() {
+            for h in hot {
+                let (at, _, origin) = h
+                if !origin.starts_with("@param:") && !within(noprop, at) {
+                    ss.push(Summary { rule: 0, name: fname.clone(), kind: 1, arg: 0, lang })
+                    break
                 }
             }
         }
@@ -569,7 +801,8 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             }
         }
 
-        // assignments carry taint to the names on the left
+        // assignments carry taint to the names on the left, unless it only went into a call whose
+        // result does not carry it (`$out = shell_exec($cmd)`, `n = len(name)`)
         if assign_at(toks, lo, hi) is .Some(eq) {
             let names: Vec<str> = []
             for i in lo..eq {
@@ -582,7 +815,7 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             let origin: Option<(u64, str)> = .None
             for h in hot {
                 let (at, src_line, text) = h
-                if at > eq && origin.is_none() { origin = .Some((src_line, text.clone())) }
+                if at > eq && origin.is_none() && !within(noprop, at) { origin = .Some((src_line, text.clone())) }
             }
             for nm in names {
                 let existing = find_taint(tainted, nm)
@@ -594,6 +827,87 @@ priv fn run_taint(r: bloodfang.rules.Rule, ts: bloodfang.rules.TaintSpec, lang: 
             }
         }
     }
+}
+
+/// First pass: what each function in this file does with tainted data, for every taint rule.
+pub fn summarize_text(e: Engine, file: str, text: str) -> Vec<Summary> {
+    let out: Vec<Summary> = []
+    let lang = bloodfang.lex.lang_for_path(file)
+    if lang is .Other { return out }
+    let lines = text.lines()
+    let toks = bloodfang.lex.tokenize(text, lang)
+    let stmts = statements(toks)
+    let sink: Vec<Finding> = []
+    for ri in 0..e.rules.len() {
+        let r = e.rules[ri]
+        if !r.applies(lang) || !path_ok(e, ri, file) { continue }
+        // only rules sure enough of their sinks are followed into calls: a weak inner match
+        // would otherwise repeat at every caller
+        if r.confidence == "low" { continue }
+        if r.body is .Taint(t) {
+            let ss: Vec<Summary> = []
+            run_taint(r, t, lang, file, toks, stmts, lines, mut sink, true, mut ss)
+            for s in ss {
+                let s2 = s.clone()
+                s2.rule = ri
+                if s2.kind == 2 && r.confidence != "high" { continue }
+                if summary_name_ok(s2.name) { out.push(s2) }
+            }
+        }
+    }
+    // every function this file defines (kind 0), so a name defined twice is not followed
+    for st in stmts {
+        let (lo, hi) = st
+        if starts_function(toks, lo, hi, lang) && !is_callback(toks, lo, hi, lang) {
+            let n = fn_name(toks, lo, hi)
+            if !n.is_empty() { out.push(Summary { rule: 0, name: n, kind: 0, arg: 0, lang }) }
+        }
+    }
+    out
+}
+
+/// A copy of the engine whose taint rules also treat the summarised functions as sources
+/// (kind 1) or as sinks for the argument that reaches a sink inside them (kind 2).
+pub fn Engine.with_summaries(move e: Engine, ss: [Summary]) -> Engine {
+    let seen: Vec<str> = []
+    let defs: Vec<str> = []
+    let twice: Vec<str> = []
+    for s in ss {
+        if s.kind != 0 { continue }
+        let key = "${s.lang}|${s.name}"
+        if defs.contains(key) { if !twice.contains(key) { twice.push(key) } } else { defs.push(key) }
+    }
+    let rules = e.rules.clone()
+    for s in ss {
+        if s.kind == 0 { continue }
+        // a name defined more than once in the project could be any of them
+        if twice.contains("${s.lang}|${s.name}") { continue }
+        let key = "${s.rule}|${s.name}|${s.kind}|${s.arg}"
+        if seen.contains(key) { continue }
+        seen.push(key)
+        let r = rules[s.rule].clone()
+        let .Taint(t) = r.body else { continue }
+        let nt = t.clone()
+        // plain calls and calls on this/self; a call on another object (`jws.verify(...)`) may
+        // be a library's function of the same name
+        if s.kind == 1 {
+            for form in ["${s.name}(...)", "this.${s.name}(...)", "self.${s.name}(...)"] {
+                nt.sources.push(bloodfang.pat.compile(form, s.lang))
+            }
+        } else {
+            let args = ""
+            for k in 0..s.arg { args = "$args$$A$k, " }
+            for recv in ["", "this.", "self."] {
+                let p1 = bloodfang.pat.compile("$recv${s.name}($args$$A${s.arg}, ...)", s.lang)
+                p1.focus = "$$A${s.arg}"
+                nt.sinks.push(p1)
+            }
+        }
+        r.body = .Taint(nt)
+        rules[s.rule] = r
+    }
+    e.rules = rules
+    e
 }
 
 priv fn line_of(text: str, at: u64) -> (u64, u64) {
@@ -798,12 +1112,13 @@ pub fn scan_text(e: Engine, file: str, text: str) -> Vec<Finding> {
     let toks: Vec<bloodfang.lex.Token> = if code { bloodfang.lex.tokenize(text, lang) } else { [] }
     let stmts = statements(toks)
     let plain: str = ""
+    let no_summ: Vec<Summary> = []
     for ri in 0..e.rules.len() {
         let r = e.rules[ri]
         if !path_ok(e, ri, file) { continue }
         match r.body {
-            .Match(m) => { if code && r.applies(lang) { run_match(r, m, lang, file, toks, stmts, lines, mut out) } }
-            .Taint(t) => { if code && r.applies(lang) { run_taint(r, t, lang, file, toks, stmts, lines, mut out) } }
+            .Match(m) => { if code && r.applies(lang) && file_gate(e, ri, text) { run_match(r, m, lang, file, toks, stmts, lines, mut out) } }
+            .Taint(t) => { if code && r.applies(lang) { run_taint(r, t, lang, file, toks, stmts, lines, mut out, false, mut no_summ) } }
             .Secret(_) => run_regex(e, ri, file, text, lines, true, mut out),
             .Regex(_) => {
                 if r.applies(lang) || r.path_inc.len() > 0 {
@@ -818,7 +1133,102 @@ pub fn scan_text(e: Engine, file: str, text: str) -> Vec<Finding> {
             }
         }
     }
+    if text.len() < 4000000 { scan_base64(e, file, text, lines, mut out) }
     dedupe(move out)
+}
+
+
+priv fn b64_char(c: u8) -> bool {
+    (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/'
+}
+
+priv fn b64_val(c: u8) -> u64 {
+    if c >= 'A' && c <= 'Z' { return (c - 'A').to_u64() }
+    if c >= 'a' && c <= 'z' { return (c - 'a').to_u64() + 26 }
+    if c >= '0' && c <= '9' { return (c - '0').to_u64() + 52 }
+    if c == '+' { return 62 }
+    63
+}
+
+/// Decodes a base64 run; "" unless the result is readable text (so images and binary are skipped).
+pub fn b64_text(s: str) -> str {
+    let bytes: Vec<u8> = []
+    let acc: u64 = 0
+    let bits: u64 = 0
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c == '=' { break }
+        if !b64_char(c) { return "" }
+        acc = (acc * 64 + b64_val(c)) % 16777216
+        bits += 6
+        if bits >= 8 {
+            bits -= 8
+            let b = (acc >> bits) % 256
+            bytes.push(b.to_u8())
+        }
+    }
+    let odd: u64 = 0
+    for b in bytes {
+        if (b < 32 && b != 10 && b != 13 && b != 9) || b > 126 { odd += 1 }
+    }
+    if bytes.len() < 16 || odd * 20 > bytes.len() { return "" }
+    std.text.from_utf8(bytes) catch { _ => "" }
+}
+
+/// Runs of base64 text at least 40 characters long: (start, end).
+priv fn b64_runs(text: str) -> Vec<(u64, u64)> {
+    let out: Vec<(u64, u64)> = []
+    let i: u64 = 0
+    let n = text.len()
+    while i < n && out.len() < 300 {
+        if b64_char(text.byte(i)) && (i == 0 || !b64_char(text.byte(i - 1))) {
+            let j: u64 = i
+            while j < n && b64_char(text.byte(j)) { j += 1 }
+            if j - i >= 40 && j - i <= 200000 { out.push((i, j)) }
+            i = j
+            continue
+        }
+        i += 1
+    }
+    out
+}
+
+/// Secrets hidden in base64 (a Kubernetes Secret's data, an encoded key file): each readable
+/// decoded run is scanned by the secret rules and reported on the line of the encoded text.
+priv fn scan_base64(e: Engine, file: str, text: str, lines: [str], mut out: Vec<Finding>) {
+    for run in b64_runs(text) {
+        let (a, b) = run
+        let dec = b64_text(text[a..b].clone())
+        if dec.is_empty() { continue }
+        let dlines = dec.lines()
+        let found: Vec<Finding> = []
+        for ri in 0..e.rules.len() {
+            if e.rules[ri].body is .Secret(_) && path_ok(e, ri, file) { run_regex(e, ri, file, dec, dlines, true, mut found) }
+        }
+        let (line, col) = line_of(text, a)
+        for f in found {
+            let g = f.clone()
+            g.line = line
+            g.col = col
+            let enc = mask(clip(text[a..b].clone(), 40))
+            g.snippet = "(base64-encoded) $enc"
+            let msg = f.message.clone()
+            g.message = "Inside base64-encoded text: $msg"
+            out.push(g)
+        }
+    }
+}
+
+/// A match rule's `if_file` and `unless_file` regexes: true when the rule may run on this file.
+priv fn file_gate(e: Engine, ri: u64, text: str) -> bool {
+    for am in e.absent_res[ri] {
+        if regex.is_match(am, text) { return false }
+    }
+    if e.required_res[ri].len() == 0 { return true }
+    for rm in e.required_res[ri] {
+        if regex.is_match(rm, text) { return true }
+    }
+    false
 }
 
 priv fn c_comments(lang: bloodfang.lex.Lang) -> bool {
@@ -1017,4 +1427,35 @@ test "block rules check each resource on its own" {
     let src = "resource \"aws_ebs_volume\" \"a\" {\n  size = 1\n}\nresource \"aws_ebs_volume\" \"b\" {\n  encrypted = false\n}\nresource \"aws_ebs_volume\" \"c\" {\n  encrypted = true\n}\n"
     let fs = scan_text(e, "main.tf", src)
     assert fs.len() == 2 && fs[0].line == 1 && fs[1].line == 5
+}
+
+test "a call whose callback spans lines still reaches its sink" {
+    let js = "id: js.ssrf\nseverity: high\nlanguages: [javascript]\ncwe: [918]\ntaint:\n  sources:\n    - pattern: req.query\n  sinks:\n    - pattern: needle.$$M(...)\nmessage: Input reaches $$SINK.\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("j.yaml", js)]))
+    let code = "function h(req, res) {\n  const url = req.query.url\n  return needle.get(url, (err, r, body) => {\n    res.end(body)\n  })\n}\n"
+    assert scan_text(e, "a.js", code).len() == 1
+}
+
+test "a sink's result does not carry taint on" {
+    let php = "id: php.xss\nseverity: high\nlanguages: [php]\ncwe: [79]\ntaint:\n  sources:\n    - pattern: $$_GET\n  sinks:\n    - pattern: echo $$X\nmessage: Input reaches $$SINK.\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("p.yaml", php)]))
+    let code = "<?php\n$$t = $$_GET['ip'];\n$$out = shell_exec('ping ' . $$t);\necho $$out;\n"
+    assert scan_text(e, "a.php", code).len() == 0
+}
+
+test "taint is followed into a function defined in another file" {
+    let py = "id: py.cmd\nseverity: critical\nconfidence: high\nlanguages: [python]\ncwe: [78]\ntaint:\n  sources:\n    - pattern: request.args\n  sinks:\n    - pattern: os.system($$C)\nmessage: Input reaches $$SINK.\n"
+    let e = Engine.new(bloodfang.rules.from_texts([("p.yaml", py)]))
+    let lib = "import os\n\ndef run_command(c):\n    os.system(c)\n"
+    let app = "def view():\n    n = request.args.get('n')\n    run_command('echo ' + n)\n"
+    assert scan_text(e, "app.py", app).len() == 0
+    let ss = summarize_text(e, "lib.py", lib)
+    for s in summarize_text(e, "app.py", app) { ss.push(s.clone()) }
+    let e2 = Engine.with_summaries(e.clone(), ss)
+    assert scan_text(e2, "app.py", app).len() == 1
+}
+
+test "secrets inside base64 text are found" {
+    assert b64_text("LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQ==") == "-----BEGIN RSA PRIVATE KEY-----"
+    assert b64_text("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ") == ""
 }

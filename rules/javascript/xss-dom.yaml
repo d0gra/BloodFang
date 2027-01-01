@@ -8,6 +8,7 @@ owasp: [A03]
 taint:
   sources:
     - model: js.web.request-input
+    - model: js.lambda-event
   sinks:
     - pattern: $EL.innerHTML = $X
       focus: $X

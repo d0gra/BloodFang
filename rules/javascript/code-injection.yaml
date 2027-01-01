@@ -9,6 +9,7 @@ taint:
     - model: js.web.request-input
     - model: js.lambda-event
     - model: js.mcp-input
+    - model: js.graphql-args
   sinks:
     - pattern: '$VM.runInContext(...)'
     - pattern: '$VM.runInNewContext(...)'

@@ -65,3 +65,16 @@ await page.goto("http://" + host + "/report");
 const doc = libxml.parseXml(body, { noent: true });
 // expect: js.misc.risky-options
 const ajv = new Ajv({ allErrors: true });
+
+function deepMerge(target, source) {
+    for (let key in source) {
+        if (typeof source[key] === 'object') {
+            if (!target[key]) target[key] = {};
+            deepMerge(target[key], source[key]);
+        } else {
+            // expect: js.prototype-pollution.recursive-merge
+            target[key] = source[key];
+        }
+    }
+    return target;
+}

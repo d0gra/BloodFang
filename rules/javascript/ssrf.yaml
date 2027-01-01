@@ -9,14 +9,20 @@ taint:
     - model: js.web.request-input
     - model: js.lambda-event
     - model: js.mcp-input
+    - model: js.graphql-args
+    - model: js.rpc-params
   sinks:
     - pattern: 'axios.request(...)'
-    - pattern: 'got.$M(...)'
+    - pattern: 'got.$M($URL, ...)'
+      focus: $URL
     - pattern: 'needle(...)'
-    - pattern: 'needle.$M(...)'
+    - pattern: 'needle.$M($URL, ...)'
+      focus: $URL
     - pattern: 'request(...)'
-    - pattern: 'request.$M(...)'
-    - pattern: 'superagent.$M(...)'
+    - pattern: 'request.$M($URL, ...)'
+      focus: $URL
+    - pattern: 'superagent.$M($URL, ...)'
+      focus: $URL
     - pattern: 'http.request(...)'
     - pattern: 'https.request(...)'
     - pattern: '$PAGE.goto(...)'
@@ -28,15 +34,24 @@ taint:
     - pattern: 'new WebSocket(...)'
     - pattern: '$CLIENT.Page.navigate(...)'
     - pattern: '$CLIENT.Network.loadNetworkResource(...)'
-    - pattern: 'undici.request(...)'
-    - pattern: 'ky.$M(...)'
-    - pattern: 'ky(...)'
-    - pattern: axios.$M(...)
-    - pattern: axios(...)
-    - pattern: fetch(...)
-    - pattern: http.get(...)
-    - pattern: https.get(...)
-    - pattern: got(...)
+    - pattern: 'undici.request($URL, ...)'
+      focus: $URL
+    - pattern: 'ky.$M($URL, ...)'
+      focus: $URL
+    - pattern: 'ky($URL, ...)'
+      focus: $URL
+    - pattern: 'axios.$M($URL, ...)'
+      focus: $URL
+    - pattern: 'axios($URL, ...)'
+      focus: $URL
+    - pattern: 'fetch($URL, ...)'
+      focus: $URL
+    - pattern: 'http.get($URL, ...)'
+      focus: $URL
+    - pattern: 'https.get($URL, ...)'
+      focus: $URL
+    - pattern: 'got($URL, ...)'
+      focus: $URL
 message: Input from $SOURCE sets the URL fetched at $SINK.
 fix: Allow only known hosts, or resolve the host and reject private addresses.
 tests:

@@ -65,3 +65,20 @@ client = docker.from_env()
 client.containers.run(image_name, privileged=True)
 # expect: py.redos
 pat = re.compile(r"^(a+)+$")
+
+
+def sax_entities(data):
+    from xml.sax import make_parser
+    from xml.sax.handler import feature_external_ges
+    parser = make_parser()
+    # expect: py.xml.unsafe-parser
+    parser.setFeature(feature_external_ges, True)
+    return parser
+
+import re
+
+
+def check_mail(email):
+    # expect: py.redos
+    return re.search(
+        r"^([0-9a-z]([-.\w]*[0-9a-z])*@([0-9a-z][-\w]*[0-9a-z]\.)+[a-z]{2,9})$", email)

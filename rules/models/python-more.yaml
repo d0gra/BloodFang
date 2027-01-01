@@ -3,7 +3,7 @@ models:
     languages: [python]
     # A cloud function's event comes from the caller.
     patterns: []
-    param_names: [event]
+    param_names: [event+context]
   - model: python.env-input
     languages: [python]
     patterns:

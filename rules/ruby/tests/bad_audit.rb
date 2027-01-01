@@ -31,3 +31,9 @@ class AdminController < ApplicationController
   # expect: ruby.rails.csrf-off
   skip_forgery_protection
 end
+
+def email_ok(email)
+  # expect: ruby.redos
+  pattern = /^([a-z0-9_.-]+)@(([a-z0-9-]+\.)+)[a-z]{2,4}$/
+  email =~ pattern
+end

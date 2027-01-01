@@ -3,8 +3,10 @@ from flask import Flask, Markup, render_template_string, send_file, url_for
 from flask_cors import CORS
 
 app = Flask(__name__)
-# expect: py.flask.hardcoded-config
+# expect: py.flask.hardcoded-secret-key
 app.config["SECRET_KEY"] = "dev-key-123"
+# expect: py.flask.hardcoded-config
+app.config["DEBUG"] = True
 # expect: py.flask.csrf-disabled
 app.config["WTF_CSRF_ENABLED"] = False
 # expect: py.web.cors-wildcard

@@ -94,6 +94,9 @@ pub fn run_with(e: bloodfang.engine.Engine, target: str, o: Options) -> Result n
     let files: u64 = 0
     let skipped_tests: u64 = 0
     let skipped_vendored: u64 = 0
+    // pass 1: read the files and learn what each function does with tainted data, so taint can
+    // be followed into calls across functions and files; pass 2: scan with that knowledge
+    let todo: Vec<(str, str)> = []
     let w = walk.Walk.new(walk.Options.from_strs([target.clone()]))
     while w.next() is .Some(ent) {
         if !(ent.kind is std.sys.FileKind.File) { continue }
@@ -109,7 +112,17 @@ pub fn run_with(e: bloodfang.engine.Engine, target: str, o: Options) -> Result n
         if looks_binary(text) { continue }
         if looks_minified(shown, text) { continue }
         files += 1
-        for f in move bloodfang.engine.scan_text(e, shown, text) { findings.push(f) }
+        todo.push((shown, text))
+    }
+    let summaries: Vec<bloodfang.engine.Summary> = []
+    for ft in todo {
+        let (shown, text) = ft
+        for s in move bloodfang.engine.summarize_text(e, shown, text) { summaries.push(s) }
+    }
+    let e2 = bloodfang.engine.Engine.with_summaries(e.clone(), summaries)
+    for ft in todo {
+        let (shown, text) = ft
+        for f in move bloodfang.engine.scan_text(e2, shown, text) { findings.push(f) }
     }
     bloodfang.engine.sort_findings(mut findings)
     Result { findings, files, skipped_tests, skipped_vendored }

@@ -49,6 +49,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: $(...).html($X)
           focus: $X
@@ -89,6 +90,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: document.writeln(...)
         - pattern: $R.createContextualFragment($X)
@@ -131,6 +133,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: new RegExp($X, ...)
           focus: $X
@@ -154,6 +157,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: $RES.setHeader("=~access-control-allow-origin|x-frame-options|content-security-policy", $V)
           focus: $V
@@ -177,6 +181,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: Object.assign($T, $X)
           focus: $X
@@ -211,6 +216,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: serialize.unserialize(...)
         - pattern: unserialize(...)
@@ -235,6 +241,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: 'libxmljs.parseXml($X, {..., noent: true, ...})'
         - pattern: 'libxmljs.parseXmlString($X, {..., noent: true, ...})'
@@ -257,6 +264,7 @@ rules:
     taint:
       sources:
         - model: js.web.request-input
+        - model: js.lambda-event
       sinks:
         - pattern: console.$M($FMT, ...)
           focus: $FMT

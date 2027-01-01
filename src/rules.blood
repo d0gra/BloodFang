@@ -43,6 +43,9 @@ pub struct MatchSpec {
     pub in_fns: Vec<bloodfang.pat.Pattern> = []
     /// Drop a match when its enclosing function matches one of these somewhere.
     pub not_in_fns: Vec<bloodfang.pat.Pattern> = []
+    /// Regexes on the whole file: run only when one matches (`if_file`), never when one does (`unless_file`).
+    pub if_file: Vec<str> = []
+    pub unless_file: Vec<str> = []
 }
 
 @derive(std.Show)
@@ -265,7 +268,7 @@ priv fn parse_rule(d: yaml.Doc, root: yaml.NodeId, file: str, models: [Model], m
         for p in strs_of(d, m, "in_function") { in_fns.push(bloodfang.pat.compile(p, lang)) }
         let not_in_fns: Vec<bloodfang.pat.Pattern> = []
         for p in strs_of(d, m, "not_in_function") { not_in_fns.push(bloodfang.pat.compile(p, lang)) }
-        .Match(MatchSpec { pats, nots, insides, not_insides, in_fns, not_in_fns })
+        .Match(MatchSpec { pats, nots, insides, not_insides, in_fns, not_in_fns, if_file: strs_of(d, m, "if_file"), unless_file: strs_of(d, m, "unless_file") })
     } else {
         warn.push("$file: rule $id has no match, taint, regex or secret section")
         return .None

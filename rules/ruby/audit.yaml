@@ -170,6 +170,9 @@ rules:
       not:
         - '"...".html_safe'
         - raw("...")
+        - $X.inspect.html_safe
+        - '$C ? "...".html_safe : "...".html_safe'
+        - '$C ? "...".html_safe : $D'
     message: $SINK skips Rails HTML escaping; check the value cannot contain user input.
     fix: Let ERB escape output, or use sanitize with an allow list.
     tests:
@@ -348,7 +351,7 @@ rules:
         - '<%=[^%]*\.html_safe'
         - '<%=\s*raw\b'
         - '<%=\s*content_tag\b'
-        - '<a\b[^>]*href\s*=\s*["'']?<%='
+        - '<a\b[^>]*href\s*=\s*["'']?<%=\s*[\w.@:]*'
         - '<script\b[^>]*>[^<\n]*<%=\s*[^jes\s]'
         - '<\w+\b[^>]*\s[\w-]+=<%='
         - '<%=\s*link_to\b[^%]*@\w+'
@@ -356,8 +359,25 @@ rules:
         - regex: '\.inspect\.html_safe'
         - regex: '''[^''\n]*''\.html_safe'
         - regex: '<%=\s*\w+_(path|url)\b'
+        - regex: '<%=\s*link_to\b[^%@]*["'']@\w+$'
     message: $SINK prints a value without HTML escaping, inside a script, in an unquoted attribute or in a link.
     fix: Use <%= value %> in quoted attributes, escape_javascript in scripts, and check link URLs.
     tests:
       bad: tests/bad.html.erb
       good: tests/good.html.erb
+
+  - id: ruby.redos
+    title: A regular expression nests repeats and can hang on crafted input
+    severity: low
+    confidence: low
+    languages: [ruby]
+    cwe: [1333]
+    regex:
+      regexes:
+        - '(=|\(|,|=~|\bwhen)\s*/\^?[^/\n]*\([^()\n]*[+*][^()\n]*\)[+*{][^/\n]*/[imxo]*'
+        - 'Regexp\.new\(\s*["''][^"''\n]*\([^()\n]*[+*][^()\n]*\)[+*{]'
+    message: The pattern at $SINK nests repeats, so some inputs make matching take a very long time.
+    fix: Remove the nested repeat, or bound input length and set Regexp.timeout.
+    tests:
+      bad: tests/bad_audit.rb
+      good: tests/good_audit.rb

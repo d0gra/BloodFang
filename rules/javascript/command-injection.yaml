@@ -10,6 +10,7 @@ taint:
     - model: js.web.request-input
     - model: js.lambda-event
     - model: js.mcp-input
+    - model: js.graphql-args
   sinks:
     - pattern: '$CP.exec($CMD, ...)'
       focus: $CMD

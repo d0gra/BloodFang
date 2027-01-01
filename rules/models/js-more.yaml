@@ -3,7 +3,7 @@ models:
     languages: [javascript]
     # A cloud function's event comes from the caller.
     patterns: []
-    param_names: [event]
+    param_names: [event+context]
   - model: js.mcp-input
     languages: [javascript]
     # Tool arguments a model sends to an MCP server.
@@ -11,3 +11,22 @@ models:
       - $REQ.params.arguments
       - request.params.arguments
       - args.arguments
+  - model: js.graphql-args
+    languages: [javascript]
+    # A GraphQL resolver's arguments, `(parent, args, context, info)`, come from the query.
+    patterns:
+      - args.input
+    param_names: [args]
+  - model: js.rpc-params
+    languages: [javascript]
+    # Parameters of an XML-RPC or JSON-RPC method handler come from the caller.
+    patterns: []
+    param_names: [params+callback]
+  - model: js.archive-entry
+    languages: [javascript]
+    # File names inside an uploaded archive are chosen by whoever built it (zip slip).
+    patterns:
+      - entry.path
+      - entry.entryName
+      - entry.fileName
+      - $E.getEntryName()

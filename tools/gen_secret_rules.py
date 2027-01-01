@@ -192,8 +192,13 @@ def main():
             "",
         ]
     for rid, title, kws, val in KEYWORD:
-        kw = "|".join(kws)
-        rx = r"(?i)\b(" + kw + r")[\w.-]{0,20}[\"'`]?\s*(=|:|:=|=>|\?=)\s*[\"'`]?(" + val + r")\b"
+        # one regex per keyword, so names that end in the keyword (CHALLENGE_KEY, api_secret) match too
+        tail = r"[\w.-]{0,20}[\"'`]?\s*(=|:|:=|=>|\?=)\s*[\"'`]?(" + val + r")\b"
+        rxs = [r"(?i)\b(" + "|".join(kws) + r")" + tail,
+               r"(?i)[_.-](" + "|".join(kws) + r")" + tail,
+               r"[a-z0-9](Key|Secret|Token|KEY|SECRET|TOKEN)" + tail]
+        if "|" in val:
+            rxs = rxs[:2]
         sev = "medium" if rid == "generic-api-key" else "high"
         conf = "low" if rid == "generic-api-key" else "medium"
         out += [
@@ -205,7 +210,8 @@ def main():
             "    cwe: [798]",
             "    secret:",
             "      keywords: [" + ", ".join(q(k) for k in kws) + "]",
-            f"      regex: {q(rx)}",
+            "      regexes:",
+            *[f"        - {q(x)}" for x in rxs],
             "      min_distinct: 8",
             "      allow:",
             *[f"        - regex: {q(a)}" for a in ALLOW + [NAME_VALUE]],

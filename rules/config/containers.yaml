@@ -185,6 +185,23 @@ rules:
       bad: tests/bad/role.yaml
       good: tests/good/role.yaml
 
+  - id: k8s.binding-cluster-admin
+    title: A Kubernetes binding gives an account the cluster-admin role
+    severity: high
+    confidence: medium
+    cwe: [269, 250]
+    paths:
+      include: ['\.ya?ml$']
+    regex:
+      regexes:
+        - '(?m)^\s*name:\s*["'']?cluster-admin["'']?\s*$'
+      if_file: ['kind:\s*(Cluster)?RoleBinding\b']
+    message: This binding hands cluster-admin to its subjects, so a leaked token for that account controls the whole cluster.
+    fix: Bind a role that lists only the verbs and resources the account needs.
+    tests:
+      bad: tests/bad/binding.yaml
+      good: tests/good/binding.yaml
+
   - id: k8s.flask-debug-env
     title: A container sets Flask to development mode
     severity: medium

@@ -16,17 +16,36 @@ rules:
       bad: tests/bad_flask.py
       good: tests/good_flask.py
 
-  - id: py.flask.hardcoded-config
-    title: A secret or mode is written into the Flask config
-    severity: medium
-    confidence: medium
+  - id: py.flask.hardcoded-secret-key
+    title: The Flask secret key is written in the code
+    severity: high
+    confidence: high
     languages: [python]
-    cwe: [798, 489]
+    cwe: [798]
     match:
       patterns:
         - '$APP.config["SECRET_KEY"] = "..."'
+        - '$APP.config["JWT_SECRET_KEY"] = "..."'
+        - '$APP.config["SECRET_KEY_HMAC"] = "..."'
+        - '$APP.config["SECRET_KEY_HMAC_2"] = "..."'
+        - '$APP.config["SECURITY_PASSWORD_SALT"] = "..."'
         - '$APP.config.update(..., SECRET_KEY="...", ...)'
+        - '$APP.config.update(..., JWT_SECRET_KEY="...", ...)'
         - '$APP.secret_key = "..."'
+    message: $SINK fixes the key that signs sessions or tokens in code, so anyone with the code can forge them.
+    fix: Read the key from the environment or a secret store, and rotate the one that was committed.
+    tests:
+      bad: tests/bad_flask.py
+      good: tests/good_flask.py
+
+  - id: py.flask.hardcoded-config
+    title: A debug or test mode is written into the Flask config
+    severity: medium
+    confidence: medium
+    languages: [python]
+    cwe: [489]
+    match:
+      patterns:
         - '$APP.config["DEBUG"] = True'
         - '$APP.config["TESTING"] = True'
         - '$APP.config["ENV"] = "development"'

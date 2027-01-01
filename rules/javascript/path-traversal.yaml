@@ -9,9 +9,14 @@ taint:
     - model: js.web.request-input
     - model: js.lambda-event
     - model: js.mcp-input
+    - model: js.graphql-args
+    - model: js.archive-entry
   sinks:
     - pattern: 'fs.$F(...)'
     - pattern: 'fsp.$F(...)'
+    - pattern: 'fsPromise.$F(...)'
+    - pattern: 'fsPromises.$F(...)'
+    - pattern: '$FS.promises.$F(...)'
     - pattern: 'fs.promises.$F(...)'
     - pattern: 'path.join(...)'
     - pattern: 'path.resolve(...)'

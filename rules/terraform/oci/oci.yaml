@@ -1,0 +1,83 @@
+# Oracle Cloud (OCI) resources in Terraform.
+rules:
+- id: tf.oci.bucket-public
+  title: An OCI Object Storage bucket can be read by anyone
+  severity: high
+  confidence: high
+  cwe:
+  - 284
+  - 732
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"oci_objectstorage_bucket"
+    regexes:
+    - access_type\s*=\s*"ObjectRead(WithoutList)?"
+  message: $SINK makes the bucket's objects readable by anyone on the internet.
+  fix: Set access_type = "NoPublicAccess" and share objects with pre-authenticated requests.
+  tests:
+    bad: tests/bad/tf.oci.bucket-public.tf
+    good: tests/good/tf.oci.bucket-public.tf
+- id: tf.oci.bucket-no-cmk
+  title: An OCI bucket is not encrypted with a customer-managed key
+  severity: low
+  confidence: low
+  cwe:
+  - 311
+  - 320
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"oci_objectstorage_bucket"
+    report: block
+    missing:
+    - kms_key_id\s*=
+  message: $SINK is encrypted only with Oracle-managed keys, so you cannot revoke or rotate its key yourself.
+  fix: Set kms_key_id to a key in OCI Vault.
+  tests:
+    bad: tests/bad/tf.oci.bucket-no-cmk.tf
+    good: tests/good/tf.oci.bucket-no-cmk.tf
+- id: tf.oci.bucket-no-versioning
+  title: An OCI bucket keeps no object versions
+  severity: low
+  confidence: low
+  cwe:
+  - 693
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"oci_objectstorage_bucket"
+    report: block
+    missing:
+    - versioning\s*=\s*"Enabled"
+  message: $SINK keeps no earlier versions, so an overwrite or delete cannot be undone.
+  fix: Set versioning = "Enabled".
+  tests:
+    bad: tests/bad/tf.oci.bucket-no-cmk.tf
+    good: tests/good/tf.oci.bucket-no-cmk.tf
+- id: tf.oci.ingress-open
+  title: An OCI security rule lets the whole internet reach SSH or RDP
+  severity: high
+  confidence: medium
+  cwe:
+  - 284
+  paths:
+    include:
+    - \.tf$
+  regex:
+    blocks:
+    - resource\s+"oci_core_security_list"
+    - resource\s+"oci_core_network_security_group_security_rule"
+    regexes:
+    - source\s*=\s*"0\.0\.0\.0/0"[^}]*(min|max)\s*=\s*(22|3389)\b
+  message: $SINK opens SSH or RDP to every address on the internet.
+  fix: Limit source to your own address ranges or use the OCI Bastion service.
+  tests:
+    bad: tests/bad/tf.oci.ingress-open.tf
+    good: tests/good/tf.oci.ingress-open.tf

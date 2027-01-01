@@ -104,3 +104,20 @@ rules:
     tests:
       bad: tests/bad_express_hardening.js
       good: tests/good_express_hardening.js
+
+  - id: js.config.hardcoded-signing-secret
+    title: A cookie, session or token signing secret is written in the code
+    severity: high
+    confidence: medium
+    languages: [javascript]
+    cwe: [798]
+    regex:
+      regexes:
+        - '(?i)\b(cookie|session|jwt|crypto|token|signing|encryption|hmac|app|auth)_?(secret|key)["'']?[ \t]*[:=][ \t]*["''`][^"''`\s$]{8,}["''`]'
+      allow:
+        - regex: '(?i)(process\.env|changeme|example|placeholder|your[_-]|xxxx|\*\*\*|<|\$\{|\{\{)'
+    message: $SINK fixes a signing secret in code, so anyone with the code can forge cookies or tokens.
+    fix: Read the secret from an environment variable or a secret store, and rotate the committed one.
+    tests:
+      bad: tests/bad_express_hardening.js
+      good: tests/good_express_hardening.js

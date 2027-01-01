@@ -27,3 +27,15 @@ app.use(cors({ origin: ["https://app.example.com"] }));
 const corsOrigin = /^https:\/\/app\.example\.com$/;
 await page.goto("https://example.com/report");
 const ajv = new Ajv();
+
+function safeMerge(target, source) {
+    for (let key in source) {
+        if (key === '__proto__' || key === 'constructor') continue;
+        if (typeof source[key] === 'object') {
+            safeMerge(target[key], source[key]);
+        } else {
+            target[key] = source[key];
+        }
+    }
+    return target;
+}

@@ -77,7 +77,7 @@ rules:
     bad: tests/Bad.sol
     good: tests/Good.sol
 - id: sol.old-compiler-arithmetic
-  title: Arithmetic can wrap around on a compiler without overflow checks
+  title: A subtraction can wrap around on a compiler without overflow checks
   severity: medium
   confidence: low
   languages:
@@ -85,10 +85,27 @@ rules:
   cwe:
   - 191
   - 190
-  regex:
-    regexes:
-    - '[\w\]]\s*-=\s*\w'
-    - =\s*[\w.\[\]]+\s*-\s*[\w.\[\]]+\s*;
+  match:
+    patterns:
+    - $A -= $B
+    - $V = $A - $B
+    # a subtraction is safe when the function first checks it cannot go below zero
+    not_in_function:
+    - require($X >= $Y)
+    - require($X > $Y)
+    - require($X <= $Y)
+    - require($X < $Y)
+    - assert($X >= $Y)
+    - assert($X <= $Y)
+    - if ($X < $Y) throw
+    - if ($X < $Y) revert(...)
+    - if ($X > $Y) ...
+    - if ($X >= $Y) ...
+    - if ($X <= $Y) ...
+    - if ($X < $Y) return ...
+    - if (!($X >= $Y)) ...
+    not:
+    - $V = $A - 1
     if_file:
     - pragma\s+solidity\s*[\^>=<~]*\s*0\.[4-7]\.
     unless_file:
